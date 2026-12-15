@@ -32,3 +32,7 @@ Small-scale gourmet mushroom farm in Darwin, Australia. Owner-operated, direct-t
 ## Related Projects
 
 Owner also building a **reloading app** for long-range shooting community - separate project, but same person. Barbell strategy: digital + physical ventures.
+
+## Git Workflow
+
+- **Always merge into `main` when a change is finished.** The owner has given standing permission: after committing and pushing the working branch, open a pull request and merge it into `main` without asking each time.
