@@ -190,6 +190,16 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <!-- fresh-air damper + actuator -->
 <rect x="240" y="372" width="12" height="12" rx="2" fill="var(--metal)" stroke="currentColor" stroke-opacity=".5"/>
 <line id="dmpF" x1="236" y1="398" x2="236" y2="448" stroke="currentColor" stroke-width="2.5"/>
+<!-- stage 2: filtered room air back to the coil -->
+<g id="stage2" style="display:none">
+<rect x="345" y="194" width="85" height="14" fill="var(--duct)" stroke="currentColor" stroke-opacity=".35"/>
+<rect x="396" y="190" width="20" height="22" fill="var(--duct)"/>
+<rect x="426" y="191" width="6" height="20" fill="var(--metal)" stroke="currentColor" stroke-opacity=".5"/>
+<rect x="318" y="188" width="27" height="26" fill="#e9e2c8" stroke="currentColor" stroke-opacity=".45"/>
+<path d="M324 188V214M330 188V214M336 188V214" stroke="#b9ae86"/>
+<path d="M318 201H300V180" fill="none" stroke="var(--duct)" stroke-width="12"/>
+<text x="436" y="184" style="font-size:11px">Stage 2 return (F7 filter)</text>
+</g>
 <g id="wires" fill="none"></g>
 <g id="fans"></g>
 <g id="drops"></g>
@@ -227,11 +237,16 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <button id="sNight" data-v="night">Wet season night</button>
 <button id="sDry" data-v="dry">Dry season afternoon</button>
 </div>
-<label for="load">Bag load</label>
-<input id="load" type="range" min="0" max="100" value="15">
-<div class="hint" id="loadTxt"></div>
-<label for="setp">Pre-con setpoint</label>
-<input id="setp" type="range" min="8" max="18" step="0.5" value="16">
+<span class="lab">Cooling design</span>
+<div class="seg" id="cStage">
+<button data-v="1">Stage 1: fresh air only</button>
+<button data-v="2">Stage 2: + room air through the coil</button>
+</div>
+<label for="bags">Bags fruiting in the room</label>
+<input id="bags" type="range" min="0" max="108" step="1" value="40">
+<div class="hint" id="bagsTxt"></div>
+<label for="setp">Pre-con setpoint (stage 1)</label>
+<input id="setp" type="range" min="8" max="18" step="0.5" value="14">
 <div class="hint" id="setpTxt"></div>
 <span class="lab">Variety (fruiting room target)</span>
 <div class="seg" id="cVar">
@@ -241,6 +256,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <span class="lab">Cooling unit</span>
 <div class="seg" id="cUnit">
 <button id="uSplit" data-v="split">Inverter split, 2.5 kW</button>
+<button data-v="cool35">Coolroom unit, 3.5 kW</button>
 <button id="uKirby" data-v="kirby">Kirby BA9, about 0.9 kW</button>
 </div>
 <span class="lab">Events</span>
@@ -275,7 +291,9 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <div class="bars" id="fanBars"></div>
 <div class="facts">
 <div>Fresh air<b id="fQ">–</b></div>
-<div>Pre-con cooling needed<b id="fLoad">–</b></div>
+<div>Room air through the coil<b id="fRet">–</b></div>
+<div>Coil setpoint<b id="fCoil">–</b></div>
+<div>Cooling unit output<b id="fLoad">–</b></div>
 <div>Condensate<b id="fCond">–</b></div>
 <div>Fog pump<b id="fFog">–</b></div>
 <div>Simulated time<b id="fTime">–</b></div>
@@ -290,35 +308,29 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <section class="band notes"><div class="wrap">
 <h2>What the model shows</h2>
 <ul>
-<li><b>Fresh air does two jobs:</b> it removes CO₂ and it is the fruiting room's only cooling. Fan speed follows whichever needs more air: the CO₂ reading or the room temperature.</li>
+<li><b>Two cooling designs.</b> <b>Stage 1</b> is the room as first built: cooled fresh air is the fruiting room's only cooling. The fans follow CO₂, and a temperature loop pushes them higher if the room is warm. <b>Stage 2</b> adds a filtered duct (G4 + F7 spore filter) that brings room air back to the coil, mixed with the fresh air before it. Then CO₂ alone sets the fresh air, and the room temperature sets the coil (11-22 °C). This is how commercial growing rooms are run. See <code>docs/cooling_ventilation_design.md</code>.</li>
+<li><b>Bags:</b> heat and CO₂ come from the same respiration: about 1 W per kg of substrate while fruiting (published range 0.3-1.6), and 5.4 W for every litre of CO₂ per hour. Measure your own: switch the fans off for 15 minutes and watch the CO₂ rise.</li>
+<li><b>Fog cools the room.</b> Cold supply air arrives dry. When the fog evaporates to bring it back to 90%, it takes heat out of the room. The heat balance shows this as its own bar.</li>
 <li><b>The recirculation fan never changes CO₂.</b> It stirs the room so the breeze is even and the sensor reads the room average. Only the exhaust removes CO₂.</li>
-<li><b>Bag heat is the open question.</b> The bags' CO₂ and heat come from the same respiration, so the heat is estimated from the CO₂ output (about 5.4 W per litre of CO₂ per hour). At heavier loads, 16 °C fresh air at up to 150 m³/h cannot carry that heat away and the room drifts above target. Try a lower pre-con setpoint to see the effect. Measure the real room before deciding.</li>
 <li><b>Controller wiring:</b> blue dashed lines are inputs flowing into the C20; dark lines are outputs, brighter and faster the harder they drive. Red means an alarm signal. They run in a cable tray above the rooms. Hover a row in the controller points table to find its wire.</li>
 <li><b>Pre-con door:</b> opening it lets warm outside air in and loads the cooling unit. After 5 minutes the C20 switches the cooling off through UO06 and raises the alarm, as the documented door logic says. That protects the compressor but means long maintenance visits stop the cooling.</li>
 <li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C20 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
 <li><b>Condensate forms in the pre-con room</b> on the evaporator and drains out through the brick wall. In the wet season it is mostly moisture removal, not cooling.</li>
-<li><b>Not to scale:</b> both rooms stand free inside a building. The outdoor unit sits 2 m up on the brick wall about 3 m from the pre-con room. Fresh air is drawn from inside the shed through a grille in the pre-con wall; the simulation treats shed air as outside air. The exhaust grille is low in the fruiting room, rises in the corner and runs at 2.2 m to the front wall. The drawing pulls these close to fit, and shows the 4 racks (2 each side of the aisle) cut across the room.</li>
+<li><b>Not to scale:</b> both rooms stand free inside a building. The outdoor unit sits 2 m up on the brick wall about 3 m from the pre-con room. Fresh air is drawn from inside the shed through a grille in the pre-con wall; the shed is about 2 °C cooler than outside (insulated roof) with the same humidity. The exhaust grille is low in the fruiting room, rises in the corner and runs at 2.2 m to the front wall. The drawing pulls these close to fit, and shows the 4 racks (2 each side of the aisle) cut across the room.</li>
 <li><b>The Kirby BA9</b> falls behind at high fresh-air flow in the wet season. The inverter split keeps up.</li>
 </ul>
 <p class="small">Simplified model: room heat capacity, wall losses (150 mm and 100 mm panels), cooling capacities and fog output are estimates. Fan speeds follow the documented control logic (12% minimum, 5% with the door open, supply-to-exhaust ratio 0.83 to 0.65).</p>
 </div></section>
 
+<script src="model/climate_sim.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SEASONS={wet:{T:33,dp:25,n:'wet season afternoon'},night:{T:27,dp:24,n:'wet season night'},dry:{T:32,dp:12,n:'dry season afternoon'}};
-const UNITS={split:2600,kirby:900};
-const V=17.6,RCP=0.335;
-const es=T=>0.6108*Math.exp(17.27*T/(T+237.3));
-const wOf=e=>0.622*e/(101.325-e);
-const flow=p=>p<=12?28*p/12:28+(p-12)/88*122;
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const Sim=window.ClimateSim,{SEASONS,UNITS,flow,clamp}=Sim;
 const rnd=(a,b)=>a+Math.random()*(b-a);
-
-const init=()=>({season:'wet',load:.15,setp:16,variety:'oyster',unit:'split',door:false,pdoor:false,wires:true,fault:false,speed:10,paused:reduce,pdoorMin:0,enable:true,dmp:12,
-C:650,Tr:20,RH:90,Tp:16,fog:false,t:0,doorMin:0,hotMin:0,ex:12,su:10,rec:50,cool:0,comp:0,cond:0,load_kW:0,heatIn:0,heatOut:0,co2d:12,tmpd:12});
+const init=()=>{const s=Sim.init();s.wires=true;s.paused=reduce;return s;};
 let S=init();
 
 /* static drawing: racks, holes, fans */
@@ -342,56 +354,12 @@ h+=`<ellipse cx="${bx+13}" cy="${y-50}" rx="9" ry="5" fill="${c}"/><ellipse cx="
 $('racks').innerHTML=h;
 let ho='';for(let x=580;x<980;x+=18)ho+=`<circle cx="${x}" cy="161" r="1.8"/>`;$('holes').innerHTML=ho;
 }
-const FANS=[{id:'fOut',cx:62,cy:238,r:28},{id:'fEvap',cx:296,cy:147,r:16},{id:'fSup',cx:376,cy:152,r:10},{id:'fRec',cx:542,cy:152,r:12},{id:'fEx',cx:1090,cy:59,r:11}];
+const FANS=[{id:'fRetFan',cx:372,cy:201,r:6},{id:'fOut',cx:62,cy:238,r:28},{id:'fEvap',cx:296,cy:147,r:16},{id:'fSup',cx:376,cy:152,r:10},{id:'fRec',cx:542,cy:152,r:12},{id:'fEx',cx:1090,cy:59,r:11}];
 $('fans').innerHTML=FANS.map(f=>`<g transform="translate(${f.cx} ${f.cy})"><circle r="${f.r+2}" fill="var(--bg)" fill-opacity=".6" stroke="currentColor" stroke-opacity=".4"/><g id="${f.id}" fill="currentColor" fill-opacity=".7">${[0,120,240].map(a=>`<ellipse cx="0" cy="${-f.r*.5}" rx="${f.r*.28}" ry="${f.r*.48}" transform="rotate(${a})"/>`).join('')}</g></g>`).join('');
-const ang={fOut:0,fEvap:0,fSup:0,fRec:0,fEx:0};
+const ang={fRetFan:0,fOut:0,fEvap:0,fSup:0,fRec:0,fEx:0};
 
-/* simulation */
-function step(h){
-const se=SEASONS[S.season],Tout=se.T,wout=wOf(es(se.dp));
-const target=S.variety==='oyster'?20:18;
-// controller
-S.co2d=12+clamp((S.C-500)/1000,0,1)*88;
-S.tmpd=12+clamp((S.Tr-target)/3,0,1)*88;
-const d=Math.max(S.co2d,S.tmpd);
-S.ex=S.door?5:d;
-S.su=S.door?5:S.ex*(0.83-(S.ex-12)/88*0.18);
-S.rec=50;S.dmp=S.door?5:S.ex;
-const Qex=flow(S.ex),Qd=S.door?250:0,Qpd=S.pdoor?120:0;
-// pre-con: all intake air passes through it
-const Qs=Qex;
-const sens=(Qs+Qpd)*RCP*(Tout-S.Tp)+3.5*(Tout-S.Tp)+20+(S.fog?180:0);
-const wsat=wOf(es(S.Tp));
-const lat=(Qs+Qpd)*1.2*Math.max(0,wout-wsat)*2450000/3600;
-S.enable=!(S.pdoorMin>5)&&S.Tp>=10;
-const cap=(S.fault||!S.enable)?0:UNITS[S.unit];
-const cool=clamp(sens+lat+400*(S.Tp-S.setp),0,cap);
-S.Tp+=(sens+lat-cool)/60000*3600*h;
-S.cool=cool;S.comp=cap?cool/cap:0;
-S.load_kW=(Qs*RCP*(Tout-S.setp)+3.5*(Tout-S.setp)+20+Qs*1.2*Math.max(0,wout-wOf(es(S.setp)))*2450000/3600)/1000;
-S.cond=cool>0?Qs*1.2*Math.max(0,wout-wOf(es(S.Tp))):0;
-// fruiting room
-const genL=5+90*S.load, bagW=genL*5.4;
-const Tsup=S.Tp+0.5;
-const wall=6.3*(Tout-S.Tr);
-const removed=Qs*RCP*(S.Tr-Tsup);
-const doorW=Qd*RCP*(Tout-S.Tr);
-S.heatIn=bagW+40+Math.max(0,wall)+Math.max(0,doorW);S.heatOut=removed;
-S.Tr+=(bagW+40+wall-removed+doorW)/300000*3600*h;
-S.C+=(genL*1000/V-(Qex+Qd)/V*(S.C-420))*h;
-// humidity
-const eSup=es(Math.min(S.Tp,se.dp));
-const RHin=clamp(eSup/es(S.Tr)*100,0,100);
-const RHd=clamp(es(se.dp)/es(S.Tr)*100,0,100);
-if(S.RH<87)S.fog=true;else if(S.RH>93)S.fog=false;
-S.RH+=((S.fog?400:0)+8*S.load-(Qex/V)*(S.RH-RHin)-(Qd/V)*(S.RH-RHd))*h;
-S.RH=clamp(S.RH,30,100);S.C=Math.max(420,S.C);
-// alarm timers (minutes)
-S.doorMin=S.door?S.doorMin+h*60:0;
-S.pdoorMin=S.pdoor?S.pdoorMin+h*60:0;
-S.hotMin=S.Tp>20?S.hotMin+h*60:0;
-S.t+=h;
-}
+/* simulation: tools/model/climate_sim.js (shared with the 3D model) */
+const step=h=>Sim.step(S,h);
 
 /* particles */
 const pool=[],live=[];
@@ -401,18 +369,18 @@ const FRESH=[[160,505],[180,422],[228,422],[258,400],[272,330],[252,262],[256,20
 const COIL_I=7;
 function mk(pts,spd,T,done){const el=pool.pop();if(!el)return null;el.style.display='';const p={el,pts,i:0,s:0,spd,T,done,ox:rnd(-5,5),oy:rnd(-5,5),mode:'path'};live.push(p);return p;}
 function kill(p){p.dead=true;}
-function toSock(p){
+function toSock(p){p.coilI=0;
 const xe=rnd(585,975);
 p.mode='path';p.pts=[[495,152],[542,152],[575,152],[xe,152],[xe+rnd(-20,20),rnd(185,210)]];p.i=0;p.s=0;p.spdK='rec';p.mix=true;p.done=toRoom;p.ox=rnd(-3,3);p.oy=rnd(-3,3);
 }
 function toRoom(p){p.mode='room';p.x=p.pts[p.pts.length-1][0];p.y=p.pts[p.pts.length-1][1];newTarget(p);p.life=rnd(2,6);}
 function newTarget(p){p.tx=rnd(430,995);p.ty=rnd(195,500);}
 function leaveRoom(p){
-const Qex=flow(S.ex),Qr=4*S.rec;
-const fr=Qex/(Qex+Qr);
+const Qex=flow(S.ex),Qr=4*S.rec,Q2=S.stage===2?S.Qr:0,r=Math.random()*(Qex+Qr+Q2);
 p.mode='path';p.i=0;p.s=0;p.ox=rnd(-3,3);p.oy=rnd(-3,3);
 if(S.door&&Math.random()<.35){p.pts=[[p.x,p.y],[rnd(915,975),rnd(330,500)]];p.spdK='door';p.done=kill;}
-else if(Math.random()<fr){p.pts=[[p.x,p.y],[997,483],[997,151],[1050,151],[1050,59],[1205,59]];p.spdK='ex';p.done=kill;}
+else if(r<Qex){p.pts=[[p.x,p.y],[997,483],[997,151],[1050,151],[1050,59],[1205,59]];p.spdK='ex';p.done=kill;}
+else if(r<Qex+Q2){p.pts=[[p.x,p.y],[428,201],[318,201],[300,201],[300,182],[268,182]].concat(FRESH.slice(8));p.spdK='sup';p.fresh=true;p.coilI=5;p.T0=S.Tr;p.done=toSock;}
 else{p.pts=[[p.x,p.y],[489,330],[489,300],[489,180],[495,152]];p.spdK='rec';p.done=toSock;p.ret=true;}
 }
 function spdOf(p){
@@ -452,10 +420,10 @@ const se=SEASONS[S.season];
 const Qex=flow(S.ex);
 // spawn
 acc.fresh+=dt*Qex*0.22;
-while(acc.fresh>=1){acc.fresh--;if(live.length<320){const p=mk(FRESH,0,se.T,null);if(p){p.spdK='sup';p.fresh=true;p.done=toSock;}}}
+while(acc.fresh>=1){acc.fresh--;if(live.length<320){const p=mk(FRESH,0,se.T-Sim.SHED_BELOW_OUTSIDE,null);if(p){p.spdK='sup';p.fresh=true;p.done=toSock;}}}
 acc.hot+=dt*S.comp*10;
 while(acc.hot>=1){acc.hot--;const p=mk([[40,238],[-20,rnd(205,275)]],0,44,kill);if(p){p.spdK='hot';}}
-if(S.pdoor){acc.pdoor=(acc.pdoor||0)+dt*3;while(acc.pdoor>=1){acc.pdoor--;const p=mk([[rnd(262,318),rnd(230,390)],[262,240]].concat(FRESH.slice(6)),0,se.T,null);if(p){p.spdK='sup';p.fresh=true;p.coilI=3;p.done=toSock;}}}
+if(S.pdoor){acc.pdoor=(acc.pdoor||0)+dt*3;while(acc.pdoor>=1){acc.pdoor--;const p=mk([[rnd(262,318),rnd(230,390)],[262,240]].concat(FRESH.slice(6)),0,se.T-Sim.SHED_BELOW_OUTSIDE,null);if(p){p.spdK='sup';p.fresh=true;p.coilI=3;p.done=toSock;}}}
 if(S.door){acc.door+=dt*4;while(acc.door>=1){acc.door--;const y=rnd(400,500);const p=mk([[rnd(680,790),y],[rnd(590,700),y]],0,se.T,toRoom);if(p)p.spdK='door';}}
 const target=S.Tr,mixT=S.Tp+0.5+(S.Tr-S.Tp-0.5)*0.7;
 for(const p of live){
@@ -486,7 +454,7 @@ tank=clamp(tank+(S.fog?-0.05:0.04)*dt,0.75,1);$('tankW').setAttribute('height',(
 if(S.fog){acc.mist+=dt*15;while(acc.mist>=1){acc.mist--;if(mists.length<60){const el=document.createElementNS(NS,'circle');el.setAttribute('fill','var(--mist)');mistG.appendChild(el);const nx=[600,820][Math.floor(Math.random()*2)];mists.push({el,x:nx+rnd(-4,4),y:188,age:0,vx:rnd(-14,14)});}}}
 for(let i=mists.length-1;i>=0;i--){const m=mists[i];m.age+=dt;m.x+=m.vx*dt;m.y+=24*dt;if(m.age>1.6){m.el.remove();mists.splice(i,1);continue;}m.el.setAttribute('cx',m.x.toFixed(1));m.el.setAttribute('cy',m.y.toFixed(1));m.el.setAttribute('r',(3+m.age*9).toFixed(1));m.el.setAttribute('opacity',(1-m.age/1.6).toFixed(2));}
 // fans and dampers
-const sp={fOut:S.comp>0.02?100:0,fEvap:S.fault?0:70,fSup:S.su,fRec:S.rec,fEx:S.ex};
+const sp={fRetFan:S.ret,fOut:S.comp>0.02?100:0,fEvap:S.fault?0:70,fSup:S.su,fRec:S.rec,fEx:S.ex};
 for(const k in sp){ang[k]=(ang[k]+dt*sp[k]*14)%360;$(k).setAttribute('transform',`rotate(${ang[k].toFixed(1)})`);}
 const opS=Math.min(80,S.su*2),opE=Math.min(80,S.ex*2);
 $('dmpS').setAttribute('transform',`rotate(${-opS} 340 141)`);
@@ -509,6 +477,7 @@ const SIG=[
 {k:'UO05',n:'Fog pump (relay)',x:315,y:410,io:'out',v:()=>S.fog?'on':'off',a:()=>S.fog?1:0},
 {k:'UO06',n:'Cooling unit enable (relay)',x:248,y:122,io:'out',v:()=>S.enable?'enabled':'DISABLED',a:()=>S.enable?.6:2},
 {k:'UO09',n:'Recirculation fan speed (0-10 V)',x:542,y:139,io:'out',v:()=>Math.round(S.rec)+'%',a:()=>S.rec/100},
+{k:'UO10',n:'Stage 2 return-air fan (0-10 V)',x:400,y:194,io:'out',stage:2,v:()=>S.stage===2?Math.round(S.ret)+'%':'not fitted',a:()=>S.ret/100},
 ];
 {
 const g=$('wires');
@@ -535,47 +504,29 @@ $('ioRows').addEventListener('mouseleave',()=>{hoverK=-1;});
 
 /* HUD */
 const f1=x=>x.toFixed(1);
-function alarms(){
-const a=[],target=S.variety==='oyster'?20:18;
-if(S.fault)a.push('Cooling unit alarm input (UI09) is active.');
-if(S.hotMin>10)a.push('Pre-con room above 20 °C for more than 10 minutes.');
-if(S.Tr>target+6)a.push('Fruiting room over the emergency high temperature.');
-if(S.RH<75)a.push('Humidity below 75%.');
-if(S.doorMin>5)a.push('Fruiting room door open for more than 5 minutes.');
-if(S.pdoorMin>5)a.push('Pre-con door open for more than 5 minutes: cooling switched off (UO06).');
-return a;
-}
-function status(){
-const target=S.variety==='oyster'?20:18;
-const cap=UNITS[S.unit];
-if(S.fault)return ['The cooling unit has failed, so the pre-con room warms towards the outside temperature. The C20 cannot cool by itself; it raises the alarm.',1];
-if(S.pdoor)return [S.pdoorMin>5?'Pre-con door open for over 5 minutes: the C20 has switched the cooling unit off (UO06) and raised the alarm. Close the door to restart it.':`Pre-con door open: warm outside air comes in and the cooling unit works harder. The C20 switches the cooling off after 5 minutes (${f1(Math.max(0,5-S.pdoorMin))} min left).`,S.pdoorMin>5?1:0];
-if(S.door)return ['Fruiting room door open: fans drop to 5% to limit humidity loss. The recirculation fan keeps running.',0];
-if(S.comp>0.99&&S.Tp>S.setp+0.7)return [`The cooling unit is at full capacity (${(cap/1000).toFixed(1)} kW) and cannot hold ${S.setp} °C: the fresh-air load is ${S.load_kW.toFixed(1)} kW.`,1];
-if(S.tmpd>S.co2d+2){
-let s=`The room is ${f1(S.Tr)} °C, above the ${target} °C target, so temperature is driving the fans to ${Math.round(S.ex)}%, not CO₂.`;
-if(S.ex>99)s+=` Even at full speed the cool air removes only ${Math.round(S.heatOut)} W against ${Math.round(S.heatIn)} W coming in.`;
-return [s,S.ex>99?1:0];
-}
-if(S.co2d>14)return [`CO₂ at ${Math.round(S.C)} ppm is driving the fans to ${Math.round(S.ex)}%.`,0];
-return ['All in range: fans idle near 12%, fog cycling around 90% humidity.',0];
-}
+const alarms=()=>Sim.alarms(S);
+const status=()=>Sim.status(S);
 function bars(rows){return rows.map(([n,v,txt,c])=>`<div class="bar"><span>${n}</span><i><u class="${c||''}" style="width:${clamp(v,0,100).toFixed(1)}%"></u></i><em>${txt}</em></div>`).join('');}
 function hud(){
 $('vTr').textContent=f1(S.Tr)+' °C';$('vC').textContent=Math.round(S.C)+' ppm';$('vRH').textContent=Math.round(S.RH)+'%';$('vTp').textContent=f1(S.Tp)+' °C';
 $('sTr').textContent=f1(S.Tr)+' °C';$('sTp').textContent=f1(S.Tp)+' °C';
-$('fanBars').innerHTML=bars([['Exhaust fan',S.ex,Math.round(S.ex)+'%'],['Supply fan',S.su,Math.round(S.su)+'%'],['Recirculation fan',S.rec,Math.round(S.rec)+'%'],['Cooling unit',S.comp*100,Math.round(S.comp*100)+'%','c']]);
-$('fQ').textContent=Math.round(flow(S.ex))+' m³/h';
-$('fLoad').textContent=S.load_kW.toFixed(2)+' kW';
+const fb=[['Exhaust fan',S.ex,Math.round(S.ex)+'%'],['Supply fan',S.su,Math.round(S.su)+'%'],['Recirculation fan',S.rec,Math.round(S.rec)+'%']];
+if(S.stage===2)fb.push(['Return-air fan',S.ret,Math.round(S.ret)+'%']);
+fb.push(['Cooling unit',S.comp*100,Math.round(S.comp*100)+'%','c']);
+$('fanBars').innerHTML=bars(fb);
+$('fQ').textContent=Math.round(S.Qf)+' m³/h';
+$('fRet').textContent=S.stage===2?Math.round(S.Qr)+' m³/h':'none (stage 1)';
+$('fCoil').textContent=f1(S.tcs)+' °C'+(S.stage===2?' (auto)':'');
+$('fLoad').textContent=(S.cool/1000).toFixed(2)+' kW';
 $('fCond').textContent=S.cond.toFixed(2)+' L/h';
 $('fFog').textContent=S.fog?'on':'off';$('ctlFog').textContent=S.fog?'fog on':'fog off';$('pumpLed').setAttribute('fill',S.fog?'#2fae4f':'#7a8796');$('uv').setAttribute('fill',S.fog?'#8b5cf6':'var(--metal)');
 const hh=Math.floor(S.t),mm=Math.floor((S.t-hh)*60);$('fTime').textContent=`${hh} h ${String(mm).padStart(2,'0')} min`;
 const mx=Math.max(S.heatIn,S.heatOut,100);
-$('heatBars').innerHTML=bars([['Heat coming in',S.heatIn/mx*100,Math.round(S.heatIn)+' W','w'],['Removed by cool air',S.heatOut/mx*100,Math.round(Math.max(0,S.heatOut))+' W','c']]);
+$('heatBars').innerHTML=bars([['Heat coming in',S.heatIn/mx*100,Math.round(S.heatIn)+' W','w'],['Removed by cool air',S.heatAir/mx*100,Math.round(Math.max(0,S.heatAir))+' W','c'],['Removed by fog evaporating',S.heatFog/mx*100,Math.round(S.heatFog)+' W','c']]);
 const [st,bad]=status();$('status').textContent=st;$('status').className=bad?'bad':'';
 const al=alarms();$('alarms').innerHTML=al.map(a=>`<li>${a}</li>`).join('');
 $('ctlTxt').textContent=al.length?'ALARM':'running';
-const se=SEASONS[S.season];$('lOut').textContent=`Outside: ${se.T} °C, dew point ${se.dp} °C`;
+const se=SEASONS[S.season];$('lOut').textContent=`Outside: ${se.T} °C, dew point ${se.dp} °C · shed ${se.T-Sim.SHED_BELOW_OUTSIDE} °C`;
 $('coil').setAttribute('stroke-opacity',(0.25+0.75*S.comp).toFixed(2));
 $('doorO').style.display=S.door?'':'none';$('doorC').setAttribute('stroke-dasharray',S.door?'':'5 4');
 $('pdoorR').setAttribute('fill',S.pdoor?'rgba(224,102,42,.14)':'none');$('pdoorR').setAttribute('stroke-dasharray',S.pdoor?'':'5 4');
@@ -586,25 +537,27 @@ function beacon(dt){blink+=dt;const on=alarms().length&&(Math.floor(blink*2)%2==
 
 /* controls */
 function syncButtons(){
-for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed']])for(const b of $(g).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(S[k])));
+for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed'],['cStage','stage']])for(const b of $(g).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(S[k])));
+$('stage2').style.display=S.stage===2?'':'none';for(const [i,s] of SIG.entries())if(s.stage)$('w'+i).style.display=S.stage===s.stage?'':'none';
 $('bDoor').setAttribute('aria-pressed',String(S.door));$('bDoor').textContent=S.door?'Close fruiting room door':'Open fruiting room door';
 $('bPDoor').setAttribute('aria-pressed',String(S.pdoor));$('bPDoor').textContent=S.pdoor?'Close pre-con door':'Open pre-con door';
 $('bWire').setAttribute('aria-pressed',String(S.wires));$('wires').style.display=S.wires?'':'none';
 $('bFault').setAttribute('aria-pressed',String(S.fault));$('bFault').textContent=S.fault?'Repair cooling unit':'Cooling unit fault';
 $('bPause').setAttribute('aria-pressed',String(S.paused));$('bPause').textContent=S.paused?'Play':'Pause';
-const genL=5+90*S.load;$('loadTxt').textContent=`Bags give off about ${Math.round(genL)} L of CO₂ per hour and about ${Math.round(genL*5.4)} W of heat.`;
-$('setpTxt').textContent=`Air leaves the pre-con room at about ${S.setp} °C.`;
-$('load').value=Math.round(S.load*100);$('setp').value=S.setp;
+$('bagsTxt').textContent=`${S.bags} bags fruiting give off about ${Math.round(Sim.bagCO2(S))} L of CO₂ and ${Math.round(Sim.bagHeat(S))} W of heat (at a typical 1 W per kg of substrate).`;
+$('setp').disabled=S.stage===2;
+$('setpTxt').textContent=S.stage===2?'Stage 2: the C20 sets the coil temperature from the room temperature (11-22 °C).':`Air leaves the pre-con room at about ${S.setp} °C.`+(S.setp<10?' Coil icing risk.':'');
+$('bags').value=S.bags;$('setp').value=S.setp;
 }
-for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=k==='speed'?Number(b.dataset.v):b.dataset.v;syncButtons();hud();});
-$('load').addEventListener('input',e=>{S.load=e.target.value/100;syncButtons();});
+for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed'],['cStage','stage']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=(k==='speed'||k==='stage')?Number(b.dataset.v):b.dataset.v;if(k==='variety')S.setp=Sim.defaultSetp(S.variety);syncButtons();hud();});
+$('bags').addEventListener('input',e=>{S.bags=Number(e.target.value);syncButtons();});
 $('setp').addEventListener('input',e=>{S.setp=Number(e.target.value);syncButtons();});
 $('bDoor').addEventListener('click',()=>{S.door=!S.door;syncButtons();hud();});
 $('bPDoor').addEventListener('click',()=>{S.pdoor=!S.pdoor;syncButtons();hud();});
 $('bWire').addEventListener('click',()=>{S.wires=!S.wires;syncButtons();});
 $('bFault').addEventListener('click',()=>{S.fault=!S.fault;syncButtons();hud();});
 $('bPause').addEventListener('click',()=>{S.paused=!S.paused;syncButtons();});
-$('bReset').addEventListener('click',()=>{const sp=S.speed,wr=S.wires;S=init();S.speed=sp;S.wires=wr;S.paused=false;syncButtons();hud();});
+$('bReset').addEventListener('click',()=>{const keep={speed:S.speed,wires:S.wires,stage:S.stage,variety:S.variety,setp:S.setp,bags:S.bags,unit:S.unit,season:S.season};S=Object.assign(init(),keep);S.paused=false;S.Tr=Sim.targetOf(S);S.Tp=S.setp;syncButtons();hud();});
 
 /* loop */
 let last=performance.now(),hudT=0;
