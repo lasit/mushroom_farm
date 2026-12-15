@@ -90,9 +90,10 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 - Pre-con room: 2.0 m high, 4 m³. Its door is smaller than the fruiting room door; both doors swing outwards.
 - Cooling outdoor unit: on a brick wall about **3 m** from the pre-con room. Copper pipes, condensate line and cooling controller cable run ~3 m between them.
 - Exhaust: leaves the fruiting room **low, near the floor**, on its right wall by the door, and runs about **2 m** of duct to the front brick wall. Air goes top to bottom: sock at the ceiling, exhaust at the floor.
-- Fresh-air intake: must come from outside. There is **no brick wall behind the pre-con room**, so it is assumed ducted ~3 m beside the copper pipes to a hood on the right-hand brick wall, at least 1 m from the outdoor unit's hot-air outlet and away from car exhaust. Location to confirm.
+- Fresh-air intake: must come from outside. There is **no brick wall behind the pre-con room**, so it is ducted ~3 m beside the copper pipes to a hood on the right-hand brick wall, at least 1 m from the outdoor unit's hot-air outlet and away from car exhaust (confirmed).
 - The pre-con room goes in the car bay where the grey cabinets are now (they must be moved). Keep its door swing clear of the steel mezzanine prop and the parked car.
-- Both rooms sit just under the mezzanine steel joists: ducts and cables may have to run along the walls rather than over the top.
+- About **20 cm** between the room tops and the mezzanine joists: enough for the copper pipes, cables and the uninsulated 150 mm fresh-air duct. An insulated 150 mm duct (~200 mm outside) will not fit, so keep insulated ducts short and inside.
+- Behind the rooms: a ~30 cm gap, then the neighbour. Nothing vents or drains to the back.
 - Lab and incubation are one room, split by a curtain, with a split AC on the lab side. Incubation needs no climate control.
 - Photos: `media/site_photos_2026-12/`.
 - Plan sketch: `media/site_plan_sketch_2026-12.jpg`. Lab and incubation room on the left, fruiting room in the middle, pre-con room to its right along the back, with its 1 m end as the shared wall and its 2 m length running towards the AC wall. Both doors face the front roller door.

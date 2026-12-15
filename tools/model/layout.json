@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 4,
+  "version": 5,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -192,8 +192,9 @@
       "assumed": true
     },
     "back_side": {
-      "notes": "Not a brick wall behind the pre-con room (owner, Dec 2026). The line along the back in the sketch is the copper pipe run to the outdoor unit. What is behind the fruiting room is unknown.",
-      "assumed": true
+      "notes": "About 30 cm gap behind the rooms, then the neighbouring property. No brick wall of this building behind the pre-con room. Nothing should vent or drain into the gap.",
+      "assumed": false,
+      "gap_m": 0.3
     },
     "mezzanine_soffit": {
       "min": [
@@ -207,8 +208,8 @@
         4.58
       ],
       "material": "steel joists + plywood floor above",
-      "notes": "Steel beams sit just above the room tops. Clearance over the rooms is unknown (looks like 5-20 cm): ducts and cables may have to run along walls, not over the top.",
-      "assumed": true
+      "notes": "Steel joists about 20 cm above the room tops (owner, Dec 2026). Enough for copper pipes, cables and an uninsulated 150 mm fresh-air duct; an insulated 150 mm duct (about 200 mm outside) will not fit, so insulated ducts stay inside or along walls.",
+      "assumed": false
     },
     "steel_prop": {
       "center": [
@@ -218,7 +219,7 @@
       ],
       "diameter": 0.06,
       "height": 2.2,
-      "notes": "Adjustable steel prop supporting the mezzanine, beside the fruiting room right wall (from photos). Position approximate.",
+      "notes": "Adjustable steel prop (vertical galvanised pole) supporting the mezzanine beam, beside the fruiting room right wall (from photos). Must stay in place; keep the pre-con door swing and ducts clear of it. Position approximate.",
       "assumed": true
     },
     "grey_cabinets": {
@@ -233,20 +234,6 @@
         0.5
       ],
       "notes": "Cabinets at the back of the car bay; to be moved to make room for the pre-con room",
-      "assumed": true
-    },
-    "car_bay": {
-      "min": [
-        3.2,
-        0,
-        1.3
-      ],
-      "max": [
-        8.2,
-        1.5,
-        4.35
-      ],
-      "notes": "Car parks here, between the rooms and the right roller door",
       "assumed": true
     }
   },
@@ -306,8 +293,8 @@
         0.2
       ],
       "room": "outside",
-      "assumed": true,
-      "notes": "On the right-hand brick wall: no outside wall behind the pre-con room. Keep at least 1 m from the outdoor unit hot-air outlet and away from car exhaust. Location to confirm."
+      "assumed": false,
+      "notes": "On the right-hand brick wall (confirmed). Keep at least 1 m from the outdoor unit hot-air outlet."
     },
     {
       "id": "fresh_air_damper",
@@ -1027,7 +1014,7 @@
           0.5
         ]
       ],
-      "notes": "Height limited by the mezzanine joists; may run on the wall faces instead"
+      "notes": "In the 20 cm space under the mezzanine joists"
     },
     {
       "id": "fresh_air_duct",
@@ -1055,7 +1042,7 @@
           0.05
         ]
       ],
-      "notes": "About 3 m along the back, beside the copper pipes, to an intake hood on the right-hand brick wall. Route to confirm."
+      "notes": "About 3 m beside the copper pipes to the right-hand brick wall (confirmed). Runs in the 20 cm space under the joists."
     },
     {
       "id": "recirc_to_sock",
@@ -1265,7 +1252,10 @@
     "No brick wall behind the pre-con room; the sketch line along the back is the copper pipe run",
     "Lab and incubation are one room split by a curtain; split AC on the lab side; incubation needs no climate control",
     "Rooms sit just under the mezzanine steel joists (photos)",
-    "Pre-con room goes in the car bay where the grey cabinets are; they must be moved"
+    "Pre-con room goes in the car bay where the grey cabinets are; they must be moved",
+    "Fresh-air intake on the right-hand brick wall",
+    "About 20 cm between the room tops and the mezzanine joists",
+    "About 30 cm gap behind the rooms, then the neighbour"
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/"
