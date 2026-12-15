@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 16,
+  "version": 17,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -727,7 +727,7 @@
   "components": [
     {
       "id": "outdoor_unit",
-      "label": "Cooling outdoor unit",
+      "label": "Split outdoor unit",
       "type": "box",
       "center": [
         8.65,
@@ -745,7 +745,7 @@
     },
     {
       "id": "evaporator",
-      "label": "Evaporator (indoor unit)",
+      "label": "Split indoor unit + CoolBot",
       "type": "box",
       "center": [
         4.95,
@@ -758,11 +758,8 @@
         0.8
       ],
       "room": "precon",
-      "io": [
-        "UI09"
-      ],
       "assumed": false,
-      "notes": "Cooling unit holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). Wall split with a CoolBot, or a coolroom evaporator. It only ever sees fresh shed air. On the pre-con far end wall, blowing towards the shared wall. Runs on its own thermostat; the C20 only reads its fault contact (UI09) and the pre-con temperature (UI04). Isolator switch at the unit for maintenance."
+      "notes": "3.5 kW inverter wall split with a CoolBot, holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). It only ever sees fresh shed air. High on the pre-con far end wall, blowing towards the shared wall. Runs on its own thermostat (CoolBot); the C20 only watches the pre-con temperature (UI04). CoolBot Pro sends its own Wi-Fi alerts. Isolator switch at the outdoor unit."
     },
     {
       "id": "intake_grille",
@@ -1185,12 +1182,12 @@
       "io": [
         "UO08"
       ],
-      "notes": "On the pre-con room's front wall, right of its door (recommended) Omni C20: 17 of 20 points used.",
+      "notes": "On the pre-con room's front wall, right of its door (recommended) Omni C20: 15 of 20 points used.",
       "assumed": true
     },
     {
       "id": "beacon",
-      "label": "Alarm beacon",
+      "label": "Alarm relay → Wi-Fi input → Home Assistant",
       "type": "sensor",
       "center": [
         4.7,
@@ -1201,27 +1198,8 @@
       "io": [
         "UO08"
       ],
-      "assumed": true
-    },
-    {
-      "id": "ups_dialler",
-      "label": "UPS + 4G alarm dialler",
-      "type": "box",
-      "center": [
-        4.7,
-        0.6,
-        1.12
-      ],
-      "size": [
-        0.4,
-        0.3,
-        0.2
-      ],
-      "room": "outside",
-      "io": [
-        "UI10"
-      ],
-      "assumed": true
+      "assumed": true,
+      "notes": "UO08 closes a relay; a Wi-Fi dry-contact input (e.g. Shelly) passes it to Home Assistant, which sends the phone alert. No beacon, dialler or UPS: the solar battery covers power cuts."
     },
     {
       "id": "fruiting_drain",
@@ -1698,14 +1676,6 @@
       "signal": "Tank low water",
       "device": "fog_tank"
     },
-    "UI09": {
-      "signal": "Cooling unit alarm",
-      "device": "evaporator"
-    },
-    "UI10": {
-      "signal": "UPS on battery (power fail)",
-      "device": "ups_dialler"
-    },
     "UI11": {
       "signal": "Fan failure (exhaust, supply, recirculation fault relays in series)",
       "device": "exhaust_fan"
@@ -1731,7 +1701,7 @@
       "device": "lights"
     },
     "UO08": {
-      "signal": "Alarm beacon + 4G dialler",
+      "signal": "Alarm → Wi-Fi dry-contact input → Home Assistant",
       "device": "beacon"
     },
     "UO09": {
@@ -1751,10 +1721,10 @@
     "fog": "on < 87% RH, off > 93% RH",
     "bag_heat_W_per_LhCO2": 5.4,
     "cooling_capacity_W": {
-      "inverter_split_2_5kW": 2600,
-      "kirby_ba9": 900
+      "split_coolbot_3_5kW": 3500,
+      "split_coolbot_2_5kW": 2600,
+      "kirby_ba9_too_small": 900
     },
-    "precon_door_cooling_cutout_min": 5,
     "seasons": {
       "wet_afternoon": {
         "T": 33,
@@ -1824,5 +1794,5 @@
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/",
-  "cooling": "One mode: the pre-con room only sees fresh shed air (no return from the fruiting room). CO2 sets the fresh-air fans; the cooling unit holds the pre-con room at a fixed setpoint."
+  "cooling": "One mode: the pre-con room only sees fresh shed air (no return from the fruiting room). CO2 sets the fresh-air fans; a 3.5 kW inverter wall split with a CoolBot holds the pre-con room at a fixed setpoint."
 }

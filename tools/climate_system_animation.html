@@ -180,7 +180,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <text x="1145" y="350" text-anchor="middle" style="font-size:11px" id="ctlTxt">running</text>
 <text x="1145" y="368" text-anchor="middle" style="font-size:11px" id="ctlFog">fog off</text>
 <circle id="beacon" cx="1145" cy="394" r="8" fill="var(--metal)"/>
-<text x="1145" y="420" text-anchor="middle" style="font-size:9px" fill-opacity=".7">17 of 20 points</text>
+<text x="1145" y="420" text-anchor="middle" style="font-size:9px" fill-opacity=".7">15 of 20 points</text>
 <!-- leak float on the pre-con floor (UI12) -->
 <rect x="290" y="500" width="20" height="6" rx="2" fill="var(--cold)" fill-opacity=".8"><title>UI12 leak float</title></rect>
 
@@ -201,7 +201,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 
 <!-- callouts -->
 <g>
-<text x="266" y="72" text-anchor="middle">Evaporator</text><line class="lead" x1="266" y1="78" x2="266" y2="122"/>
+<text x="266" y="72" text-anchor="middle">Split + CoolBot</text><line class="lead" x1="266" y1="78" x2="266" y2="122"/>
 <text x="362" y="52" text-anchor="middle">Supply fan + flap</text><line class="lead" x1="362" y1="58" x2="362" y2="140"/>
 <text x="480" y="72" text-anchor="middle">Y-junction</text><line class="lead" x1="490" y1="78" x2="490" y2="130"/>
 <text x="560" y="52" text-anchor="middle">Recirculation fan</text><line class="lead" x1="542" y1="58" x2="542" y2="137"/>
@@ -243,8 +243,8 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <span class="lab">Cooling unit</span>
 <div class="seg" id="cUnit">
 <button id="uSplit" data-v="split">Split + CoolBot, 2.5 kW</button>
-<button data-v="cool35">Split + CoolBot or coolroom unit, 3.5 kW</button>
-<button id="uKirby" data-v="kirby">Kirby BA9, about 0.9 kW</button>
+<button data-v="cool35">Split + CoolBot, 3.5 kW (chosen)</button>
+<button id="uKirby" data-v="kirby">Small unit, 0.9 kW (too small)</button>
 </div>
 <span class="lab">Events</span>
 <div class="seg">
@@ -299,13 +299,14 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <li><b>Fog cools the room.</b> Cold supply air arrives dry. When the fog evaporates to bring it back to 90%, it takes heat out of the room. The heat balance shows this as its own bar.</li>
 <li><b>The recirculation fan never changes CO₂.</b> It stirs the room so the breeze is even and the sensor reads the room average. Only the exhaust removes CO₂.</li>
 <li><b>Controller wiring:</b> blue dashed lines are inputs flowing into the C20; dark lines are outputs, brighter and faster the harder they drive. Red means an alarm signal. They run in a cable tray above the rooms. Hover a row in the controller points table to find its wire.</li>
-<li><b>Pre-con door:</b> opening it lets warm shed air in and loads the cooling unit. The C20 raises the alarm after 5 minutes. The cooling unit runs on its own thermostat; the C20 only watches it (fault contact UI09, pre-con probe UI04). Fit an isolator switch at the unit for maintenance.</li>
+<li><b>Pre-con door:</b> opening it lets warm shed air in and loads the cooling unit. The C20 raises the alarm after 5 minutes. The split runs on its own thermostat (the CoolBot); the C20 only watches the pre-con probe (UI04). Isolator switch at the outdoor unit.</li>
 <li><b>No motors on the dampers:</b> the intake, supply and exhaust each have a gravity backdraft flap. Airflow pushes it open; it falls shut when the fans stop, so shed air can't drift into the cold pre-con room.</li>
 <li><b>Y-junction instead of a mixing box:</b> an off-the-shelf 200 mm Y-piece. The cold supply comes in on the 150 mm branch, room air is drawn in through a grille on the open branch, and the recirculation fan blows the mix into the sock. The mix is warmer, so cold air never hits the caps. Insulate the cold supply duct and the Y: at 12-14 °C they would sweat in the 90% RH room.</li>
 <li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C20 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
 <li><b>Condensate forms in the pre-con room</b> on the evaporator and drains out through the brick wall. In the wet season it is mostly moisture removal, not cooling.</li>
 <li><b>Not to scale:</b> both rooms stand free inside a building. The outdoor unit sits 2 m up on the brick wall about 3 m from the pre-con room. Fresh air is drawn from inside the shed through a grille in the pre-con wall; the shed is about 2 °C cooler than outside (insulated roof) with the same humidity. The exhaust grille is low in the fruiting room, rises in the corner and runs at 2.2 m to the front wall. The drawing pulls these close to fit, and shows the 4 racks (2 each side of the aisle) cut across the room.</li>
-<li><b>The Kirby BA9</b> (about 0.9 kW) falls far behind in the wet season. A 2.5 kW unit is enough for oyster; 3.5 kW leaves a margin for a full room of lion's mane. A wall split only goes down to 16-18 °C by itself, so it needs a CoolBot (or use a coolroom unit) to hold 12-14 °C.</li>
+<li><b>Cooling: a 3.5 kW inverter wall split with a CoolBot.</b> A split only goes down to 16-18 °C by itself; the CoolBot lets it hold 12-14 °C and defrosts the coil when needed. 2.5 kW is enough for oyster; 3.5 kW leaves a margin for a full room of lion's mane. A small 0.9 kW unit falls far behind in the wet season.</li>
+<li><b>Alarms through Home Assistant:</b> the C20 closes one relay (UO08) on any alarm; a Wi-Fi dry-contact input passes it to Home Assistant, which sends the phone alert. No beacon, dialler or UPS: the solar battery takes over 30 s after a power cut and everything restarts by itself.</li>
 </ul>
 <p class="small">Simplified model: room heat capacity, wall losses (150 mm and 100 mm panels), cooling capacities and fog output are estimates. Fan speeds follow the documented control logic (12% minimum, 5% with the door open, supply-to-exhaust ratio 0.83 to 0.65).</p>
 </div></section>
@@ -456,7 +457,6 @@ const SIG=[
 {k:'UI06',n:'Fruiting room door switch',x:810,y:300,io:'in',v:()=>S.door?'open':'closed',a:()=>S.door?2:1},
 {k:'UI07',n:'Pre-con door switch',x:330,y:200,io:'in',v:()=>S.pdoor?'open':'closed',a:()=>S.pdoor?2:1},
 {k:'UI08',n:'Tank low-water switch',x:372,y:444,io:'in',v:()=>'water OK',a:()=>1},
-{k:'UI09',n:'Cooling unit alarm contact',x:236,y:122,io:'in',v:()=>S.fault?'FAULT':'normal',a:()=>S.fault?2:1},
 {k:'UO01',n:'Exhaust fan speed (0-10 V)',x:1090,y:70,io:'out',v:()=>Math.round(S.ex)+'%',a:()=>S.ex/100},
 {k:'UO02',n:'Supply fan speed (0-10 V)',x:376,y:141,io:'out',v:()=>Math.round(S.su)+'%',a:()=>S.su/100},
 {k:'UO05',n:'Fog pump (relay)',x:315,y:410,io:'out',v:()=>S.fog?'on':'off',a:()=>S.fog?1:0},
@@ -482,7 +482,7 @@ el.setAttribute('stroke-width',i===hoverK?'3':'1.4');
 el.setAttribute('stroke-dashoffset',wOff[i].toFixed(1));});
 }
 function ioTable(){
-$('ioRows').innerHTML=SIG.map((s,i)=>{const a=s.a();return `<tr data-i="${i}" class="${a>=2?'bad':(s.io==='out'&&a>0.05)?'on':''}"><td>${s.k}</td><td>${s.n}</td><td>${s.v()}</td></tr>`;}).join('')+'<tr><td>UO07</td><td>Lights on/off (not drawn)</td><td>schedule</td></tr><tr><td>UI10</td><td>UPS on battery (not drawn)</td><td>mains OK</td></tr><tr><td>UO08</td><td>Alarm beacon (under the C20)</td><td>'+(alarms().length?'flashing':'off')+'</td></tr>';
+$('ioRows').innerHTML=SIG.map((s,i)=>{const a=s.a();return `<tr data-i="${i}" class="${a>=2?'bad':(s.io==='out'&&a>0.05)?'on':''}"><td>${s.k}</td><td>${s.n}</td><td>${s.v()}</td></tr>`;}).join('')+'<tr><td>UO07</td><td>Lights on/off (not drawn)</td><td>schedule</td></tr><tr><td>UO08</td><td>Alarm → Home Assistant (under the C20)</td><td>'+(alarms().length?'flashing':'off')+'</td></tr>';
 }
 $('ioRows').addEventListener('mouseover',e=>{const r=e.target.closest('tr');hoverK=r&&r.dataset.i!==undefined?Number(r.dataset.i):-1;});
 $('ioRows').addEventListener('mouseleave',()=>{hoverK=-1;});

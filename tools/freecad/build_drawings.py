@@ -385,23 +385,22 @@ vp.draw([i for i in PRE_IDS if ITEM[i]['mn'][1] >= CUT] + ['supply_duct', 'mixin
 vp.arc([3.7, 0, 1.1], .6, 0, 90)
 vp.dim([3.1, 0, -.1], [5.1, 0, -.1], 6, axis='h'); vp.dim([3.0, 0, -.1], [5.2, 0, -.1], 12, axis='h', text='2200 outside')
 vp.dim([5.2, 0, 0], [5.2, 0, 1.0], 6, axis='v'); vp.dim([3.1, 0, 1.1], [3.7, 0, 1.1], -14, axis='h'); vp.dim([3.7, 0, 1.1], [4.3, 0, 1.1], -14, axis='h')
-vp.label([4.95, 0, .5], 'Evaporator above', dx=-14, dy=-9, size=2.1, leader=True)
+vp.label([4.95, 0, .5], 'Split indoor unit above', dx=-14, dy=-9, size=2.1, leader=True)
 vp.label([3.4, 0, .7], 'Tank*', dx=6, dy=-5, size=2.1, leader=True, anchor='start')
 vp.label([5.22, 0, .5], 'Intake grille*', dx=8, dy=2, size=2.1, leader=True, anchor='start')
-vp.label([4.7, 0, 1.12], 'C20 + UPS outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
+vp.label([4.7, 0, 1.12], 'C20 outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
 vp.label([2.95, 0, .5], 'Fruiting room', dx=-4, dy=0, size=2.1, anchor='end')
 vp.title((2.9, 0.55), 'PLAN', 'cut at 1.2 m')
 # --- front elevation (from the car bay side)
 ve = View(s2, 'front', 20, 25, 135)
-ve.draw(['pre_wall_3', 'pre_wall_4', 'pre_wall_5', 'pre_wall_2', 'pre_wall_1', 'precon_door', 'controller', 'beacon', 'ups_dialler'], width=.25)
+ve.draw(['pre_wall_3', 'pre_wall_4', 'pre_wall_5', 'pre_wall_2', 'pre_wall_1', 'precon_door', 'controller', 'beacon'], width=.25)
 ve.draw(['copper_pipes', 'condensate'], sect=([5.0, 0, -0.5], [5.45, 2.4, 1.3]), width=.2)
 ve.draw(['fruit_wall_2'], width=.15, stroke='#777')
 ve.dim([3.1, 0, 1.1], [5.2, 0, 1.1], -8, axis='h', text='2100'); ve.dim([5.2, 0, 1.1], [5.2, 2.1, 1.1], 8, axis='v')
 ve.dim([3.7, 0, 1.1], [3.7, 1.7, 1.1], -6, axis='v'); ve.dim([3.7, 1.7, 1.1], [4.3, 1.7, 1.1], 5, axis='h')
 ve.dim([4.9, 0, 1.1], [4.9, 1.2, 1.1], 14, axis='v', text='1200 to C20 base*')
 ve.label([4.7, 1.4, 1.12], 'Omni C20 (IP65)*', dx=14, dy=-4, size=2.1, leader=True, anchor='start')
-ve.label([4.7, 1.75, 1.12], 'Beacon*', dx=14, dy=-6, size=2.1, leader=True, anchor='start')
-ve.label([4.7, .6, 1.12], 'UPS + 4G dialler*', dx=14, dy=3, size=2.1, leader=True, anchor='start')
+ve.label([4.7, 1.75, 1.12], 'Alarm relay / Wi-Fi input*', dx=14, dy=-6, size=2.1, leader=True, anchor='start')
 ve.label([4.0, .9, 1.12], 'Door*', size=2.2)
 ve.title((3.0, 2.4), 'FRONT ELEVATION', 'from the car bay')
 # --- section A-A along the length, through the middle, looking back
@@ -414,7 +413,7 @@ vs.draw(PRE_IDS + ['mixing_box', 'recirc_fan', 'pre_wall_0'], sect=sect, width=.
 vs.draw(['supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate'], sect=sect, width=.18, stroke='#1d4f91')
 vs.dim([3.1, 0, .5], [3.1, 2.0, .5], -18, axis='v')
 vs.dim([5.1, 1.56, .5], [5.1, 1.88, .5], 10, axis='v', text='evap.*')
-for p, s_, dx, dy in [([4.95, 1.72, .5], 'Evaporator* (ceiling end)', -2, -14), ([3.2, 1.75, .5], 'Supply EC fan + backdraft damper', -8, -18),
+for p, s_, dx, dy in [([4.95, 1.72, .5], 'Split indoor unit + CoolBot*', -2, -14), ([3.2, 1.75, .5], 'Supply EC fan + backdraft flap', -8, -18),
                       ([2.78, 1.75, .5], 'Y-junction (fruiting room)', -6, -10), ([3.4, .35, .7], '100 L tank + float*', 6, 8),
                       ([3.25, .95, .3], 'Fog pump*', 10, -6), ([4.98, .45, .5], 'Filter + backdraft flap + grille*', -4, 12),
                       ([5.08, 1.55, .3], 'Condensate + copper out*', 10, -14)]:
