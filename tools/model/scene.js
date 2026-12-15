@@ -86,14 +86,26 @@ function wall(min, max, n, material, data) {
 
 /* ---------- ground ---------- */
 {
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(13.03, 6.83), M.floor);
-  g.rotation.x = -Math.PI / 2; g.position.set(1.915, 0, 2.915); scene.add(g);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(13.03, 6.13), M.floor);
+  g.rotation.x = -Math.PI / 2; g.position.set(1.915, 0, 2.565); scene.add(g);
   const o = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), M.outside);
   o.rotation.x = -Math.PI / 2; o.position.set(2, -0.005, 2); scene.add(o);
-  // neighbour boundary line
-  const b = boxMesh([-0.55, 0, -0.43], [8.43, 0.02, -0.4], mat(0xffb44c)); scene.add(b);
-  info(b, { label: 'Boundary with the neighbour', notes: 'About 30 cm behind the rooms. Nothing vents or drains to the back.' });
-  labels.push({ pos: new THREE.Vector3(1.5, 0.1, -0.42), text: 'Neighbour boundary' });
+  // yard + boundary fences
+  const y = L.structure.yard;
+  const yd = boxMesh([y.min[0], -.003, y.min[2]], [y.max[0], .001, y.max[2]], mat(0xa9a49b, { roughness: 1 })); scene.add(yd);
+  const fenceM = mat(0x3f5a4a, { transparent: true, opacity: .9, side: THREE.DoubleSide }), postM = mat(0x2b3530);
+  for (const f of L.structure.fences) {
+    const a = new THREE.Vector3(f.from[0], 0, f.from[1]), b = new THREE.Vector3(f.to[0], 0, f.to[1]), len = a.distanceTo(b), h = f.height;
+    const g = new THREE.Group();
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(len, h), fenceM);
+    panel.position.copy(a.clone().add(b).multiplyScalar(.5)).setY(h / 2); panel.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); g.add(panel);
+    const n = Math.max(1, Math.round(len / 2.4));
+    for (let i = 0; i <= n; i++) { const pt = a.clone().lerp(b, i / n); g.add(boxMesh([pt.x - .04, 0, pt.z - .04], [pt.x + .04, h + .05, pt.z + .04], postM)); }
+    g.add(boxMesh([Math.min(a.x, b.x) - .02, h, Math.min(a.z, b.z) - .02], [Math.max(a.x, b.x) + .02, h + .04, Math.max(a.z, b.z) + .02], mat(0xffb44c)));
+    scene.add(g); info(g, { label: f.label, notes: f.notes || '', assumed: f.assumed });
+    fadeWalls.push({ mesh: panel, n: new THREE.Vector3(-(b.z - a.z), 0, b.x - a.x).normalize().multiplyScalar(f.id === 'fence_back' ? -1 : f.id === 'fence_left' ? 1 : 1), c: panel.position.clone(), base: .9 });
+    labels.push({ pos: a.clone().lerp(b, .5).setY(h + .3), text: f.label });
+  }
 }
 
 /* ---------- brick walls (with roller door openings) ---------- */
@@ -109,7 +121,7 @@ function wall(min, max, n, material, data) {
     labels.push({ pos: m.position.clone().add(new THREE.Vector3(0, .35, 0)), text: f.label, assumed: f.assumed });
   }
   { const b = S.bathroom; labels.push({ pos: new THREE.Vector3((b.min[0] + b.max[0]) / 2, 1.3, 5.3), text: 'Bathroom' }); }
-  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.05), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' }, { pos: new THREE.Vector3(1, .1, 5.2), text: 'Roller door' });
+  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.05), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' }, { pos: new THREE.Vector3(1, .1, 5.0), text: 'Roller door' }, { pos: new THREE.Vector3(8.0, .1, 2.565), text: 'Car roller door' });
   // lab + incubation outline
   const lab = boxMesh([-4.5, 0, -0.2], [-0.6, 2.25, 3.0], new THREE.MeshBasicMaterial({ visible: false }));
   const le = new THREE.LineSegments(new THREE.EdgesGeometry(lab.geometry), new THREE.LineBasicMaterial({ color: 0x8c939c, transparent: true, opacity: .5 }));
@@ -537,13 +549,13 @@ function stepSignals(dt) {
 
 /* ---------- views ---------- */
 const VIEWS = {
-  overview: [v(-2.6, 6.6, 10.4), v(1.8, .7, 2.6)],
+  overview: [v(-2.8, 7.4, 9.2), v(1.8, .5, 2.6)],
   fruiting: [v(1.5, 3.4, 6.4), v(1.5, .8, 1.3)],
   precon: [v(6.2, 3.1, 3.9), v(4.1, 1.1, .5)],
   outside: [v(11.8, 3.4, 3.6), v(7.2, 1.6, .6)],
   controller: [v(4.3, 1.9, 3.1), v(4.4, 1.2, 1.05)],
-  corridor: [v(5.2, 3.8, 9.2), v(-1.6, .8, 4.6)],
-  plan: [v(1.8, 17.5, 3.6), v(1.8, 0, 2.9)]
+  corridor: [v(5, 3.8, 8.6), v(-1.6, .8, 4)],
+  plan: [v(1.8, 20, 5.2), v(1.8, 0, 4.4)]
 };
 let tween = null;
 function go(name, instant) {
