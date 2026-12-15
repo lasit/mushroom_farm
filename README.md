@@ -19,6 +19,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Cooling & Ventilation Design](./docs/cooling_ventilation_design.md) | One mode, fresh air only: CO₂ sets the airflow, the pre-con room is held at 12-14 °C, fan plan, bag heat, sizing, and how the numbers were checked |
 | [Cooling Unit Contractor Brief](./docs/cooling_unit_contractor_brief.md) | What to quote: 3.5 kW inverter split + CoolBot holding the pre-con room at 12-14 °C, builder notes, questions for installers |
 | [Holes to Cut](./docs/wall_holes_for_builder.md) | All 13 holes in the pre-con room, fruiting room and brick walls: size, position, who cuts, sealing |
+| [Shopping List](./docs/shopping_list.md) | Every item with where to buy it, prices, and a by-shop summary |
 | [Farm Drawings (PDF)](./docs/drawings/farm_drawings.pdf) | FreeCAD drawings: site plan, pre-con room, fruiting room, services (A3). [How to regenerate](./tools/freecad/README.md) |
 
 ## Tools

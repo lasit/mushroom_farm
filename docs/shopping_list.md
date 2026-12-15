@@ -1,0 +1,130 @@
+# Shopping List
+
+*Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
+
+**Total: $17,507** before contingency. With 15% contingency: **$20,133**.
+
+Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
+
+## 1. Controller ($3,700)
+
+Buy from Innotech after the 2-day training (it is a condition of sale).
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | Innotech Omni C20 controller | 1 | Focus software and 2-day training included | Innotech (Brisbane): +61 7 3421 9100, sales@innotech.com. Or Cortrols (Melbourne): 03 9890 8544 | $3,500 |
+| ☐ | Innotech Omni RL12 relay module | 3 | For fog pump, lights, alarm | Innotech, with the C20 | $120 |
+| ☐ | 24 V DC power supply, 5 A, DIN rail | 1 | Powers C20 and sensors | Electrical wholesaler (Rexel, L&H, or similar in Darwin) | $80 |
+
+## 2. Sensors ($1,240)
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | CO₂ sensor, NDIR, 4-20 mA or 0-10 V, 0-2000 ppm | 1 | Vaisala GMP251 (best) or CDT-2N40 (cheaper) | [ESIS Australia](https://www.esis.com.au/) (Vaisala) or [Regulator Automation](https://regulatorautomation.com.au/) (CDT-2N40) | $400 |
+| ☐ | Temperature/RH sensor, 2 × 4-20 mA | 2 | BAPI BA/H200 (one in the fruiting room, one for the pre-con temperature) | [Control Store Australia](https://www.controlstore.com.au/) | $600 |
+| ☐ | Magnetic reed door switch, NC | 2 | Fruiting room door, pre-con door | [Wiltronics](https://www.wiltronics.com.au/) or Jaycar | $40 |
+| ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
+| ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
+
+## 3. Fans, ducts and air ($4,092)
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | Fantech Jetline EcoWatt 150 (JETLINE-150ECO) | 2 | Exhaust and supply fans, EC, 0-10 V | [SCHNAP](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) or [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008); compare prices, they vary | $1,900 |
+| ☐ | Blauberg Centro EC 200, IP55 | 1 | Recirculation fan | [Blauberg Australia](https://blaubergventilation.com.au/): ask for the nearest stockist | $600 |
+| ☐ | Siemens QBM81-3 air pressure switch, 20-300 Pa | 3 | Fan-failure detection (UI11) | [RS Australia](https://au.rs-online.com/web/p/pressure-calibrator-accessories/2825194), or a controls wholesaler ([Control Store](https://www.controlstore.com.au/)) | $690 |
+| ☐ | Backdraft flap 150 mm (Fantech RSK150 or SJK150) | 3 | Intake, supply, exhaust | [Rexel](https://www.rexel.com.au/), [CNW](https://shop.cnw.com.au/) or [iSupply](https://www.isupplyelectrical.com.au/) | $150 |
+| ☐ | 200 mm Y-junction with 150 mm branch, room-air grille, closed-cell insulation (Armaflex sheet + tape) | 1 set | Mixing point before the recirculation fan | Y and grille: ventilation shop (Pure Ventilation, Universal Fans) or Bunnings. Armaflex: refrigeration wholesaler (e.g. Actrol) | $120 |
+| ☐ | Fabric air sock, 150-200 mm, ceiling length (~2.5 m) | 1 | Washable fabric duct, or a DIY perforated lay-flat poly tube | Fabric-duct supplier (ask for a small "fabric duct" or "air sock"), or hydroponics shops | $250 |
+| ☐ | Insulated flex duct R0.6, 150 mm, 6 m | 1 | Supply side | Pure Ventilation or Universal Fans | $59 |
+| ☐ | Semi-rigid aluminium duct, 150 mm, 3 m | 1 | Exhaust run | Bunnings or Mitre 10 (Deflecto) | $48 |
+| ☐ | Duct clamps 150 mm, aluminium tape, wall flanges/grilles | 1 lot |  | Bunnings | $75 |
+| ☐ | Intake filter housing with G4 + F7 filters | 1 | Fits the 300 × 300 intake (P4) | [FilterFab](https://www.filterfab.com.au/), [Air Filter Factory](https://www.airfilterfactory.com.au/) or [Camfil](https://www.camfil.com/en-au/) | $200 |
+
+## 4. Fog and water ($2,485)
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | Mistify M-100 high-pressure fog system | 1 | Pump, nozzles, line | [Mistify](https://mistify.com.au/) | $1,875 |
+| ☐ | High-pressure line extension (pump to nozzles) | 1 lot |  | [Mistify](https://mistify.com.au/), ordered with the system | $80 |
+| ☐ | 5 µm sediment filter | 1 | Before the UV | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or Bunnings | $50 |
+| ☐ | UV sterilizer, 12 L/min, 240 V | 1 |  | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or [Shield Water Filter](https://shieldwaterfilter.com.au/) | $250 |
+| ☐ | Water tank 100 L + float valve | 1 | In the pre-con room | Bunnings or [Irrigation Warehouse](https://www.irrigationwarehouse.com.au/) | $100 |
+| ☐ | Tank fittings, float valve parts, overflow fitting and drain line | 1 lot |  | Bunnings or Reece | $80 |
+| ☐ | Pump mounting bracket + vibration pads | 1 |  | Bunnings | $50 |
+
+## 5. Cooling ($3,550)
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | 3.5 kW inverter wall split, supplied and installed | 1 | CoolBot-compatible model, coastal coil, auto-restart on, isolator. See the [installer brief](./cooling_unit_contractor_brief.md). | Local Darwin air-conditioning installer (get 2-3 quotes) | $2,800 |
+| ☐ | CoolBot Pro | 1 | You fit it yourself | Store It Cold (storeitcold.com): check shipping to Australia | $750 |
+
+## 6. Electrical ($900)
+
+Most of this the electrician supplies; listed so you can check the quote.
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | Shielded instrument cable (4-20 mA) | 50 m | Sensors | Electrical wholesaler | $150 |
+| ☐ | Control cable (0-10 V) | 30 m | Fans | Electrical wholesaler | $60 |
+| ☐ | Cable glands and terminals | 1 lot |  | Electrical wholesaler | $100 |
+| ☐ | IP68 cable glands | 1 pack | Enclosure entries | [RS Australia](https://au.rs-online.com/) | $50 |
+| ☐ | IP65 enclosure with DIN rail | 1 | Holds C20, power supply, relays | [NHP](https://www.nhp.com.au/) via a wholesaler, or Rexel | $180 |
+| ☐ | IP65 power outlets (Clipsal or similar) | 4 |  | Electrical wholesaler or Bunnings | $160 |
+| ☐ | Manual override panel (3 switches) | 1 | Fans, fog, all-off | Electrical wholesaler | $150 |
+| ☐ | 240 V run + IP65 outlet in the pre-con room | 1 | Fog pump | Electrician | $50 |
+
+## 7. Lights and alerts ($360)
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | LED grow light, ~150 W, on/off | 1 | e.g. LUMii Switch Blade or Mars Hydro SP | [Hydro Experts](https://www.hydroexperts.com.au/) or [Mars Hydro AU](https://marshydroau.com/) | $300 |
+| ☐ | Shelly Wi-Fi dry-contact input (e.g. Shelly Plus Uni or i4) | 1 | Reads the C20 alarm relay for Home Assistant | Shelly online store or electrical wholesalers | $60 |
+
+## 8. Hole fittings and sealants ($280)
+
+See [wall_holes_for_builder.md](./wall_holes_for_builder.md#fixing-and-sealing-each-hole). The builder may supply some of these.
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | 150 mm galvanised flanged collar (spigot) | 3 | P1 (one each side) and F1 | Ventilation shop or Bunnings | $60 |
+| ☐ | Neutral-cure silicone or MS-polymer sealant | 3 tubes | Under every flange, around pipes. Not solvent-based (it melts polystyrene foam). | Bunnings | $45 |
+| ☐ | Low-expansion polyurethane gap foam | 2 cans | Fills the gap between sleeve and panel foam | Bunnings | $30 |
+| ☐ | Air-conditioning duct-seal putty | 1 | Seals the inside of conduits and the split hole | Refrigeration wholesaler (e.g. Actrol) or Bunnings | $15 |
+| ☐ | Rubber grommets, assorted | 1 pack | Fog line, water pipe, overflow | Bunnings or Jaycar | $20 |
+| ☐ | Small P-traps or waterless trap valves (20-25 mm) | 2 | On the split condensate drain and the tank overflow, so shed air can't blow in | Bunnings or Reece | $40 |
+| ☐ | Aluminium angle / flashing for the intake frame | 1 lot | Covers the cut foam edge of P4 | Bunnings | $30 |
+| ☐ | Exterior cowl or louvre for the 150 mm exhaust | 1 | On the brick wall (B1) | Bunnings or ventilation shop | $40 |
+
+## 9. Spares ($900)
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | Spare temp/RH sensor | 1 |  | [Control Store Australia](https://www.controlstore.com.au/) | $300 |
+| ☐ | Spare CO₂ sensor | 1 |  | As above | $400 |
+| ☐ | Spare door switches | 2 |  | [Wiltronics](https://www.wiltronics.com.au/) | $40 |
+| ☐ | Spare UV lamp | 1 |  | UV sterilizer supplier | $80 |
+| ☐ | Spare fog nozzles | 1 pack |  | [Mistify](https://mistify.com.au/) | $50 |
+| ☐ | Sediment filter cartridges | 3-pack |  | Bunnings or filter supplier | $30 |
+
+## By shop: one trip each
+
+| Shop | What |
+|---|---|
+| **Innotech** | C20, RL12 relays (after the training) |
+| **Electrical wholesaler** (Rexel, L&H or similar) | Power supply, cables, glands, enclosure, outlets, override switches, backdraft flaps |
+| **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
+| **Blauberg stockist** | Centro EC 200 |
+| **RS Australia** (online) | 3 × QBM81-3 pressure switches, IP68 glands, float switch |
+| **Control Store / ESIS / Regulator Automation** (online) | CO₂ and temp/RH sensors |
+| **Mistify** (online) | Fog system, line, spare nozzles |
+| **Water filter supplier** | Sediment filter, UV sterilizer, spare lamp |
+| **Bunnings** | Tank, fittings, semi-rigid duct, clamps, tape, flanges, sealant, gap foam, grommets, traps, aluminium angle, cowl |
+| **Ventilation shop** (Pure Ventilation, Universal Fans) | Insulated flex duct, Y-junction, grille, collars |
+| **Refrigeration wholesaler** (e.g. Actrol) | Armaflex insulation and tape, duct-seal putty |
+| **Filter supplier** (FilterFab, Air Filter Factory, Camfil) | Intake filter housing, G4 + F7 filters |
+| **Hydro Experts / Mars Hydro** | LED light |
+| **JB Hi-Fi / Amazon AU, Shelly store** | Home Assistant sensors, Shelly input |
+| **Store It Cold** (online, US) | CoolBot Pro |
+| **Local AC installer** | 3.5 kW split, supplied and installed |

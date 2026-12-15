@@ -82,10 +82,7 @@ Inside the room the exhaust grille sits near the floor in this corner and the du
 1. **Mark every hole on site with the owner before cutting.** Heights marked * are assumptions.
 2. **Keep holes at least 100 mm from panel joints, corners and cam-locks.** Move a hole slightly rather than cut a joint.
 3. **Check the existing fruiting room wall for cables** before cutting P1, P2, P3a, P3b and F1.
-4. **Seal every hole airtight**, both faces. The pre-con room runs at 12-14 °C in shed air with a 25 °C dew point: any gap lets humid air in and it drips.
-   - Ducts (P1, F1): a 150 mm sleeve or spigot through the panel, sealed with sealant on both faces. The duct and its insulation fix onto it.
-   - Pipes and cables (P2, P5, P7, P9): grommets or sealant around them, then vapour-sealed insulation on any cold pipe.
-   - **Conduits (P3a, P3b, P8a, P8b): seal the inside of the conduit too** (duct-seal putty), or humid air flows through the conduit and condenses inside it.
+4. **Seal every hole airtight**, both faces, and keep insulation unbroken through the wall on anything cold. Step by step for each hole: [Fixing and sealing each hole](#fixing-and-sealing-each-hole).
 5. **Keep 240 V and low-voltage cables in separate conduits** (the "a" and "b" holes).
 6. **No hole for return air.** The design has none: only these 13.
 7. **No holes needed** for the door switches, the pre-con temperature probe or the leak float: they are surface-mounted and their cables come in through P8a.
@@ -112,6 +109,81 @@ Not hard. Insulated sandwich panels (two thin painted steel skins around a foam 
 **Clean up straight away.** Vacuum or wipe off the metal filings: on painted steel they rust and leave orange spots within days. Deburr the cut edges.
 
 **Seal the exposed foam.** Sealant or expanding foam on the cut edge of every hole, then fit the sleeve, grommet or flange (see "Things to tell the builder" above). The owner can cut these too: a hole-saw kit plus a 160 mm saw and arbor costs roughly $100-200 (estimate).
+
+## Fixing and sealing each hole
+
+**The rule:** every hole needs three things.
+1. **Something fixed to the panel** that carries the duct, pipe or cable, so the panel skin isn't holding it.
+2. **An airtight seal on both faces.** The pre-con room runs slightly below shed pressure (the supply fan pulls air out of it), so any gap sucks in warm, humid shed air.
+3. **Insulation that runs unbroken through the wall** on anything cold. Wherever cold metal or a cold pipe touches humid air, water condenses and drips.
+
+**Materials** (all in [shopping list](./shopping_list.md) section 8):
+- **Neutral-cure silicone or MS-polymer sealant.** Not solvent-based sealants or adhesives: the solvent melts polystyrene foam cores.
+- **Low-expansion polyurethane gap foam** (the "window and door" type), to fill the gap between a sleeve and the panel foam. Standard high-expansion foam can bulge the thin skins.
+- **Air-conditioning duct-seal putty**, the grey mouldable kind AC installers use around pipes.
+- **Closed-cell insulation (Armaflex) and its tape** on cold ducts and pipes.
+
+### Duct holes: P1 (supply) and F1 (exhaust)
+
+```
+ pre-con side          panel (100 mm)          fruiting side
+                 ┌──────────────────────┐
+  duct ══════════╡ flanged collar  ░░░░░╞══════════ duct / Y-junction
+  (insulated)    │ sealant under flange │  foam fill between collar and panel core
+                 └──────────────────────┘
+```
+
+1. Cut the 160 mm hole (see How to cut the holes, above).
+2. Run a bead of sealant on the cut foam edge.
+3. Push a **150 mm galvanised flanged collar** into the hole from one side. Bed the flange on a bead of sealant and fix it with 4 short stainless self-drilling screws or pop rivets into the panel skin.
+4. Fill the ring gap between the collar and the foam core with low-expansion foam, from the other side. Trim it flush once it's cured.
+5. P1 only: fit a second collar from the other side (or use one long collar), so the duct can be fixed on both sides.
+6. Slide the duct over the collar, clamp it, and tape the joint with aluminium tape.
+7. **Insulate (P1, the cold supply).** Wrap the duct and the collar in closed-cell insulation right up to the panel face, on both sides, and tape the insulation edges to the panel. No bare cold metal anywhere.
+8. Support the fans and ducts with their own brackets or hanging straps, not from the collar.
+
+F1 (exhaust) is not cold inside the room. Outside the room the exhaust duct carries cool, wet air through the warm shed, so insulate that run too, or it drips.
+
+### Intake: P4 (300 × 300)
+
+1. Line the four cut foam edges with aluminium angle or flashing, bedded in sealant. This covers the foam and gives the grille, filter frame and flap something solid to screw into.
+2. Outside (shed side): screw the intake grille on, over a bead of sealant.
+3. Inside: fix the filter housing and the backdraft flap to the frame, sealed all round so no air bypasses the filter.
+
+### Split hole: P5 (and B2 through the brick)
+
+The split installer does this. What a good job looks like:
+- A short PVC sleeve through the panel, sealed into the hole.
+- Each copper pipe in its own insulation, **unbroken through the sleeve**. The insulation must not stop at the wall.
+- The gap around the bundle packed with duct-seal putty, both ends.
+- The condensate drain falling all the way to outside, with a **trap** near the end, so shed air can't blow back up the drain into the room.
+- Outside: the bundle wrapped in UV-resistant tape or in a duct cover.
+
+### Small pipes: P2 (fog line), P7 (water in), P9 (overflow)
+
+1. Fit a rubber grommet sized for the pipe, or a short sleeve, and seal it to the panel with sealant on both faces.
+2. Push the pipe through and seal around it.
+3. P9 (overflow): add a **trap or a waterless trap valve** on the outside, so shed air can't come in through the open overflow pipe.
+4. Clip the pipes to the wall close to the hole on both sides, so they don't pull on the seal.
+
+The fog water and mains water aren't cold, so they need no insulation.
+
+### Cable conduits: P3a, P3b, P8a, P8b
+
+1. Fit the 25 mm conduit with a **conduit adaptor and locknut** (or a cable gland) through the panel, sealed with sealant on both faces.
+2. After the electrician pulls the cables, **fill the end of each conduit with duct-seal putty.** Otherwise humid air travels along the inside of the conduit and condenses where it reaches the cold room.
+3. Keep the 240 V conduits (b) and the low-voltage ones (a) separate.
+
+### Brick: B1 (exhaust)
+
+1. Core the 160 mm hole with a slight fall to the outside, so rain runs out.
+2. Set a 150 mm sleeve in the hole with exterior sealant or mortar.
+3. Fit the exhaust backdraft flap and an outside cowl or louvre with insect mesh.
+4. Seal the outside joint against rain.
+
+### Check when it's done
+
+With the fans running, hold a lit incense stick or a strip of tissue at each hole, inside the pre-con room. The smoke should not be drawn in through any seal. Look again after the first wet-season week: any drip or damp patch shows where insulation or sealing is missing.
 
 ## What goes through each hole, later
 
