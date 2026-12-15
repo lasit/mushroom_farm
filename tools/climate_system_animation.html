@@ -176,10 +176,22 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 
 <!-- controller -->
 <rect x="1106" y="300" width="78" height="80" rx="5" fill="var(--bg)" stroke="currentColor" stroke-opacity=".6"/>
-<text x="1145" y="330" text-anchor="middle" style="font-size:12px">Omni C20</text>
+<text x="1145" y="330" text-anchor="middle" style="font-size:12px">Omni C40</text>
 <text x="1145" y="350" text-anchor="middle" style="font-size:11px" id="ctlTxt">running</text>
 <text x="1145" y="368" text-anchor="middle" style="font-size:11px" id="ctlFog">fog off</text>
 <circle id="beacon" cx="1145" cy="394" r="8" fill="var(--metal)"/>
+<!-- monitoring points (UI12-UI24) -->
+<g id="monPts" fill="var(--cold)" fill-opacity=".8">
+<circle cx="318" cy="152" r="3.5"><title>UI12 coil leaving-air temperature</title></circle>
+<circle cx="160" cy="300" r="4"><title>UI13-14 shed temperature + humidity</title></circle>
+<circle cx="214" cy="400" r="3"><title>UI19 intake filter pressure switch</title></circle>
+<rect x="290" y="500" width="20" height="6" rx="2"><title>UI20 leak float</title></rect>
+</g>
+<rect x="1106" y="418" width="30" height="16" rx="2" fill="var(--bg)" stroke="currentColor" stroke-opacity=".5"/>
+<text x="1121" y="430" text-anchor="middle" style="font-size:9px">kWh</text>
+<rect x="1142" y="418" width="42" height="16" rx="2" fill="var(--bg)" stroke="currentColor" stroke-opacity=".5"/>
+<text x="1163" y="430" text-anchor="middle" style="font-size:9px">incub.</text>
+<text x="1145" y="448" text-anchor="middle" style="font-size:9px" fill-opacity=".7">36 of 40 points</text>
 
 <!-- pre-con door (in the front wall, drawn as an outline) -->
 <rect id="pdoorR" x="250" y="196" width="80" height="208" rx="2" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="5 4"/>
@@ -238,7 +250,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <button id="sNight" data-v="night">Wet season night</button>
 <button id="sDry" data-v="dry">Dry season afternoon</button>
 </div>
-<span class="lab">Cooling mode (same hardware, switched by the C20)</span>
+<span class="lab">Cooling mode (same hardware, switched by the C40)</span>
 <div class="seg" id="cMode">
 <button data-v="1">Mode 1: fresh-air cooling</button>
 <button data-v="2">Mode 2: return-air cooling</button>
@@ -309,13 +321,13 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <section class="band notes"><div class="wrap">
 <h2>What the model shows</h2>
 <ul>
-<li><b>One build, two modes.</b> The room is built with a filtered return duct: a grille high on the shared wall, a spring-closed damper, a return fan and a G4 + F7 spore filter to the back of the evaporator. <b>Mode 1 (fresh-air cooling):</b> damper closed, fan off; cooled fresh air is the fruiting room's only cooling, the fans follow CO₂ and a temperature loop can push them higher. <b>Mode 2 (return-air cooling):</b> damper open, about 200 m³/h of room air is cooled together with the fresh air; CO₂ alone sets the fresh air and the room temperature sets the coil (11-22 °C), as in commercial growing rooms. The C20 switches between them. See <code>docs/cooling_ventilation_design.md</code>.</li>
+<li><b>One build, two modes.</b> The room is built with a filtered return duct: a grille high on the shared wall, a spring-closed damper, a return fan and a G4 + F7 spore filter to the back of the evaporator. <b>Mode 1 (fresh-air cooling):</b> damper closed, fan off; cooled fresh air is the fruiting room's only cooling, the fans follow CO₂ and a temperature loop can push them higher. <b>Mode 2 (return-air cooling):</b> damper open, about 200 m³/h of room air is cooled together with the fresh air; CO₂ alone sets the fresh air and the room temperature sets the coil (11-22 °C), as in commercial growing rooms. The C40 switches between them. See <code>docs/cooling_ventilation_design.md</code>.</li>
 <li><b>Bags:</b> heat and CO₂ come from the same respiration: about 1 W per kg of substrate while fruiting (published range 0.3-1.6), and 5.4 W for every litre of CO₂ per hour. Measure your own: switch the fans off for 15 minutes and watch the CO₂ rise.</li>
 <li><b>Fog cools the room.</b> Cold supply air arrives dry. When the fog evaporates to bring it back to 90%, it takes heat out of the room. The heat balance shows this as its own bar.</li>
 <li><b>The recirculation fan never changes CO₂.</b> It stirs the room so the breeze is even and the sensor reads the room average. Only the exhaust removes CO₂.</li>
-<li><b>Controller wiring:</b> blue dashed lines are inputs flowing into the C20; dark lines are outputs, brighter and faster the harder they drive. Red means an alarm signal. They run in a cable tray above the rooms. Hover a row in the controller points table to find its wire.</li>
-<li><b>Pre-con door:</b> opening it lets warm outside air in and loads the cooling unit. After 5 minutes the C20 switches the cooling off through UO06 and raises the alarm, as the documented door logic says. That protects the compressor but means long maintenance visits stop the cooling.</li>
-<li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C20 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
+<li><b>Controller wiring:</b> blue dashed lines are inputs flowing into the C40; dark lines are outputs, brighter and faster the harder they drive. Red means an alarm signal. They run in a cable tray above the rooms. Hover a row in the controller points table to find its wire.</li>
+<li><b>Pre-con door:</b> opening it lets warm outside air in and loads the cooling unit. After 5 minutes the C40 switches the cooling off through UO06 and raises the alarm, as the documented door logic says. That protects the compressor but means long maintenance visits stop the cooling.</li>
+<li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C40 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
 <li><b>Condensate forms in the pre-con room</b> on the evaporator and drains out through the brick wall. In the wet season it is mostly moisture removal, not cooling.</li>
 <li><b>Not to scale:</b> both rooms stand free inside a building. The outdoor unit sits 2 m up on the brick wall about 3 m from the pre-con room. Fresh air is drawn from inside the shed through a grille in the pre-con wall; the shed is about 2 °C cooler than outside (insulated roof) with the same humidity. The exhaust grille is low in the fruiting room, rises in the corner and runs at 2.2 m to the front wall. The drawing pulls these close to fit, and shows the 4 racks (2 each side of the aisle) cut across the room.</li>
 <li><b>The Kirby BA9</b> falls behind at high fresh-air flow in the wet season. The inverter split keeps up.</li>
@@ -483,10 +495,20 @@ const SIG=[
 {k:'UO11',n:'Coil return damper (relay, spring-closed)',x:412,y:195,io:'out',v:()=>S.retDmp?'open':'closed',a:()=>S.retDmp/100},
 {k:'UO12',n:'Coil setpoint to the coolroom controller',x:262,y:122,io:'out',v:()=>f1(S.tcs)+' °C'+(S.mode===2?' (auto)':' (fixed)'),a:()=>S.mode===2?.6:.1},
 {k:'UI11',n:'Spore filter clogged (pressure switch)',x:331,y:188,io:'in',v:()=>'clean',a:()=>1},
+{k:'UI12',n:'Coil leaving-air temperature',x:318,y:152,io:'in',v:()=>f1(S.Tp-0.3)+' °C',a:()=>1},
+{k:'UI13–14',n:'Shed temperature + humidity',x:160,y:300,io:'in',v:()=>f1(Sim.shedOf(S).T)+' °C',a:()=>1},
+{k:'UI15',n:'Exhaust fan failure (fault relay)',x:1084,y:72,io:'in',v:()=>'running',a:()=>1},
+{k:'UI16',n:'Supply fan failure (fault relay)',x:372,y:162,io:'in',v:()=>'running',a:()=>1},
+{k:'UI17',n:'Recirculation fan failure (fault relay)',x:540,y:162,io:'in',v:()=>'running',a:()=>1},
+{k:'UI18',n:'Coil return fan failure (fault relay)',x:372,y:208,io:'in',v:()=>S.mode===2?'running':'stopped (mode 1)',a:()=>1},
+{k:'UI19',n:'Intake filter clogged (pressure switch)',x:214,y:400,io:'in',v:()=>'clean',a:()=>1},
+{k:'UI20',n:'Water leak / drain overflow float',x:300,y:505,io:'in',v:()=>'dry',a:()=>1},
+{k:'UI21',n:'Energy meter (pulses)',x:1120,y:425,io:'in',v:()=>'cooling '+S.load_kW.toFixed(1)+' kW',a:()=>1},
+{k:'UI22–24',n:'Incubation room temperature, humidity, CO₂ (monitoring)',x:1160,y:425,io:'in',v:()=>'monitoring',a:()=>1},
 ];
 {
 const g=$('wires');
-g.innerHTML=SIG.map((s,i)=>{const ty=(83+i*0.75).toFixed(2),dx=1112+i*5;
+g.innerHTML=SIG.map((s,i)=>{const ty=(83+i*0.75).toFixed(2),dx=1110+i*2.4;
 const d=s.io==='in'?`M${s.x} ${s.y}V${ty}H${dx}V300`:`M${dx} 300V${ty}H${s.x}V${s.y}`;
 return `<path id="w${i}" d="${d}" stroke-width="1.4" stroke-dasharray="3 5"><title>${s.k}: ${s.n}</title></path>`;}).join('');
 }
@@ -502,7 +524,7 @@ el.setAttribute('stroke-width',i===hoverK?'3':'1.4');
 el.setAttribute('stroke-dashoffset',wOff[i].toFixed(1));});
 }
 function ioTable(){
-$('ioRows').innerHTML=SIG.map((s,i)=>{const a=s.a();return `<tr data-i="${i}" class="${a>=2?'bad':(s.io==='out'&&a>0.05)?'on':''}"><td>${s.k}</td><td>${s.n}</td><td>${s.v()}</td></tr>`;}).join('')+'<tr><td>UO04, UO07</td><td>Lights dimming and on/off (not drawn)</td><td>schedule</td></tr><tr><td>UO08</td><td>Alarm beacon (under the C20)</td><td>'+(alarms().length?'flashing':'off')+'</td></tr>';
+$('ioRows').innerHTML=SIG.map((s,i)=>{const a=s.a();return `<tr data-i="${i}" class="${a>=2?'bad':(s.io==='out'&&a>0.05)?'on':''}"><td>${s.k}</td><td>${s.n}</td><td>${s.v()}</td></tr>`;}).join('')+'<tr><td>UO04, UO07</td><td>Lights dimming and on/off (not drawn)</td><td>schedule</td></tr><tr><td>UI10</td><td>UPS on battery (not drawn)</td><td>mains OK</td></tr><tr><td>UO08</td><td>Alarm beacon (under the C40)</td><td>'+(alarms().length?'flashing':'off')+'</td></tr>';
 }
 $('ioRows').addEventListener('mouseover',e=>{const r=e.target.closest('tr');hoverK=r&&r.dataset.i!==undefined?Number(r.dataset.i):-1;});
 $('ioRows').addEventListener('mouseleave',()=>{hoverK=-1;});
@@ -550,7 +572,7 @@ $('bFault').setAttribute('aria-pressed',String(S.fault));$('bFault').textContent
 $('bPause').setAttribute('aria-pressed',String(S.paused));$('bPause').textContent=S.paused?'Play':'Pause';
 $('bagsTxt').textContent=`${S.bags} bags fruiting give off about ${Math.round(Sim.bagCO2(S))} L of CO₂ and ${Math.round(Sim.bagHeat(S))} W of heat (at a typical 1 W per kg of substrate).`;
 $('setp').disabled=S.mode===2;
-$('setpTxt').textContent=S.mode===2?'Mode 2: the C20 sets the coil temperature from the room temperature (11-22 °C).':`Air leaves the pre-con room at about ${S.setp} °C.`+(S.setp<10?' Coil icing risk.':'');
+$('setpTxt').textContent=S.mode===2?'Mode 2: the C40 sets the coil temperature from the room temperature (11-22 °C).':`Air leaves the pre-con room at about ${S.setp} °C.`+(S.setp<10?' Coil icing risk.':'');
 $('bags').value=S.bags;$('setp').value=S.setp;
 }
 for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed'],['cMode','mode']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=(k==='speed'||k==='mode')?Number(b.dataset.v):b.dataset.v;if(k==='variety')S.setp=Sim.defaultSetp(S.variety);syncButtons();hud();});

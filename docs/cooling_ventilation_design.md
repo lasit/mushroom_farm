@@ -4,14 +4,14 @@
 
 ## Summary
 
-**Decision (owner, Dec 2026):** build the return-air hardware from the start, and run the room in either of two modes. Switching between them is a setting in the C20, not a building job. The other way round, adding a return duct to a finished, running cold room, would mean cutting panels, downtime and mould risk.
+**Decision (owner, Dec 2026):** build the return-air hardware from the start, and run the room in either of two modes. Switching between them is a setting in the C40, not a building job. The other way round, adding a return duct to a finished, running cold room, would mean cutting panels, downtime and mould risk.
 
 | | Mode 1: fresh-air cooling | Mode 2: return-air cooling |
 |---|---|---|
 | Return damper / fan | Closed / off | Open / about 200 m³/h |
 | What cools the room | Cooled fresh air only | Cooled room air + cooled fresh air |
 | Fresh air follows | CO₂, plus a temperature loop | CO₂ only |
-| Coil setpoint | Fixed: 14 °C oyster, 12 °C lion's mane | Set by the C20 from room temperature, 11-22 °C (usually 15-18 °C) |
+| Coil setpoint | Fixed: 14 °C oyster, 12 °C lion's mane | Set by the C40 from room temperature, 11-22 °C (usually 15-18 °C) |
 | Holds target across seasons | Only with manual setpoint changes | Yes, by itself |
 | Coil icing risk | Close at 12 °C and below | None |
 | Spore filter | Not in use | In use (change about monthly) |
@@ -92,7 +92,7 @@ Pre-con setpoint = 14 °C oyster, 12 °C lion's mane (set on the coolroom contro
 
 What mode 1 means in practice:
 
-- **It holds the target**, but with a fixed pre-con setpoint the room runs a little below target at most loads, and 1-2 °C below at night and in the dry season. There is no heating. You would adjust the setpoint by season, or let the C20 shift it (see mode 2, coil setpoint).
+- **It holds the target**, but with a fixed pre-con setpoint the room runs a little below target at most loads, and 1-2 °C below at night and in the dry season. There is no heating. You would adjust the setpoint by season, or let the C40 shift it (see mode 2, coil setpoint).
 - **Lower pre-con temperatures bring you close to coil icing.** The page warns below 10 °C. Lion's mane at 12 °C is fine for the coil; colder is not recommended. Mode 2 avoids this.
 - **If the pre-con setpoint is too warm** (16-17 °C) with a full room, the temperature loop pushes the fans to full. The unit then runs out of capacity (about 2.9 kW needed at 250 m³/h), and the room sits at about 21 °C. That is the situation the old page showed. It is the reason for the guard above, and the reason not to cool with fresh air.
 - **Heavy bags (1.6 W/kg) at a full room**: the 2.5 kW unit runs at 100% and only just holds the target. A 3.5 kW unit has margin.
@@ -130,12 +130,12 @@ Spores and humidity:
 - **Humidity going back to the pre-con room.** It is ducted straight to the back of the evaporator, so it never wets the pre-con room. The coil condenses the extra moisture and drains it: about 0.1-0.15 L/h more condensate. The fog does not have to work noticeably harder, because mode 1's very cold supply air needs re-humidifying just as much.
 - **Cleaning.** Coil, drain pan and trap grow biofilm. Clean them monthly, the same routine as the fog system.
 
-### How the C20 sets the coil temperature
+### How the C40 sets the coil temperature
 
-The coolroom controller (Carel / Dixell) keeps control of the compressor, the defrost and the safety cut-outs. Ways for the C20 to move its setpoint, to agree with the refrigeration tech:
+The coolroom controller (Carel / Dixell) keeps control of the compressor, the defrost and the safety cut-outs. Ways for the C40 to move its setpoint, to agree with the refrigeration tech:
 
-1. **Two-step setpoint**: most Dixell / Carel controllers have a digital input that shifts to a second setpoint. Normal is 17 °C; the C20 shifts it to 13 °C when the room is warm. Simple, coarse.
-2. **C20 cycles the unit**: the coolroom controller's own setpoint is set to the lowest allowed (about 11 °C, protecting the coil). The C20 switches the unit on and off through UO06 from the room temperature, respecting the minimum on/off times. No new output, but the control is coarser.
+1. **Two-step setpoint**: most Dixell / Carel controllers have a digital input that shifts to a second setpoint. Normal is 17 °C; the C40 shifts it to 13 °C when the room is warm. Simple, coarse.
+2. **C40 cycles the unit**: the coolroom controller's own setpoint is set to the lowest allowed (about 11 °C, protecting the coil). The C40 switches the unit on and off through UO06 from the room temperature, respecting the minimum on/off times. No new output, but the control is coarser.
 3. **A controller with a 0-10 V setpoint input**: smoothest. **Preferred**: choose the coolroom controller with this in mind.
 
 In mode 1 the same output simply holds the fixed setpoint.
@@ -144,7 +144,7 @@ In mode 1 the same output simply holds the fixed setpoint.
 
 | Item | Notes |
 |---|---|
-| **Coolroom evaporator with a ducted or plenum inlet** | The return air must go straight into the back of the coil. An ordinary wall split head would dump it into the pre-con room. Choose this before ordering the cooling unit. |
+| **Cooling unit with a ducted inlet** | The return air must go straight into the back of the coil. An ordinary wall split head would dump it into the pre-con room. See "Choosing the cooling unit" below; choose before ordering. |
 | Penetration **P10**: 150 mm, high in the shared wall | At about 1.85 m, above the pre-con door (1.7 m) and above the right-hand racks. Sealed airtight like the others. |
 | Coil return grille | Fruiting room side of P10. |
 | **Coil return damper, spring-return closed** (UO11) | Closes the duct in mode 1 and on power failure. Without it, the pressure difference between the rooms moves air and spores through the duct even with the fan off. |
@@ -152,8 +152,32 @@ In mode 1 the same output simply holds the fixed setpoint.
 | Coil return EC fan, about 200 m³/h (UO10) | Inline, after the filter. |
 | 150 mm duct, about 1.6 m, insulated | From P10 along the pre-con ceiling to the evaporator inlet. Room for it: about 0.3 × 0.25 × 1.6 m. |
 | Coil setpoint signal (UO12) | 0-10 V (preferred) or a second-setpoint relay to the coolroom controller. |
-| **Omni U10 expansion module** | The C20 has 20 points; this design needs 23 (11 inputs, 12 outputs). |
+| **Omni C40 controller** (was C20) | The core design needs 23 points (11 inputs, 12 outputs), more than the C20's 20. The C40 holds those plus 13 monitoring points (36 of 40). See automation_system.md. |
 | Fresh-air fans sized for 250 m³/h | Exhaust and supply, EC, quiet at the 12% baseline. |
+
+### Choosing the cooling unit (research, Dec 2026)
+
+**A standard wall-mounted split is out.** Its indoor head draws air from the room around it, so the return duct cannot feed it, and it controls on that air at a 16-19 °C minimum setpoint. The coil must sit in a duct. Three families do that and are sold in Australia:
+
+| Option | Controls off-coil 11-18 °C? | Fit | Rough cost (estimate) |
+|---|---|---|---|
+| **1. Contractor-built DX duct coil** + inverter condensing unit (e.g. Danfoss Optyma Plus INVERTER, via Airefrig) + Carel / Dixell controller with Modbus or 0-10 V setpoint | **Yes**, this is what the design assumes | Best fit: true coil-temperature control, deep dehumidification, made for 24/7 duty, coil and EC fan sized to our 150-450 m³/h. One-off build: support depends on the contractor. | ~$6-15k installed |
+| **2. Inverter ducted split** ("slim ducted" / bulkhead, ~3.5 kW: Mitsubishi Heavy Industries, Mitsubishi Electric PEAD, Daikin, Fujitsu) + Intesis Modbus gateway to the C40 | No: lowest setpoint 16-19 °C, controls on its return-air or a remote sensor | Workable if its sensor reads the **fruiting room** and the setpoint is the room target (18-20 °C); the off-coil air then floats at 10-14 °C. Risks: our airflow is at or below its lowest fan speed (frost trips), its fan runs in series with ours, it removes less moisture than we need (comfort units are built for ~20-30% latent, we need 55-60%). Mode 1 (low fresh air only) is a poor match. Best service network in Darwin. | ~$5-9k installed |
+| **3. Chilled water**: small Australian process chiller (e.g. Thermex TC05-07, MTA TAEevo Tech Mini, rated to 45 °C ambient) at 6/12 °C + 150-200 L buffer tank + pump + custom coil + 0-10 V valve driven by the C40 | **Yes**, the smoothest (±0.5 °C) | Premium. Buffer gives ~25 min ride-through; a second room or a heat-recovery coil is just more pipe. But ~1.5-2× the cost, 10-20% less efficient, every cold pipe must be vapour-sealed at a 25 °C dew point, small chillers are niche in Darwin. | ~$15-30k installed |
+
+Not suitable: coolroom unit coolers as sold (propeller fans, no static pressure for a duct); wine-cellar ducted splits (about 1 kW, built to dehumidify little); in-room splits (spores).
+
+**Recommendation:** option 1, a refrigeration contractor building a DX duct coil with an inverter condensing unit and a Carel / Dixell controller the C40 can set over 0-10 V or Modbus. Get a quote for option 2 as a fallback. Keep chilled water in mind only if a second room is likely within a few years. Size for about 3.5 kW.
+
+**Questions for suppliers:**
+
+- At 150, 300 and 450 m³/h of 31 °C air with a 25 °C dew point: total and latent capacity, and off-coil temperature?
+- Minimum airflow before frost protection trips; can the fan run at a fixed speed?
+- Setpoint range; can the C40 write the setpoint (0-10 V, Modbus, BACnet) and read faults?
+- Capacity at 40-46 °C outdoor; anti-corrosion ("blue fin") coil?
+- Inverter minimum output (kW), so it does not cycle at night or in the dry season?
+- Drain pan material and access for cleaning; inlet plenum or duct collar?
+- Who services it in Darwin; warranty for 24/7 commercial duty?
 
 ### Controller points added
 
@@ -164,9 +188,11 @@ In mode 1 the same output simply holds the fixed setpoint.
 | UO11 | DO → relay | Coil return damper (spring-return actuator: powered = open) |
 | UO12 | AO 0-10 V (or DO) | Coil setpoint to the coolroom controller |
 
+The C40 also takes 13 monitoring inputs (UI12-UI24: coil leaving-air temperature, shed temperature and humidity, four fan-failure contacts, intake filter, water leak, energy meter, incubation room temperature / humidity / CO₂). Full list in automation_system.md.
+
 ### Switching modes
 
-The C20 has a mode setting. Going to mode 2: open the damper, start the return fan, and hand the coil setpoint to the room-temperature loop. Going to mode 1: stop the fan, close the damper, and return to the fixed setpoint. A sensible start: commission in mode 1, do the bag measurement, then switch to mode 2 and compare a week of each.
+The C40 has a mode setting. Going to mode 2: open the damper, start the return fan, and hand the coil setpoint to the room-temperature loop. Going to mode 1: stop the fan, close the damper, and return to the fixed setpoint. A sensible start: commission in mode 1, do the bag measurement, then switch to mode 2 and compare a week of each.
 
 ## Options not taken (for now)
 
@@ -212,5 +238,5 @@ None of it has been checked against measurements yet. The bag measurement above 
 
 - The real bag heat in W/kg for each variety (measure).
 - Cooling unit: 2.5 kW inverter split vs 3.5 kW coolroom unit. The quote comparison is still open.
-- How the C20 moves the coil setpoint in mode 2 (options 1-3 above), with the refrigeration tech; and an evaporator model with a ducted inlet.
+- How the C40 moves the coil setpoint in mode 2 (options 1-3 above), with the refrigeration tech; and the cooling unit (see "Choosing the cooling unit": quotes for a contractor-built DX duct coil, and a ducted split as fallback).
 - Fan models for 250 m³/h at the duct pressure, with a quiet baseline at 12%.

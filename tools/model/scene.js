@@ -406,13 +406,23 @@ const IO = [
   { k: 'UO10', n: 'Coil return fan (0-10 V)', dev: 'coil_return_fan', io: 'out', v: S => S.mode === 2 ? Math.round(S.ret) + '%' : 'off (mode 1)', a: S => S.ret / 100 },
   { k: 'UO11', n: 'Coil return damper (relay, spring-closed)', dev: 'coil_return_damper', io: 'out', v: S => S.retDmp ? 'open' : 'closed', a: S => S.retDmp / 100 },
   { k: 'UO12', n: 'Coil setpoint to the coolroom controller', dev: 'evaporator', io: 'out', v: S => f1(S.tcs) + ' °C' + (S.mode === 2 ? ' (auto)' : ' (fixed)'), a: S => S.mode === 2 ? .6 : .1 },
-  { k: 'UI11', n: 'Spore filter clogged (pressure switch)', dev: 'coil_return_filter', io: 'in', v: () => 'clean', a: () => 1 }
+  { k: 'UI11', n: 'Spore filter clogged (pressure switch)', dev: 'coil_return_filter', io: 'in', v: () => 'clean', a: () => 1 },
+  { k: 'UI12', n: 'Coil leaving-air temperature', dev: 'coil_leaving_temp', io: 'in', v: S => f1(S.Tp - .3) + ' °C', a: () => 1 },
+  { k: 'UI13–14', n: 'Shed temperature + humidity', dev: 'shed_sensor', io: 'in', v: S => f1(Sim.shedOf(S).T) + ' °C', a: () => 1 },
+  { k: 'UI15', n: 'Exhaust fan failure (fault relay)', dev: 'exhaust_fan', io: 'in', v: () => 'running', a: () => 1 },
+  { k: 'UI16', n: 'Supply fan failure (fault relay)', dev: 'supply_fan', io: 'in', v: () => 'running', a: () => 1 },
+  { k: 'UI17', n: 'Recirculation fan failure (fault relay)', dev: 'recirc_fan', io: 'in', v: () => 'running', a: () => 1 },
+  { k: 'UI18', n: 'Coil return fan failure (fault relay)', dev: 'coil_return_fan', io: 'in', v: S => S.mode === 2 ? 'running' : 'stopped (mode 1)', a: () => 1 },
+  { k: 'UI19', n: 'Intake filter clogged (pressure switch)', dev: 'intake_filter', io: 'in', v: () => 'clean', a: () => 1 },
+  { k: 'UI20', n: 'Water leak / drain overflow float', dev: 'leak_float', io: 'in', v: () => 'dry', a: () => 1 },
+  { k: 'UI21', n: 'Energy meter (pulses)', dev: 'energy_meter', io: 'in', v: S => 'cooling ' + S.load_kW.toFixed(1) + ' kW', a: () => 1 },
+  { k: 'UI22–24', n: 'Incubation room temperature, humidity, CO₂', dev: 'incubation_sensor', io: 'in', v: () => 'monitoring', a: () => 1 }
 ];
 const wires = new THREE.Group(); wires.visible = false; scene.add(wires);
 {
   const ctl = compPos.controller, trayY = 2.2;
   IO.forEach((s, i) => {
-    const d = s.pos || compPos[s.dev]; const o = i * .012;
+    const d = s.pos || compPos[s.dev]; const o = i * .009;
     const pts = [new THREE.Vector3(ctl.x - .15 + o, ctl.y + .2, ctl.z + .06), new THREE.Vector3(ctl.x - .15 + o, trayY + o * .3, ctl.z + .06),
       new THREE.Vector3(ctl.x - .15 + o, trayY + o * .3, .5 + o), new THREE.Vector3(d.x, trayY + o * .3, .5 + o), new THREE.Vector3(d.x, trayY + o * .3, d.z), d.clone()];
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
@@ -695,7 +705,7 @@ function syncButtons() {
   $('bAssumed').setAttribute('aria-pressed', String(assumedBoxes[0]?.visible || false));
   $('bagsTxt').textContent = `${S.bags} bags fruiting give off about ${Math.round(Sim.bagCO2(S))} L of CO₂ and ${Math.round(Sim.bagHeat(S))} W of heat (at a typical 1 W per kg of substrate).`;
   $('setp').disabled = S.mode === 2;
-  $('setpTxt').textContent = S.mode === 2 ? 'Mode 2: the C20 sets the coil temperature from the room temperature (11-22 °C).' : `Air leaves the pre-con room at about ${S.setp} °C.` + (S.setp < 10 ? ' Coil icing risk.' : '');
+  $('setpTxt').textContent = S.mode === 2 ? 'Mode 2: the C40 sets the coil temperature from the room temperature (11-22 °C).' : `Air leaves the pre-con room at about ${S.setp} °C.` + (S.setp < 10 ? ' Coil icing risk.' : '');
   $('bags').value = S.bags; $('setp').value = S.setp;
 }
 for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed'], ['cMode', 'mode']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = (k === 'speed' || k === 'mode') ? Number(b.dataset.v) : b.dataset.v; if (k === 'variety') S.setp = Sim.defaultSetp(S.variety); syncButtons(); hud(); });

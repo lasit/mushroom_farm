@@ -388,7 +388,7 @@ vp.dim([5.2, 0, 0], [5.2, 0, 1.0], 6, axis='v'); vp.dim([3.1, 0, 1.1], [3.7, 0, 
 vp.label([4.95, 0, .5], 'Evaporator above', dx=-14, dy=-9, size=2.1, leader=True)
 vp.label([3.4, 0, .7], 'Tank*', dx=6, dy=-5, size=2.1, leader=True, anchor='start')
 vp.label([5.22, 0, .5], 'Intake grille*', dx=8, dy=2, size=2.1, leader=True, anchor='start')
-vp.label([4.7, 0, 1.12], 'C20 + UPS outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
+vp.label([4.7, 0, 1.12], 'C40 + UPS outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
 vp.label([2.95, 0, .5], 'Fruiting room', dx=-4, dy=0, size=2.1, anchor='end')
 vp.label([3.75, 0, .85], 'Coil return duct: damper, F7 filter, fan (above)', dx=-26, dy=40, size=2.1, leader=True, anchor='start')
 vp.title((2.9, 0.55), 'PLAN', 'cut at 1.2 m')
@@ -399,8 +399,8 @@ ve.draw(['copper_pipes', 'condensate'], sect=([5.0, 0, -0.5], [5.45, 2.4, 1.3]),
 ve.draw(['fruit_wall_2'], width=.15, stroke='#777')
 ve.dim([3.1, 0, 1.1], [5.2, 0, 1.1], -8, axis='h', text='2100'); ve.dim([5.2, 0, 1.1], [5.2, 2.1, 1.1], 8, axis='v')
 ve.dim([3.7, 0, 1.1], [3.7, 1.7, 1.1], -6, axis='v'); ve.dim([3.7, 1.7, 1.1], [4.3, 1.7, 1.1], 5, axis='h')
-ve.dim([4.9, 0, 1.1], [4.9, 1.2, 1.1], 14, axis='v', text='1200 to C20 base*')
-ve.label([4.7, 1.4, 1.12], 'Omni C20 (IP65)*', dx=14, dy=-4, size=2.1, leader=True, anchor='start')
+ve.dim([4.9, 0, 1.1], [4.9, 1.2, 1.1], 14, axis='v', text='1200 to C40 base*')
+ve.label([4.7, 1.4, 1.12], 'Omni C40 (IP65)*', dx=14, dy=-4, size=2.1, leader=True, anchor='start')
 ve.label([4.7, 1.75, 1.12], 'Beacon*', dx=14, dy=-6, size=2.1, leader=True, anchor='start')
 ve.label([4.7, .6, 1.12], 'UPS + 4G dialler*', dx=14, dy=3, size=2.1, leader=True, anchor='start')
 ve.label([4.0, .9, 1.12], 'Door*', size=2.2)
@@ -439,7 +439,7 @@ rows = [('No.', 'Wall', 'Purpose', 'Size', 'Height (to centre)'),
         ('P5', 'Far end', 'Copper pair (refrigerant)', '2 x 20 dia', '1800*'),
         ('P6', 'Far end', 'Condensate drain', '20 dia', '1550*'),
         ('P7', 'Back wall', 'Mains water to tank', '15 dia', '50*'),
-        ('P8', 'Front wall', 'Cables to C20 (outside)', '25 conduit', '1600*'),
+        ('P8', 'Front wall', 'Cables to C40 (outside)', '25 conduit', '1600*'),
         ('P9', 'Far end', 'Tank overflow (low level)', '20 dia', '100*'),
         ('P10', 'Shared wall', 'Coil return duct (mode 2)', '150 dia', '1850*')]
 tx, ty = 205, 165
@@ -454,7 +454,7 @@ s2.text(tx, ty + 3.6 + len(rows) * 5 + 2, 'Seal every penetration airtight (pre-
 ny2 = ty + 3.6 + len(rows) * 5 + 9
 s2.text(tx, ny2, 'Internal: 2000 L x 1000 D x 2000 H = 4 m3. Panels assumed 100 mm.', 2.3)
 s2.text(tx, ny2 + 4.5, 'Door: about 600 x 1700, opens out, hinged on the left (towards', 2.3)
-s2.text(tx, ny2 + 9, 'the fruiting room) so it clears the C20. Door switch on UI07.', 2.3)
+s2.text(tx, ny2 + 9, 'the fruiting room) so it clears the C40. Door switch on UI07.', 2.3)
 s2.text(tx, ny2 + 13.5, 'No floor drain: condensate falls >= 1:100 to outside, or pump.', 2.3)
 
 # ================================================================ SHEET 3: fruiting room 1:20
