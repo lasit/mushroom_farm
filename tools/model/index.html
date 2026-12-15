@@ -120,12 +120,12 @@ a{color:var(--cold)}
 <h2>Conditions</h2>
 <span class="lab">Outside air</span>
 <div class="seg" id="cSeason"><button data-v="wet">Wet season afternoon</button><button data-v="night">Wet season night</button><button data-v="dry">Dry season afternoon</button></div>
-<span class="lab">Cooling design</span>
-<div class="seg" id="cStage"><button data-v="1">Stage 1: fresh air only</button><button data-v="2">Stage 2: + room air through the coil</button></div>
+<span class="lab">Cooling mode (same hardware, switched by the C20)</span>
+<div class="seg" id="cMode"><button data-v="1">Mode 1: fresh-air cooling</button><button data-v="2">Mode 2: return-air cooling</button></div>
 <label for="bags">Bags fruiting in the room</label>
 <input id="bags" type="range" min="0" max="108" step="1" value="40">
 <div class="hint" id="bagsTxt"></div>
-<label for="setp">Pre-con setpoint (stage 1)</label>
+<label for="setp">Coil setpoint (mode 1)</label>
 <input id="setp" type="range" min="8" max="18" step="0.5" value="14">
 <div class="hint" id="setpTxt"></div>
 <span class="lab">Variety (fruiting room target)</span>
@@ -175,7 +175,7 @@ a{color:var(--cold)}
 <li><b>Layout:</b> positions come from <code>tools/model/layout.json</code>, built from the owner's sketch, photos and measurements (Dec 2026). Items still to confirm on site are flagged there; tap <b>Show assumed positions</b> to see them outlined in orange.</li>
 <li><b>Site:</b> the rooms are freestanding panel rooms in a garage under a steel mezzanine, with about 20 cm between the room tops and the beams, and a 30 cm gap to the neighbour behind. The pre-con room is not built yet.</li>
 <li><b>Fresh air</b> is drawn from inside the shed through a low grille on the far end of the pre-con room, filtered and cooled, then mixed with room air and blown gently over the racks through the ceiling sock. The exhaust pulls from near the floor inside the fruiting room, rises inside the room, and runs high (about 2.2 m) to the front brick wall. The cooling outdoor unit sits 2 m off the ground on the wall with the right-hand roller door.</li>
-<li><b>Stage 1 and stage 2:</b> stage 1 is the room as first built: cooled fresh air is the only cooling, the fans follow CO₂, and a temperature loop can push them higher. Stage 2 adds a filtered return duct (G4 + F7) from high on the shared wall to the back of the evaporator, so room air is cooled too. Then CO₂ alone sets the fresh air and the room temperature sets the coil. Switch with <b>Cooling design</b>; the stage 2 parts only show in stage 2. See <code>docs/cooling_ventilation_design.md</code>.</li>
+<li><b>One build, two modes:</b> the room is built with a filtered return duct from high on the shared wall, through a spring-closed damper, a G4 + F7 spore filter and a fan, to the back of the evaporator. <b>Mode 1 (fresh-air cooling):</b> damper closed, fan off; cooled fresh air is the only cooling, the fans follow CO₂ and a temperature loop can push them higher. <b>Mode 2 (return-air cooling):</b> damper open, about 200 m³/h of room air is cooled with the fresh air; CO₂ alone sets the fresh air and the room temperature sets the coil. Switch with <b>Cooling mode</b>. See <code>docs/cooling_ventilation_design.md</code>.</li>
 <li><b>Simulation:</b> the same physics as the 2D animation (<code>tools/model/climate_sim.js</code>): full heat and moisture balance including the cooling from fog evaporating, shed air 2 °C below outside, bag heat at a typical 1 W per kg of substrate, walls 9 W/K. Figures are estimates for comparing options, not a design calculation. Air particles move at a viewable speed, not real speed.</li>
 <li><b>Not drawn:</b> lights (UO04, UO07), mains power and the generator inlet.</li>
 </ul>

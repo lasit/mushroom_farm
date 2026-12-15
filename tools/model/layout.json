@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 12,
+  "version": 13,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -760,10 +760,11 @@
       "room": "precon",
       "io": [
         "UI09",
-        "UO06"
+        "UO06",
+        "UO12"
       ],
       "assumed": false,
-      "notes": "On the pre-con room far end wall (confirmed: square in the sketch), blowing along the 2 m length towards the shared wall"
+      "notes": "Coolroom evaporator with a ducted or plenum inlet (needed so the return air goes straight into the coil). On the pre-con far end wall, blowing towards the shared wall. Its controller takes a setpoint signal from the C20 (UO12) in mode 2."
     },
     {
       "id": "intake_grille",
@@ -1369,8 +1370,8 @@
       "assumed": true
     },
     {
-      "id": "stage2_return_grille",
-      "label": "Stage 2 return grille (room air to the coil)",
+      "id": "coil_return_grille",
+      "label": "Coil return grille (room air back to the coil)",
       "type": "grille",
       "center": [
         2.98,
@@ -1383,13 +1384,30 @@
         0.2
       ],
       "room": "fruiting",
-      "stage": 2,
       "assumed": true,
-      "notes": "High on the shared wall, above the right-hand racks. Stage 2 only: room air goes back to the pre-con coil."
+      "notes": "High on the shared wall, above the right-hand racks. Built from the start; used in mode 2."
     },
     {
-      "id": "stage2_return_filter",
-      "label": "Stage 2 spore filter (G4 + F7)",
+      "id": "coil_return_damper",
+      "label": "Coil return damper (spring-closed)",
+      "type": "damper",
+      "center": [
+        3.3,
+        1.85,
+        0.85
+      ],
+      "diameter": 0.15,
+      "axis": "x",
+      "room": "precon",
+      "io": [
+        "UO11"
+      ],
+      "assumed": true,
+      "notes": "Open in mode 2, closed in mode 1 and on power failure (spring return). Stops air and spores moving between the rooms when the return is not used."
+    },
+    {
+      "id": "coil_return_filter",
+      "label": "Spore filter G4 + F7 (with clog switch)",
       "type": "box",
       "center": [
         3.75,
@@ -1402,13 +1420,15 @@
         0.24
       ],
       "room": "precon",
-      "stage": 2,
+      "io": [
+        "UI11"
+      ],
       "assumed": true,
-      "notes": "Catches spores before the coil. Expect frequent changes with oyster."
+      "notes": "Catches spores before the coil. A differential pressure switch across it warns when it is clogged. Expect frequent changes with oyster."
     },
     {
-      "id": "stage2_return_fan",
-      "label": "Stage 2 return-air EC fan",
+      "id": "coil_return_fan",
+      "label": "Coil return EC fan",
       "type": "fan",
       "center": [
         4.2,
@@ -1418,12 +1438,11 @@
       "diameter": 0.15,
       "axis": "x",
       "room": "precon",
-      "stage": 2,
       "io": [
         "UO10"
       ],
       "assumed": true,
-      "notes": "About 200 m3/h of room air through the coil, constant speed."
+      "notes": "About 200 m3/h of room air through the coil in mode 2; off in mode 1."
     }
   ],
   "lines": [
@@ -1700,10 +1719,9 @@
       ]
     },
     {
-      "id": "stage2_return_duct",
+      "id": "coil_return_duct",
       "kind": "air",
       "diameter": 0.15,
-      "stage": 2,
       "assumed": true,
       "points": [
         [
@@ -1727,7 +1745,7 @@
           0.5
         ]
       ],
-      "notes": "Stage 2 only. Through the shared wall above the pre-con door height (door is 1.7 m), then to the back of the evaporator so it mixes with the fresh air before the coil."
+      "notes": "Built from the start. Through the shared wall above the pre-con door height (door 1.7 m), along the pre-con ceiling to the evaporator inlet, so it mixes with the fresh air before the coil."
     }
   ],
   "air_paths": {
@@ -1941,8 +1959,8 @@
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/",
-  "stages": {
-    "1": "Fresh air is the only cooling (as built first).",
-    "2": "Filtered room air also returns to the pre-con coil (sealed, capped penetration to be left in the shared wall when the pre-con room is built)."
+  "modes": {
+    "1": "Fresh-air cooling: return damper closed, return fan off, fixed coil setpoint. Fresh air follows CO2 and a temperature loop.",
+    "2": "Return-air cooling: return damper open, return fan ~200 m3/h, coil setpoint set by the C20 from room temperature. Fresh air follows CO2 only."
   }
 }
