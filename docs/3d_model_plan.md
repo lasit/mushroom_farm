@@ -46,21 +46,21 @@ A model you can orbit around, zoom into and cut open, showing every component in
 
 ## Confirmed so far (Dec 2026)
 
-- Rooms are freestanding inside a building; neither touches a brick wall. The pre-con room shares one wall with the fruiting room.
-- Pre-con room is 2.0 m high.
-- Cooling outdoor unit on a brick wall about 3 m from the pre-con room.
-- Pre-con door is smaller than the fruiting room door; both swing outwards.
+- Plan sketch: `media/site_plan_sketch_2026-12.jpg` (not to scale). Coordinates in `layout.json` v3 follow it.
+- Rooms are freestanding inside a brick building with roller doors in the front and right-hand walls. Lab and incubation room on the left; pasteurisation outside at the front.
+- Fruiting room in the middle; pre-con room to its right along the back. The pre-con room's 1 m end is the shared wall; it is 2 m long and 2 m high.
+- AC outdoor unit on the right-hand brick wall, about 3 m from the pre-con room; pipes run along the back wall.
+- Both doors face the front and swing outwards; the pre-con door is the smaller one.
+- Exhaust low near the floor on the fruiting room's right wall by the door, ducted about 2 m to the front brick wall.
 - 5 racks on wheels, 4 shelves each, about 1.6 m high, 1.8 m long, 0.4 m deep.
-- Exhaust leaves near the fruiting room door and runs about 2 m to an outside brick wall.
-- Controller inside the pre-con room or on its outside wall.
+- Controller on the pre-con room's outside wall.
 
-## Still needed (owner will provide drawings)
+## Still to confirm
 
-1. Plan drawing with both rooms, the surrounding brick walls and their distances.
-2. Which side of each room the doors are on.
-3. Which way the 2.95 m and 3.15 m sides of the fruiting room run, and which of the pre-con room's 2 m sides is the shared wall.
-4. Rack arrangement and aisle widths.
-5. Where fresh air will be taken in from outside.
-6. Photos of the fruiting room and the site of the pre-con room.
+1. What the small squares in the sketch are: the one in the middle of the fruiting room (assumed floor drain) and the one at the far end of the pre-con room (assumed evaporator).
+2. How far the back brick wall is from the rooms, and whether fresh air can come in through it behind the pre-con room.
+3. Rack arrangement and aisle widths (assumed rows front-to-back with the door zone clear).
+4. Which way the 2.95 m and 3.15 m sides of the fruiting room run (assumed 2.95 m across, 3.15 m front to back).
+5. Photos of the fruiting room and the site of the pre-con room.
 
 Anything not confirmed stays flagged `"assumed": true` in `layout.json` and can be shown highlighted in the model.
