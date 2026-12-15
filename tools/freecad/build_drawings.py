@@ -98,6 +98,7 @@ def rack(c, s):
     for y in (.12, .52, .92, 1.32): out.append(box([cx - w / 2, y + .05, cz - d / 2], [cx + w / 2, y + .07, cz + d / 2]))
     return out
 for c in L['components']:
+    if c.get('stage') == 2: continue  # future stage 2 parts: only the capped hole (P10) is drawn
     T = c['type']; sh = []
     if T in ('box', 'flow_hood'): sh = [cbox(c['center'], c['size'])]
     elif T == 'grille': sh = [cbox(c['center'], c['size'])]
@@ -118,6 +119,7 @@ for c in L['components']:
     add(c['id'], c['label'], sh, 'equip', bool(c.get('assumed') or c.get('arrangement_assumed')), comp=c)
 DIA = {'refrigerant': .022, 'water_drain': .02, 'water': .016, 'water_hp': .012, 'cable': .05}
 for l in L['lines']:
+    if l.get('stage') == 2: continue
     d = l.get('diameter') or DIA.get(l['kind'], .03)
     sh = poly(l['points'], d)
     for br in l.get('branches', []): sh += poly(br, d)
@@ -439,7 +441,8 @@ rows = [('No.', 'Wall', 'Purpose', 'Size', 'Height (to centre)'),
         ('P6', 'Far end', 'Condensate drain', '20 dia', '1550*'),
         ('P7', 'Back wall', 'Mains water to tank', '15 dia', '50*'),
         ('P8', 'Front wall', 'Cables to C20 (outside)', '25 conduit', '1600*'),
-        ('P9', 'Far end', 'Tank overflow (low level)', '20 dia', '100*')]
+        ('P9', 'Far end', 'Tank overflow (low level)', '20 dia', '100*'),
+        ('P10', 'Shared wall', 'Stage 2 return duct: leave capped', '150 dia', '1850*')]
 tx, ty = 205, 165
 s2.text(tx, ty - 4, 'PENETRATION SCHEDULE (pre-con room)', 3.2, weight='bold')
 cw = [10, 22, 58, 22, 30]

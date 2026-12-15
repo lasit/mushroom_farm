@@ -342,16 +342,18 @@ const build = {
 };
 
 const compPos = {};
+const stage2Objs = [];
+const inStage = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 for (const c of L.components) {
   const fn = build[c.type]; if (!fn) continue;
   const obj = fn(c);
   if (!obj.userData.world && c.center) obj.position.set(...c.center);
-  scene.add(obj);
+  scene.add(obj); if (c.stage === 2) stage2Objs.push(obj);
   const data = { label: c.label, notes: c.notes, io: c.io ? c.io.join(', ') : '', assumed: c.assumed || c.arrangement_assumed };
   info(obj, data);
   const anchor = c.center ? V3(c.center) : c.from ? V3(c.from).add(V3(c.to)).multiplyScalar(.5) : c.points ? V3(c.points[0]) : new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
   compPos[c.id] = anchor;
-  labels.push({ pos: anchor.clone().add(new THREE.Vector3(0, .12, 0)), text: c.label.replace(/ \(.*\)$/, ''), assumed: data.assumed, comp: true });
+  labels.push({ pos: anchor.clone().add(new THREE.Vector3(0, .12, 0)), text: c.label.replace(/ \(.*\)$/, ''), assumed: data.assumed, comp: true, stage: c.stage || 0 });
   if (data.assumed) { const bh = new THREE.BoxHelper(obj, 0xffb44c); bh.visible = false; scene.add(bh); assumedBoxes.push(bh); }
 }
 
@@ -371,13 +373,13 @@ function polyline(pts, d, material, data) {
   scene.add(g); if (data) info(g, data);
   return g;
 }
-const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock' };
+const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', stage2_return_duct: 'Stage 2 return duct (room air back to the coil)' };
 for (const l of L.lines) {
   const pts = l.points.map(V3); linePts[l.id] = pts;
   const d = l.diameter || lineDia[l.kind] || .03;
   const material = l.kind === 'cable' ? M.cable : lineMat[l.kind] || M.duct;
   const data = { label: lineNames[l.id] || l.id, notes: l.notes || '' };
-  polyline(pts, l.kind === 'cable' ? .04 : d, material, data);
+  const pg = polyline(pts, l.kind === 'cable' ? .04 : d, material, data); if (l.stage === 2) stage2Objs.push(pg);
   if (l.branches) for (const br of l.branches) polyline(br.map(V3), d, material, data);
 }
 // copper pipes are a pair: add the second, thinner line beside the first
@@ -401,7 +403,8 @@ const IO = [
   { k: 'UO05', n: 'Fog pump (relay)', dev: 'fog_pump', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
   { k: 'UO06', n: 'Cooling unit enable (relay)', dev: 'evaporator', io: 'out', v: S => S.enable ? 'enabled' : 'DISABLED', a: S => S.enable ? .6 : 2 },
   { k: 'UO08', n: 'Alarm beacon + 4G dialler', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
-  { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 }
+  { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 },
+  { k: 'UO10', n: 'Stage 2 return-air fan (0-10 V)', dev: 'stage2_return_fan', io: 'out', stage: 2, v: S => S.stage === 2 ? Math.round(S.ret) + '%' : 'not fitted', a: S => S.ret / 100 }
 ];
 const wires = new THREE.Group(); wires.visible = false; scene.add(wires);
 {
@@ -442,6 +445,8 @@ const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
 const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };
 const RETURN = [C.return_grille.clone().add(v(-.08, 0, 0)), ...linePts.return_duct, C.mixing_box.clone()];
 const EXH = [C.exhaust_grille.clone().add(v(-.08, 0, 0)), ...linePts.exhaust_duct, linePts.exhaust_duct.at(-1).clone().add(v(0, 0, .6))];
+const RET2 = [C.stage2_return_grille.clone().add(v(-.08, 0, 0)), ...linePts.stage2_return_duct, ...FRESH.slice(COIL_I)];
+const RET2_COIL = 1 + linePts.stage2_return_duct.length;
 const ROOM = { x: [.15, 2.85], y: [.2, 1.7], z: [.15, 2.85] };
 
 let S = Sim.init(); S.paused = reduce;
@@ -450,7 +455,7 @@ const ppos = air.geometry.attributes.position, pcol = air.geometry.attributes.co
 function mkPart(kind) { if (parts.length >= AIR_N) return null; const p = { kind, pts: null, i: 0, s: 0, spd: 1, mode: 'path', T: 30, off: v(rnd(-.03, .03), rnd(-.03, .03), rnd(-.03, .03)), pos: v(0, 0, 0) }; parts.push(p); return p; }
 function setPath(p, pts, spd, mode, next) { p.pts = pts; p.i = 0; p.s = 0; p.spd = spd; p.mode = mode; p.next = next; p.pos.copy(pts[0]); }
 const ductSpd = pct => .45 + 1.6 * Math.min(pct, 100) / 100;
-function toSock(p) { setPath(p, FEED, ductSpd(S.rec), 'feed', toRoom); }
+function toSock(p) { p.T0 = undefined; p.coilI = undefined; setPath(p, FEED, ductSpd(S.rec), 'feed', toRoom); }
 function toRoom(p) {
   const f = Math.random(); const a = SOCK.a.clone().lerp(SOCK.b, f);
   const side = Math.random() < .5 ? -1 : 1;
@@ -464,8 +469,9 @@ function wander(p) {
 }
 function leave(p) {
   if (p.wanders < 2 && Math.random() < .6) return wander(p);
-  const qex = S.door ? 250 : Sim.flow(S.ex), qrec = S.rec * 4;
-  if (Math.random() < qex / (qex + qrec)) setPath(p, [p.pos.clone(), ...EXH], ductSpd(S.ex), 'exh', kill);
+  const qex = S.door ? 250 : Sim.flow(S.ex), qrec = S.rec * 4, qr = S.stage === 2 ? S.Qr : 0, r = Math.random() * (qex + qrec + qr);
+  if (r < qex) setPath(p, [p.pos.clone(), ...EXH], ductSpd(S.ex), 'exh', kill);
+  else if (r < qex + qr) { p.wanders = 0; p.T0 = S.Tr; p.coilI = RET2_COIL + 1; setPath(p, [p.pos.clone(), ...RET2], ductSpd(S.ret), 'fresh', toSock); }
   else { p.wanders = 0; setPath(p, [p.pos.clone(), ...RETURN], ductSpd(S.rec), 'ret', toSock); }
 }
 function kill(p) { p.dead = true; }
@@ -476,7 +482,7 @@ function stepParts(dt) {
   const rate = S.door ? 2 : Sim.flow(S.ex) / 150 * 34;
   spawnAcc += rate * dt;
   while (spawnAcc >= 1) { spawnAcc--; const p = mkPart('fresh'); if (p) { p.fresh = true; setPath(p, FRESH, ductSpd(S.su), 'fresh', toSock); } }
-  const Tout = Sim.SEASONS[S.season].T;
+  const Tout = Sim.shedOf(S).T;
   for (const p of parts) {
     let d = p.spd * dt;
     while (d > 0 && !p.dead) {
@@ -487,7 +493,7 @@ function stepParts(dt) {
       const a2 = p.pts[p.i], b2 = p.pts[p.i + 1];
       if (b2) p.pos.copy(a2).lerp(b2, p.s / a2.distanceTo(b2)); else p.pos.copy(a2);
     }
-    if (p.mode === 'fresh') p.T = p.i < COIL_I ? Tout : S.Tp;
+    if (p.mode === 'fresh') p.T = p.i < (p.coilI ?? COIL_I) ? (p.T0 ?? Tout) : S.Tp;
     else if (p.mode === 'feed') p.T += ((S.Tp + S.Tr) / 2 - p.T) * Math.min(1, dt * 2);
     else p.T += (S.Tr - p.T) * Math.min(1, dt * .8);
   }
@@ -581,7 +587,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObjects(pickables, false).filter(h => {
-    const m = h.object.material; return !(m && m.transparent && m.opacity < .3);
+    const m = h.object.material; return inStage(h.object) && !(m && m.transparent && m.opacity < .3);
   });
   const box = $('info');
   if (!hits.length) { box.style.display = 'none'; selBox.visible = false; return; }
@@ -606,7 +612,7 @@ function drawLabels() {
     tv.copy(l.pos).project(camera);
     const s = labSpans[i];
     const dist = camera.position.distanceTo(l.pos);
-    if (tv.z > 1 || (l.comp && dist > 9)) { s.style.display = 'none'; return; }
+    if (tv.z > 1 || (l.comp && dist > 9) || (l.stage === 2 && S.stage !== 2)) { s.style.display = 'none'; return; }
     s.style.display = ''; s.style.left = ((tv.x + 1) / 2 * w).toFixed(0) + 'px'; s.style.top = ((1 - tv.y) / 2 * h).toFixed(0) + 'px';
   });
 }
@@ -627,7 +633,7 @@ function fade(dt) {
 let blink = 0;
 function visuals(dt) {
   const spin = (o, pct) => { if (o) o.rotation.z += dt * pct / 100 * 28; };
-  spin(anim.exhaust_fan, S.ex); spin(anim.supply_fan, S.su); spin(anim.recirc_fan, S.rec);
+  spin(anim.exhaust_fan, S.ex); spin(anim.supply_fan, S.su); spin(anim.recirc_fan, S.rec); spin(anim.stage2_return_fan, S.ret);
   spin(anim.evapFan, S.comp > .02 || S.enable ? 60 : 0); spin(anim.odFan, S.comp * 100);
   for (const [id, pct] of [['fresh_air_damper', S.dmp], ['supply_damper', S.su], ['exhaust_damper', S.ex]])
     if (anim[id]) anim[id].rotation.x = (1 - Math.min(pct, 100) / 100) * 0 + Math.min(pct, 100) / 100 * 1.4;
@@ -642,6 +648,7 @@ function visuals(dt) {
     d.g.rotation.y = d.sign * d.open * 1.75;
   }
   IO.forEach((s, i) => {
+    s.line.visible = !s.stage || S.stage === s.stage;
     const a = s.a(S), m = s.line.material;
     m.color.setHex(a >= 2 ? 0xff5a5f : s.io === 'in' ? 0x6aaee8 : 0xe6e9ee);
     m.opacity = i === hoverIO ? 1 : a >= 2 ? .95 : s.io === 'in' ? .55 : .15 + .6 * Math.min(a, 1);
@@ -653,12 +660,16 @@ const bars = rows => rows.map(([n, val, txt, c]) => `<div class="bar"><span>${n}
 let hoverIO = -1;
 function hud() {
   $('vTr').textContent = f1(S.Tr) + ' °C'; $('vC').textContent = Math.round(S.C) + ' ppm'; $('vRH').textContent = Math.round(S.RH) + '%'; $('vTp').textContent = f1(S.Tp) + ' °C';
-  $('fanBars').innerHTML = bars([['Exhaust fan', S.ex, Math.round(S.ex) + '%'], ['Supply fan', S.su, Math.round(S.su) + '%'], ['Recirculation fan', S.rec, Math.round(S.rec) + '%'], ['Cooling unit', S.comp * 100, Math.round(S.comp * 100) + '%', 'c']]);
-  $('fQ').textContent = Math.round(Sim.flow(S.ex)) + ' m³/h'; $('fLoad').textContent = S.load_kW.toFixed(2) + ' kW';
+  const fb = [['Exhaust fan', S.ex, Math.round(S.ex) + '%'], ['Supply fan', S.su, Math.round(S.su) + '%'], ['Recirculation fan', S.rec, Math.round(S.rec) + '%']];
+  if (S.stage === 2) fb.push(['Return-air fan', S.ret, Math.round(S.ret) + '%']);
+  fb.push(['Cooling unit', S.comp * 100, Math.round(S.comp * 100) + '%', 'c']);
+  $('fanBars').innerHTML = bars(fb);
+  $('fQ').textContent = Math.round(S.Qf) + ' m³/h'; $('fRet').textContent = S.stage === 2 ? Math.round(S.Qr) + ' m³/h' : 'none (stage 1)';
+  $('fCoil').textContent = f1(S.tcs) + ' °C' + (S.stage === 2 ? ' (auto)' : ''); $('fLoad').textContent = (S.cool / 1000).toFixed(2) + ' kW';
   $('fCond').textContent = S.cond.toFixed(2) + ' L/h'; $('fFog').textContent = S.fog ? 'on' : 'off';
   const hh = Math.floor(S.t), mm = Math.floor((S.t - hh) * 60); $('fTime').textContent = `${hh} h ${String(mm).padStart(2, '0')} min`;
   const mx = Math.max(S.heatIn, S.heatOut, 100);
-  $('heatBars').innerHTML = bars([['Heat coming in', S.heatIn / mx * 100, Math.round(S.heatIn) + ' W', 'w'], ['Removed by cool air', S.heatOut / mx * 100, Math.round(Math.max(0, S.heatOut)) + ' W', 'c']]);
+  $('heatBars').innerHTML = bars([['Heat coming in', S.heatIn / mx * 100, Math.round(S.heatIn) + ' W', 'w'], ['Removed by cool air', S.heatAir / mx * 100, Math.round(Math.max(0, S.heatAir)) + ' W', 'c'], ['Removed by fog evaporating', S.heatFog / mx * 100, Math.round(S.heatFog) + ' W', 'c']]);
   const [st, bad] = Sim.status(S); $('status').textContent = st; $('status3d').textContent = st; $('status3d').className = bad ? 'bad' : '';
   $('alarms').innerHTML = Sim.alarms(S).map(a => `<li>${esc(a)}</li>`).join('');
   $('ioRows').innerHTML = IO.map((s, i) => { const a = s.a(S); return `<tr data-i="${i}" class="${a >= 2 ? 'bad' : (s.io === 'out' && a > .05) ? 'on' : ''}${i === hoverIO ? ' hl' : ''}"><td>${s.k}</td><td>${s.n}</td><td>${esc(s.v(S))}</td></tr>`; }).join('') + '<tr><td>UO04, UO07</td><td>Lights dimming and on/off (not drawn)</td><td>schedule</td></tr>';
@@ -672,7 +683,8 @@ $('ioRows').addEventListener('click', e => {
 
 /* ---------- controls ---------- */
 function syncButtons() {
-  for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) for (const b of $(g).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(S[k])));
+  for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed'], ['cStage', 'stage']]) for (const b of $(g).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(S[k])));
+  for (const o of stage2Objs) o.visible = S.stage === 2;
   $('bDoor').setAttribute('aria-pressed', String(S.door)); $('bDoor').textContent = S.door ? 'Close fruiting room door' : 'Open fruiting room door';
   $('bPDoor').setAttribute('aria-pressed', String(S.pdoor)); $('bPDoor').textContent = S.pdoor ? 'Close pre-con door' : 'Open pre-con door';
   $('bFault').setAttribute('aria-pressed', String(S.fault)); $('bFault').textContent = S.fault ? 'Repair cooling unit' : 'Cooling unit fault';
@@ -681,18 +693,19 @@ function syncButtons() {
   $('bLabels').setAttribute('aria-pressed', String(showLabels));
   $('bBeams').setAttribute('aria-pressed', String(beams.visible));
   $('bAssumed').setAttribute('aria-pressed', String(assumedBoxes[0]?.visible || false));
-  const genL = 5 + 90 * S.load; $('loadTxt').textContent = `Bags give off about ${Math.round(genL)} L of CO₂ per hour and about ${Math.round(genL * 5.4)} W of heat.`;
-  $('setpTxt').textContent = `Air leaves the pre-con room at about ${S.setp} °C.`;
-  $('load').value = Math.round(S.load * 100); $('setp').value = S.setp;
+  $('bagsTxt').textContent = `${S.bags} bags fruiting give off about ${Math.round(Sim.bagCO2(S))} L of CO₂ and ${Math.round(Sim.bagHeat(S))} W of heat (at a typical 1 W per kg of substrate).`;
+  $('setp').disabled = S.stage === 2;
+  $('setpTxt').textContent = S.stage === 2 ? 'Stage 2: the C20 sets the coil temperature from the room temperature (11-22 °C).' : `Air leaves the pre-con room at about ${S.setp} °C.` + (S.setp < 10 ? ' Coil icing risk.' : '');
+  $('bags').value = S.bags; $('setp').value = S.setp;
 }
-for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = k === 'speed' ? Number(b.dataset.v) : b.dataset.v; syncButtons(); hud(); });
-$('load').addEventListener('input', e => { S.load = e.target.value / 100; syncButtons(); });
+for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed'], ['cStage', 'stage']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = (k === 'speed' || k === 'stage') ? Number(b.dataset.v) : b.dataset.v; if (k === 'variety') S.setp = Sim.defaultSetp(S.variety); syncButtons(); hud(); });
+$('bags').addEventListener('input', e => { S.bags = Number(e.target.value); syncButtons(); });
 $('setp').addEventListener('input', e => { S.setp = Number(e.target.value); syncButtons(); });
 $('bDoor').addEventListener('click', () => { S.door = !S.door; syncButtons(); hud(); });
 $('bPDoor').addEventListener('click', () => { S.pdoor = !S.pdoor; syncButtons(); hud(); });
 $('bFault').addEventListener('click', () => { S.fault = !S.fault; syncButtons(); hud(); });
 $('bPause').addEventListener('click', () => { S.paused = !S.paused; syncButtons(); });
-$('bReset').addEventListener('click', () => { const sp = S.speed; S = Sim.init(); S.speed = sp; syncButtons(); hud(); });
+$('bReset').addEventListener('click', () => { const keep = { speed: S.speed, stage: S.stage, variety: S.variety, setp: S.setp, bags: S.bags, unit: S.unit, season: S.season }; S = Object.assign(Sim.init(), keep); S.Tr = Sim.targetOf(S); S.Tp = S.setp; syncButtons(); hud(); });
 $('bWire').addEventListener('click', () => { wires.visible = !wires.visible; if (!wires.visible) hoverIO = -1; syncButtons(); });
 $('bLabels').addEventListener('click', () => { showLabels = !showLabels; syncButtons(); });
 $('bBeams').addEventListener('click', () => { beams.visible = !beams.visible; syncButtons(); });
