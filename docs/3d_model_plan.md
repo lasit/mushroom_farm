@@ -14,10 +14,11 @@ A model you can orbit around, zoom into and cut open, showing every component in
 | Item | File | Status |
 |------|------|--------|
 | Layout: room sizes, component positions and sizes, ducts, pipes, cables, I/O mapping, colours | `tools/model/layout.json` | Done, many positions **assumed** (flagged in the file) |
-| Simulation model (CO2, temperature, humidity, fans, cooling, fog, doors, faults) | `tools/climate_system_animation.html` | Done in the 2D page; to be extracted into a shared module |
+| Simulation model (CO2, temperature, humidity, fans, cooling, fog, doors, faults) | `tools/model/climate_sim.js` | Done; extracted from the 2D page (the 2D page still has its own copy) |
+| 3D model page | `tools/model/index.html` + `scene.js` | **Built (Dec 2026, v1)**. Published as an artifact: https://claude.ai/artifact/4jusGtUka5Hrqz9vWXPjuf |
 | Control logic and I/O | `docs/automation_system.md` | Done |
 
-**Coordinates** (metres): origin at the pre-con room's inside floor corner, at its outer wall (opposite the shared wall) and its front wall. x runs left to right as in the 2D section, y is up, z runs front to back.
+**Coordinates** (metres): origin at the fruiting room's inside back-left floor corner. x runs left to right (lab → fruiting room → pre-con room → right-hand brick wall), y is up, z runs back to front.
 
 ## Approach
 
@@ -35,7 +36,15 @@ A model you can orbit around, zoom into and cut open, showing every component in
 - **Views:** presets for Overview, Pre-con room, Fruiting room, Outside wall, and Controller wiring (shows the cable tray and lights up the wire for each point).
 - **Performance:** must run on a phone. Low-poly shapes, a single instanced mesh for particles, no shadows by default.
 
-## Build steps
+## Status (v1, Dec 2026)
+
+Built: rooms, walls and doors (animated), brick walls with roller door openings, mezzanine beams and steel prop, lab and incubation outline, every component and line from `layout.json`, racks with bags, air particles coloured by temperature, fog mist, water in the fog and condensate lines, spinning fans, dampers, evaporator coil glow, alarm beacon, controller wiring with signal pulses, camera views, tap-to-identify, labels, assumed-position outlines, and the same controls and readouts as the 2D page.
+
+To run it locally, serve `tools/model/` with any static web server (for example `python3 -m http.server` in that folder) and open `index.html`: it loads `layout.json` with fetch, which browsers block from `file://`.
+
+Next ideas: switch the 2D page to `climate_sim.js`; lights (UO04/UO07); measure and correct the remaining positions in `layout.json`.
+
+## Build steps (original plan)
 
 1. Extract the simulation from the 2D page into `climate_sim.js`, and switch the 2D page to use it (one model, two views).
 2. Build static geometry from `layout.json`: rooms, walls, doors, ducts, components. Check proportions against photos.

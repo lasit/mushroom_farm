@@ -79,7 +79,8 @@
         "swing": "outwards",
         "notes": "Smaller than the fruiting room door",
         "switch_point": "UI07",
-        "assumed": true
+        "assumed": true,
+        "hinge": "left side (x 3.7); leaf swings out towards the fruiting room, away from the controller"
       }
     },
     "shared_wall": {
@@ -199,7 +200,7 @@
     "mezzanine_soffit": {
       "min": [
         -4.6,
-        2.15,
+        2.3,
         -0.5
       ],
       "max": [
@@ -285,7 +286,7 @@
       "center": [
         8.6,
         1.9,
-        -0.1
+        -0.3
       ],
       "size": [
         0.35,
@@ -302,8 +303,8 @@
       "type": "damper",
       "center": [
         4.6,
-        2.05,
-        0.1
+        1.95,
+        -0.02
       ],
       "diameter": 0.15,
       "room": "duct",
@@ -665,7 +666,7 @@
       "label": "Exhaust EC fan",
       "type": "fan",
       "center": [
-        3.3,
+        3.35,
         0.25,
         3.9
       ],
@@ -683,7 +684,7 @@
       "label": "Backdraft damper (exhaust)",
       "type": "damper",
       "center": [
-        3.3,
+        3.35,
         0.25,
         4.35
       ],
@@ -702,9 +703,9 @@
         1.12
       ],
       "size": [
-        0.15,
         0.4,
-        0.4
+        0.4,
+        0.15
       ],
       "room": "outside",
       "io": [
@@ -738,9 +739,9 @@
         1.12
       ],
       "size": [
-        0.2,
+        0.4,
         0.3,
-        0.4
+        0.2
       ],
       "room": "outside",
       "io": [
@@ -840,28 +841,33 @@
         ],
         [
           5.2,
+          1.8,
+          0.3
+        ],
+        [
+          5.2,
           2.2,
           0.3
         ],
         [
           5.2,
           2.2,
-          -0.2
-        ],
-        [
-          8.2,
-          2.2,
-          -0.2
+          -0.18
         ],
         [
           8.55,
           2.2,
-          -0.2
+          -0.18
         ],
         [
           8.55,
           0.7,
-          0.4
+          -0.18
+        ],
+        [
+          8.55,
+          0.7,
+          0.25
         ]
       ]
     },
@@ -882,22 +888,22 @@
         [
           5.2,
           1.5,
-          -0.2
+          -0.18
         ],
         [
           8.2,
           1.47,
-          -0.2
+          -0.18
         ],
         [
           8.55,
           1.47,
-          -0.2
+          -0.18
         ],
         [
           8.55,
           0.02,
-          -0.2
+          -0.18
         ]
       ],
       "notes": "Tank overflow joins this line"
@@ -995,22 +1001,17 @@
       "points": [
         [
           4.7,
-          2.1,
+          2.2,
           1.12
         ],
         [
           4.7,
-          2.1,
-          0.5
-        ],
-        [
-          3.0,
-          2.1,
+          2.2,
           0.5
         ],
         [
           0.2,
-          1.9,
+          2.2,
           0.5
         ]
       ],
@@ -1024,25 +1025,20 @@
         [
           8.2,
           1.9,
-          -0.1
-        ],
-        [
-          5.2,
-          1.9,
-          -0.1
+          -0.3
         ],
         [
           4.6,
           1.9,
-          0.0
+          -0.3
         ],
         [
           4.6,
-          2.0,
+          1.9,
           0.05
         ]
       ],
-      "notes": "About 3 m beside the copper pipes to the right-hand brick wall (confirmed). Runs in the 20 cm space under the joists."
+      "notes": "About 3.6 m in the 30 cm gap behind the rooms, beside the copper pipes, to the hood on the right-hand brick wall. Enters the pre-con room through its back wall."
     },
     {
       "id": "recirc_to_sock",
@@ -1190,7 +1186,7 @@
     }
   },
   "simulation": {
-    "source": "tools/climate_system_animation.html (step function); to be extracted into tools/model/climate_sim.js",
+    "source": "tools/model/climate_sim.js (shared simulation; the 2D page still has its own copy)",
     "fruiting_volume_m3": 18,
     "air_heat_W_per_m3h_K": 0.335,
     "fan_flow_m3h": "12% → 28, 100% → 150 (linear)",

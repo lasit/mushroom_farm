@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D climate system model</title>
+<meta name="claude:search" content="An interactive 3D model of a small mushroom farm's fruiting room and pre-conditioning room inside a garage, with racks of grow bags, ducts, fans, a fabric air sock, fog nozzles, refrigerant pipes, an outdoor cooling unit and controller wiring. Orbit, zoom and pick a view; walls facing the camera turn see-through. Air particles show fresh air being cooled, mixed and exhausted while live readings follow the controls for season, bag load, doors and faults. Like a building-services walkthrough or digital twin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ee);--soft:light-dark(#5b6270,#9aa2ae);
+--cold:light-dark(#0b4f8a,#6aaee8);--warm:light-dark(#c1121f,#ff6b6f);--pink:light-dark(#c2456a,#e48aa3);
+--panel:light-dark(#f2f4f7,#181d25);--line:light-dark(#d5dae1,#2c333e);--stage:#1b1f24}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;font-weight:600;margin:0 0 8px}
+h2{font-size:24px;line-height:1.15;font-weight:600;margin:0 0 12px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{color:var(--soft);font-size:17px}
+.scroll{overflow-x:auto}
+#stageBand{background:var(--stage);color:#e6e9ee;padding:0}
+#stage{position:relative;height:min(68vh,720px);min-height:420px;touch-action:none;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;color:#c9ced6}
+#views{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#views button{pointer-events:auto}
+#stage button,.under button{background:rgba(20,24,29,.82);color:#e6e9ee;border-color:#3a424d}
+#stage button[aria-pressed=true],.under button[aria-pressed=true]{background:#e6e9ee;color:#14181d;border-color:#e6e9ee}
+#info{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100% - 24px));background:rgba(20,24,29,.9);border:1px solid #3a424d;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;display:none}
+#info b{display:block;font-size:16px}
+#info .as{color:#ffb44c}
+#status3d{position:absolute;right:12px;bottom:12px;max-width:min(380px,calc(100% - 24px));font-size:14px;line-height:1.45;background:rgba(20,24,29,.9);border:1px solid #3a424d;border-radius:10px;padding:10px 14px}
+#status3d.bad{border-color:#ff6b6f;color:#ffd5d6}
+@media(max-width:700px){#status3d{display:none}}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels span{position:absolute;transform:translate(-50%,-120%);font-size:13px;white-space:nowrap;background:rgba(20,24,29,.78);padding:1px 6px;border-radius:5px;color:#e6e9ee}
+#labels span.as{color:#ffcf8a}
+.under{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px);font-size:14px;color:#aab2bd;background:#14171b}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.hud{background:var(--panel);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.ctl label,.ctl .lab{display:block;font-size:14px;color:var(--soft);margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.alert[aria-pressed=true]{background:var(--warm);border-color:var(--warm);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #6aaee8;outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
+.hint{font-size:14px;color:var(--soft);margin-top:2px}
+.big4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:520px){.big4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big4 div{border-top:3px solid var(--ink);padding-top:6px}
+.big4 b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.big4 span{font-size:14px;color:var(--soft)}
+.bars{display:grid;gap:8px;margin-bottom:16px}
+.bar{display:grid;grid-template-columns:10em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--ink);border-radius:6px;transition:width .3s}
+.bar i u.c{background:var(--cold)}.bar i u.w{background:var(--warm)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;font-size:14px;margin-bottom:16px}
+.facts b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+#alarms{margin:0 0 12px;padding-left:20px;color:var(--warm);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:400}
+tr.on td:last-child{color:var(--cold);font-weight:600}
+tr.bad td{color:var(--warm);font-weight:600}
+#ioRows tr{cursor:pointer}
+#ioRows tr.hl{background:light-dark(#e6eef7,#1d2a3a)}
+ul.notes{padding-left:20px;max-width:80ch}
+ul.notes li{margin-bottom:6px}
+a{color:var(--cold)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>3D climate system model</h1>
+<p class="lede">The fruiting room and the planned pre-con room where they will stand in the garage, with every fan, duct, pipe and sensor in place. Drag to orbit, pinch or scroll to zoom, and tap any part to see what it is. Walls facing you turn see-through.</p>
+</div></header>
+
+<section id="stageBand">
+<div id="stage">
+<div id="loading">Loading the 3D model…</div>
+<div id="labels"></div>
+<div id="views" role="group" aria-label="Camera views">
+<button data-v="overview" aria-pressed="true">Overview</button>
+<button data-v="fruiting">Fruiting room</button>
+<button data-v="precon">Pre-con room</button>
+<button data-v="outside">Outdoor unit wall</button>
+<button data-v="controller">Controller</button>
+<button data-v="plan">Plan</button>
+</div>
+<div id="info" aria-live="polite"></div>
+<div id="status3d" aria-live="polite"></div>
+</div>
+<div class="under">
+<div class="key"><span><i style="background:#2f7fd6"></i>cool air</span><span><i style="background:#9aa3ad"></i>room air</span><span><i style="background:#e0662a"></i>warm air</span><span><i style="background:#c1121f"></i>hot outside air</span><span><i style="background:#cfe6ff"></i>fog</span><span><i style="background:#3d8bff"></i>water</span></div>
+<div class="seg">
+<button id="bLabels" aria-pressed="false">Labels</button>
+<button id="bAssumed" aria-pressed="false">Show assumed positions</button>
+<button id="bWire" aria-pressed="false">Wiring</button>
+<button id="bBeams" aria-pressed="true">Mezzanine beams</button>
+</div>
+</div>
+</section>
+
+<section class="band hud"><div class="wrap grid">
+<div class="ctl">
+<h2>Conditions</h2>
+<span class="lab">Outside air</span>
+<div class="seg" id="cSeason"><button data-v="wet">Wet season afternoon</button><button data-v="night">Wet season night</button><button data-v="dry">Dry season afternoon</button></div>
+<label for="load">Bag load (CO₂ and heat from the bags)</label>
+<input id="load" type="range" min="0" max="100" value="15">
+<div class="hint" id="loadTxt"></div>
+<label for="setp">Pre-con room setpoint</label>
+<input id="setp" type="range" min="8" max="18" step="0.5" value="16">
+<div class="hint" id="setpTxt"></div>
+<span class="lab">Variety (fruiting room target)</span>
+<div class="seg" id="cVar"><button data-v="oyster">Oyster 20 °C</button><button data-v="lion">Lion's mane 18 °C</button></div>
+<span class="lab">Cooling unit</span>
+<div class="seg" id="cUnit"><button data-v="split">Inverter split, 2.5 kW</button><button data-v="kirby">Kirby BA9, about 0.9 kW</button></div>
+<span class="lab">Events</span>
+<div class="seg"><button id="bDoor" class="alert" aria-pressed="false">Open fruiting room door</button><button id="bPDoor" class="alert" aria-pressed="false">Open pre-con door</button><button id="bFault" class="alert" aria-pressed="false">Cooling unit fault</button></div>
+<span class="lab">Simulation speed</span>
+<div class="seg" id="cSpeed"><button data-v="1">1 s = 1 min</button><button data-v="10">1 s = 10 min</button><button data-v="60">1 s = 1 h</button></div>
+<div class="seg" style="margin-top:10px"><button id="bPause" aria-pressed="false">Pause</button><button id="bReset">Reset</button></div>
+</div>
+<div>
+<h2>Live readings</h2>
+<p id="status"></p>
+<ul id="alarms"></ul>
+<div class="big4">
+<div><b id="vTr">–</b><span>Fruiting room</span></div>
+<div><b id="vC">–</b><span>CO₂</span></div>
+<div><b id="vRH">–</b><span>Humidity</span></div>
+<div><b id="vTp">–</b><span>Pre-con room</span></div>
+</div>
+<div class="bars" id="fanBars"></div>
+<div class="facts">
+<div>Fresh air<b id="fQ">–</b></div>
+<div>Fresh-air cooling load<b id="fLoad">–</b></div>
+<div>Condensate<b id="fCond">–</b></div>
+<div>Fog pump<b id="fFog">–</b></div>
+<div>Simulated time<b id="fTime">–</b></div>
+</div>
+<span class="lab" style="font-size:14px;color:var(--soft)">Fruiting room heat balance</span>
+<div class="bars" id="heatBars"></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Controller points (Omni C20)</h2>
+<p class="hint">Tap a row to light up its wire in the model.</p>
+<div class="scroll"><table><thead><tr><th>Point</th><th>Device</th><th>Now</th></tr></thead><tbody id="ioRows"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>About this model</h2>
+<ul class="notes">
+<li><b>Layout:</b> positions come from <code>tools/model/layout.json</code>, built from the owner's sketch, photos and measurements (Dec 2026). Items still to confirm on site are flagged there; tap <b>Show assumed positions</b> to see them outlined in orange.</li>
+<li><b>Site:</b> the rooms are freestanding panel rooms in a garage under a steel mezzanine, with about 20 cm between the room tops and the beams, and a 30 cm gap to the neighbour behind. The pre-con room is not built yet.</li>
+<li><b>Fresh air</b> comes in through a hood on the right-hand brick wall, runs about 3.6 m through the gap behind the rooms, is filtered and cooled in the pre-con room, then mixed with room air and blown gently over the racks through the ceiling sock. The exhaust pulls from near the floor by the door and runs to the front wall.</li>
+<li><b>Simulation:</b> the same simplified physics as the 2D animation (<code>tools/model/climate_sim.js</code>). Figures are estimates for comparing options, not a design calculation. Air particles move at a viewable speed, not real speed.</li>
+<li><b>Not drawn:</b> lights (UO04, UO07), mains power and the generator inlet.</li>
+</ul>
+</div></section>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script src="climate_sim.js"></script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
