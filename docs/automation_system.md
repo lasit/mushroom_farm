@@ -850,8 +850,8 @@ The Zanotti is a higher-quality pre-packaged system but less common in Darwin. P
 - Copper piping runs through the brick wall (~300-500mm, very short)
 - Core-drill brick wall for copper pipe penetrations (~15-20mm each)
 - Seal penetrations to prevent insect/humidity ingress
-- Condensate drain from evaporator to floor drain or outside — the water forms on the evaporator coil **inside** the pre-con room (up to ~1.6 L/hr at peak ventilation, ~13 L/day typical in the wet season). The outdoor unit stays dry in cooling mode.
-  - No floor drain in the pre-con room. Preferred: run the drain hose out through the brick wall alongside the copper pipes (standard split-system practice). Alternative: hose through the shared wall into the fruiting room floor drain, with a trap or one-way valve to stop fruiting room air and spores coming back up the hose, and with the hose discharging directly into the drain.
+- Condensate drain from evaporator to outside — the water forms on the evaporator coil **inside** the pre-con room (up to ~1.6 L/hr at peak ventilation, ~13 L/day typical in the wet season). The outdoor unit stays dry in cooling mode.
+  - **Decision (Dec 2026):** no floor drain in the pre-con room, and the fruiting room floor drain is **not** used. The condensate hose runs out through the brick wall alongside the copper pipes (standard split-system practice), with continuous fall and access for flushing.
 - Coolroom controller mounts inside pre-con room or in controller enclosure
 - Installation requires licensed refrigeration technician (ARCtick RHL for R134a)
 
