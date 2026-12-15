@@ -20,6 +20,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | File | Description |
 |------|-------------|
 | [Mushroom Calculator](./tools/mushroom_calculator.xlsx) | Production and yield calculator spreadsheet |
+| [Climate System Animation](./tools/climate_system_animation.html) | Interactive 2D animation of the pre-con and fruiting room airflow, cooling, fog and CO2 control (open in a browser) |
 | [Scripts](./tools/scripts/) | Python helper scripts for calculations and scenarios |
 
 ## Structure
