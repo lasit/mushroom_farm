@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 3,
+  "version": 4,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -24,7 +24,7 @@
       },
       "volume_m3": 4.0,
       "panel_thickness": 0.1,
-      "notes": "2.0 m long (x) × 1.0 m deep (z) × 2.0 m high. Back aligned with the fruiting room's back wall.",
+      "notes": "2.0 m long (x) × 1.0 m deep (z) × 2.0 m high. Back aligned with the fruiting room back wall. Not built yet. Sits in the car bay where the grey cabinets stand now: they must be moved. Keep its front face and door swing clear of the steel prop on the fruiting room right wall and of the parked car.",
       "assumed": false
     },
     "fruiting_room": {
@@ -35,32 +35,34 @@
           0
         ],
         "max": [
-          2.95,
+          3.0,
           1.95,
-          3.15
+          3.0
         ]
       },
-      "volume_m3": 18.12,
-      "panel_thickness": 0.15,
-      "notes": "Built. Sketch proportions suggest 2.95 m along x, 3.15 m along z.",
-      "assumed": true
+      "volume_m3": 17.6,
+      "panel_thickness": 0.1,
+      "notes": "Built. Modelled as 3.0 × 3.0 m (owner, Dec 2026). Door on the front face, slightly left of centre; the leaf is hinged on its right and swings out to the right. Floor drain near the centre. The top of the room sits just under the mezzanine steel joists.",
+      "assumed": false
     },
     "doors": {
       "fruiting_door": {
-        "wall": "fruiting front (z 3.15)",
+        "wall": "fruiting front (z 3.0)",
         "min": [
-          1.3,
+          1.2,
           0,
-          3.15
+          3.0
         ],
         "max": [
-          2.15,
+          2.0,
           1.85,
-          3.15
+          3.0
         ],
         "swing": "outwards",
         "switch_point": "UI06",
-        "assumed": true
+        "assumed": false,
+        "hinge": "right side (x 2.0); leaf swings out towards +x along the front face",
+        "notes": "Position read from photos; width about 0.8 m"
       },
       "precon_door": {
         "wall": "pre-con front (z 1.0)",
@@ -82,7 +84,7 @@
     },
     "shared_wall": {
       "min": [
-        2.95,
+        3.0,
         0,
         0
       ],
@@ -91,21 +93,6 @@
         2.0,
         1.0
       ]
-    },
-    "back_brick_wall": {
-      "min": [
-        -4.6,
-        0,
-        -0.5
-      ],
-      "max": [
-        8.43,
-        2.7,
-        -0.27
-      ],
-      "material": "brick",
-      "notes": "Gap between the rooms and this wall unknown",
-      "assumed": true
     },
     "front_brick_wall": {
       "min": [
@@ -171,7 +158,7 @@
           3.4
         ]
       },
-      "notes": "Not climate-modelled",
+      "notes": "Lab and incubation are one room separated by a curtain. Split AC on the lab side. Not climate-modelled.",
       "assumed": true
     },
     "incubation_room": {
@@ -187,8 +174,8 @@
           3.4
         ]
       },
-      "notes": "Open to the lab (dashed line in sketch). Climate control TBD",
-      "assumed": true
+      "notes": "Same room as the lab, separated by a curtain. No climate control needed (owner, Dec 2026).",
+      "assumed": false
     },
     "pasteurisation": {
       "min": [
@@ -203,6 +190,64 @@
       ],
       "notes": "Outside, in front of the building",
       "assumed": true
+    },
+    "back_side": {
+      "notes": "Not a brick wall behind the pre-con room (owner, Dec 2026). The line along the back in the sketch is the copper pipe run to the outdoor unit. What is behind the fruiting room is unknown.",
+      "assumed": true
+    },
+    "mezzanine_soffit": {
+      "min": [
+        -4.6,
+        2.15,
+        -0.5
+      ],
+      "max": [
+        8.43,
+        2.4,
+        4.58
+      ],
+      "material": "steel joists + plywood floor above",
+      "notes": "Steel beams sit just above the room tops. Clearance over the rooms is unknown (looks like 5-20 cm): ducts and cables may have to run along walls, not over the top.",
+      "assumed": true
+    },
+    "steel_prop": {
+      "center": [
+        3.2,
+        1.1,
+        2.0
+      ],
+      "diameter": 0.06,
+      "height": 2.2,
+      "notes": "Adjustable steel prop supporting the mezzanine, beside the fruiting room right wall (from photos). Position approximate.",
+      "assumed": true
+    },
+    "grey_cabinets": {
+      "min": [
+        3.15,
+        0,
+        -0.2
+      ],
+      "max": [
+        4.9,
+        2.1,
+        0.5
+      ],
+      "notes": "Cabinets at the back of the car bay; to be moved to make room for the pre-con room",
+      "assumed": true
+    },
+    "car_bay": {
+      "min": [
+        3.2,
+        0,
+        1.3
+      ],
+      "max": [
+        8.2,
+        1.5,
+        4.35
+      ],
+      "notes": "Car parks here, between the rooms and the right roller door",
+      "assumed": true
     }
   },
   "components": [
@@ -213,7 +258,7 @@
       "center": [
         8.65,
         0.4,
-        0.4
+        0.6
       ],
       "size": [
         0.3,
@@ -243,17 +288,17 @@
         "UI09",
         "UO06"
       ],
-      "assumed": true,
-      "notes": "On the pre-con room's far end wall, blowing along the 2 m length towards the shared wall (sketch shows a square at that end)"
+      "assumed": false,
+      "notes": "On the pre-con room far end wall (confirmed: square in the sketch), blowing along the 2 m length towards the shared wall"
     },
     {
       "id": "fresh_air_hood",
       "label": "Fresh-air intake hood + insect mesh",
       "type": "box",
       "center": [
-        5.0,
-        2.3,
-        -0.4
+        8.6,
+        1.9,
+        -0.1
       ],
       "size": [
         0.35,
@@ -262,7 +307,7 @@
       ],
       "room": "outside",
       "assumed": true,
-      "notes": "Assumed through the back brick wall behind the pre-con room; location to confirm"
+      "notes": "On the right-hand brick wall: no outside wall behind the pre-con room. Keep at least 1 m from the outdoor unit hot-air outlet and away from car exhaust. Location to confirm."
     },
     {
       "id": "fresh_air_damper",
@@ -347,7 +392,7 @@
       "label": "Supply duct temperature",
       "type": "sensor",
       "center": [
-        3.02,
+        3.05,
         1.83,
         0.5
       ],
@@ -362,7 +407,7 @@
       "label": "Mixing box",
       "type": "box",
       "center": [
-        2.78,
+        2.83,
         1.75,
         0.5
       ],
@@ -379,7 +424,7 @@
       "label": "Return grille (room air)",
       "type": "grille",
       "center": [
-        2.93,
+        2.98,
         1.0,
         2.3
       ],
@@ -397,7 +442,7 @@
       "label": "Recirculation EC fan",
       "type": "fan",
       "center": [
-        2.5,
+        2.55,
         1.75,
         0.5
       ],
@@ -414,20 +459,20 @@
       "label": "Fabric air sock",
       "type": "tube",
       "from": [
-        2.35,
-        1.8,
-        0.5
+        1.5,
+        1.82,
+        0.35
       ],
       "to": [
-        0.2,
-        1.8,
-        0.5
+        1.5,
+        1.82,
+        2.7
       ],
       "diameter": 0.2,
       "room": "fruiting",
-      "holes": "one row along the lower side, angled toward the racks",
+      "holes": "two rows, at about 4 and 8 o'clock, blowing across the racks on both sides",
       "assumed": true,
-      "notes": "Along the back half; real route depends on rack layout"
+      "notes": "Runs front to back above the centre aisle, fed from the recirculation fan by a short duct along the back"
     },
     {
       "id": "racks",
@@ -450,7 +495,7 @@
         },
         {
           "center": [
-            0.75,
+            0.7,
             0.8,
             1.0
           ],
@@ -464,7 +509,7 @@
         },
         {
           "center": [
-            1.15,
+            2.3,
             0.8,
             1.0
           ],
@@ -478,21 +523,7 @@
         },
         {
           "center": [
-            2.1,
-            0.8,
-            1.0
-          ],
-          "size": [
-            0.4,
-            1.6,
-            1.8
-          ],
-          "shelves": 4,
-          "wheels": true
-        },
-        {
-          "center": [
-            2.5,
+            2.75,
             0.8,
             1.0
           ],
@@ -506,16 +537,16 @@
         }
       ],
       "room": "fruiting",
-      "notes": "Confirmed: 5 racks on wheels, 4 shelves, ~1.6 × 1.8 × 0.4 m. Arrangement assumed (rows front-to-back, door zone clear at the front); to confirm.",
+      "notes": "Start with 4 racks: 2 on the left, 2 on the right, running front to back from the back wall, with a ~1.2 m centre aisle and the door zone clear. On wheels, so the wall-side rack can be rolled out. Room for a 5th later.",
       "assumed": false,
-      "arrangement_assumed": true
+      "arrangement_assumed": false
     },
     {
       "id": "room_sensor",
       "label": "CO2 + temp + RH sensor",
       "type": "sensor",
       "center": [
-        1.6,
+        1.5,
         1.1,
         1.0
       ],
@@ -534,29 +565,29 @@
       "type": "nozzle_set",
       "points": [
         [
-          0.5,
+          0.9,
           1.88,
-          0.6
+          0.5
         ],
         [
-          0.5,
+          0.9,
           1.88,
           1.5
         ],
         [
-          1.6,
+          2.1,
           1.88,
-          0.6
+          0.5
         ],
         [
-          1.6,
+          2.1,
           1.88,
           1.5
         ]
       ],
       "room": "fruiting",
       "assumed": true,
-      "notes": "Above the two aisles"
+      "notes": "Above the inner edge of each rack pair"
     },
     {
       "id": "fog_tank",
@@ -629,9 +660,9 @@
       "label": "Exhaust grille",
       "type": "grille",
       "center": [
-        2.93,
+        2.98,
         0.2,
-        2.9
+        2.75
       ],
       "size": [
         0.04,
@@ -640,7 +671,7 @@
       ],
       "room": "fruiting",
       "assumed": true,
-      "notes": "Low, near the floor, on the right wall by the door"
+      "notes": "Low, near the floor, on the right wall near the front corner"
     },
     {
       "id": "exhaust_fan",
@@ -732,12 +763,12 @@
     },
     {
       "id": "fruiting_drain",
-      "label": "Floor drain (assumed: square in the sketch)",
+      "label": "Floor drain (not used for condensate)",
       "type": "grille",
       "center": [
-        1.47,
+        1.3,
         0,
-        1.57
+        1.5
       ],
       "size": [
         0.15,
@@ -745,7 +776,7 @@
         0.15
       ],
       "room": "fruiting",
-      "assumed": true
+      "assumed": false
     }
   ],
   "lines": [
@@ -761,7 +792,7 @@
           0.5
         ],
         [
-          2.93,
+          2.98,
           1.75,
           0.5
         ]
@@ -773,17 +804,17 @@
       "diameter": 0.15,
       "points": [
         [
-          2.88,
+          2.93,
           1.02,
           2.3
         ],
         [
-          2.88,
+          2.93,
           1.75,
           2.3
         ],
         [
-          2.88,
+          2.93,
           1.75,
           0.68
         ]
@@ -795,17 +826,17 @@
       "diameter": 0.15,
       "points": [
         [
-          2.95,
+          3.0,
           0.2,
-          2.9
+          2.75
         ],
         [
-          3.3,
+          3.35,
           0.2,
-          2.9
+          2.75
         ],
         [
-          3.3,
+          3.35,
           0.25,
           4.58
         ]
@@ -936,32 +967,37 @@
       "kind": "water_hp",
       "points": [
         [
+          3.1,
           0.95,
-          0.95,
-          1.85
+          0.3
         ],
         [
-          0.95,
+          2.9,
           1.9,
-          1.6
+          0.3
         ],
         [
-          3.8,
+          0.9,
           1.9,
-          1.6
+          0.3
+        ],
+        [
+          0.9,
+          1.9,
+          1.5
         ]
       ],
       "branches": [
         [
           [
-            2.9,
+            2.1,
             1.9,
-            1.6
+            0.3
           ],
           [
-            2.9,
+            2.1,
             1.9,
-            0.6
+            1.5
           ]
         ]
       ]
@@ -972,20 +1008,26 @@
       "points": [
         [
           4.7,
-          2.2,
+          2.1,
           1.12
         ],
         [
           4.7,
-          2.2,
+          2.1,
+          0.5
+        ],
+        [
+          3.0,
+          2.1,
           0.5
         ],
         [
           0.2,
-          2.2,
+          1.9,
           0.5
         ]
-      ]
+      ],
+      "notes": "Height limited by the mezzanine joists; may run on the wall faces instead"
     },
     {
       "id": "fresh_air_duct",
@@ -993,22 +1035,44 @@
       "diameter": 0.15,
       "points": [
         [
-          5.0,
-          2.3,
-          -0.27
+          8.2,
+          1.9,
+          -0.1
         ],
         [
-          4.6,
-          2.3,
+          5.2,
+          1.9,
           -0.1
         ],
         [
           4.6,
-          2.05,
+          1.9,
           0.0
+        ],
+        [
+          4.6,
+          2.0,
+          0.05
         ]
       ],
-      "notes": "Assumed route; intake location to confirm"
+      "notes": "About 3 m along the back, beside the copper pipes, to an intake hood on the right-hand brick wall. Route to confirm."
+    },
+    {
+      "id": "recirc_to_sock",
+      "kind": "air",
+      "diameter": 0.2,
+      "points": [
+        [
+          2.4,
+          1.75,
+          0.5
+        ],
+        [
+          1.5,
+          1.82,
+          0.35
+        ]
+      ]
     }
   ],
   "air_paths": {
@@ -1031,6 +1095,7 @@
       "return_duct",
       "mixing_box",
       "recirc_fan",
+      "recirc_to_sock",
       "sock",
       "fruiting_room"
     ],
@@ -1186,7 +1251,7 @@
     "Pre-con room shares one wall with the fruiting room; height 2.0 m",
     "Cooling outdoor unit on a brick wall about 3 m from the pre-con room",
     "Pre-con door smaller than the fruiting room door; both swing outwards",
-    "5 racks on wheels, 4 shelves each, about 1.6 m high, 1.8 m long, 0.4 m deep",
+    "Racks: start with 4 on wheels (2 left, 2 right), 4 shelves each, about 1.6 m high, 1.8 m long, 0.4 m deep; up to 5 later",
     "Exhaust leaves near the fruiting room door and runs about 2 m to an outside brick wall",
     "Controller inside the pre-con room or on its outside wall (recommended: outside wall)",
     "Plan (sketch): lab and incubation room on the left; fruiting room in the middle; pre-con room to the right of the fruiting room, along the back",
@@ -1194,7 +1259,14 @@
     "AC outdoor unit on the right-hand brick wall, about 3 m from the pre-con room; pipes run along the back wall",
     "Both doors face the front (towards the front roller door)",
     "Exhaust leaves low, near the floor, from the fruiting room's right wall near its door, ducted about 2 m to the front brick wall",
-    "Building has roller doors in the front wall and in the right-hand wall"
+    "Building has roller doors in the front wall and in the right-hand wall",
+    "Fruiting room modelled as 3.0 × 3.0 m",
+    "Squares in the sketch: floor drain in the fruiting room centre; evaporator at the pre-con room far end",
+    "No brick wall behind the pre-con room; the sketch line along the back is the copper pipe run",
+    "Lab and incubation are one room split by a curtain; split AC on the lab side; incubation needs no climate control",
+    "Rooms sit just under the mezzanine steel joists (photos)",
+    "Pre-con room goes in the car bay where the grey cabinets are; they must be moved"
   ],
-  "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)"
+  "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
+  "source_photos": "media/site_photos_2026-12/"
 }
