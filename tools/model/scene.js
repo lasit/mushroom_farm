@@ -109,14 +109,14 @@ function wall(min, max, n, material, data) {
     labels.push({ pos: m.position.clone().add(new THREE.Vector3(0, .35, 0)), text: f.label, assumed: f.assumed });
   }
   { const b = S.bathroom; labels.push({ pos: new THREE.Vector3((b.min[0] + b.max[0]) / 2, 1.3, 5.3), text: 'Bathroom' }); }
-  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.45), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' }, { pos: new THREE.Vector3(1, .1, 5.2), text: 'Roller door' });
+  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.05), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' }, { pos: new THREE.Vector3(1, .1, 5.2), text: 'Roller door' });
   // lab + incubation outline
-  const lab = boxMesh([-4.5, 0, -0.2], [-0.6, 2.25, 3.4], new THREE.MeshBasicMaterial({ visible: false }));
+  const lab = boxMesh([-4.5, 0, -0.2], [-0.6, 2.25, 3.0], new THREE.MeshBasicMaterial({ visible: false }));
   const le = new THREE.LineSegments(new THREE.EdgesGeometry(lab.geometry), new THREE.LineBasicMaterial({ color: 0x8c939c, transparent: true, opacity: .5 }));
   lab.add(le); scene.add(lab);
-  const curtain = boxMesh([-2.62, 0, -0.2], [-2.58, 2.2, 3.4], mat(0xd8cdb8, { transparent: true, opacity: .35 })); scene.add(curtain);
+  const curtain = boxMesh([-2.62, 0, -0.27], [-2.58, 2.2, 3.0], mat(0xd8cdb8, { transparent: true, opacity: .35 })); scene.add(curtain);
   info(curtain, { label: 'Curtain between lab and incubation', notes: S.incubation_room.notes });
-  labels.push({ pos: new THREE.Vector3(-3.5, 1.2, 1.6), text: 'Lab' }, { pos: new THREE.Vector3(-1.6, 1.2, 1.6), text: 'Incubation' });
+  labels.push({ pos: new THREE.Vector3(-3.5, 1.9, 2.0), text: 'Lab' }, { pos: new THREE.Vector3(-1.6, 1.9, 2.4), text: 'Incubation' });
   // stairs to the mezzanine
   const st = S.stairs, n = 12, run = (st.max[0] - st.min[0]) / n, rise = st.max[1] / n;
   const stairs = new THREE.Group();
@@ -278,8 +278,8 @@ const build = {
     const shelfY = [.12, .52, .92, 1.32];
     const bagGeo = new THREE.BoxGeometry(.2, .32, .22);
     const nBags = c.racks.length * shelfY.length * 7;
-    const bags = new THREE.InstancedMesh(bagGeo, M.bag, nBags);
-    const cap = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 10, 6), mat(0xffffff), nBags * 2);
+    const bags = new THREE.InstancedMesh(bagGeo, c.colonising ? mat(0xf7f6f2, { roughness: .9 }) : M.bag, nBags);
+    const cap = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 10, 6), mat(0xffffff), c.colonising ? 1 : nBags * 2);
     const pink = new THREE.Color(P.pink_oyster), grey = new THREE.Color(P.grey_oyster);
     const o = new THREE.Object3D(); let bi = 0, ci = 0;
     for (const r of c.racks) {
@@ -293,6 +293,7 @@ const build = {
         for (let k = 0; k < 7; k++) {
           const z = cz - d / 2 + .14 + k * (d - .28) / 6;
           o.position.set(cx, y + .06 + .16, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); bags.setMatrixAt(bi++, o.matrix);
+          if (c.colonising) continue;
           const face = cx < 1.5 ? 1 : -1;
           for (const dz of [-.05, .05]) {
             o.position.set(cx + face * .11, y + .06 + .14 + dz * 1.2, z + dz * .6); o.scale.set(.5, .55, .9); o.rotation.set(0, 0, face * .5); o.updateMatrix();
@@ -301,7 +302,23 @@ const build = {
         }
       }
     }
+    if (c.colonising) cap.count = 0;
     g.add(bags, cap);
+    return g;
+  },
+  table(c) {
+    const g = new THREE.Group(); g.userData.world = true;
+    const [cx, , cz] = c.center, [w, h, d] = c.size, col = mat(parseInt(c.color.slice(1), 16));
+    g.add(boxMesh([cx - w / 2, h - .04, cz - d / 2], [cx + w / 2, h, cz + d / 2], col));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(boxMesh([cx + sx * (w / 2 - .04) - .025, 0, cz + sz * (d / 2 - .04) - .025], [cx + sx * (w / 2 - .04) + .025, h - .04, cz + sz * (d / 2 - .04) + .025], M.metal));
+    g.add(boxMesh([cx - w / 2 + .05, .15, cz - d / 2 + .05], [cx + w / 2 - .05, .17, cz + d / 2 - .05], col));
+    return g;
+  },
+  flow_hood(c) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(...c.size), mat(0xe9ecef, { metalness: .3 })));
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(c.size[0] * .85, c.size[1] * .75), mat(0xcfd8e3, { emissive: 0x8fb3d9, emissiveIntensity: .25, side: THREE.DoubleSide }));
+    f.position.z = c.size[2] / 2 + .002; g.add(f);
     return g;
   },
   nozzle_set(c) {
