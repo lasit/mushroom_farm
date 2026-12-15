@@ -13,11 +13,11 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |----------|-------------|
 | [Project Overview](./docs/PROJECT_OVERVIEW.md) | Vision, strategy, infrastructure status, and business plan |
 | [Production Planning](./docs/production_planning.md) | Varieties, grow schedules, yields, and substrate recipes |
-| [Automation System](./docs/automation_system.md) | Omni C40 controller (36 of 40 points), sensors, wiring, humidity/climate control, and BOM |
+| [Automation System](./docs/automation_system.md) | Omni C20 controller (19 of 20 points), sensors, wiring, humidity/climate control, and BOM |
 | [3D Climate System Model](./tools/model/index.html) | Interactive 3D model of both rooms in the garage, with live simulation ([open online](https://claude.ai/artifact/4jusGtUka5Hrqz9vWXPjuf)) |
 | [3D Model Plan](./docs/3d_model_plan.md) | Plan, open questions and layout data for the interactive 3D model |
-| [Cooling & Ventilation Design](./docs/cooling_ventilation_design.md) | One build, two cooling modes (fresh-air / return-air), fan plan, bag heat, sizing, and how the numbers were checked |
-| [Cooling Unit Contractor Brief](./docs/cooling_unit_contractor_brief.md) | What to quote: duty, the two ways to build the ducted coil (AHU kit or coolroom unit), C40 signals, builder notes, questions, references |
+| [Cooling & Ventilation Design](./docs/cooling_ventilation_design.md) | One mode, fresh air only: CO₂ sets the airflow, the pre-con room is held at 12-14 °C, fan plan, bag heat, sizing, and how the numbers were checked |
+| [Cooling Unit Contractor Brief](./docs/cooling_unit_contractor_brief.md) | What to quote: duty, coolroom unit or split + CoolBot holding the pre-con room at 12-14 °C, C20 signals, builder notes, questions |
 | [Farm Drawings (PDF)](./docs/drawings/farm_drawings.pdf) | FreeCAD drawings: site plan, pre-con room, fruiting room, services (A3). [How to regenerate](./tools/freecad/README.md) |
 
 ## Tools

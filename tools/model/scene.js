@@ -372,7 +372,7 @@ function polyline(pts, d, material, data) {
   scene.add(g); if (data) info(g, data);
   return g;
 }
-const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', coil_return_duct: 'Coil return duct (room air back to the coil, mode 2)' };
+const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
 for (const l of L.lines) {
   const pts = l.points.map(V3); linePts[l.id] = pts;
   const d = l.diameter || lineDia[l.kind] || .03;
@@ -390,7 +390,6 @@ const doorPos = d => new THREE.Vector3((d.min[0] + d.max[0]) / 2, d.max[1] + .05
 const IO = [
   { k: 'UI01–03', n: 'CO₂, temperature and humidity sensor', dev: 'room_sensor', io: 'in', v: S => `${Math.round(S.C)} ppm · ${f1(S.Tr)} °C · ${Math.round(S.RH)}%`, a: () => 1 },
   { k: 'UI04', n: 'Pre-con temperature probe', dev: 'precon_temp', io: 'in', v: S => f1(S.Tp) + ' °C', a: () => 1 },
-  { k: 'UI05', n: 'Supply duct temperature', dev: 'duct_temp', io: 'in', v: S => f1(S.Tp + .5) + ' °C', a: () => 1 },
   { k: 'UI06', n: 'Fruiting room door switch', pos: doorPos(S0.fruiting_door), io: 'in', v: S => S.door ? 'open' : 'closed', a: S => S.door ? 2 : 1 },
   { k: 'UI07', n: 'Pre-con door switch', pos: doorPos(S0.precon_door), io: 'in', v: S => S.pdoor ? 'open' : 'closed', a: S => S.pdoor ? 2 : 1 },
   { k: 'UI08', n: 'Tank low-water switch', dev: 'fog_tank', io: 'in', v: () => 'water OK', a: () => 1 },
@@ -403,20 +402,8 @@ const IO = [
   { k: 'UO06', n: 'Cooling unit enable (relay)', dev: 'evaporator', io: 'out', v: S => S.enable ? 'enabled' : 'DISABLED', a: S => S.enable ? .6 : 2 },
   { k: 'UO08', n: 'Alarm beacon + 4G dialler', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
   { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 },
-  { k: 'UO10', n: 'Coil return fan (0-10 V)', dev: 'coil_return_fan', io: 'out', v: S => S.mode === 2 ? Math.round(S.ret) + '%' : 'off (mode 1)', a: S => S.ret / 100 },
-  { k: 'UO11', n: 'Coil return damper (relay, spring-closed)', dev: 'coil_return_damper', io: 'out', v: S => S.retDmp ? 'open' : 'closed', a: S => S.retDmp / 100 },
-  { k: 'UO12', n: 'Coil setpoint to the coolroom controller', dev: 'evaporator', io: 'out', v: S => f1(S.tcs) + ' °C' + (S.mode === 2 ? ' (auto)' : ' (fixed)'), a: S => S.mode === 2 ? .6 : .1 },
-  { k: 'UI11', n: 'Spore filter clogged (pressure switch)', dev: 'coil_return_filter', io: 'in', v: () => 'clean', a: () => 1 },
-  { k: 'UI12', n: 'Coil leaving-air temperature', dev: 'coil_leaving_temp', io: 'in', v: S => f1(S.Tp - .3) + ' °C', a: () => 1 },
-  { k: 'UI13–14', n: 'Shed temperature + humidity', dev: 'shed_sensor', io: 'in', v: S => f1(Sim.shedOf(S).T) + ' °C', a: () => 1 },
-  { k: 'UI15', n: 'Exhaust fan failure (fault relay)', dev: 'exhaust_fan', io: 'in', v: () => 'running', a: () => 1 },
-  { k: 'UI16', n: 'Supply fan failure (fault relay)', dev: 'supply_fan', io: 'in', v: () => 'running', a: () => 1 },
-  { k: 'UI17', n: 'Recirculation fan failure (fault relay)', dev: 'recirc_fan', io: 'in', v: () => 'running', a: () => 1 },
-  { k: 'UI18', n: 'Coil return fan failure (fault relay)', dev: 'coil_return_fan', io: 'in', v: S => S.mode === 2 ? 'running' : 'stopped (mode 1)', a: () => 1 },
-  { k: 'UI19', n: 'Intake filter clogged (pressure switch)', dev: 'intake_filter', io: 'in', v: () => 'clean', a: () => 1 },
-  { k: 'UI20', n: 'Water leak / drain overflow float', dev: 'leak_float', io: 'in', v: () => 'dry', a: () => 1 },
-  { k: 'UI21', n: 'Energy meter (pulses)', dev: 'energy_meter', io: 'in', v: S => 'cooling ' + S.load_kW.toFixed(1) + ' kW', a: () => 1 },
-  { k: 'UI22–24', n: 'Incubation room temperature, humidity, CO₂', dev: 'incubation_sensor', io: 'in', v: () => 'monitoring', a: () => 1 }
+  { k: 'UI11', n: 'Fan failure: exhaust, supply or recirculation (fault relays in series)', dev: 'exhaust_fan', io: 'in', v: () => 'all running', a: () => 1 },
+  { k: 'UI12', n: 'Water leak / drain overflow float', dev: 'leak_float', io: 'in', v: () => 'dry', a: () => 1 }
 ];
 const wires = new THREE.Group(); wires.visible = false; scene.add(wires);
 {
@@ -457,8 +444,6 @@ const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
 const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };
 const RETURN = [C.return_grille.clone().add(v(-.08, 0, 0)), ...linePts.return_duct, C.mixing_box.clone()];
 const EXH = [C.exhaust_grille.clone().add(v(-.08, 0, 0)), ...linePts.exhaust_duct, linePts.exhaust_duct.at(-1).clone().add(v(0, 0, .6))];
-const RET2 = [C.coil_return_grille.clone().add(v(-.08, 0, 0)), ...linePts.coil_return_duct, ...FRESH.slice(COIL_I)];
-const RET2_COIL = 1 + linePts.coil_return_duct.length;
 const ROOM = { x: [.15, 2.85], y: [.2, 1.7], z: [.15, 2.85] };
 
 let S = Sim.init(); S.paused = reduce;
@@ -481,9 +466,8 @@ function wander(p) {
 }
 function leave(p) {
   if (p.wanders < 2 && Math.random() < .6) return wander(p);
-  const qex = S.door ? 250 : Sim.flow(S.ex), qrec = S.rec * 4, qr = S.mode === 2 ? S.Qr : 0, r = Math.random() * (qex + qrec + qr);
+  const qex = S.door ? 250 : Sim.flow(S.ex), qrec = S.rec * 4, r = Math.random() * (qex + qrec);
   if (r < qex) setPath(p, [p.pos.clone(), ...EXH], ductSpd(S.ex), 'exh', kill);
-  else if (r < qex + qr) { p.wanders = 0; p.T0 = S.Tr; p.coilI = RET2_COIL + 1; setPath(p, [p.pos.clone(), ...RET2], ductSpd(S.ret), 'fresh', toSock); }
   else { p.wanders = 0; setPath(p, [p.pos.clone(), ...RETURN], ductSpd(S.rec), 'ret', toSock); }
 }
 function kill(p) { p.dead = true; }
@@ -645,9 +629,9 @@ function fade(dt) {
 let blink = 0;
 function visuals(dt) {
   const spin = (o, pct) => { if (o) o.rotation.z += dt * pct / 100 * 28; };
-  spin(anim.exhaust_fan, S.ex); spin(anim.supply_fan, S.su); spin(anim.recirc_fan, S.rec); spin(anim.coil_return_fan, S.ret);
+  spin(anim.exhaust_fan, S.ex); spin(anim.supply_fan, S.su); spin(anim.recirc_fan, S.rec);
   spin(anim.evapFan, S.comp > .02 || S.enable ? 60 : 0); spin(anim.odFan, S.comp * 100);
-  for (const [id, pct] of [['fresh_air_damper', S.dmp], ['supply_damper', S.su], ['exhaust_damper', S.ex], ['coil_return_damper', S.retDmp]])
+  for (const [id, pct] of [['fresh_air_damper', S.dmp], ['supply_damper', S.su], ['exhaust_damper', S.ex]])
     if (anim[id]) anim[id].rotation.x = (1 - Math.min(pct, 100) / 100) * 0 + Math.min(pct, 100) / 100 * 1.4;
   if (anim.coil) anim.coil.material.emissiveIntensity = .15 + 1.1 * S.comp;
   if (anim.pumpLed) anim.pumpLed.material.emissiveIntensity = S.fog ? 2 : 0;
@@ -672,11 +656,10 @@ let hoverIO = -1;
 function hud() {
   $('vTr').textContent = f1(S.Tr) + ' °C'; $('vC').textContent = Math.round(S.C) + ' ppm'; $('vRH').textContent = Math.round(S.RH) + '%'; $('vTp').textContent = f1(S.Tp) + ' °C';
   const fb = [['Exhaust fan', S.ex, Math.round(S.ex) + '%'], ['Supply fan', S.su, Math.round(S.su) + '%'], ['Recirculation fan', S.rec, Math.round(S.rec) + '%']];
-  if (S.mode === 2) fb.push(['Return-air fan', S.ret, Math.round(S.ret) + '%']);
   fb.push(['Cooling unit', S.comp * 100, Math.round(S.comp * 100) + '%', 'c']);
   $('fanBars').innerHTML = bars(fb);
-  $('fQ').textContent = Math.round(S.Qf) + ' m³/h'; $('fRet').textContent = S.mode === 2 ? Math.round(S.Qr) + ' m³/h' : 'none (mode 1)';
-  $('fCoil').textContent = f1(S.tcs) + ' °C' + (S.mode === 2 ? ' (auto)' : ''); $('fLoad').textContent = (S.cool / 1000).toFixed(2) + ' kW';
+  $('fQ').textContent = Math.round(S.Qf) + ' m³/h'; $('fACH').textContent = (S.Qf / 17.6).toFixed(1) + ' per hour';
+  $('fLoad').textContent = (S.cool / 1000).toFixed(2) + ' kW';
   $('fCond').textContent = S.cond.toFixed(2) + ' L/h'; $('fFog').textContent = S.fog ? 'on' : 'off';
   const hh = Math.floor(S.t), mm = Math.floor((S.t - hh) * 60); $('fTime').textContent = `${hh} h ${String(mm).padStart(2, '0')} min`;
   const mx = Math.max(S.heatIn, S.heatOut, 100);
@@ -694,7 +677,7 @@ $('ioRows').addEventListener('click', e => {
 
 /* ---------- controls ---------- */
 function syncButtons() {
-  for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed'], ['cMode', 'mode']]) for (const b of $(g).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(S[k])));
+  for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) for (const b of $(g).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(S[k])));
   $('bDoor').setAttribute('aria-pressed', String(S.door)); $('bDoor').textContent = S.door ? 'Close fruiting room door' : 'Open fruiting room door';
   $('bPDoor').setAttribute('aria-pressed', String(S.pdoor)); $('bPDoor').textContent = S.pdoor ? 'Close pre-con door' : 'Open pre-con door';
   $('bFault').setAttribute('aria-pressed', String(S.fault)); $('bFault').textContent = S.fault ? 'Repair cooling unit' : 'Cooling unit fault';
@@ -704,18 +687,17 @@ function syncButtons() {
   $('bBeams').setAttribute('aria-pressed', String(beams.visible));
   $('bAssumed').setAttribute('aria-pressed', String(assumedBoxes[0]?.visible || false));
   $('bagsTxt').textContent = `${S.bags} bags fruiting give off about ${Math.round(Sim.bagCO2(S))} L of CO₂ and ${Math.round(Sim.bagHeat(S))} W of heat (at a typical 1 W per kg of substrate).`;
-  $('setp').disabled = S.mode === 2;
-  $('setpTxt').textContent = S.mode === 2 ? 'Mode 2: the C40 sets the coil temperature from the room temperature (11-22 °C).' : `Air leaves the pre-con room at about ${S.setp} °C.` + (S.setp < 10 ? ' Coil icing risk.' : '');
+  $('setpTxt').textContent = `Air leaves the pre-con room at about ${S.setp} °C. Suggested: 14 °C for oyster, 12 °C for lion's mane.` + (S.setp < 10 ? ' Coil icing risk.' : '');
   $('bags').value = S.bags; $('setp').value = S.setp;
 }
-for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed'], ['cMode', 'mode']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = (k === 'speed' || k === 'mode') ? Number(b.dataset.v) : b.dataset.v; if (k === 'variety') S.setp = Sim.defaultSetp(S.variety); syncButtons(); hud(); });
+for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = k === 'speed' ? Number(b.dataset.v) : b.dataset.v; if (k === 'variety') S.setp = Sim.defaultSetp(S.variety); syncButtons(); hud(); });
 $('bags').addEventListener('input', e => { S.bags = Number(e.target.value); syncButtons(); });
 $('setp').addEventListener('input', e => { S.setp = Number(e.target.value); syncButtons(); });
 $('bDoor').addEventListener('click', () => { S.door = !S.door; syncButtons(); hud(); });
 $('bPDoor').addEventListener('click', () => { S.pdoor = !S.pdoor; syncButtons(); hud(); });
 $('bFault').addEventListener('click', () => { S.fault = !S.fault; syncButtons(); hud(); });
 $('bPause').addEventListener('click', () => { S.paused = !S.paused; syncButtons(); });
-$('bReset').addEventListener('click', () => { const keep = { speed: S.speed, mode: S.mode, variety: S.variety, setp: S.setp, bags: S.bags, unit: S.unit, season: S.season }; S = Object.assign(Sim.init(), keep); S.Tr = Sim.targetOf(S); S.Tp = S.setp; syncButtons(); hud(); });
+$('bReset').addEventListener('click', () => { const keep = { speed: S.speed, variety: S.variety, setp: S.setp, bags: S.bags, unit: S.unit, season: S.season }; S = Object.assign(Sim.init(), keep); S.Tr = Sim.targetOf(S); S.Tp = S.setp; syncButtons(); hud(); });
 $('bWire').addEventListener('click', () => { wires.visible = !wires.visible; if (!wires.visible) hoverIO = -1; syncButtons(); });
 $('bLabels').addEventListener('click', () => { showLabels = !showLabels; syncButtons(); });
 $('bBeams').addEventListener('click', () => { beams.visible = !beams.visible; syncButtons(); });
