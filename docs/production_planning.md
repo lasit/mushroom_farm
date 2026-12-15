@@ -432,6 +432,13 @@ Fresh air (sensible + latent, Δh ≈ 42 kJ/kg):
 - Cheaper, serviced by any AC installer, parts everywhere.
 - Check: AC warranty with CoolBot / non-residential use, CoolBot compatibility for the specific model, availability in Australia, and a dry-contact on/off input for the Omni.
 
+**CoolBot — reports from experienced users (Dec 2026 research):**
+- Track record since ~2008; used and recommended by Cornell Small Farms, UC Davis and MOFGA. Users report 2-5+ years trouble-free, including a mushroom grower ("still going strong 2 years in").
+- Common problems: evaporator icing at first (fixed by placing the fin probe as the manual says); not every AC model is compatible; messy wiring (some users replaced it with a cheap Inkbird-style controller); "expensive for what it does".
+- **Corrosion:** one coastal user's outdoor unit failed after a season or two from rust. For Darwin, specify an outdoor unit with anti-corrosion coated coils ("blue fin" / coastal protection) whichever system is chosen.
+- A mushroom cultivation guide notes most ACs can be set to ~16°C and recommends a CoolBot only if you need **below** that. At a 16-17°C target, **a CoolBot is probably not needed** — start with a good inverter split at its lowest setpoint and add a CoolBot only if it can't hold temperature.
+- Growers warn that pushing pre-cooled air continuously into the grow room uses a lot of electricity for limited cooling — consistent with the fresh-air load above; keep ventilation demand-based.
+
 **Original arguments for a coolroom unit (Feb 2026) — being re-evaluated:**
 - Designed for 24/7 continuous operation (residential ACs are not)
 - 15°C is trivially easy (designed for 0-4°C)
