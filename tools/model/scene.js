@@ -91,35 +91,33 @@ function wall(min, max, n, material, data) {
   const o = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), M.outside);
   o.rotation.x = -Math.PI / 2; o.position.set(2, -0.005, 2); scene.add(o);
   // neighbour boundary line
-  const b = boxMesh([-4.83, 0, -0.43], [8.43, 0.02, -0.4], mat(0xffb44c)); scene.add(b);
+  const b = boxMesh([-0.55, 0, -0.43], [8.43, 0.02, -0.4], mat(0xffb44c)); scene.add(b);
   info(b, { label: 'Boundary with the neighbour', notes: 'About 30 cm behind the rooms. Nothing vents or drains to the back.' });
-  labels.push({ pos: new THREE.Vector3(-2, 0.1, -0.42), text: 'Neighbour boundary' });
+  labels.push({ pos: new THREE.Vector3(1.5, 0.1, -0.42), text: 'Neighbour boundary' });
 }
 
 /* ---------- brick walls (with roller door openings) ---------- */
 {
   const S = L.structure;
-  const bi = { label: 'Brick wall', notes: 'Outside wall of the building' };
-  const fw = S.front_brick_wall, rd = fw.roller_door_x;
-  wall([fw.min[0], 0, fw.min[2]], [rd[0], 2.7, fw.max[2]], [0, 0, 1], M.brick(), { ...bi, label: 'Front brick wall' });
-  wall([rd[1], 0, fw.min[2]], [fw.max[0], 2.7, fw.max[2]], [0, 0, 1], M.brick(), { ...bi, label: 'Front brick wall' });
-  wall([rd[0], 2.3, fw.min[2]], [rd[1], 2.7, fw.max[2]], [0, 0, 1], M.brick(), { ...bi, label: 'Front roller door (open)' });
-  const aw = S.ac_brick_wall, rz = aw.roller_door_z;
-  wall([aw.min[0], 0, aw.min[2]], [aw.max[0], 2.7, rz[0]], [1, 0, 0], M.brick(), { ...bi, label: 'Right-hand brick wall', notes: 'Outdoor unit and fresh-air hood on the outside of this wall' });
-  wall([aw.min[0], 0, rz[1]], [aw.max[0], 2.7, aw.max[2]], [1, 0, 0], M.brick(), { ...bi, label: 'Right-hand brick wall' });
-  wall([aw.min[0], 2.3, rz[0]], [aw.max[0], 2.7, rz[1]], [1, 0, 0], M.brick(), { ...bi, label: 'Right-hand roller door (open)' });
-  const lw = S.left_brick_wall;
-  wall(lw.min, lw.max, [-1, 0, 0], M.brick(), { ...bi, label: 'Left brick wall' });
+  for (const w of S.walls) {
+    const m = w.material === 'brick' ? M.brick() : mat(0xe6e2da, { transparent: true });
+    wall(w.min, w.max, w.normal, m, { label: w.label, notes: w.notes, assumed: w.assumed });
+  }
+  for (const f of S.fixtures) {
+    const m = boxMesh(f.min, f.max, mat(f.id === 'shower' ? 0x9cc3e6 : 0xf7f7f5)); scene.add(m);
+    info(m, { label: f.label, notes: f.notes, assumed: f.assumed });
+    labels.push({ pos: m.position.clone().add(new THREE.Vector3(0, .35, 0)), text: f.label, assumed: f.assumed });
+  }
+  { const b = S.bathroom; const fl = boxMesh([b.min[0], -.002, 4.58], [b.max[0], .002, b.max[2]], M.floor); scene.add(fl);
+    labels.push({ pos: new THREE.Vector3((b.min[0] + b.max[0]) / 2, 1.3, 5.3), text: 'Bathroom' }); }
+  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.45), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' });
   // lab + incubation outline
   const lab = boxMesh([-4.5, 0, -0.2], [-0.6, 2.25, 3.4], new THREE.MeshBasicMaterial({ visible: false }));
   const le = new THREE.LineSegments(new THREE.EdgesGeometry(lab.geometry), new THREE.LineBasicMaterial({ color: 0x8c939c, transparent: true, opacity: .5 }));
   lab.add(le); scene.add(lab);
   const curtain = boxMesh([-2.62, 0, -0.2], [-2.58, 2.2, 3.4], mat(0xd8cdb8, { transparent: true, opacity: .35 })); scene.add(curtain);
   info(curtain, { label: 'Curtain between lab and incubation', notes: S.incubation_room.notes });
-  wall([-0.65, 0, -0.2], [-0.55, 2.25, 3.4], [1, 0, 0], M.panel(), { label: 'Lab wall', notes: S.lab.notes });
   labels.push({ pos: new THREE.Vector3(-3.5, 1.2, 1.6), text: 'Lab' }, { pos: new THREE.Vector3(-1.6, 1.2, 1.6), text: 'Incubation' });
-  const lb = S.lab_back_brick_wall;
-  wall(lb.min, lb.max, [0, 0, -1], M.brick(), { ...bi, label: 'Lab back brick wall', notes: lb.notes });
   // stairs to the mezzanine
   const st = S.stairs, n = 12, run = (st.max[0] - st.min[0]) / n, rise = st.max[1] / n;
   const stairs = new THREE.Group();
@@ -523,12 +521,13 @@ function stepSignals(dt) {
 
 /* ---------- views ---------- */
 const VIEWS = {
-  overview: [v(-1.6, 5.4, 7.8), v(2.8, .7, 1.2)],
+  overview: [v(-2.6, 6, 9), v(1.8, .7, 2)],
   fruiting: [v(1.5, 3.4, 6.4), v(1.5, .8, 1.3)],
   precon: [v(6.2, 3.1, 3.9), v(4.1, 1.1, .5)],
   outside: [v(11.8, 3.4, 3.6), v(7.2, 1.6, .6)],
   controller: [v(4.3, 1.9, 3.1), v(4.4, 1.2, 1.05)],
-  plan: [v(2, 15, 2.6), v(2, 0, 1.9)]
+  corridor: [v(4.8, 3.6, 7.4), v(-2, .8, 3.9)],
+  plan: [v(1.8, 16.5, 3.4), v(1.8, 0, 2.7)]
 };
 let tween = null;
 function go(name, instant) {
