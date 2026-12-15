@@ -118,8 +118,20 @@ function wall(min, max, n, material, data) {
   info(curtain, { label: 'Curtain between lab and incubation', notes: S.incubation_room.notes });
   wall([-0.65, 0, -0.2], [-0.55, 2.25, 3.4], [1, 0, 0], M.panel(), { label: 'Lab wall', notes: S.lab.notes });
   labels.push({ pos: new THREE.Vector3(-3.5, 1.2, 1.6), text: 'Lab' }, { pos: new THREE.Vector3(-1.6, 1.2, 1.6), text: 'Incubation' });
-  const ac = boxMesh([-2.2, 1.9, 3.15], [-1.4, 2.15, 3.35], mat(0xf4f5f6)); scene.add(ac);
-  info(ac, { label: 'Lab split AC (indoor unit)', notes: 'Serves the lab side; incubation needs no climate control', assumed: true });
+  const lb = S.lab_back_brick_wall;
+  wall(lb.min, lb.max, [0, 0, -1], M.brick(), { ...bi, label: 'Lab back brick wall', notes: lb.notes });
+  // stairs to the mezzanine
+  const st = S.stairs, n = 12, run = (st.max[0] - st.min[0]) / n, rise = st.max[1] / n;
+  const stairs = new THREE.Group();
+  const timber = mat(0xb07a4a, { roughness: .8 });
+  for (let i = 0; i < n; i++) stairs.add(boxMesh([st.min[0] + i * run, (i + 1) * rise - .04, st.min[2] + .05], [st.min[0] + (i + 1) * run + .05, (i + 1) * rise, st.max[2] - .05], timber));
+  const sl = Math.hypot(st.max[0] - st.min[0], st.max[1]), ang = Math.atan2(st.max[1], st.max[0] - st.min[0]);
+  for (const z of [st.min[2] + .02, st.max[2] - .02]) {
+    const s2 = new THREE.Mesh(new THREE.BoxGeometry(sl, .2, .04), timber);
+    s2.position.set((st.min[0] + st.max[0]) / 2, st.max[1] / 2, z); s2.rotation.z = ang; stairs.add(s2);
+  }
+  scene.add(stairs); info(stairs, { label: 'Stairs to the mezzanine', notes: st.notes, assumed: true });
+  labels.push({ pos: new THREE.Vector3(4.8, 1.4, 3.9), text: 'Stairs' });
   const pa = S.pasteurisation; const pm = boxMesh(pa.min, pa.max, mat(0x9aa3ad, { metalness: .5 })); scene.add(pm);
   info(pm, { label: 'Pasteurisation', notes: pa.notes, assumed: true });
 }
@@ -240,7 +252,6 @@ const build = {
     const blade = new THREE.Mesh(new THREE.CircleGeometry(c.diameter / 2 - .01, 20), mat(0x5b6270, { side: THREE.DoubleSide }));
     g.add(blade); anim[c.id] = blade;
     if (c.axis !== 'z') g.rotation.y = Math.PI / 2;
-    if (c.id === 'fresh_air_damper') g.rotation.set(0, 0, 0);
     return g;
   },
   sensor(c) {
@@ -334,7 +345,7 @@ function polyline(pts, d, material, data) {
   scene.add(g); if (data) info(g, data);
   return g;
 }
-const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', fresh_air_duct: 'Fresh-air duct', recirc_to_sock: 'Recirculation fan to sock' };
+const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock' };
 for (const l of L.lines) {
   const pts = l.points.map(V3); linePts[l.id] = pts;
   const d = l.diameter || lineDia[l.kind] || .03;
@@ -399,9 +410,8 @@ function tcol(T, out) {
 // paths (from layout)
 const C = compPos;
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
-const hoodOut = C.fresh_air_hood.clone().add(v(.25, 0, 0));
-const FRESH = [hoodOut, ...linePts.fresh_air_duct, C.intake_filter.clone(), v(4.85, 1.35, .5), C.evaporator.clone().add(v(.05, 0, 0)), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .5), C.supply_fan.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
-const COIL_I = 6;
+const FRESH = [C.intake_grille.clone().add(v(.5, 0, 0)), C.intake_grille.clone(), C.intake_filter.clone(), v(4.85, .9, .5), v(4.95, 1.45, .5), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .5), C.supply_fan.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
+const COIL_I = 5;
 const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
 const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };
 const RETURN = [C.return_grille.clone().add(v(-.08, 0, 0)), ...linePts.return_duct, C.mixing_box.clone()];
@@ -516,7 +526,7 @@ const VIEWS = {
   overview: [v(-1.6, 5.4, 7.8), v(2.8, .7, 1.2)],
   fruiting: [v(1.5, 3.4, 6.4), v(1.5, .8, 1.3)],
   precon: [v(6.2, 3.1, 3.9), v(4.1, 1.1, .5)],
-  outside: [v(11.5, 3.6, 3.4), v(7, 1.3, .2)],
+  outside: [v(11.8, 3.4, 3.6), v(7.2, 1.6, .6)],
   controller: [v(4.3, 1.9, 3.1), v(4.4, 1.2, 1.05)],
   plan: [v(2, 15, 2.6), v(2, 0, 1.9)]
 };

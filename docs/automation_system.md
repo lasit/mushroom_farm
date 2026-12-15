@@ -89,8 +89,11 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 - Both rooms are **freestanding insulated panel rooms inside a building**. Neither touches a brick (outside) wall. The pre-con room shares one wall with the fruiting room.
 - Pre-con room: 2.0 m high, 4 m³. Its door is smaller than the fruiting room door; both doors swing outwards.
 - Cooling outdoor unit: on a brick wall about **3 m** from the pre-con room. Copper pipes, condensate line and cooling controller cable run ~3 m between them.
-- Exhaust: leaves the fruiting room **low, near the floor**, on its right wall by the door, and runs about **2 m** of duct to the front brick wall. Air goes top to bottom: sock at the ceiling, exhaust at the floor.
-- Fresh-air intake: must come from outside. There is **no brick wall behind the pre-con room**, so it is ducted ~3 m beside the copper pipes to a hood on the right-hand brick wall, at least 1 m from the outdoor unit's hot-air outlet and away from car exhaust (confirmed).
+- Exhaust: captured **low, near the floor**, inside the fruiting room on its right wall near the front. The duct **rises inside the room**, leaves it high and runs at about 2.2 m to the front brick wall, so nothing is at floor level where you walk. Air goes top to bottom: sock at the ceiling, exhaust at the floor.
+- Stairs to the mezzanine start beside the fruiting room's right wall near the front and climb towards the brick wall with the cooling unit.
+- Cooling outdoor unit: on a bracket **2 m off the ground** (shorter pipe run, since the pipes travel at about 2.2 m).
+- Brick walls: at the back of the lab/incubation room and in front of it (opposite each other); lab split AC on the lab brick wall, right-hand side.
+- Fresh-air intake: draws from **inside the shed** (clean, low dust; owner getting an EV) through a low grille, damper and filter on the pre-con room's far end wall. No outside hood or long duct.
 - The pre-con room goes in the car bay where the grey cabinets are now (they must be moved). Keep its door swing clear of the steel mezzanine prop and the parked car.
 - About **20 cm** between the room tops and the mezzanine joists: enough for the copper pipes, cables and the uninsulated 150 mm fresh-air duct. An insulated 150 mm duct (~200 mm outside) will not fit, so keep insulated ducts short and inside.
 - Behind the rooms: a ~30 cm gap, then the neighbour. Nothing vents or drains to the back.
@@ -108,7 +111,7 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 | Copper pipes | ~3 m run instead of through one wall; check the cooling unit's minimum and maximum pipe lengths with the installer |
 | Condensate | ~3 m run to the brick wall: needs a continuous fall of at least 1:100 (≥30 mm over 3 m) without sags, or a mini condensate pump |
 | Tank overflow | Tank sits on the floor, so its overflow cannot reach a high condensate line by gravity: separate low-level line out, or into the condensate pump |
-| Fresh air | Needs a ~3 m intake duct to the right-hand brick wall, beside the copper pipes (more pressure drop for the supply fan; no insulation needed) |
+| Fresh air | Drawn from inside the shed through a grille on the pre-con room: no intake duct |
 | Exhaust | ~2 m duct; exhaust fan inline near the brick wall end, backdraft damper at the outlet |
 | Air leaking in | Air leaking into the fruiting room comes from the building, not straight from outside, so it is somewhat cooler and cleaner |
 
