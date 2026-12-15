@@ -86,8 +86,8 @@ function wall(min, max, n, material, data) {
 
 /* ---------- ground ---------- */
 {
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(13.03, 5.08), M.floor);
-  g.rotation.x = -Math.PI / 2; g.position.set(1.915, 0, 2.04); scene.add(g);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(13.03, 6.83), M.floor);
+  g.rotation.x = -Math.PI / 2; g.position.set(1.915, 0, 2.915); scene.add(g);
   const o = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), M.outside);
   o.rotation.x = -Math.PI / 2; o.position.set(2, -0.005, 2); scene.add(o);
   // neighbour boundary line
@@ -108,9 +108,8 @@ function wall(min, max, n, material, data) {
     info(m, { label: f.label, notes: f.notes, assumed: f.assumed });
     labels.push({ pos: m.position.clone().add(new THREE.Vector3(0, .35, 0)), text: f.label, assumed: f.assumed });
   }
-  { const b = S.bathroom; const fl = boxMesh([b.min[0], -.002, 4.58], [b.max[0], .002, b.max[2]], M.floor); scene.add(fl);
-    labels.push({ pos: new THREE.Vector3((b.min[0] + b.max[0]) / 2, 1.3, 5.3), text: 'Bathroom' }); }
-  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.45), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' });
+  { const b = S.bathroom; labels.push({ pos: new THREE.Vector3((b.min[0] + b.max[0]) / 2, 1.3, 5.3), text: 'Bathroom' }); }
+  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.45), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' }, { pos: new THREE.Vector3(1, .1, 5.2), text: 'Roller door' });
   // lab + incubation outline
   const lab = boxMesh([-4.5, 0, -0.2], [-0.6, 2.25, 3.4], new THREE.MeshBasicMaterial({ visible: false }));
   const le = new THREE.LineSegments(new THREE.EdgesGeometry(lab.geometry), new THREE.LineBasicMaterial({ color: 0x8c939c, transparent: true, opacity: .5 }));
@@ -521,13 +520,13 @@ function stepSignals(dt) {
 
 /* ---------- views ---------- */
 const VIEWS = {
-  overview: [v(-2.6, 6, 9), v(1.8, .7, 2)],
+  overview: [v(-2.6, 6.6, 10.4), v(1.8, .7, 2.6)],
   fruiting: [v(1.5, 3.4, 6.4), v(1.5, .8, 1.3)],
   precon: [v(6.2, 3.1, 3.9), v(4.1, 1.1, .5)],
   outside: [v(11.8, 3.4, 3.6), v(7.2, 1.6, .6)],
   controller: [v(4.3, 1.9, 3.1), v(4.4, 1.2, 1.05)],
-  corridor: [v(4.8, 3.6, 7.4), v(-2, .8, 3.9)],
-  plan: [v(1.8, 16.5, 3.4), v(1.8, 0, 2.7)]
+  corridor: [v(5.2, 3.8, 9.2), v(-1.6, .8, 4.6)],
+  plan: [v(1.8, 17.5, 3.6), v(1.8, 0, 2.9)]
 };
 let tween = null;
 function go(name, instant) {
