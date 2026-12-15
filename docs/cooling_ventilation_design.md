@@ -167,7 +167,12 @@ In mode 1 the same output simply holds the fixed setpoint.
 
 Not suitable: coolroom unit coolers as sold (propeller fans, no static pressure for a duct); wine-cellar ducted splits (about 1 kW, built to dehumidify little); in-room splits (spores).
 
-**Recommendation:** option 1, a refrigeration contractor building a DX duct coil with an inverter condensing unit and a Carel / Dixell controller the C40 can set over 0-10 V or Modbus. Get a quote for option 2 as a fallback. Keep chilled water in mind only if a second room is likely within a few years. Size for about 3.5 kW.
+**Recommendation:** option 1, a contractor-built DX coil in a duct box, controlled by the C40. Follow-up research found two ways to build it:
+
+- **Route A (price first)**: a mainstream inverter outdoor unit with the brand's AHU kit (Mitsubishi Electric PAC-IF013B-E, Fujitsu UTY-XDZX or Daikin EKEACB + EKEXV), which takes a 0-10 V capacity demand from the C40.
+- **Route B**: a refrigeration condensing unit (e.g. Danfoss Optyma Slim Pack; the Optyma Plus INVERTER starts around 6 kW, too big) with a Carel or Dixell controller.
+
+Get a ducted split (option 2) quoted as a fallback. Size for about 3.5 kW. The brief to hand to contractors is [cooling_unit_contractor_brief.md](./cooling_unit_contractor_brief.md).
 
 **Questions for suppliers:**
 
