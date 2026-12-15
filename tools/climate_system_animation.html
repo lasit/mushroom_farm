@@ -114,6 +114,8 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <path d="M219 392V448M224 392V448" stroke="#b9ae86"/>
 <text x="232" y="386" style="font-size:12px">G4/F7 filter</text>
 <text x="108" y="378" text-anchor="middle">Fresh air in</text>
+<text x="12" y="112" style="font-size:12px">Brick wall and ducts drawn close:</text>
+<text x="12" y="128" style="font-size:12px">outdoor unit is ~3 m away</text>
 
 <!-- evaporator -->
 <rect x="218" y="122" width="96" height="50" rx="4" fill="var(--metal)" stroke="currentColor" stroke-opacity=".3"/>
@@ -203,7 +205,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <text x="196" y="546">Condensate out</text>
 <text x="698" y="546" text-anchor="middle">CO₂ · temp · RH sensor</text><line class="lead" x1="698" y1="352" x2="698" y2="532"/>
 <text x="300" y="546">Fog: tank → filter → UV → pump</text><line class="lead" x1="340" y1="532" x2="340" y2="508"/>
-<text x="1196" y="200" text-anchor="end" style="font-size:12px">to outside</text>
+<text x="1196" y="200" text-anchor="end" style="font-size:12px">~2 m to outside</text>
 </g>
 </svg>
 </div>
@@ -290,6 +292,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <li><b>Pre-con door:</b> opening it lets warm outside air in and loads the cooling unit. After 5 minutes the C20 switches the cooling off through UO06 and raises the alarm, as the documented door logic says. That protects the compressor but means long maintenance visits stop the cooling.</li>
 <li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C20 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
 <li><b>Condensate forms in the pre-con room</b> on the evaporator and drains out through the brick wall. In the wet season it is mostly moisture removal, not cooling.</li>
+<li><b>Not to scale:</b> both rooms stand free inside a building. The outdoor unit and fresh-air intake are on a brick wall about 3 m from the pre-con room, and the exhaust runs about 2 m to another brick wall. The drawing pulls them close to fit.</li>
 <li><b>The Kirby BA9</b> falls behind at high fresh-air flow in the wet season. The inverter split keeps up.</li>
 </ul>
 <p class="small">Simplified model: room heat capacity, wall losses (150 mm and 100 mm panels), cooling capacities and fog output are estimates. Fan speeds follow the documented control logic (12% minimum, 5% with the door open, supply-to-exhaust ratio 0.83 to 0.65).</p>

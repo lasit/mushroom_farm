@@ -17,7 +17,7 @@ A model you can orbit around, zoom into and cut open, showing every component in
 | Simulation model (CO2, temperature, humidity, fans, cooling, fog, doors, faults) | `tools/climate_system_animation.html` | Done in the 2D page; to be extracted into a shared module |
 | Control logic and I/O | `docs/automation_system.md` | Done |
 
-**Coordinates** (metres): origin at the pre-con room's inside floor corner, at the brick wall and the front wall. x runs left to right as in the 2D section, y is up, z runs front to back.
+**Coordinates** (metres): origin at the pre-con room's inside floor corner, at its outer wall (opposite the shared wall) and its front wall. x runs left to right as in the 2D section, y is up, z runs front to back.
 
 ## Approach
 
@@ -44,16 +44,23 @@ A model you can orbit around, zoom into and cut open, showing every component in
 5. Add the controller panel and the same controls as the 2D page.
 6. Publish as a multi-file artifact.
 
-## Needed from the owner before step 2
+## Confirmed so far (Dec 2026)
 
-The 3D model is only as useful as its measurements. Please confirm or measure:
+- Rooms are freestanding inside a building; neither touches a brick wall. The pre-con room shares one wall with the fruiting room.
+- Pre-con room is 2.0 m high.
+- Cooling outdoor unit on a brick wall about 3 m from the pre-con room.
+- Pre-con door is smaller than the fruiting room door; both swing outwards.
+- 5 racks on wheels, 4 shelves each, about 1.6 m high, 1.8 m long, 0.4 m deep.
+- Exhaust leaves near the fruiting room door and runs about 2 m to an outside brick wall.
+- Controller inside the pre-con room or on its outside wall.
 
-1. **Pre-con room orientation:** of 2 × 2 × 1 m, which is the height? Assumed 1.0 m deep (brick wall to fruiting room), 2.0 m wide, 2.0 m high.
-2. **Fruiting room orientation:** which way do 2.95 m and 3.15 m run relative to the brick wall?
-3. **Doors:** where is the fruiting room door, where will the pre-con door be, and which way do they swing?
-4. **Racks:** how many, their size, number of shelves, and where they stand.
-5. **Exhaust:** which wall it exits through and where the exhaust fan sits.
-6. **Outdoor unit, controller and switchboard:** where they will be mounted.
-7. **Photos:** the built fruiting room (inside and outside), the brick wall, and where the pre-con room will go.
+## Still needed (owner will provide drawings)
+
+1. Plan drawing with both rooms, the surrounding brick walls and their distances.
+2. Which side of each room the doors are on.
+3. Which way the 2.95 m and 3.15 m sides of the fruiting room run, and which of the pre-con room's 2 m sides is the shared wall.
+4. Rack arrangement and aisle widths.
+5. Where fresh air will be taken in from outside.
+6. Photos of the fruiting room and the site of the pre-con room.
 
 Anything not confirmed stays flagged `"assumed": true` in `layout.json` and can be shown highlighted in the model.

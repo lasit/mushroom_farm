@@ -85,7 +85,27 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 | **Fruiting Room** (built) | 2.95m × 3.15m × 1.95m | 18.12 m³ | 150mm |
 | **Pre-Conditioning Room** | 2.0m × 2.0m × 1.0m | 4.0 m³ | 100mm |
 
-**Room Layout:** Pre-con room sits between the exterior brick wall and the fruiting room (shared wall). The coolroom condensing unit (Kirby BA9) mounts outside the brick wall; the evaporator mounts inside the pre-con room on the brick wall. Supply duct passes through the shared wall to the fruiting room.
+**Site Layout (confirmed Dec 2026):**
+- Both rooms are **freestanding insulated panel rooms inside a building**. Neither touches a brick (outside) wall. The pre-con room shares one wall with the fruiting room.
+- Pre-con room: 2.0 m high, 4 m³. Its door is smaller than the fruiting room door; both doors swing outwards.
+- Cooling outdoor unit: on a brick wall about **3 m** from the pre-con room. Copper pipes, condensate line and cooling controller cable run ~3 m between them.
+- Exhaust: leaves the fruiting room near its door and runs about **2 m** of duct to an outside brick wall.
+- Fresh-air intake: must come from outside, so it is also ducted from a brick wall (location to confirm).
+- Fruiting room: 5 racks on wheels, 4 shelves each, ~1.6 m high × 1.8 m long × 0.4 m deep.
+- Controller: on the pre-con room's outside wall (recommended), or inside the pre-con room.
+- Coordinates for every component: `tools/model/layout.json`. The ASCII diagrams in this document are schematic.
+
+**What changes because the rooms are freestanding:**
+
+| Item | Change |
+|------|--------|
+| Copper pipes | ~3 m run instead of through one wall; check the cooling unit's minimum and maximum pipe lengths with the installer |
+| Condensate | ~3 m run to the brick wall: needs a continuous fall of at least 1:100 (≥30 mm over 3 m) without sags, or a mini condensate pump |
+| Tank overflow | Tank sits on the floor, so its overflow cannot reach a high condensate line by gravity: separate low-level line out, or into the condensate pump |
+| Fresh air | Needs a ~3 m intake duct from outside (more pressure drop for the supply fan; no insulation needed) |
+| Exhaust | ~2 m duct; exhaust fan inline near the brick wall end, backdraft damper at the outlet |
+| Air leaking in | Air leaking into the fruiting room comes from the building, not straight from outside, so it is somewhat cooler and cleaner |
+
 
 ### Fan Placement Strategy
 
@@ -848,7 +868,7 @@ Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump P
 
 > **⚠️ Cooling capacity under review (Dec 2026):** the earlier sizing ignored the fresh-air load. In the wet season (~33°C, dew point ~25°C), cooling outside air to 15°C takes ~0.4 kW at 30 m³/hr, ~0.7 kW at 50 m³/hr and **~2.0 kW at 150 m³/hr** (peak CO2 venting). The Kirby BA9 (~0.7-1.0 kW) is undersized for peak ventilation. Options being compared: a larger coolroom unit (quote pending from room builder) vs a 2.5-3.5 kW inverter split AC (optionally with CoolBot). See production_planning.md → Coolroom Sizing.
 
-Dedicated coolroom split system for temperature control in the pre-conditioning room. The condensing unit mounts outside the brick wall; the evaporator mounts inside the pre-con room. A standalone coolroom controller (Carel/Dixell) manages the refrigeration cycle independently.
+Dedicated coolroom split system for temperature control in the pre-conditioning room. The condensing unit mounts on an outside brick wall about 3 m from the pre-con room; the evaporator mounts inside the pre-con room. A standalone coolroom controller (Carel/Dixell) manages the refrigeration cycle independently.
 
 | Specification | Requirement |
 |---------------|-------------|
@@ -918,13 +938,12 @@ The Zanotti is a higher-quality pre-packaged system but less common in Darwin. P
 - 55-65 dB = normal conversation / standard coolroom unit
 
 **Installation Notes:**
-- Condensing unit mounts outside the brick wall on anti-vibration pads
-- Evaporator mounts inside pre-con room on the brick wall (interior side)
-- Copper piping runs through the brick wall (~300-500mm, very short)
-- Core-drill brick wall for copper pipe penetrations (~15-20mm each)
+- Outdoor (condensing) unit mounts on the outside of a brick wall about 3 m from the pre-con room, on anti-vibration pads
+- Evaporator mounts inside the pre-con room on its outer wall (opposite the shared wall)
+- Copper pipes run ~3 m from the evaporator to the outdoor unit, through the pre-con panel and a core-drilled hole in the brick wall
 - Seal penetrations to prevent insect/humidity ingress
 - Condensate drain from evaporator to outside — the water forms on the evaporator coil **inside** the pre-con room (up to ~1.6 L/hr at peak ventilation, ~13 L/day typical in the wet season). The outdoor unit stays dry in cooling mode.
-  - **Decision (Dec 2026):** no floor drain in the pre-con room, and the fruiting room floor drain is **not** used. The condensate hose runs out through the brick wall alongside the copper pipes (standard split-system practice), with continuous fall and access for flushing.
+  - **Decision (Dec 2026):** no floor drain in the pre-con room, and the fruiting room floor drain is **not** used. The condensate line runs ~3 m alongside the copper pipes and out through the brick wall, with a continuous fall of at least 1:100 and access for flushing. If that fall isn't possible, fit a mini condensate pump.
 - Coolroom controller mounts inside pre-con room or in controller enclosure
 - Installation requires licensed refrigeration technician (ARCtick RHL for R134a)
 
@@ -973,7 +992,7 @@ OMNI C20 (supervisor):
 - **Pump heat:** 180W while running, at ~10-20% duty ≈ 20-40W average added to the pre-con cooling load (small next to the ~0.4-2 kW fresh-air load).
 - **Keep the air path clear:** tank and pump go against the walls, away from the intake filter → evaporator → supply duct path.
 - **Water and electrics together:** IP65 outlet mounted high, drip loop on the pump cable, RCD-protected circuit.
-- **Overflow:** tank overflow joins the condensate line out through the brick wall (no floor drain in the pre-con room).
+- **Overflow:** the tank is on the floor, so its overflow can't reach the high condensate line by gravity. Run a separate low-level overflow line outside, or into a condensate pump (no floor drain in the pre-con room).
 - **Access:** opening the pre-con door for tank and filter checks lets warm air in briefly; the door interlock alarm (> 5 min) covers longer visits.
 
 **Fog System Layout:**
@@ -981,7 +1000,7 @@ OMNI C20 (supervisor):
 ```
   PRE-CONDITIONING ROOM (4 m³, 15-17°C)                      FRUITING ROOM
 
-  Mains water in (through brick wall)
+  Mains water in (piped from the building supply)
        │
   [Isolation Valve]
        │
@@ -1466,7 +1485,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | 240V power run + IP65 outlet (pre-con room) | 1 | $50 | $50 |
 | **Subtotal** | | | **$180** |
 
-*Note: Fog pump, tank, filter and UV sterilizer are inside the 4 m³ pre-con room. Tank overflow joins the condensate line through the brick wall.*
+*Note: Fog pump, tank, filter and UV sterilizer are inside the 4 m³ pre-con room. Tank overflow needs its own low-level line out, or a condensate pump.*
 
 ### Alerts & Power Backup
 

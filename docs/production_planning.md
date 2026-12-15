@@ -276,20 +276,20 @@ Pre-conditioning space is sized based on airflow. With demand-based ventilation,
 | Dimensions | 2.0m × 2.0m × 1.0m (orientation to confirm) |
 | Volume | 4.0 m³ |
 | Insulation | 100mm panels (minimum) |
-| Layout | Adjacent to fruiting room (shared wall), exterior brick wall on opposite side |
+| Layout | Freestanding inside a building; shares one wall with the fruiting room. Outdoor unit on a brick wall ~3 m away |
 | Cooling | Under review — coolroom split system (quote pending) vs inverter split AC. Both: evaporator inside, condenser outside |
 
 This room functions as a pure air conditioning plenum. The smaller volume is possible because the dedicated coolroom unit (low temperature differential evaporator) conditions air more effectively than a residential split AC, requiring less mixing volume.
 
 **Equipment inside pre-con room:**
-- Coolroom evaporator (wall-mounted on brick wall side)
+- Evaporator (wall-mounted on the outer wall, opposite the shared wall)
 - G4/F7 intake filter
 - Fog system: 100L tank, 5μm filter, UV sterilizer, fog pump (along the walls, clear of the air path)
 - Temperature probe (coolroom controller)
 - Temperature probe (Omni C20 monitoring)
 
 **Equipment relocated outside pre-con room:**
-- Coolroom condensing unit — mounted outside on brick wall (short copper pipe run through wall)
+- Cooling outdoor unit: on a brick wall ~3 m away (copper pipes and condensate line run ~3 m)
 - Supply fan — now an in-duct EC fan in the 150mm supply duct (shared wall)
 
 **Why a small plenum works:**
@@ -356,7 +356,7 @@ This room functions as a pure air conditioning plenum. The smaller volume is pos
 ```
 
 **Airflow path through pre-con room:**
-The evaporator mounts on the brick wall (interior side), blowing cold air across the full width of the room. The supply duct is on the opposite wall (shared with fruiting room). This forces air to travel the full room width before exiting, ensuring proper mixing and preventing cold discharge air from entering the fruiting room unmixed.
+The evaporator mounts on the pre-con room's outer wall, blowing cold air across the full width of the room. The supply duct is on the opposite wall (shared with fruiting room). This forces air to travel the full room width before exiting, ensuring proper mixing and preventing cold discharge air from entering the fruiting room unmixed.
 
 ### Fresh Air vs Recirculation
 
@@ -375,8 +375,8 @@ Recirculated air is already at target temperature and humidity, reducing energy 
 
 | Component | Specification | Purpose |
 |-----------|---------------|---------|
-| Coolroom evaporator | Kirby matched evaporator (inside pre-con room, on brick wall) | Cool air from 30-35°C → 15°C |
-| Coolroom condensing unit | Kirby BA9MHYB1, 1/4 HP, R134a, 45°C ambient rated (outside brick wall) | Reject heat to outside |
+| Coolroom evaporator | Kirby matched evaporator (inside pre-con room, on its outer wall) | Cool air from 30-35°C → 15°C |
+| Coolroom condensing unit | Kirby BA9MHYB1, 1/4 HP, R134a, 45°C ambient rated (outside brick wall) | Reject heat to outside (on a brick wall ~3 m away) |
 | Coolroom controller | Carel IR33 or Dixell XR06CX (manages compressor, defrost, safety) | Refrigeration management |
 | Pre-filter | G4 + F7 (3-stage with insect mesh) | Remove dust, mold spores from intake |
 | Supply fan | 150mm in-duct EC fan, 0-10V control | Deliver air to fruiting room |
@@ -653,11 +653,12 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 | Distance apart | 2.95-3.15m (room dimensions) | Cross-flow pattern |
 
 **Room arrangement:**
-- Pre-con room sits between the exterior brick wall and the fruiting room
-- Evaporator on brick wall side, supply duct on shared wall side
-- Condensing unit outside the brick wall (short copper pipe run)
+- Both rooms are freestanding inside a building; the pre-con room shares one wall with the fruiting room
+- Evaporator on the pre-con room's outer wall, supply duct on the shared wall
+- Outdoor unit on a brick wall ~3 m away
 - Supply duct: through shared wall (in-duct fan in this duct)
-- Exhaust duct: 1-2m to external wall where exhaust fan is mounted
+- Exhaust duct: ~2 m from near the fruiting room door to an outside brick wall, exhaust fan inline near the wall
+- 5 racks on wheels (1.6 m high, 1.8 m long, 0.4 m deep, 4 shelves) in rows with two aisles; the sock and fog nozzles run above the aisles
 
 ### Ventilation Control Options
 
