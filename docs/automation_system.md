@@ -82,7 +82,7 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 
 | Room | Dimensions | Volume | Insulation |
 |------|------------|--------|------------|
-| **Fruiting Room** (built) | 2.95m × 3.15m × 1.95m | 18.12 m³ | 150mm |
+| **Fruiting Room** (built) | ~3.0m × 3.0m × 1.95m | ~17.6 m³ | 150mm |
 | **Pre-Conditioning Room** | 2.0m × 2.0m × 1.0m | 4.0 m³ | 100mm |
 
 **Site Layout (confirmed Dec 2026):**
@@ -90,9 +90,13 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 - Pre-con room: 2.0 m high, 4 m³. Its door is smaller than the fruiting room door; both doors swing outwards.
 - Cooling outdoor unit: on a brick wall about **3 m** from the pre-con room. Copper pipes, condensate line and cooling controller cable run ~3 m between them.
 - Exhaust: leaves the fruiting room **low, near the floor**, on its right wall by the door, and runs about **2 m** of duct to the front brick wall. Air goes top to bottom: sock at the ceiling, exhaust at the floor.
-- Fresh-air intake: must come from outside. Assumed through the back brick wall behind the pre-con room if it is close enough; location to confirm.
+- Fresh-air intake: must come from outside. There is **no brick wall behind the pre-con room**, so it is assumed ducted ~3 m beside the copper pipes to a hood on the right-hand brick wall, at least 1 m from the outdoor unit's hot-air outlet and away from car exhaust. Location to confirm.
+- The pre-con room goes in the car bay where the grey cabinets are now (they must be moved). Keep its door swing clear of the steel mezzanine prop and the parked car.
+- Both rooms sit just under the mezzanine steel joists: ducts and cables may have to run along the walls rather than over the top.
+- Lab and incubation are one room, split by a curtain, with a split AC on the lab side. Incubation needs no climate control.
+- Photos: `media/site_photos_2026-12/`.
 - Plan sketch: `media/site_plan_sketch_2026-12.jpg`. Lab and incubation room on the left, fruiting room in the middle, pre-con room to its right along the back, with its 1 m end as the shared wall and its 2 m length running towards the AC wall. Both doors face the front roller door.
-- Fruiting room: 5 racks on wheels, 4 shelves each, ~1.6 m high × 1.8 m long × 0.4 m deep.
+- Fruiting room: start with 4 racks on wheels (2 left, 2 right, running front to back, centre aisle), 4 shelves each, ~1.6 m high × 1.8 m long × 0.4 m deep. The air sock and fog nozzles run above the centre aisle.
 - Controller: on the pre-con room's outside wall (recommended), or inside the pre-con room.
 - Coordinates for every component: `tools/model/layout.json`. The ASCII diagrams in this document are schematic.
 
@@ -103,7 +107,7 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 | Copper pipes | ~3 m run instead of through one wall; check the cooling unit's minimum and maximum pipe lengths with the installer |
 | Condensate | ~3 m run to the brick wall: needs a continuous fall of at least 1:100 (≥30 mm over 3 m) without sags, or a mini condensate pump |
 | Tank overflow | Tank sits on the floor, so its overflow cannot reach a high condensate line by gravity: separate low-level line out, or into the condensate pump |
-| Fresh air | Needs a ~3 m intake duct from outside (more pressure drop for the supply fan; no insulation needed) |
+| Fresh air | Needs a ~3 m intake duct to the right-hand brick wall, beside the copper pipes (more pressure drop for the supply fan; no insulation needed) |
 | Exhaust | ~2 m duct; exhaust fan inline near the brick wall end, backdraft damper at the outlet |
 | Air leaking in | Air leaking into the fruiting room comes from the building, not straight from outside, so it is somewhat cooler and cleaner |
 

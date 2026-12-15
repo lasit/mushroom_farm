@@ -194,9 +194,9 @@ Space check: 75 bags in fruiting ÷ 108 capacity = **69% utilization** ✓
 
 | Parameter | Value |
 |-----------|-------|
-| Dimensions | 2.95m × 3.15m × 1.95m |
-| Volume | 18.12 m³ |
-| Floor area | 9.29 m² |
+| Dimensions | ~3.0m × 3.0m × 1.95m |
+| Volume | 17.6 m³ |
+| Floor area | ~9 m² |
 
 ### Environmental Requirements
 
@@ -221,8 +221,8 @@ Airflow is calculated based on **substrate load**, not room volume.
 - Peak airflow needed: 375kg × 0.3 m³/hr/kg = **~110 m³/hr** (65 CFM)
 
 Cross-check with air changes per hour:
-- Minimum (6 ACH): 18.12 m³ × 6 = 109 m³/hr
-- Maximum (10 ACH): 18.12 m³ × 10 = 181 m³/hr
+- Minimum (6 ACH): 17.6 m³ × 6 = 106 m³/hr
+- Maximum (10 ACH): 17.6 m³ × 10 = 176 m³/hr
 
 **Design capacity: 150 m³/hr** (sized for peak demand with headroom)
 
@@ -337,8 +337,8 @@ This room functions as a pure air conditioning plenum. The smaller volume is pos
                          [HP Fog Line] ─── From fog pump (pre-con room)
                               ↓
 ┌─────────────────────────────────────┐
-│     FRUITING ROOM (18.12 m³)        │
-│     2.95m × 3.15m × 1.95m           │
+│     FRUITING ROOM (17.6 m³)        │
+│     ~3.0m × 3.0m × 1.95m           │
 │                                     │
 │  Fog nozzles → 85-95% RH            │
 │  CO2 sensor → Triggers fan ramp-up  │
@@ -606,7 +606,7 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 ### Complete Ventilation Layout
 
 ```
-[OUTSIDE]                [PRE-CON ROOM 4.0 m³]        [FRUITING ROOM 18.12 m³]
+[OUTSIDE]                [PRE-CON ROOM 4.0 m³]        [FRUITING ROOM 17.6 m³]
 
   Condensing unit         ┌──────────────────┐        ┌──────────────────────────┐
   (Kirby BA9)             │                  │        │                          │
@@ -650,7 +650,7 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 |-------|----------|-----------|
 | Supply inlet | High on wall | Cold air falls, distribute from top |
 | Exhaust outlet | **Low, near the floor**, on the right wall by the door (decided Dec 2026) | CO2 is heavier than air; with the sock pushing air down from the ceiling, a low exhaust pulls it down through the racks and out |
-| Distance apart | 2.95-3.15m (room dimensions) | Cross-flow pattern |
+| Distance apart | ~3 m (room dimensions) | Cross-flow pattern |
 
 **Room arrangement:**
 - Both rooms are freestanding inside a building; the pre-con room shares one wall with the fruiting room
@@ -658,7 +658,8 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 - Outdoor unit on a brick wall ~3 m away
 - Supply duct: through shared wall (in-duct fan in this duct)
 - Exhaust duct: ~2 m from near the fruiting room door to an outside brick wall, exhaust fan inline near the wall
-- 5 racks on wheels (1.6 m high, 1.8 m long, 0.4 m deep, 4 shelves) in rows with two aisles; the sock and fog nozzles run above the aisles
+- 4 racks on wheels to start (1.6 m high, 1.8 m long, 0.4 m deep, 4 shelves): 2 on the left, 2 on the right, with a centre aisle; the sock and fog nozzles run above the aisle
+- Fresh-air intake ducted ~3 m to the right-hand brick wall (no outside wall behind the pre-con room)
 
 ### Ventilation Control Options
 

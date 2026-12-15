@@ -46,21 +46,23 @@ A model you can orbit around, zoom into and cut open, showing every component in
 
 ## Confirmed so far (Dec 2026)
 
-- Plan sketch: `media/site_plan_sketch_2026-12.jpg` (not to scale). Coordinates in `layout.json` v3 follow it.
-- Rooms are freestanding inside a brick building with roller doors in the front and right-hand walls. Lab and incubation room on the left; pasteurisation outside at the front.
-- Fruiting room in the middle; pre-con room to its right along the back. The pre-con room's 1 m end is the shared wall; it is 2 m long and 2 m high.
-- AC outdoor unit on the right-hand brick wall, about 3 m from the pre-con room; pipes run along the back wall.
+- Plan sketch: `media/site_plan_sketch_2026-12.jpg` (not to scale). Site photos: `media/site_photos_2026-12/`. Coordinates in `layout.json` v4 follow both.
+- Rooms are freestanding inside a brick building (a garage under a steel mezzanine) with roller doors in the front and right-hand walls. Pasteurisation outside at the front.
+- Lab and incubation are one room on the left, separated by a curtain. Split AC on the lab side; incubation needs no climate control.
+- Fruiting room (built): modelled as 3.0 × 3.0 m, 1.95 m inside. Door on the front face, slightly left of centre, hinged on its right and swinging out to the right. Floor drain near the centre. The top of the room sits just under the mezzanine steel joists.
+- Pre-con room (not built): to the right of the fruiting room along the back. Its 1 m end is the shared wall; it is 2 m long and 2 m high. It goes in the car bay where the grey cabinets stand now, so they must be moved. Evaporator on its far end wall.
+- No brick wall behind the pre-con room. The line along the back in the sketch is the copper pipe run to the outdoor unit on the right-hand brick wall, about 3 m away.
 - Both doors face the front and swing outwards; the pre-con door is the smaller one.
-- Exhaust low near the floor on the fruiting room's right wall by the door, ducted about 2 m to the front brick wall.
-- 5 racks on wheels, 4 shelves each, about 1.6 m high, 1.8 m long, 0.4 m deep.
+- Exhaust low near the floor on the fruiting room's right wall near the front, ducted about 2 m to the front brick wall.
+- Racks: start with 4 on wheels, 2 on the left and 2 on the right, running front to back, with a centre aisle. 4 shelves each, about 1.6 m high, 1.8 m long, 0.4 m deep.
+- Air sock above the centre aisle, blowing across the racks on both sides.
 - Controller on the pre-con room's outside wall.
 
 ## Still to confirm
 
-1. What the small squares in the sketch are: the one in the middle of the fruiting room (assumed floor drain) and the one at the far end of the pre-con room (assumed evaporator).
-2. How far the back brick wall is from the rooms, and whether fresh air can come in through it behind the pre-con room.
-3. Rack arrangement and aisle widths (assumed rows front-to-back with the door zone clear).
-4. Which way the 2.95 m and 3.15 m sides of the fruiting room run (assumed 2.95 m across, 3.15 m front to back).
-5. Photos of the fruiting room and the site of the pre-con room.
+1. Fresh-air intake: with no outside wall behind the pre-con room, assumed ducted about 3 m beside the copper pipes to a hood on the right-hand brick wall, at least 1 m from the outdoor unit's hot-air outlet.
+2. Clearance between the room tops and the mezzanine joists (decides whether ducts and cables can run over the rooms or must run along the walls).
+3. Exact positions of the steel prop beside the fruiting room's right wall and of the parked car, so the pre-con door can swing clear.
+4. What is behind the fruiting room's back wall.
 
 Anything not confirmed stays flagged `"assumed": true` in `layout.json` and can be shown highlighted in the model.
