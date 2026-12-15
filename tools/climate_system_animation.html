@@ -130,11 +130,11 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <!-- supply duct, damper, fan -->
 <rect x="322" y="140" width="148" height="24" fill="var(--duct)" stroke="currentColor" stroke-opacity=".25"/>
 <line id="dmpS" x1="340" y1="141" x2="340" y2="163" stroke="currentColor" stroke-width="2.5"/>
-<!-- mixing box, return duct -->
-<rect x="470" y="130" width="50" height="44" rx="3" fill="var(--metal)" stroke="currentColor" stroke-opacity=".3"/>
-<rect x="478" y="174" width="22" height="140" fill="var(--duct)" stroke="currentColor" stroke-opacity=".25"/>
-<path d="M476 314H502M476 318H502M476 322H502" stroke="currentColor" stroke-opacity=".6"/>
-<text x="508" y="322" style="font-size:12px">return grille</text>
+<!-- Y-junction: cold supply joins room air drawn in through a grille on its open branch -->
+<rect x="470" y="140" width="50" height="24" fill="var(--duct)" stroke="currentColor" stroke-opacity=".3"/>
+<path d="M478 164L484 184H498L506 164Z" fill="var(--duct)" stroke="currentColor" stroke-opacity=".3"/>
+<path d="M483 186H499M483 190H499M483 194H499" stroke="currentColor" stroke-opacity=".6"/>
+<text x="506" y="200" style="font-size:11px">room-air grille</text>
 <!-- recirc fan housing + sock -->
 <rect x="520" y="137" width="44" height="30" rx="3" fill="var(--metal)" stroke="currentColor" stroke-opacity=".3"/>
 <rect x="564" y="140" width="422" height="24" rx="12" fill="var(--sock)" stroke="currentColor" stroke-opacity=".25"/>
@@ -180,7 +180,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <text x="1145" y="350" text-anchor="middle" style="font-size:11px" id="ctlTxt">running</text>
 <text x="1145" y="368" text-anchor="middle" style="font-size:11px" id="ctlFog">fog off</text>
 <circle id="beacon" cx="1145" cy="394" r="8" fill="var(--metal)"/>
-<text x="1145" y="420" text-anchor="middle" style="font-size:9px" fill-opacity=".7">19 of 20 points</text>
+<text x="1145" y="420" text-anchor="middle" style="font-size:9px" fill-opacity=".7">17 of 20 points</text>
 <!-- leak float on the pre-con floor (UI12) -->
 <rect x="290" y="500" width="20" height="6" rx="2" fill="var(--cold)" fill-opacity=".8"><title>UI12 leak float</title></rect>
 
@@ -189,7 +189,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <rect id="pdoorR" x="250" y="196" width="80" height="208" rx="2" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="5 4"/>
 <text x="252" y="192" style="font-size:11px">pre-con door (front wall)</text>
 <circle cx="330" cy="200" r="3.5" fill="currentColor" fill-opacity=".6"/>
-<!-- fresh-air damper + actuator -->
+<!-- fresh-air backdraft flap -->
 <rect x="240" y="372" width="12" height="12" rx="2" fill="var(--metal)" stroke="currentColor" stroke-opacity=".5"/>
 <line id="dmpF" x1="236" y1="398" x2="236" y2="448" stroke="currentColor" stroke-width="2.5"/>
 <g id="wires" fill="none"></g>
@@ -202,8 +202,8 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <!-- callouts -->
 <g>
 <text x="266" y="72" text-anchor="middle">Evaporator</text><line class="lead" x1="266" y1="78" x2="266" y2="122"/>
-<text x="362" y="52" text-anchor="middle">Damper + supply fan</text><line class="lead" x1="362" y1="58" x2="362" y2="140"/>
-<text x="480" y="72" text-anchor="middle">Mixing box</text><line class="lead" x1="490" y1="78" x2="490" y2="130"/>
+<text x="362" y="52" text-anchor="middle">Supply fan + flap</text><line class="lead" x1="362" y1="58" x2="362" y2="140"/>
+<text x="480" y="72" text-anchor="middle">Y-junction</text><line class="lead" x1="490" y1="78" x2="490" y2="130"/>
 <text x="560" y="52" text-anchor="middle">Recirculation fan</text><line class="lead" x1="542" y1="58" x2="542" y2="137"/>
 <text x="740" y="72" text-anchor="middle">Fabric sock: gentle breeze</text><line class="lead" x1="740" y1="78" x2="740" y2="140"/>
 <text x="880" y="52" text-anchor="middle">Fog nozzles</text><line class="lead" x1="820" y1="58" x2="820" y2="118"/>
@@ -299,7 +299,9 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <li><b>Fog cools the room.</b> Cold supply air arrives dry. When the fog evaporates to bring it back to 90%, it takes heat out of the room. The heat balance shows this as its own bar.</li>
 <li><b>The recirculation fan never changes CO₂.</b> It stirs the room so the breeze is even and the sensor reads the room average. Only the exhaust removes CO₂.</li>
 <li><b>Controller wiring:</b> blue dashed lines are inputs flowing into the C20; dark lines are outputs, brighter and faster the harder they drive. Red means an alarm signal. They run in a cable tray above the rooms. Hover a row in the controller points table to find its wire.</li>
-<li><b>Pre-con door:</b> opening it lets warm outside air in and loads the cooling unit. After 5 minutes the C20 switches the cooling off through UO06 and raises the alarm, as the documented door logic says. That protects the compressor but means long maintenance visits stop the cooling.</li>
+<li><b>Pre-con door:</b> opening it lets warm shed air in and loads the cooling unit. The C20 raises the alarm after 5 minutes. The cooling unit runs on its own thermostat; the C20 only watches it (fault contact UI09, pre-con probe UI04). Fit an isolator switch at the unit for maintenance.</li>
+<li><b>No motors on the dampers:</b> the intake, supply and exhaust each have a gravity backdraft flap. Airflow pushes it open; it falls shut when the fans stop, so shed air can't drift into the cold pre-con room.</li>
+<li><b>Y-junction instead of a mixing box:</b> an off-the-shelf 200 mm Y-piece. The cold supply comes in on the 150 mm branch, room air is drawn in through a grille on the open branch, and the recirculation fan blows the mix into the sock. The mix is warmer, so cold air never hits the caps. Insulate the cold supply duct and the Y: at 12-14 °C they would sweat in the 90% RH room.</li>
 <li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C20 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
 <li><b>Condensate forms in the pre-con room</b> on the evaporator and drains out through the brick wall. In the wet season it is mostly moisture removal, not cooling.</li>
 <li><b>Not to scale:</b> both rooms stand free inside a building. The outdoor unit sits 2 m up on the brick wall about 3 m from the pre-con room. Fresh air is drawn from inside the shed through a grille in the pre-con wall; the shed is about 2 °C cooler than outside (insulated roof) with the same humidity. The exhaust grille is low in the fruiting room, rises in the corner and runs at 2.2 m to the front wall. The drawing pulls these close to fit, and shows the 4 racks (2 each side of the aisle) cut across the room.</li>
@@ -366,7 +368,7 @@ const Qex=flow(S.ex),Qr=4*S.rec,r=Math.random()*(Qex+Qr);
 p.mode='path';p.i=0;p.s=0;p.ox=rnd(-3,3);p.oy=rnd(-3,3);
 if(S.door&&Math.random()<.35){p.pts=[[p.x,p.y],[rnd(915,975),rnd(330,500)]];p.spdK='door';p.done=kill;}
 else if(r<Qex){p.pts=[[p.x,p.y],[997,483],[997,151],[1050,151],[1050,59],[1205,59]];p.spdK='ex';p.done=kill;}
-else{p.pts=[[p.x,p.y],[489,330],[489,300],[489,180],[495,152]];p.spdK='rec';p.done=toSock;p.ret=true;}
+else{p.pts=[[p.x,p.y],[491,215],[491,185],[495,152]];p.spdK='rec';p.done=toSock;p.ret=true;}
 }
 function spdOf(p){
 const k=p.spdK;
@@ -457,9 +459,7 @@ const SIG=[
 {k:'UI09',n:'Cooling unit alarm contact',x:236,y:122,io:'in',v:()=>S.fault?'FAULT':'normal',a:()=>S.fault?2:1},
 {k:'UO01',n:'Exhaust fan speed (0-10 V)',x:1090,y:70,io:'out',v:()=>Math.round(S.ex)+'%',a:()=>S.ex/100},
 {k:'UO02',n:'Supply fan speed (0-10 V)',x:376,y:141,io:'out',v:()=>Math.round(S.su)+'%',a:()=>S.su/100},
-{k:'UO03',n:'Fresh-air damper actuator (0-10 V)',x:246,y:372,io:'out',v:()=>Math.round(S.dmp)+'% open',a:()=>S.dmp/100},
 {k:'UO05',n:'Fog pump (relay)',x:315,y:410,io:'out',v:()=>S.fog?'on':'off',a:()=>S.fog?1:0},
-{k:'UO06',n:'Cooling unit enable (relay)',x:248,y:122,io:'out',v:()=>S.enable?'enabled':'DISABLED',a:()=>S.enable?.6:2},
 {k:'UO09',n:'Recirculation fan speed (0-10 V)',x:542,y:139,io:'out',v:()=>Math.round(S.rec)+'%',a:()=>S.rec/100},
 {k:'UI11',n:'Fan failure: exhaust, supply or recirculation (fault relays in series)',x:1084,y:72,io:'in',v:()=>'all running',a:()=>1},
 {k:'UI12',n:'Water leak / drain overflow float (pre-con floor)',x:300,y:505,io:'in',v:()=>'dry',a:()=>1},

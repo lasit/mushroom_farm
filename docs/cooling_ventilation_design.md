@@ -4,11 +4,11 @@
 
 ## Summary
 
-**Decision (owner, Dec 2026):** one mode. The pre-con room only ever sees fresh shed air, and no room air goes back to it. That keeps it dry and free of spores, and keeps the build simple. This replaces the earlier "one build, two modes" design: the return duct, return fan, return damper, spore filter and coil setpoint signal are gone, and the controller is back to an **Omni C20 (19 of 20 points)**.
+**Decision (owner, Dec 2026):** one mode. The pre-con room only ever sees fresh shed air, and no room air goes back to it. That keeps it dry and free of spores, and keeps the build simple. This replaces the earlier "one build, two modes" design: the return duct, return fan, return damper, spore filter and coil setpoint signal are gone, and the controller is back to an **Omni C20 (17 of 20 points)**. Later the same month the motorised fresh-air damper, the cooling on/off relay and the custom mixing box were dropped too (see [Simplifications](#simplifications-dec-2026)).
 
 ```
-Shed air → G4/F7 filter → cooling unit (pre-con room held at a fixed setpoint) → supply fan
-        → mixing box (+ room air from the recirculation fan) → sock → room → exhaust (low) → outside
+Shed air → G4/F7 filter → backdraft flap → cooling unit (pre-con room held at a fixed setpoint) → supply fan
+        → Y-junction (+ room air through a grille) → recirculation fan → sock → room → exhaust (low) → outside
 ```
 
 - **CO₂ sets the airflow, and fresh air flows all the time.** With the fans off, the bags would push the room from 600 to 1,000 ppm in 8-20 minutes (see the table below). Running the fans on and off doesn't reduce the daily air volume, which is fixed by the bags and the CO₂ target. It would only add swings in CO₂, temperature and humidity. So the fans run continuously at a gentle, varying speed: about **4-8 room air changes per hour** for a reasonably full room, as growers recommend.
@@ -69,7 +69,7 @@ Pre-con setpoint = 14 °C oyster, 12 °C lion's mane, held by the cooling unit's
 Fog              = on below 87% RH, off above 93%
 ```
 
-The C20 doesn't set the cooling unit's temperature. You set it on the unit (coolroom controller or CoolBot) when you change variety or season. The C20 enables or disables the unit (UO06), reads its fault contact (UI09), and alarms on the pre-con temperature (UI04).
+The C20 doesn't set the cooling unit's temperature. You set it on the unit (coolroom controller or CoolBot) when you change variety or season. The C20 doesn't switch the unit on or off either. The unit runs all the time on its own thermostat, like a fridge. The C20 only watches it: it reads the fault contact (UI09) and alarms on the pre-con temperature (UI04). A lockable isolator switch beside the unit is for servicing.
 
 **Simulated results** (wet-season afternoon, shed at 31 °C, 3.5 kW unit; fresh air set by CO₂ alone):
 
@@ -100,15 +100,26 @@ The earlier 2D and 3D pages held the pre-con room at 16 °C and the fruiting roo
 | Item | Notes |
 |---|---|
 | **Cooling unit able to hold 12-14 °C, about 2.5-3.5 kW** | A coolroom unit (condensing unit + evaporator, its own controller) or an inverter wall split with a CoolBot. It cools the pre-con room's own air, so no ducting to the coil. See the brief. |
-| Fresh-air intake: grille, G4/F7 filter, damper (UO03) | Low on the pre-con far end wall (P4). |
-| Supply EC fan + backdraft damper (UO02) | Through the shared wall into the mixing box. |
-| Mixing box + recirculation EC fan (UO09) + sock | In the fruiting room: room air mixes with the cold supply so it never blasts the mushrooms. |
+| Fresh-air intake: grille, G4/F7 filter, gravity backdraft flap | Low on the pre-con far end wall (P4). No motor: the supply fan's suction opens the flap, and it falls shut if the fans stop. |
+| Supply EC fan + backdraft damper (UO02) | Through the shared wall into the Y-junction. |
+| 200 mm Y-junction (150 mm branch) + room-air grille + recirculation EC fan (UO09) + sock | Off the shelf. Cold supply on the 150 mm branch, room air through a grille on the open branch, fan on the outlet into the sock. The mix is warmer, so cold air never blasts the mushrooms. Insulate the cold supply duct and the Y with closed-cell foam, or they sweat in the 90% RH room. |
 | Exhaust EC fan + backdraft damper (UO01) | From low in the fruiting room to the front wall. |
 | Fresh-air fans sized for 250 m³/h | Quiet at the 12% baseline (about 28 m³/h). |
 | Fan fault relays wired to UI11, leak float to UI12 | Monitoring that fits on the C20. |
-| **Omni C20** | 19 of 20 points. See [automation_system.md](./automation_system.md). |
+| Cooling unit isolator switch | Lockable, beside the unit. The C20 does not switch the unit. |
+| **Omni C20** | 17 of 20 points. See [automation_system.md](./automation_system.md). |
 
 No return duct, P10 penetration, return fan, return damper, return spore filter or coil setpoint signal.
+
+## Simplifications (Dec 2026)
+
+| Dropped | Replaced by | Why |
+|---|---|---|
+| Motorised fresh-air damper (UO03) | Gravity backdraft flap | The supply fan runs all the time, so the damper would always be open. A flap does the one job left: shut when the fans stop, so shed air can't drift into the cold room. |
+| Cooling on/off relay (UO06) | Unit's own thermostat + isolator switch | The setpoint is fixed by variety, so the unit never needs switching by the C20. A pre-con door left open now only raises the alarm. |
+| Custom mixing box | Off-the-shelf 200 mm Y-junction + grille | Same mixing, no box to build. Insulated against sweating. |
+
+Result: 17 of 20 points on the C20, 3 spare.
 
 ## Options not taken
 
