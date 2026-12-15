@@ -34,7 +34,8 @@ Staying intentionally small until systems are dialed in. Not chasing growth for 
 | Lab | Ready |
 | Sterilization equipment | Ready |
 | Pasteurization equipment | Ready |
-| Fruiting room (3m x 3m) | In progress - final build phase |
+| Fruiting room (3m x 3m) | Built |
+| Pre-conditioning room (4 m³) | Design final, getting quotes (Dec 2026) |
 
 ### Fruiting Room Specifications
 
@@ -140,7 +141,7 @@ Lion's mane and other cool-weather varieties will require significant cooling. M
 
 ## Next Steps
 
-1. **Immediate**: Finish fruiting room build - protect momentum
+1. **Immediate**: Build pre-conditioning room and choose cooling system (coolroom unit vs inverter split AC)
 2. **Pre-launch**: Set up simple website with availability updates
 3. **Launch**: Start with 5kg/week, validate demand and refine process
 4. **Document**: Begin video SOPs as you establish routines
@@ -156,4 +157,4 @@ Lion's mane and other cool-weather varieties will require significant cooling. M
 ---
 
 *Document created: January 2026*
-*Last updated: January 2026*
+*Last updated: December 2026*

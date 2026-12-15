@@ -82,8 +82,8 @@ The C20 meets current requirements with room to grow. The $2,000 saved can fund 
 
 | Room | Dimensions | Volume | Insulation |
 |------|------------|--------|------------|
-| **Fruiting Room** | 2.95m × 3.15m × 1.95m | 18.12 m³ | 150mm |
-| **Pre-Conditioning Room** | 1.0m × 1.0m × 2.0m | 2.0 m³ | 100mm |
+| **Fruiting Room** (built) | 2.95m × 3.15m × 1.95m | 18.12 m³ | 150mm |
+| **Pre-Conditioning Room** | 2.0m × 2.0m × 1.0m | 4.0 m³ | 100mm |
 
 **Room Layout:** Pre-con room sits between the exterior brick wall and the fruiting room (shared wall). The coolroom condensing unit (Kirby BA9) mounts outside the brick wall; the evaporator mounts inside the pre-con room on the brick wall. Supply duct passes through the shared wall to the fruiting room.
 
@@ -100,7 +100,7 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 - 150mm in-duct EC fan sits in the supply duct between pre-con room and fruiting room
 - Lives in cool, dry air from coolroom evaporator
 - Pushes conditioned air through 150mm insulated duct into fruiting room
-- Moved to in-duct position because pre-con room is now a compact 2 m³ plenum
+- Moved to in-duct position because pre-con room is a compact 4 m³ plenum
 
 **Exhaust Fan (outside fruiting room, pulling):**
 - Mounted in exhaust duct after it exits fruiting room wall
@@ -110,7 +110,7 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 
 ```
 [OUTSIDE]          [PRE-CON ROOM]              [FRUITING ROOM]
-                   1.0m × 1.0m × 2.0m
+                   2.0m × 2.0m × 1.0m
                    ┌──────────────────┐        ┌──────────────────────────┐
   Condensing       │                  │        │                          │
   unit      ○──────┤  EVAPORATOR      │ 150mm  │  Fog nozzles (ceiling)   │
@@ -773,6 +773,8 @@ Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump P
 
 #### Coolroom Refrigeration System
 
+> **⚠️ Cooling capacity under review (Dec 2026):** the earlier sizing ignored the fresh-air load. In the wet season (~33°C, dew point ~25°C), cooling outside air to 15°C takes ~0.4 kW at 30 m³/hr, ~0.7 kW at 50 m³/hr and **~2.0 kW at 150 m³/hr** (peak CO2 venting). The Kirby BA9 (~0.7-1.0 kW) is undersized for peak ventilation. Options being compared: a larger coolroom unit (quote pending from room builder) vs a 2.5-3.5 kW inverter split AC (optionally with CoolBot). See production_planning.md → Coolroom Sizing.
+
 Dedicated coolroom split system for temperature control in the pre-conditioning room. The condensing unit mounts outside the brick wall; the evaporator mounts inside the pre-con room. A standalone coolroom controller (Carel/Dixell) manages the refrigeration cycle independently.
 
 | Specification | Requirement |
@@ -848,7 +850,8 @@ The Zanotti is a higher-quality pre-packaged system but less common in Darwin. P
 - Copper piping runs through the brick wall (~300-500mm, very short)
 - Core-drill brick wall for copper pipe penetrations (~15-20mm each)
 - Seal penetrations to prevent insect/humidity ingress
-- Condensate drain from evaporator to floor drain
+- Condensate drain from evaporator to outside — the water forms on the evaporator coil **inside** the pre-con room (up to ~1.6 L/hr at peak ventilation, ~13 L/day typical in the wet season). The outdoor unit stays dry in cooling mode.
+  - **Decision (Dec 2026):** no floor drain in the pre-con room, and the fruiting room floor drain is **not** used. The condensate hose runs out through the brick wall alongside the copper pipes (standard split-system practice), with continuous fall and access for flushing.
 - Coolroom controller mounts inside pre-con room or in controller enclosure
 - Installation requires licensed refrigeration technician (ARCtick RHL for R134a)
 
@@ -881,13 +884,13 @@ OMNI C20 (supervisor):
 
 #### Fog Pump Location (Under House, Outside Pre-Con Room)
 
-The Mistify fog pump, 100L tank, and UV sterilizer are located outside the pre-conditioning room (under the house), due to the reduced pre-con room size (2.0 m³ pure air plenum). A high-pressure water line runs from the pump to fog nozzles in the fruiting room.
+The Mistify fog pump, 100L tank, and UV sterilizer are located outside the pre-conditioning room (under the house), to keep the pre-con room (4.0 m³) a pure air plenum. A high-pressure water line runs from the pump to fog nozzles in the fruiting room.
 
 **Why outside the pre-con room?**
 
 | Factor | Rationale |
 |--------|-----------|
-| Room size | 2.0 m³ pre-con room is a compact plenum — no space for tank + pump |
+| Room size | 4.0 m³ pre-con room is kept as a pure air plenum — tank + pump stay out |
 | Pump heat (180W) | No longer adding heat load to pre-con room |
 | Maintenance access | Easier access to pump, tank, filters outside the sealed room |
 | Plumbing | Water line routes directly to fruiting room nozzles |
@@ -1347,7 +1350,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | 240V power run (controller enclosure to pump) | 1 | $50 | $50 |
 | **Subtotal** | | | **$180** |
 
-*Note: Fog pump relocated outside pre-con room due to compact 2 m³ plenum design. Water line runs from pump location under the house to fruiting room nozzles.*
+*Note: Fog pump relocated outside pre-con room to keep the 4 m³ pre-con room a pure air plenum. Water line runs from pump location under the house to fruiting room nozzles.*
 
 ### Backup Sensors & Spares
 
@@ -1405,7 +1408,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 5. Install damper and actuator
 6. Install door switches
 7. Connect humidifier relay
-8. Connect AC unit relay
+8. Connect coolroom enable/disable relay (UO06) and alarm input (UI09)
 
 ### Phase 4: Programming (1 week)
 

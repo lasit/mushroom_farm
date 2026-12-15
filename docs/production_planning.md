@@ -269,18 +269,15 @@ Pre-conditioning space is sized based on airflow. With demand-based ventilation,
 
 #### Pre-Conditioning Room Specification
 
-**Actual dimensions: 1.0m × 1.0m × 2.0m = 2.0 m³**
+**Planned dimensions: 2.0m × 2.0m × 1.0m = 4.0 m³** (not yet built; revised Dec 2026 from 2.0 m³)
 
 | Parameter | Value |
 |-----------|-------|
-| Width | 1.0m |
-| Depth | 1.0m |
-| Height | 2.0m |
-| Volume | 2.0 m³ |
-| Floor area | 1.0 m² |
+| Dimensions | 2.0m × 2.0m × 1.0m (orientation to confirm) |
+| Volume | 4.0 m³ |
 | Insulation | 100mm panels (minimum) |
 | Layout | Adjacent to fruiting room (shared wall), exterior brick wall on opposite side |
-| Cooling | Kirby BA9 coolroom condensing unit (split system — evaporator inside, condenser outside) |
+| Cooling | Under review — coolroom split system (quote pending) vs inverter split AC. Both: evaporator inside, condenser outside |
 
 This room functions as a pure air conditioning plenum. The smaller volume is possible because the dedicated coolroom unit (low temperature differential evaporator) conditions air more effectively than a residential split AC, requiring less mixing volume.
 
@@ -295,7 +292,7 @@ This room functions as a pure air conditioning plenum. The smaller volume is pos
 - Fog pump + 100L tank + UV sterilizer — relocated under the house (water line runs to fruiting room nozzles)
 - Supply fan — now an in-duct EC fan in the 150mm supply duct (shared wall)
 
-**Why 2 m³ works with a coolroom unit:**
+**Why a small plenum works:**
 - Low-TD evaporator (5.5°C vs 19°C for residential AC) requires less mixing volume
 - Air is conditioned effectively in a single pass across the evaporator
 - No bulky equipment inside the room — it's a pure air plenum
@@ -320,8 +317,8 @@ This room functions as a pure air conditioning plenum. The smaller volume is pos
 [G4/F7 Filter] ─── Removes dust, mold spores
        ↓
 ┌─────────────────────────────────────┐
-│  PRE-CONDITIONING ROOM (2.0 m³)     │
-│  1.0m × 1.0m × 2.0m                 │
+│  PRE-CONDITIONING ROOM (4.0 m³)     │
+│  2.0m × 2.0m × 1.0m                 │
 │                                     │
 │  ┌──────────────┐                   │
 │  │  EVAPORATOR  │ ← Kirby BA9      │
@@ -410,20 +407,32 @@ Recirculated air is already at target temperature and humidity, reducing energy 
 | Outdoor noise | 38.5 dB (quieter than a fridge) |
 | Condensing unit dimensions | 330W × 470D × 276H mm |
 
-Heat load calculation for 2 m³ pre-con room (100mm insulation):
+Heat load for the 4 m³ pre-con room (100mm insulation), wet season design (outside ~33°C, dew point ~25°C, air leaving at 15°C saturated):
 
 ```
-Transmission (walls/ceiling): ~50-80W
-Air infiltration:             ~30-50W
-Product load (warm bags):     ~100-200W (intermittent)
-Equipment (fan motors):       ~20-50W
-Total steady-state:           ~100-200W
-Peak load:                    ~400W
+Transmission (walls/ceiling, ~16 m², ΔT 18°C):  ~60-100W
+Equipment (fan motors):                         ~20-50W
+Fresh air (sensible + latent, Δh ≈ 42 kJ/kg):
+   30 m³/hr (baseline)        ~0.4 kW   (~0.3 L/hr condensate)
+   50 m³/hr (typical average) ~0.7 kW   (~0.5 L/hr, ~13 L/day)
+  100 m³/hr                   ~1.3 kW   (~1.1 L/hr)
+  150 m³/hr (peak CO2 vent)   ~2.0 kW   (~1.6 L/hr)
 ```
 
-The Kirby BA9 delivers 700-1,000W at these conditions — comfortably oversized, meaning the compressor cycles lightly (20-40% duty cycle) and runs gently. This extends compressor life significantly.
+**Fresh air is ~90% of the load**, and about two thirds of it is moisture removal. The earlier calculation (100-400W) left it out. Design target: **~2 kW at 35°C ambient**.
 
-**Why a coolroom unit instead of a residential split AC:**
+- The Kirby BA9 (~0.7-1.0 kW) covers baseline and typical ventilation but falls behind during high-CO2 venting. The pre-con temp would rise during peaks.
+- Any coolroom quote must be sized for the fresh-air load, not just a closed room.
+- Condensate forms on the evaporator **inside** the pre-con room. It needs a gravity drain to outside (or a condensate pump). The outdoor unit makes no water in cooling mode.
+- Since outside air in the wet season is above its dew point at 15°C, it will be dried whichever unit is used. The "low-TD coolroom evaporator keeps humidity" argument does not apply to this design. The fog system re-humidifies in the fruiting room regardless.
+
+**Alternative under review: inverter split AC (2.5-3.5 kW) ± CoolBot**
+- Capacity matches the ~2 kW peak, and the inverter modulates with the variable fresh-air load.
+- Many units set down to 16°C; a room at ~16-17°C is acceptable. A CoolBot (fakes the AC's temp sensor, with a fin probe to prevent icing) allows lower setpoints.
+- Cheaper, serviced by any AC installer, parts everywhere.
+- Check: AC warranty with CoolBot / non-residential use, CoolBot compatibility for the specific model, availability in Australia, and a dry-contact on/off input for the Omni.
+
+**Original arguments for a coolroom unit (Feb 2026) — being re-evaluated:**
 - Designed for 24/7 continuous operation (residential ACs are not)
 - 15°C is trivially easy (designed for 0-4°C)
 - Low temperature differential (TD) evaporator strips less humidity from the air
@@ -543,7 +552,7 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 ### Complete Ventilation Layout
 
 ```
-[OUTSIDE]                [PRE-CON ROOM 2.0 m³]        [FRUITING ROOM 18.12 m³]
+[OUTSIDE]                [PRE-CON ROOM 4.0 m³]        [FRUITING ROOM 18.12 m³]
 
   Condensing unit         ┌──────────────────┐        ┌──────────────────────────┐
   (Kirby BA9)             │                  │        │                          │
@@ -579,7 +588,7 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 - Fruiting room is 85-95% RH with heavy spore load
 - Fans in this environment fail quickly (moisture in bearings, spores clog motor)
 - Placing fans outside the fruiting room extends lifespan significantly
-- Supply fan moved to in-duct position because the pre-con room is now a compact 2 m³ plenum
+- Supply fan moved to in-duct position because the pre-con room is a compact 4 m³ plenum
 
 **Air entry/exit points (inside fruiting room):**
 
