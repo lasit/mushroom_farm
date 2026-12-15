@@ -1294,8 +1294,9 @@ SPLIT + COOLBOT — independent system, no wires to the C20:
 | Focus Software License | 1 | Incl. training | - |
 | Training (2 days) | 1 | Incl. with purchase | - |
 | 24V Power Supply 5A | 1 | $80 | $80 |
-| DIN Rail Enclosure | 1 | $150 | $150 |
-| **Subtotal** | | | **$3,730** |
+| **Subtotal** | | | **$3,580** |
+
+*The C20, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety).*
 
 ### Sensors
 
@@ -1366,7 +1367,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | IP65 controller enclosure | 1 | $180 | $180 |
 | IP65 outlets (x4) | 4 | $40 | $160 |
 | IP68 cable glands (pack) | 1 | $50 | $50 |
-| **Subtotal** | | | **$870** |
+| Hole fittings and sealants (duct collars, sealant, low-expansion foam, grommets, putty, traps, intake frame, exhaust cowl) | 1 lot | $280 | $280 |
+| **Subtotal** | | | **$1,150** |
 
 ### Cooling: Split + CoolBot
 
@@ -1415,20 +1417,22 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Category | Cost (AUD) |
 |----------|------------|
-| Controller & Infrastructure | $3,730 |
+| Controller & Infrastructure | $3,580 |
 | Sensors | $1,240 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,010 |
 | Humidification System | $2,225 |
 | Wiring & Accessories | $430 |
 | Ducting | $182 |
-| Infrastructure & Safety | $870 |
+| Infrastructure & Safety | $1,150 |
 | Cooling: split + CoolBot | $3,550 |
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,377** |
-| Contingency (15%) | $2,607 |
-| **GRAND TOTAL** | **$19,984** |
+| **TOTAL** | **$17,507** |
+| Contingency (15%) | $2,626 |
+| **GRAND TOTAL** | **$20,133** |
+
+*Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
 *Not included: building the pre-con and fruiting rooms (panels, doors, seals, floor, drain), general electrical work, racks, bags and lab equipment.*
 
