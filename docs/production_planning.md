@@ -284,12 +284,12 @@ This room functions as a pure air conditioning plenum. The smaller volume is pos
 **Equipment inside pre-con room:**
 - Coolroom evaporator (wall-mounted on brick wall side)
 - G4/F7 intake filter
+- Fog system: 100L tank, 5μm filter, UV sterilizer, fog pump (along the walls, clear of the air path)
 - Temperature probe (coolroom controller)
 - Temperature probe (Omni C20 monitoring)
 
 **Equipment relocated outside pre-con room:**
 - Coolroom condensing unit — mounted outside on brick wall (short copper pipe run through wall)
-- Fog pump + 100L tank + UV sterilizer — relocated under the house (water line runs to fruiting room nozzles)
 - Supply fan — now an in-duct EC fan in the 150mm supply duct (shared wall)
 
 **Why a small plenum works:**
@@ -334,7 +334,7 @@ This room functions as a pure air conditioning plenum. The smaller volume is pos
 │         [In-duct EC supply fan]     │    (shared wall)
 └─────────────────────────────────────┘
 
-                         [HP Fog Line] ─── From fog pump (under house)
+                         [HP Fog Line] ─── From fog pump (pre-con room)
                               ↓
 ┌─────────────────────────────────────┐
 │     FRUITING ROOM (18.12 m³)        │
