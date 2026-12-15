@@ -1,0 +1,161 @@
+# Build Order Checklist: Climate System
+
+*Dec 2026. The whole build, in order, from quotes to the first crop. Each step says who does it. Tick as you go. Related: [holes](./wall_holes_for_builder.md), [hole method](./sop_wall_holes_method.md), [shopping list](./shopping_list.md), [installer brief](./cooling_unit_contractor_brief.md), [design note](./cooling_ventilation_design.md), [automation and wiring](./automation_system.md), [drawings](./drawings/farm_drawings.pdf).*
+
+**Who:** **O** = owner (you) · **B** = builder (pre-con room) · **S** = split installer · **E** = electrician · **P** = plumber (or owner, for simple fittings)
+
+**The order in one line:** plan and order → clear the site → build the pre-con room and cut the holes → split and electrics → ventilation → fog and water → controls → seal and test → run empty for a week → first small batch.
+
+Why this order:
+- The **holes** must exist before anything goes through them, and must be marked once the panels are up.
+- The **split** goes in before the ducts and fog gear crowd the pre-con room.
+- The **electrician** comes twice: first fix (circuits and conduits, before the equipment), then final connections (after it).
+- The **C20 can only be programmed after the Innotech training**, and it needs everything wired to test.
+- **Run the rooms empty first.** Problems are cheap to fix with no mushrooms at stake.
+
+---
+
+## Phase 0: Plan, quotes and orders (2-6 weeks before building)
+
+- [ ] **O** Read the [design note](./cooling_ventilation_design.md) and this list once, start to finish.
+- [ ] **O** Book the **Innotech 2-day training**. The C20 is sold only after it ([automation_system.md](./automation_system.md#training-requirement)).
+- [ ] **O** Ask your **solar installer**: are the farm circuits on the battery-backed (essential loads) side? Can the inverter supply ~1.5 kW continuous? How many hours does the battery last at 0.6-1.2 kW?
+- [ ] **O** Get quotes from:
+  - [ ] **B** builder: pre-con room (2.0 × 1.0 × 2.0 m inside, 100 mm panels, coolroom door and seals), plus cutting the holes. Give them [wall_holes_for_builder.md](./wall_holes_for_builder.md), the [method](./sop_wall_holes_method.md) and drawing sheet 2.
+  - [ ] **S** 2-3 split installers: 3.5 kW inverter split, CoolBot-compatible model, coastal coil, auto-restart. Give them the [brief](./cooling_unit_contractor_brief.md).
+  - [ ] **E** electrician: circuits from the battery-backed board, conduits, IP65 outlets, C20 enclosure, override panel, cabling to sensors and fans ([automation_system.md](./automation_system.md#wiring-diagram)).
+- [ ] **O** Check the split model the installer offers is on **CoolBot's compatible list**.
+- [ ] **O** Order the long-lead items first (allow several weeks for imports and special orders):
+  - [ ] CoolBot Pro (from the US)
+  - [ ] Mistify fog system
+  - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
+  - [ ] 3 × QBM81-3 pressure switches
+  - [ ] CO₂ and temp/RH sensors
+  - [ ] Intake filter housing + G4/F7 filters
+  - [ ] Omni C20 + relays (after the training)
+- [ ] **O** Order everything else from the [shopping list](./shopping_list.md) so it's on site before each phase needs it.
+
+## Phase 1: Site preparation (1-2 days)
+
+- [ ] **O** Move the grey cabinets out of the car bay.
+- [ ] **O** Clean the floor where the pre-con room goes. Check it is level.
+- [ ] **O** Mark the pre-con room footprint on the floor. Check:
+  - [ ] the door swing clears the steel mezzanine prop and the parked car
+  - [ ] about 20 cm stays free between the room top and the mezzanine joists, for pipes and cables
+  - [ ] the C20 position (front wall, right of the door) is reachable and out of the car's way
+- [ ] **O** Confirm where the outdoor unit goes (bracket 2 m up on the brick wall) and the exhaust outlet on the front brick wall.
+
+## Phase 2: Pre-con room and holes (builder, 2-5 days)
+
+- [ ] **B** Build the pre-con room against the fruiting room's right wall: panels, sealed joints, coolroom-style door and seal.
+- [ ] **O + B** **Mark all holes on site together** ([schedule](./wall_holes_for_builder.md)). Adjust the * heights.
+- [ ] **B** Cut the pre-con holes, following the [method](./sop_wall_holes_method.md): P4 intake, P7 water, P8a/P8b conduits, P9 overflow.
+- [ ] **B** Cut the shared-wall holes through the existing fruiting room wall: P1 supply duct, P2 fog line, P3a/P3b conduits. Check the wall for cables first.
+- [ ] **B** Cut F1 (exhaust) in the fruiting room's right wall, front part. Check it clears the stairs.
+- [ ] **B** Fit the duct collars in P1 and F1, and the aluminium angle frame in P4. Seal the cut foam edges.
+- [ ] **B (or core-drill contractor)** Core B1 through the front brick wall for the exhaust.
+- [ ] **O** Check every cut hole against the schedule. Tick "cut" and "cleaned" on the [sign-off sheet](./sop_wall_holes_method.md#sign-off-sheet).
+
+*Leave P5 (split) for the installer to mark.*
+
+## Phase 3: Electrical first fix (electrician, 1-2 days)
+
+- [ ] **E** New circuits from the **battery-backed board**: split (with lockable isolator at the outdoor unit), farm power (fans, fog pump, lights), 24 V supply for the controls.
+- [ ] **E** Mount the IP65 C20 enclosure on the pre-con front wall, with the DIN rail, 24 V supply and space for the C20 and 3 relays.
+- [ ] **E** Fit the conduits through P8a/P8b and P3a/P3b, 240 V and low voltage kept separate.
+- [ ] **E** IP65 outlets: pre-con room (fog pump, high up), fruiting room as needed.
+- [ ] **E** Manual override panel (fans, fog, all-off).
+- [ ] **E** Pull the cables to every sensor and fan position, leaving tails.
+
+## Phase 4: Split + CoolBot (installer, 1 day; CoolBot by you)
+
+- [ ] **S** Mark and cut P5 (far end wall, below the indoor unit) and core B2 through the brick wall.
+- [ ] **S** Mount the indoor unit high on the far end wall and the outdoor unit on its bracket.
+- [ ] **S** Run the pipes, cable and drain. Insulation unbroken through both walls. Putty both holes.
+- [ ] **S** Condensate drain: falls at least 1:100 all the way, with a **trap** near the outlet.
+- [ ] **S** Pressure test, vacuum, commission. Check **auto-restart after power loss is on**.
+- [ ] **O** Fit the CoolBot Pro: room probe, fin probe, heater on the split's sensor, Wi-Fi app. Set **14 °C** (oyster).
+- [ ] **O** Run the split with the pre-con door shut for a day. Check it holds 14 °C and the drain runs.
+
+## Phase 5: Ventilation (owner or ventilation installer, 2-3 days)
+
+Pre-con room:
+- [ ] Intake: grille outside P4, filter housing (G4 + F7) and backdraft flap inside, sealed all round.
+- [ ] Supply: Jetline fan on its own bracket, backdraft flap, insulated duct to the P1 collar.
+
+Fruiting room:
+- [ ] Y-junction on the P1 collar: 150 mm branch from the supply, room-air grille on the open branch.
+- [ ] Blauberg Centro EC 200 after the Y, then the fabric sock along the ceiling above the aisle. Hang them from the ceiling.
+- [ ] **Insulate** the cold supply duct, the P1 collar and the Y-junction with closed-cell foam, taped to the panel.
+- [ ] Exhaust: grille low in the front-right corner, duct rising inside the room to F1.
+
+Shed:
+- [ ] Exhaust duct from F1 up to ~2.2 m and to B1. Jetline fan on a bracket, backdraft flap, cowl with insect mesh outside. **Insulate this run** (it carries cool, wet air through the warm shed).
+
+Fan-failure switches:
+- [ ] One QBM81-3 on each fan, tubes to the fan's pressure side, the three wired **in series** to UI11.
+
+## Phase 6: Fog and water (owner or plumber, 1-2 days)
+
+- [ ] **P** Mains water through P7 to the tank's float valve.
+- [ ] **O** 100 L tank, 5 µm sediment filter, UV sterilizer and fog pump in the pre-con room (pump on its bracket and pads, outlet mounted high).
+- [ ] **O** High-pressure line through P2 to the nozzles above the inner edge of each rack pair.
+- [ ] **P** Overflow through P9 with a trap, to outside.
+- [ ] **O** Low-water switch in the tank (UI08), leak float on the pre-con floor near the drain (UI12).
+- [ ] **O** Pressure-test the fog line: run the pump, check every joint and nozzle.
+
+## Phase 7: Controls (owner + electrician, after the Innotech training)
+
+- [ ] **O** Mount the sensors:
+  - [ ] CO₂ + temp/RH in the fruiting room, hung in the aisle at bag height, away from the sock outlets.
+  - [ ] Pre-con temperature probe (UI04) mid-room, out of the split's direct blast.
+  - [ ] Door switches on both doors (UI06, UI07).
+- [ ] **E** Final connections: sensors, fan 0-10 V cables, relays (fog, lights, alarm), the C20, the alarm relay to the Shelly input.
+- [ ] **O** Load and set up the C20 program in Focus ([control logic](./automation_system.md#control-logic), [design note](./cooling_ventilation_design.md#control)).
+- [ ] **O** Home Assistant: add the Shelly input, the 4 room sensors and the solar inverter. Make the phone alerts, plus a "sensor stopped reporting" alert.
+
+## Phase 8: Seal and test (1 day)
+
+- [ ] **O** Finish every hole: sealed both faces, conduit ends puttied, insulation unbroken. Complete the [sign-off sheet](./sop_wall_holes_method.md#sign-off-sheet).
+- [ ] **O** Smoke test every hole with the fans running.
+- [ ] **O** Water test both drains (split drain pan, tank overflow).
+- [ ] **O** Check the fruiting room is at **slight negative pressure**: a tissue at the door gap is drawn in.
+
+## Phase 9: Commissioning, empty rooms (about 1 week)
+
+Run everything for several days with no bags.
+
+- [ ] Pre-con room holds 14 °C, day and night.
+- [ ] Fruiting room settles at about 19-20 °C with fresh air only (it will run cooler with no bag heat).
+- [ ] Fog holds 87-93% RH without wetting surfaces.
+- [ ] Fans: check the lowest speed gives about 28 m³/h, not much more. Set the supply slightly below the exhaust.
+- [ ] Check each sensor against a handheld meter (temperature, RH, CO₂).
+
+**Test every alarm** and check the phone alert arrives through Home Assistant:
+- [ ] Fruiting room door open > 5 min
+- [ ] Pre-con door open > 5 min
+- [ ] Tank low water (lift the float)
+- [ ] Leak float (lift it)
+- [ ] Fan failure (unplug one fan)
+- [ ] High CO₂ (breathe on the sensor, or use a CO₂ source)
+- [ ] Pre-con warm (switch the split off at the isolator for 30+ minutes)
+- [ ] Home Assistant "sensor stopped reporting"
+
+**Test a power cut:**
+- [ ] Switch the farm supply off at the board for 1 minute (or let the solar system switch over), then on.
+- [ ] Check the C20, fans and fog restart by themselves.
+- [ ] Check the split restarts by itself after its 3-5 minute delay.
+
+## Phase 10: Clean, then the first crop
+
+- [ ] **O** Clean and sanitise the fruiting room, sock, ducts and Y-junction.
+- [ ] **O** Start with a **small batch** (about 20-40 bags).
+- [ ] **O** **Measure the real bag heat** ([how](./cooling_ventilation_design.md#measuring-the-bags)) and compare with the design.
+- [ ] **O** Adjust the CoolBot setpoint by a degree if the room runs warm or cold.
+- [ ] **O** Fill the room over the next few weeks, watching temperature, CO₂ and RH as the load grows.
+- [ ] **O** For lion's mane: set the CoolBot to **12 °C**.
+- [ ] **O** After the first wet-season week: look at every hole for drips or damp patches.
+
+## Ongoing
+
+- [ ] Follow the [maintenance schedule](./automation_system.md#maintenance-schedule): filters, sock, fan blades, nozzles, sensor checks, monthly alarm test.

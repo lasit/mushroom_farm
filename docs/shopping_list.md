@@ -84,7 +84,7 @@ Most of this the electrician supplies; listed so you can check the quote.
 
 ## 8. Hole fittings and sealants ($280)
 
-See [wall_holes_for_builder.md](./wall_holes_for_builder.md#fixing-and-sealing-each-hole). The builder may supply some of these.
+See [the hole method](./sop_wall_holes_method.md). The builder may supply some of these.
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
