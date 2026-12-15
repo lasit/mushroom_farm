@@ -6,40 +6,34 @@ Comprehensive automation design for the fruiting room climate control using the 
 
 ### Controller Selection
 
-**Innotech Omni C40 BEMS Controller** *(changed from the C40, Dec 2026)*
+**Innotech Omni C20 BEMS Controller** *(back to the C20 with the one-mode design, Dec 2026)*
 
 | Specification | Value |
 |---------------|-------|
-| Model | OMC40 (OMC40D has a built-in display) |
-| Programmable Points | 40 UI/O |
-| Expandable to | 90 UI/O (with up to 5 U10 modules) |
+| Model | OMC20 |
+| Programmable Points | 20 UI/O |
+| Expandable to | 70 UI/O (with up to 5 U10 modules) |
 | Communication | Dual Ethernet, BACnet, Modbus |
 | Programming | Focus Logic Software |
-| Power | 24VAC/DC, allow a 40 VA transformer |
-| Estimated Cost | ~$5,500 AUD (estimate, get a quote) |
+| Power | 24VAC/DC |
+| Estimated Cost | ~$3,000-4,000 AUD (estimate, get a quote) |
 
 Manufacturer page: https://innotech.com/Products/Digital/Omni-BEMS-Platform.aspx
 
-### Why Omni C40?
+### Why the C20 is enough
 
-- **The design outgrew the C20.** The two-mode cooling build needs 23 points, and the C20 has 20. A C20 would need a U10 expansion module from day one.
-- **One box instead of two.** A C40 holds the core 23 points plus 13 monitoring points (fan failure, coil temperature, shed, leak, energy, incubation room): 36 of 40 used, 4 spare. Fewer modules, less wiring between boxes, one thing to fail.
-- **Same platform, same software.** Focus programming, training and the RL12 relays are the same as for the C20.
-- **Still expandable.** Up to 5 U10 modules (90 points) if a second room or more sensors come later.
+The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. What is left fits a C20 with one spare point:
+
+- **19 of 20 points used**: 11 inputs and 8 outputs (see I/O Configuration).
+- **The three fan fault relays share one input (UI11)**, wired in series: any fan failing raises the alarm, and you look to see which one.
+- **Lights are on/off only (UO07).** Dimming (the old UO04) is not needed for mushrooms.
+- **The pre-con temperature probe (UI04) does the work of the old supply-duct probe (UI05).**
+- **Nice-to-have monitoring stays off the controller**: shed temperature, incubation room, energy use and filter checks use cheap standalone Wi-Fi sensors, a plug-in energy meter and a weekly look. They are not needed to run the room.
+
+If you later want those on the controller, or a second room, add a U10 module (10 more points).
+
 - Australian company (Mass Electronics, Brisbane); used by other mushroom farms (Sno-Valley Mushrooms, Open Support NZ).
 - Software PID loops, web monitoring, runs on its own once programmed.
-
-**C20 + U10 vs C40**
-
-| Factor | C20 + U10 | C40 |
-|--------|-----------|-----|
-| Cost (estimate) | ~$3,500 + ~$800-1,500 | ~$5,500 |
-| Points | 30 | 40 |
-| Core 23 points + 13 monitoring points (36) | No (6 short) | Yes, 4 spare |
-| Boxes to wire and power | 2 | 1 |
-| Expandable to | 70 | 90 |
-
-The C40 costs roughly $500-1,000 more than a C20 with one U10, but gives 10 more points in one box and room for the monitoring points that make a solo-run farm safe to leave.
 
 ### Future Expansion Strategy
 
@@ -49,7 +43,7 @@ The C40 costs roughly $500-1,000 more than a C20 with one U10, but gives 10 more
 |------|--------|
 | Model | OMU10 |
 | Points per module | 10 programmable UI/O |
-| Max modules per C40 | 5 (adds 50 points → 90 total) |
+| Max modules per C20 | 5 (adds 50 points → 70 total) |
 | Power | 8W max per module |
 | Mounting | DIN rail |
 | Programming | Via Focus software (same as controller) |
@@ -57,16 +51,16 @@ The C40 costs roughly $500-1,000 more than a C20 with one U10, but gives 10 more
 
 **Note:** A feature licence may be required to enable REM support - confirm with Innotech when purchasing.
 
-**Option 2: Add a Second Controller**
+**Option 2: Add a Second C20**
 
-For a completely separate room (e.g. a second fruiting room), a second Omni controller (C20 or C40) connected by BACnet IP. Each runs on its own and they can share data.
+For a completely separate room (e.g. a second fruiting room), connected by BACnet IP. Each runs on its own and they can share data.
 
 **Expansion Scenarios**
 
 | Scenario | Solution | Additional Cost |
 |----------|----------|-----------------|
-| More sensors in the existing rooms | 1x U10 REM | ~$1,000-1,500 |
-| Second fruiting room | 2nd controller (C20) | ~$3,500 |
+| Monitoring on the controller (shed, incubation room, energy, separate fan faults) | 1x U10 REM | ~$1,000-1,500 |
+| Second fruiting room | 2nd C20 | ~$3,500 |
 | Second fruiting room + sensors | 2nd C20 + U10 | ~$4,500-5,000 |
 
 ### Room Specifications
@@ -154,7 +148,7 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 
 ### Demand-Based Ventilation
 
-> **Updated Dec 2026:** see [cooling_ventilation_design.md](./cooling_ventilation_design.md). A reasonably full room needs 50-150 m³/h most of the time (CO₂ from the bags), so the fans are sized for 250 m³/h. The temperature control is a PI loop with a guard. The room is built with a filtered return duct to the coil and runs in mode 1 (fresh-air cooling) or mode 2 (return-air cooling).
+> **Updated Dec 2026:** see [cooling_ventilation_design.md](./cooling_ventilation_design.md). A reasonably full room needs 50-150 m³/h most of the time (CO₂ from the bags), so the fans are sized for 250 m³/h. The temperature control is a PI loop with a guard. There is no return air to the pre-con room: CO₂ sets the fresh air, and that same cold air carries the bag heat away (one mode).
 
 **Key insight:** Fans don't run at full speed continuously. CO2-based demand ventilation operates as follows:
 
@@ -195,30 +189,17 @@ Contact for training and purchase:
 | UI01 | AI | CO2 sensor - fruiting room | 4-20mA | 0-2000 ppm |
 | UI02 | AI | Temperature - fruiting room | 4-20mA | 0-50°C |
 | UI03 | AI | Humidity - fruiting room | 4-20mA | 0-100% RH |
-| UI04 | AI | Temperature - pre-con room | 4-20mA | 0-50°C |
-| UI05 | AI | Duct temperature (supply) | 4-20mA | 0-50°C |
+| UI04 | AI | Temperature - pre-con room (air leaving the cooling unit) | 4-20mA | 0-50°C |
 | UI06 | DI | Door switch - fruiting room | Dry contact | NC |
 | UI07 | DI | Door switch - pre-con room | Dry contact | NC |
 | UI08 | DI | Humidifier low water alarm | Dry contact | NO |
-| UI09 | DI | Coolroom alarm (high/low pressure, sensor fault) | Dry contact | NO |
+| UI09 | DI | Cooling unit alarm (high/low pressure, sensor fault) | Dry contact | NO |
 | UI10 | DI | UPS on battery (mains power fail) | Dry contact | NO |
-| UI11 | DI | Spore filter clogged, coil return (differential pressure switch) | Dry contact | NO |
-| UI12 | AI | Coil leaving-air temperature (just after the evaporator) | 4-20mA or 10k NTC | 0-50°C |
-| UI13 | AI | Shed temperature (air entering the intake) | 4-20mA | 0-50°C |
-| UI14 | AI | Shed humidity | 4-20mA | 0-100% RH |
-| UI15 | DI | Exhaust fan failure (EC fan fault relay) | Dry contact | NC |
-| UI16 | DI | Supply fan failure (EC fan fault relay) | Dry contact | NC |
-| UI17 | DI | Recirculation fan failure (EC fan fault relay) | Dry contact | NC |
-| UI18 | DI | Coil return fan failure (EC fan fault relay) | Dry contact | NC |
-| UI19 | DI | Intake filter clogged (differential pressure switch) | Dry contact | NO |
-| UI20 | DI | Water leak / condensate drain overflow (pre-con floor) | Dry contact | NO |
-| UI21 | DI | Energy meter pulse (cooling circuit kWh) | Pulse | 1 pulse/Wh typical |
-| UI22 | AI | Temperature - incubation room | 4-20mA | 0-50°C |
-| UI23 | AI | Humidity - incubation room | 4-20mA | 0-100% RH |
-| UI24 | AI | CO2 - incubation room | 4-20mA | 0-5000 ppm |
-| | | **Total Inputs: 24** | | |
+| UI11 | DI | Fan failure: exhaust, supply or recirculation (EC fan fault relays wired in series) | Dry contact | NC |
+| UI12 | DI | Water leak / condensate drain overflow (float on the pre-con floor) | Dry contact | NO |
+| | | **Total Inputs: 11** | | |
 
-UI01-UI11 run the room. UI12-UI24 are monitoring points: they do not control anything by themselves, but they tell you *why* something went wrong (a fan stopped, a filter blocked, the shed got hot) and log the cooling energy. Fan failure uses the fault relay built into most EC fans (check the model has one); otherwise fit an air pressure switch across the fan. Confirm with Innotech that a UI can count energy-meter pulses.
+UI05 (supply duct temperature) is no longer used: the pre-con probe UI04 reads the same air. Fan failure uses the fault relay built into most EC fans (check the chosen models have one); otherwise fit an air pressure switch across the fan.
 
 ### Output Summary
 
@@ -227,26 +208,21 @@ UI01-UI11 run the room. UI12-UI24 are monitoring points: they do not control any
 | UO01 | AO | Exhaust fan speed | 0-10V | EC fan |
 | UO02 | AO | Supply fan speed | 0-10V | EC fan |
 | UO03 | AO | Fresh air damper position | 0-10V | Belimo actuator |
-| UO04 | AO | LED lights dimming | 0-10V | Dimmable driver |
 | UO05 | DO | Humidifier control | 12VDC → RL12 relay → 240V | Mistify M-100 fog pump |
-| UO06 | DO | Coolroom system enable/disable | 12VDC → RL12 relay → 240V | Coolroom controller power |
-| UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | Main switch |
-| UO08 | DO | Alarm output | 12VDC → RL12 relay → 24V | Beacon/buzzer |
+| UO06 | DO | Cooling unit enable/disable | 12VDC → RL12 relay → 240V | Cooling unit controller power |
+| UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | LED lights |
+| UO08 | DO | Alarm output | 12VDC → RL12 relay → 24V | Beacon/buzzer + 4G dialler |
 | UO09 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
-| UO10 | AO | Coil return fan speed (mode 2) | 0-10V | EC fan (pre-con ceiling) |
-| UO11 | DO | Coil return damper (open in mode 2) | 12VDC → RL12 relay → 24V | Spring-return actuator, closes on power loss |
-| UO12 | AO | Coil setpoint to cooling unit | 0-10V (or DO for a second setpoint) | Cooling unit setpoint input |
-| | | **Total Outputs: 12** | | |
+| | | **Total Outputs: 8** | | |
 
-**Note:** The Omni digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. UO06 switches the coolroom controller's 240V power feed — de-energising UO06 cuts power to the coolroom controller, cleanly shutting down the entire refrigeration system.
+**Note:** The Omni digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. UO06 switches the cooling unit controller's 240V power feed — de-energising UO06 cleanly shuts down the refrigeration system.
 
 ### Point Utilization
 
 ```
-Core points:        23 (UI01-UI11, UO01-UO12)
-Monitoring points:  13 (UI12-UI24)
-Used:               36 of 40 on the C40
-Spare:               4 (add a U10 module for 10 more)
+Used:      19 of 20 on the C20 (11 inputs + 8 outputs)
+Spare:      1 (add a U10 module for 10 more)
+Not used:  UI05 (duct temp), UO04 (light dimming)
 ```
 
 ---
@@ -293,7 +269,7 @@ Supply fan always runs slower than exhaust to maintain negative pressure:
 
 ### 2. Temperature Control
 
-**Dual-controller architecture:** The coolroom's dedicated controller (Carel IR33 or Dixell XR06CX) manages the compressor directly with proper refrigeration safety logic. The Omni C40 supervises, monitors, and can enable/disable the coolroom system.
+**Dual-controller architecture:** The coolroom's dedicated controller (Carel IR33 or Dixell XR06CX) manages the compressor directly with proper refrigeration safety logic. The Omni C20 supervises, monitors, and can enable/disable the coolroom system.
 
 ```
 COOLROOM CONTROLLER (independent):
@@ -302,21 +278,21 @@ COOLROOM CONTROLLER (independent):
                 → High/low pressure safety cutouts
                 → Evaporator fan delay
 
-OMNI C40 (supervisor):
+OMNI C20 (supervisor):
   SENSOR: Temperature UI04 (pre-con room) → MONITOR + ALARM
   SENSOR: Temperature UI02 (fruiting room) → MONITOR + ALARM
   OUTPUT: UO06 (relay) → Coolroom controller power (enable/disable)
   INPUT:  UI09 → Coolroom alarm relay (fault detection)
 ```
 
-**Why two controllers:** The Omni C40 is a building automation controller, not a refrigeration controller. It does not manage compressor minimum on/off times, defrost scheduling, or pressure safety — the coolroom controller handles all of this natively. This prevents compressor damage from improper cycling and provides an independent safety layer.
+**Why two controllers:** The Omni C20 is a building automation controller, not a refrigeration controller. It does not manage compressor minimum on/off times, defrost scheduling, or pressure safety — the coolroom controller handles all of this natively. This prevents compressor damage from improper cycling and provides an independent safety layer.
 
 #### Coolroom Controller Settings (set by refrigeration technician)
 
 | Parameter | Value |
 |-----------|-------|
-| Setpoint | 15°C |
-| Differential | 2°C (compressor ON at 17°C, OFF at 15°C) |
+| Setpoint | 14°C oyster / 12°C lion's mane |
+| Differential | 1.5°C (e.g. compressor ON at 15.5°C, OFF at 14°C) |
 | Minimum off time | 5 minutes |
 | Minimum on time | 3 minutes |
 | Defrost interval | 6-8 hours |
@@ -325,18 +301,18 @@ OMNI C40 (supervisor):
 | High pressure cutout | Auto-reset |
 | Low pressure cutout | Manual-reset (requires investigation) |
 
-#### Omni C40 Monitoring Setpoints
+#### Omni C20 Monitoring Setpoints
 
 | Parameter | Oyster | Lion's Mane |
 |-----------|--------|-------------|
 | Target fruiting room temp | 20°C | 18°C |
-| Pre-con room target | 15°C | 15°C |
+| Pre-con room target | 14°C | 12°C |
 | Deadband | ±1°C | ±1°C |
 | Emergency high (fruiting) | > 26°C | > 24°C |
 | Emergency low (fruiting) | < 15°C | < 14°C |
-| Emergency low (pre-con) | < 10°C | < 10°C |
+| Emergency low (pre-con) | < 8°C | < 8°C |
 
-#### Omni C40 Logic
+#### Omni C20 Logic
 
 ```
 DEFAULT STATE:
@@ -364,7 +340,7 @@ IF pre-con door (UI07) OPEN > 5 minutes:
   - ALARM
 ```
 
-**Key advantage:** If the Omni C40 crashes or loses power, the coolroom controller keeps running independently — refrigeration continues without building automation. This eliminates a single point of failure for temperature control.
+**Key advantage:** If the Omni C20 crashes or loses power, the coolroom controller keeps running independently — refrigeration continues without building automation. This eliminates a single point of failure for temperature control.
 
 ### 3. Humidity Control
 
@@ -409,12 +385,10 @@ IF RH < 75%:
 
 ### 4. Lighting Control
 
-Schedule-based with optional dimming.
+Schedule-based, on/off through UO07 (dimming not used, to keep within the C20's 20 points).
 
 ```
-SCHEDULE → Light Relay (on/off)
-              ↓
-         Light Dimmer (0-10V) for intensity
+SCHEDULE → Light Relay (on/off, UO07)
 ```
 
 #### Schedule
@@ -473,12 +447,9 @@ IF Door OPEN > 5 minutes:
 | Door open > 5 min | LOW | Alarm only |
 | Humidifier low water | LOW | Alarm, stop humidifier |
 | Sensor fault | HIGH | Alarm, safe mode |
-| Any fan failed (UI15-UI18) | HIGH | Alarm; supply/exhaust failure also switches the cooling unit off if the coil would ice |
-| Water leak / drain overflow (UI20) | HIGH | Stop fog pump, alarm |
-| Coil leaving air > setpoint + 4°C for 30 min (UI12) | MEDIUM | Alarm: cooling unit short of capacity or faulty |
-| Filter clogged (UI11, UI19) | LOW | Alarm: change the filter |
-| Shed > 38°C (UI13) | LOW | Alarm: check shed ventilation |
-| Incubation room out of range (UI22-UI24) | MEDIUM | Alarm |
+| Any fan failed (UI11) | HIGH | Alarm; check which fan |
+| Water leak / drain overflow (UI12) | HIGH | Stop fog pump, alarm |
+| Pre-con room > setpoint + 4°C for 30 min (UI04) | MEDIUM | Alarm: cooling unit short of capacity or faulty |
 
 ### 7. Backflow Prevention
 
@@ -600,7 +571,7 @@ Recirculation **does not remove CO2**. It only stirs the room so there are no st
 
 #### Fresh-Air Control (CO2 + Temperature)
 
-> **Updated Dec 2026:** the temperature demand is now a PI loop that backs off if the cooling unit can't keep up. In mode 2 the jobs are separate: CO₂ sets the fresh air, room temperature sets the coil. See [cooling_ventilation_design.md](./cooling_ventilation_design.md).
+> **Updated Dec 2026:** the temperature demand is now a PI loop that backs off if the cooling unit can't keep up. With the pre-con room at about 14 °C (oyster) or 12 °C (lion's mane), CO₂ air alone holds the room in the model; the temperature loop is a backup. If it runs often, lower the pre-con setpoint by 1-2 °C. See [cooling_ventilation_design.md](./cooling_ventilation_design.md).
 
 The fruiting room's only cooling is the cool fresh air. When CO2 is low (e.g. early pinning, light load), fresh-air flow drops, and on a hot day the room can drift warm. So the fan speed is set by **whichever demand is higher**:
 
@@ -825,9 +796,9 @@ High-pressure fog creates 5-15 micron droplets that evaporate before hitting sur
 - Install UV sterilizer inline before pump inlet
 - Use 5μm filter before UV (sediment blocks UV rays)
 - Anti-drip nozzles prevent dripping when pump stops
-- Connect pump power to Omni C40 output UO05 via RL12 relay (12VDC output drives RL12 coil, RL12 switches 240V to pump)
+- Connect pump power to Omni C20 output UO05 via RL12 relay (12VDC output drives RL12 coil, RL12 switches 240V to pump)
 
-**Integration with Omni C40:**
+**Integration with Omni C20:**
 ```
 Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump Power
                                 ↓
@@ -896,7 +867,7 @@ Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump P
 
 #### Coolroom Refrigeration System
 
-> **⚠️ Cooling capacity under review (Dec 2026):** the earlier sizing ignored the fresh-air load. In the wet season (~33°C, dew point ~25°C), cooling outside air to 15°C takes ~0.4 kW at 30 m³/hr, ~0.7 kW at 50 m³/hr and **~2.0 kW at 150 m³/hr** (peak CO2 venting). The Kirby BA9 (~0.7-1.0 kW) is undersized for peak ventilation. Options being compared: a larger coolroom unit (quote pending from room builder) vs a 2.5-3.5 kW inverter split AC (optionally with CoolBot). See production_planning.md → Coolroom Sizing.
+> **Updated Dec 2026 (one-mode design):** the cooling unit holds the pre-con room at about 14 °C (oyster) or 12 °C (lion's mane). In the wet season that takes about 1.1-2.0 kW for oyster and 1.3-2.4 kW for a full room of lion's mane, mostly drying the incoming air. The Kirby BA9 (~0.7-1.0 kW) below is too small: size for **about 2.5 kW (oyster) to 3.5 kW (margin for lion's mane)**, either a coolroom unit or a wall split with a CoolBot. See [cooling_unit_contractor_brief.md](./cooling_unit_contractor_brief.md).
 
 Dedicated coolroom split system for temperature control in the pre-conditioning room. The condensing unit mounts on an outside brick wall about 3 m from the pre-con room; the evaporator mounts inside the pre-con room. A standalone coolroom controller (Carel/Dixell) manages the refrigeration cycle independently.
 
@@ -987,7 +958,7 @@ The Zanotti is a higher-quality pre-packaged system but less common in Darwin. P
 - [Actrol Darwin](https://www.actrol.com.au/) - 108 Reichardt Road, Winnellie NT — (08) 8935 2110
 - Stocks Kirby condensing units, evaporators, Carel/Dixell controllers, copper, R134a
 
-**Integration with Omni C40:**
+**Integration with Omni C20:**
 ```
 COOLROOM CONTROLLER (independent):
   Own temp probe (pre-con room) → Compressor on/off
@@ -995,7 +966,7 @@ COOLROOM CONTROLLER (independent):
                                 → Safety cutouts (high/low pressure)
   Setpoint: 15°C, Differential: 2°C
 
-OMNI C40 (supervisor):
+OMNI C20 (supervisor):
   UI04 (pre-con temp) → Monitor + Alarm
   UI09 (coolroom alarm relay) → Fault detection → Alarm beacon (UO08)
   UO06 (relay) → Coolroom controller power feed (enable/disable)
@@ -1046,7 +1017,7 @@ OMNI C40 (supervisor):
                                                                        (4-6 anti-drip stainless)
 ```
 
-**Control:** Humidity sensor (UI03, fruiting room) → Omni C40 → UO05 → RL12 relay → 240V to fog pump. On below 87% RH, off above 93% RH.
+**Control:** Humidity sensor (UI03, fruiting room) → Omni C20 → UO05 → RL12 relay → 240V to fog pump. On below 87% RH, off above 93% RH.
 
 **Installation Notes:**
 - Wall-mount pump above tank for gravity drain-back
@@ -1226,29 +1197,29 @@ A flashing beacon only helps if someone is standing next to it. As a solo operat
 
 **1. Independent 4G alarm dialler (recommended)**
 
-A small battery-backed 4G alarm unit that sends SMS or calls, working even if the C40, the internet or mains power fails.
+A small battery-backed 4G alarm unit that sends SMS or calls, working even if the C20, the internet or mains power fails.
 
 | Input to the dialler | Purpose |
 |----------------------|---------|
-| C40 alarm output (UO08, wired in parallel with the beacon) | Every C40 alarm reaches the phone |
+| C20 alarm output (UO08, wired in parallel with the beacon) | Every C20 alarm reaches the phone |
 | Mains power-fail (built into most units) | Power cut alert |
-| Its own temperature probe in the fruiting room | Backup alarm if the C40 itself has failed |
+| Its own temperature probe in the fruiting room | Backup alarm if the C20 itself has failed |
 
 - Cost: ~$300-600 AUD plus a prepaid SIM.
 - Test monthly by tripping one alarm.
 
-**2. C40 network alerts (confirm with Innotech)**
+**2. C20 network alerts (confirm with Innotech)**
 
-The Omni C40 has Ethernet and a web interface. Ask at the Innotech training whether it can send email or push alerts directly, and how to view it remotely (VPN-capable router or vendor remote access). Treat this as a second channel, not a replacement for the independent dialler.
+The Omni C20 has Ethernet and a web interface. Ask at the Innotech training whether it can send email or push alerts directly, and how to view it remotely (VPN-capable router or vendor remote access). Treat this as a second channel, not a replacement for the independent dialler.
 
 **3. UPS for the controls**
 
 | Item | Detail |
 |------|--------|
-| What it powers | C40, 24V supply, sensors, router/modem, 4G dialler |
+| What it powers | C20, 24V supply, sensors, router/modem, 4G dialler |
 | Load | ~30-60W → several hours on a 1000VA line-interactive UPS |
 | Not on the UPS | Fans, cooling unit, fog pump (too much power) |
-| Power-fail signal | UPS "on battery" dry contact → **UI10** on the C40 → alarm and logged outage times |
+| Power-fail signal | UPS "on battery" dry contact → **UI10** on the C20 → alarm and logged outage times |
 
 **4. Generator inlet for long outages**
 
@@ -1318,7 +1289,7 @@ Optimized for stainless steel racks on castors.
 
 ```
                     ┌─────────────────────────────────────────┐
-                    │         INNOTECH OMNI C40               │
+                    │         INNOTECH OMNI C20               │
                     │                                         │
    SENSORS          │  INPUTS                    OUTPUTS      │        ACTUATORS
                     │                                         │
@@ -1339,7 +1310,7 @@ Optimized for stainless steel racks on castors.
 └─────────────┘     │                                         │     └─────────────┘
                     │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────┐
-│ Duct Temp   │────►│ UI05 (4-20mA)     UO04 (0-10V) │────►│ LED Dimmer  │
+│ Leak Float  │────►│ UI12 (DI)                               │
 └─────────────┘     │                                         │     └─────────────┘
                     │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────────────┐
@@ -1362,8 +1333,8 @@ Optimized for stainless steel racks on castors.
 │ Alarm Relay │     │                                         │     └─────────────────────┘
 └─────────────┘     │                                         │
                     │                                         │
-                    │  Core points shown; UI12-UI24 are the   │
-                    │  monitoring inputs (see I/O tables)     │
+                    │  Not shown: UI10 UPS, UI11 fan faults,  │
+                    │  UO07 lights, UO09 recirculation fan    │
                     │  [RL12] = Innotech Omni RL12 relay      │
                     │          (DIN rail, 3A @ 230VAC)         │
                     │                                         │
@@ -1403,7 +1374,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 │              │ 5A       │                                        │
 │              └────┬─────┘                                        │
 │                   │                                              │
-│                   ├──► Omni C40 Controller                       │
+│                   ├──► Omni C20 Controller                       │
 │                   ├──► CO2 Sensor                                │
 │                   ├──► Temp/RH Sensors                           │
 │                   ├──► Damper Actuator                           │
@@ -1419,12 +1390,12 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Innotech Omni C40 | 1 | $5,500 | $5,500 |
+| Innotech Omni C20 | 1 | $3,500 | $3,500 |
 | Focus Software License | 1 | Incl. training | - |
 | Training (2 days) | 1 | Incl. with purchase | - |
-| 24V Power Supply 5A (≥40 VA for the C40) | 1 | $80 | $80 |
+| 24V Power Supply 5A | 1 | $80 | $80 |
 | DIN Rail Enclosure | 1 | $150 | $150 |
-| **Subtotal** | | | **$5,730** |
+| **Subtotal** | | | **$3,730** |
 
 ### Sensors
 
@@ -1432,16 +1403,10 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 |------|-----|------------------|-------------|
 | CO2 Sensor (NDIR, 4-20mA) | 1 | $400 | $400 |
 | Temp/RH Sensor (BAPI) | 2 | $300 | $600 |
-| Duct Temp Sensor | 1 | $100 | $100 |
 | Door Switch (NC) | 2 | $20 | $40 |
-| Coil leaving-air temp probe (UI12) | 1 | $100 | $100 |
-| Shed Temp/RH sensor (UI13-14) | 1 | $300 | $300 |
-| Fan failure: air pressure switch, if the EC fan has no fault relay (UI15-18) | 4 | $60 | $240 |
-| Intake filter differential pressure switch (UI19) | 1 | $80 | $80 |
-| Leak / drain overflow float switch (UI20) | 1 | $40 | $40 |
-| DIN energy meter with pulse output (UI21) | 1 | $150 | $150 |
-| Incubation room Temp/RH + CO2 (UI22-24) | 1 set | $700 | $700 |
-| **Subtotal** | | | **$2,750** |
+| Leak / drain overflow float switch (UI12) | 1 | $40 | $40 |
+| Wi-Fi temp/RH sensors (shed, incubation room; standalone) | 2 | $80 | $160 |
+| **Subtotal** | | | **$1,240** |
 
 ### Actuators
 
@@ -1451,7 +1416,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | EC Fan 150mm (Supply) | 1 | $350 | $350 |
 | Backdraft Damper 150mm | 2 | $50 | $100 |
 | Damper 150mm + Actuator | 1 | $300 | $300 |
-| LED Grow Light (dimmable) | 1 | $300 | $300 |
+| LED Grow Light | 1 | $300 | $300 |
 | EC Fan 150mm (Recirculation, IP55/H2) | 1 | $350 | $350 |
 | Fabric air sock 150-200mm (ceiling length) | 1 | $250 | $250 |
 | Mixing box + return grille + duct insulation | 1 | $80 | $80 |
@@ -1553,8 +1518,8 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 
 | Category | Cost (AUD) |
 |----------|------------|
-| Controller & Infrastructure | $5,730 |
-| Sensors | $2,750 |
+| Controller & Infrastructure | $3,730 |
+| Sensors | $1,240 |
 | Actuators (fans, dampers, lights, recirculation) | $2,080 |
 | Humidification System | $2,225 |
 | Wiring & Accessories | $470 |
@@ -1564,9 +1529,9 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
 | Alerts & Power Backup | $1,450 |
-| **TOTAL** | **$19,917** |
-| Contingency (15%) | $2,988 |
-| **GRAND TOTAL** | **$22,905** |
+| **TOTAL** | **$16,407** |
+| Contingency (15%) | $2,461 |
+| **GRAND TOTAL** | **$18,868** |
 
 *Cooling line still shows the Kirby BA9 — to be updated once the coolroom quote vs split AC decision is made.*
 

@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 14,
+  "version": 15,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -760,11 +760,10 @@
       "room": "precon",
       "io": [
         "UI09",
-        "UO06",
-        "UO12"
+        "UO06"
       ],
       "assumed": false,
-      "notes": "Coolroom evaporator with a ducted or plenum inlet (needed so the return air goes straight into the coil). On the pre-con far end wall, blowing towards the shared wall. Its controller takes a setpoint signal from the C40 (UO12) in mode 2."
+      "notes": "Cooling unit holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). Wall split with a CoolBot, or a coolroom evaporator. It only ever sees fresh shed air. On the pre-con far end wall, blowing towards the shared wall."
     },
     {
       "id": "intake_grille",
@@ -818,10 +817,7 @@
       ],
       "room": "precon",
       "assumed": true,
-      "notes": "Just inside the intake",
-      "io": [
-        "UI19"
-      ]
+      "notes": "Just inside the intake"
     },
     {
       "id": "precon_temp",
@@ -865,22 +861,7 @@
       "room": "precon",
       "io": [
         "UO02",
-        "UI16"
-      ],
-      "assumed": true
-    },
-    {
-      "id": "duct_temp",
-      "label": "Supply duct temperature",
-      "type": "sensor",
-      "center": [
-        3.05,
-        1.83,
-        0.5
-      ],
-      "room": "wall",
-      "io": [
-        "UI05"
+        "UI11"
       ],
       "assumed": true
     },
@@ -933,7 +914,7 @@
       "room": "fruiting",
       "io": [
         "UO09",
-        "UI17"
+        "UI11"
       ],
       "assumed": true
     },
@@ -1170,7 +1151,7 @@
       "room": "outside",
       "io": [
         "UO01",
-        "UI15"
+        "UI11"
       ],
       "assumed": true,
       "notes": "Inline in the high-level duct near the front brick wall"
@@ -1191,7 +1172,7 @@
     },
     {
       "id": "controller",
-      "label": "Omni C40 in IP65 enclosure",
+      "label": "Omni C20 in IP65 enclosure",
       "type": "box",
       "center": [
         4.7,
@@ -1207,7 +1188,7 @@
       "io": [
         "UO08"
       ],
-      "notes": "On the pre-con room's front wall, right of its door (recommended) Omni C40 (40 points): 36 used, 4 spare.",
+      "notes": "On the pre-con room's front wall, right of its door (recommended) Omni C20: 19 of 20 points used.",
       "assumed": true
     },
     {
@@ -1376,115 +1357,6 @@
       "assumed": true
     },
     {
-      "id": "coil_return_grille",
-      "label": "Coil return grille (room air back to the coil)",
-      "type": "grille",
-      "center": [
-        2.98,
-        1.85,
-        0.85
-      ],
-      "size": [
-        0.04,
-        0.18,
-        0.2
-      ],
-      "room": "fruiting",
-      "assumed": true,
-      "notes": "High on the shared wall, above the right-hand racks. Built from the start; used in mode 2."
-    },
-    {
-      "id": "coil_return_damper",
-      "label": "Coil return damper (spring-closed)",
-      "type": "damper",
-      "center": [
-        3.3,
-        1.85,
-        0.85
-      ],
-      "diameter": 0.15,
-      "axis": "x",
-      "room": "precon",
-      "io": [
-        "UO11"
-      ],
-      "assumed": true,
-      "notes": "Open in mode 2, closed in mode 1 and on power failure (spring return). Stops air and spores moving between the rooms when the return is not used."
-    },
-    {
-      "id": "coil_return_filter",
-      "label": "Spore filter G4 + F7 (with clog switch)",
-      "type": "box",
-      "center": [
-        3.75,
-        1.85,
-        0.85
-      ],
-      "size": [
-        0.3,
-        0.24,
-        0.24
-      ],
-      "room": "precon",
-      "io": [
-        "UI11"
-      ],
-      "assumed": true,
-      "notes": "Catches spores before the coil. A differential pressure switch across it warns when it is clogged. Expect frequent changes with oyster."
-    },
-    {
-      "id": "coil_return_fan",
-      "label": "Coil return EC fan",
-      "type": "fan",
-      "center": [
-        4.2,
-        1.85,
-        0.85
-      ],
-      "diameter": 0.15,
-      "axis": "x",
-      "room": "precon",
-      "io": [
-        "UO10",
-        "UI18"
-      ],
-      "assumed": true,
-      "notes": "About 200 m3/h of room air through the coil in mode 2; off in mode 1."
-    },
-    {
-      "id": "coil_leaving_temp",
-      "label": "Coil leaving-air temperature probe",
-      "type": "sensor",
-      "center": [
-        4.75,
-        1.72,
-        0.5
-      ],
-      "room": "precon",
-      "io": [
-        "UI12"
-      ],
-      "assumed": true,
-      "notes": "In the air stream just off the evaporator; tells the C40 what the coil is actually delivering."
-    },
-    {
-      "id": "shed_sensor",
-      "label": "Shed temperature + humidity sensor",
-      "type": "sensor",
-      "center": [
-        5.6,
-        1.2,
-        0.5
-      ],
-      "room": "outside",
-      "io": [
-        "UI13",
-        "UI14"
-      ],
-      "assumed": true,
-      "notes": "Near the intake, out of direct sun: the air the system breathes."
-    },
-    {
       "id": "leak_float",
       "label": "Water leak / drain overflow float",
       "type": "sensor",
@@ -1495,49 +1367,10 @@
       ],
       "room": "precon",
       "io": [
-        "UI20"
+        "UI12"
       ],
       "assumed": true,
       "notes": "On the pre-con floor by the evaporator drain and fog tank."
-    },
-    {
-      "id": "energy_meter",
-      "label": "Energy meter (pulse output)",
-      "type": "box",
-      "center": [
-        4.7,
-        1.0,
-        1.12
-      ],
-      "size": [
-        0.15,
-        0.15,
-        0.08
-      ],
-      "room": "outside",
-      "io": [
-        "UI21"
-      ],
-      "assumed": true,
-      "notes": "DIN meter on the cooling circuit; pulses counted by the C40."
-    },
-    {
-      "id": "incubation_sensor",
-      "label": "Incubation room temp + RH + CO2",
-      "type": "sensor",
-      "center": [
-        -1.65,
-        1.5,
-        1.0
-      ],
-      "room": "incubation",
-      "io": [
-        "UI22",
-        "UI23",
-        "UI24"
-      ],
-      "assumed": true,
-      "notes": "Monitoring only, between the racks."
     }
   ],
   "lines": [
@@ -1812,35 +1645,6 @@
           0.35
         ]
       ]
-    },
-    {
-      "id": "coil_return_duct",
-      "kind": "air",
-      "diameter": 0.15,
-      "assumed": true,
-      "points": [
-        [
-          2.99,
-          1.85,
-          0.85
-        ],
-        [
-          4.55,
-          1.85,
-          0.85
-        ],
-        [
-          4.55,
-          1.85,
-          0.5
-        ],
-        [
-          4.72,
-          1.85,
-          0.5
-        ]
-      ],
-      "notes": "Built from the start. Through the shared wall above the pre-con door height (door 1.7 m), along the pre-con ceiling to the evaporator inlet, so it mixes with the fresh air before the coil."
     }
   ],
   "air_paths": {
@@ -1908,10 +1712,6 @@
       "signal": "Pre-con temperature",
       "device": "precon_temp"
     },
-    "UI05": {
-      "signal": "Supply duct temperature",
-      "device": "duct_temp"
-    },
     "UI06": {
       "signal": "Fruiting room door switch",
       "device": "fruiting_door"
@@ -1933,60 +1733,12 @@
       "device": "ups_dialler"
     },
     "UI11": {
-      "signal": "Coil return spore filter clogged",
-      "device": "coil_return_filter"
-    },
-    "UI12": {
-      "signal": "Coil leaving-air temperature",
-      "device": "coil_leaving_temp"
-    },
-    "UI13": {
-      "signal": "Shed temperature",
-      "device": "shed_sensor"
-    },
-    "UI14": {
-      "signal": "Shed humidity",
-      "device": "shed_sensor"
-    },
-    "UI15": {
-      "signal": "Exhaust fan failure",
+      "signal": "Fan failure (exhaust, supply, recirculation fault relays in series)",
       "device": "exhaust_fan"
     },
-    "UI16": {
-      "signal": "Supply fan failure",
-      "device": "supply_fan"
-    },
-    "UI17": {
-      "signal": "Recirculation fan failure",
-      "device": "recirc_fan"
-    },
-    "UI18": {
-      "signal": "Coil return fan failure",
-      "device": "coil_return_fan"
-    },
-    "UI19": {
-      "signal": "Intake filter clogged",
-      "device": "intake_filter"
-    },
-    "UI20": {
+    "UI12": {
       "signal": "Water leak / drain overflow",
       "device": "leak_float"
-    },
-    "UI21": {
-      "signal": "Energy meter pulses",
-      "device": "energy_meter"
-    },
-    "UI22": {
-      "signal": "Incubation room temperature",
-      "device": "incubation_sensor"
-    },
-    "UI23": {
-      "signal": "Incubation room humidity",
-      "device": "incubation_sensor"
-    },
-    "UI24": {
-      "signal": "Incubation room CO2",
-      "device": "incubation_sensor"
     },
     "UO01": {
       "signal": "Exhaust fan speed 0-10 V",
@@ -1999,10 +1751,6 @@
     "UO03": {
       "signal": "Fresh-air damper 0-10 V",
       "device": "fresh_air_damper"
-    },
-    "UO04": {
-      "signal": "Light dimming 0-10 V",
-      "device": "lights"
     },
     "UO05": {
       "signal": "Fog pump relay",
@@ -2023,18 +1771,6 @@
     "UO09": {
       "signal": "Recirculation fan speed 0-10 V",
       "device": "recirc_fan"
-    },
-    "UO10": {
-      "signal": "Coil return fan speed 0-10 V",
-      "device": "coil_return_fan"
-    },
-    "UO11": {
-      "signal": "Coil return damper relay",
-      "device": "coil_return_damper"
-    },
-    "UO12": {
-      "signal": "Coil setpoint to the cooling unit",
-      "device": "evaporator"
     }
   },
   "simulation": {
@@ -2122,8 +1858,5 @@
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/",
-  "modes": {
-    "1": "Fresh-air cooling: return damper closed, return fan off, fixed coil setpoint. Fresh air follows CO2 and a temperature loop.",
-    "2": "Return-air cooling: return damper open, return fan ~200 m3/h, coil setpoint set by the C40 from room temperature. Fresh air follows CO2 only."
-  }
+  "cooling": "One mode: the pre-con room only sees fresh shed air (no return from the fruiting room). CO2 sets the fresh-air fans; the cooling unit holds the pre-con room at a fixed setpoint."
 }

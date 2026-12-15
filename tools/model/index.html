@@ -120,18 +120,16 @@ a{color:var(--cold)}
 <h2>Conditions</h2>
 <span class="lab">Outside air</span>
 <div class="seg" id="cSeason"><button data-v="wet">Wet season afternoon</button><button data-v="night">Wet season night</button><button data-v="dry">Dry season afternoon</button></div>
-<span class="lab">Cooling mode (same hardware, switched by the C40)</span>
-<div class="seg" id="cMode"><button data-v="1">Mode 1: fresh-air cooling</button><button data-v="2">Mode 2: return-air cooling</button></div>
 <label for="bags">Bags fruiting in the room</label>
 <input id="bags" type="range" min="0" max="108" step="1" value="40">
 <div class="hint" id="bagsTxt"></div>
-<label for="setp">Coil setpoint (mode 1)</label>
+<label for="setp">Pre-con room setpoint (held by the cooling unit)</label>
 <input id="setp" type="range" min="8" max="18" step="0.5" value="14">
 <div class="hint" id="setpTxt"></div>
 <span class="lab">Variety (fruiting room target)</span>
 <div class="seg" id="cVar"><button data-v="oyster">Oyster 20 °C</button><button data-v="lion">Lion's mane 18 °C</button></div>
 <span class="lab">Cooling unit</span>
-<div class="seg" id="cUnit"><button data-v="split">Inverter split, 2.5 kW</button><button data-v="cool35">Coolroom unit, 3.5 kW</button><button data-v="kirby">Kirby BA9, about 0.9 kW</button></div>
+<div class="seg" id="cUnit"><button data-v="split">Split + CoolBot, 2.5 kW</button><button data-v="cool35">Split + CoolBot or coolroom unit, 3.5 kW</button><button data-v="kirby">Kirby BA9, about 0.9 kW</button></div>
 <span class="lab">Events</span>
 <div class="seg"><button id="bDoor" class="alert" aria-pressed="false">Open fruiting room door</button><button id="bPDoor" class="alert" aria-pressed="false">Open pre-con door</button><button id="bFault" class="alert" aria-pressed="false">Cooling unit fault</button></div>
 <span class="lab">Simulation speed</span>
@@ -151,8 +149,7 @@ a{color:var(--cold)}
 <div class="bars" id="fanBars"></div>
 <div class="facts">
 <div>Fresh air<b id="fQ">–</b></div>
-<div>Room air through the coil<b id="fRet">–</b></div>
-<div>Coil setpoint<b id="fCoil">–</b></div>
+<div>Room air changes<b id="fACH">–</b></div>
 <div>Cooling unit output<b id="fLoad">–</b></div>
 <div>Condensate<b id="fCond">–</b></div>
 <div>Fog pump<b id="fFog">–</b></div>
@@ -164,7 +161,7 @@ a{color:var(--cold)}
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>Controller points (Omni C40: 36 of 40 used)</h2>
+<h2>Controller points (Omni C20: 19 of 20 used)</h2>
 <p class="hint">Tap a row to light up its wire in the model.</p>
 <div class="scroll"><table><thead><tr><th>Point</th><th>Device</th><th>Now</th></tr></thead><tbody id="ioRows"></tbody></table></div>
 </div></section>
@@ -175,9 +172,9 @@ a{color:var(--cold)}
 <li><b>Layout:</b> positions come from <code>tools/model/layout.json</code>, built from the owner's sketch, photos and measurements (Dec 2026). Items still to confirm on site are flagged there; tap <b>Show assumed positions</b> to see them outlined in orange.</li>
 <li><b>Site:</b> the rooms are freestanding panel rooms in a garage under a steel mezzanine, with about 20 cm between the room tops and the beams, and a 30 cm gap to the neighbour behind. The pre-con room is not built yet.</li>
 <li><b>Fresh air</b> is drawn from inside the shed through a low grille on the far end of the pre-con room, filtered and cooled, then mixed with room air and blown gently over the racks through the ceiling sock. The exhaust pulls from near the floor inside the fruiting room, rises inside the room, and runs high (about 2.2 m) to the front brick wall. The cooling outdoor unit sits 2 m off the ground on the wall with the right-hand roller door.</li>
-<li><b>One build, two modes:</b> the room is built with a filtered return duct from high on the shared wall, through a spring-closed damper, a G4 + F7 spore filter and a fan, to the back of the evaporator. <b>Mode 1 (fresh-air cooling):</b> damper closed, fan off; cooled fresh air is the only cooling, the fans follow CO₂ and a temperature loop can push them higher. <b>Mode 2 (return-air cooling):</b> damper open, about 200 m³/h of room air is cooled with the fresh air; CO₂ alone sets the fresh air and the room temperature sets the coil. Switch with <b>Cooling mode</b>. See <code>docs/cooling_ventilation_design.md</code>.</li>
+<li><b>One mode, no return air:</b> the pre-con room only ever sees fresh shed air, so it stays clean and spore-free. The cooling unit holds it at about 14 °C for oyster, 12 °C for lion's mane. CO₂ sets the fresh-air fans, which run all the time at a gentle, varying rate; that same cold air carries the bag heat away, because heat and CO₂ both come from respiration. A temperature loop adds extra air only if the room still runs warm. See <code>docs/cooling_ventilation_design.md</code>.</li>
 <li><b>Simulation:</b> the same physics as the 2D animation (<code>tools/model/climate_sim.js</code>): full heat and moisture balance including the cooling from fog evaporating, shed air 2 °C below outside, bag heat at a typical 1 W per kg of substrate, walls 9 W/K. Figures are estimates for comparing options, not a design calculation. Air particles move at a viewable speed, not real speed.</li>
-<li><b>Not drawn:</b> lights (UO04, UO07), mains power and the generator inlet.</li>
+<li><b>Not drawn:</b> lights (UO07), mains power and the generator inlet.</li>
 </ul>
 </div></section>
 

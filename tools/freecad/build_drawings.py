@@ -381,16 +381,15 @@ vp.rect([3.0, 0, -0.1], [3.1, 2, 1.1], hatch='panel')
 for i in ('pre_wall_0', 'pre_wall_1', 'pre_wall_3', 'pre_wall_4'): vp.rect(ITEM[i]['wmin'], ITEM[i]['wmax'], hatch='panel')
 vp.rect([2.9, 0, -0.1], [3.0, 2, 1.1], hatch='panel')   # fruiting side of the shared wall (context)
 vp.draw([i for i in PRE_IDS if ITEM[i]['mn'][1] < CUT], width=.25)
-vp.draw([i for i in PRE_IDS if ITEM[i]['mn'][1] >= CUT] + ['supply_duct', 'mixing_box', 'coil_return_duct'], width=.18, stroke='#555', dash='2 1 .5 1')
+vp.draw([i for i in PRE_IDS if ITEM[i]['mn'][1] >= CUT] + ['supply_duct', 'mixing_box'], width=.18, stroke='#555', dash='2 1 .5 1')
 vp.arc([3.7, 0, 1.1], .6, 0, 90)
 vp.dim([3.1, 0, -.1], [5.1, 0, -.1], 6, axis='h'); vp.dim([3.0, 0, -.1], [5.2, 0, -.1], 12, axis='h', text='2200 outside')
 vp.dim([5.2, 0, 0], [5.2, 0, 1.0], 6, axis='v'); vp.dim([3.1, 0, 1.1], [3.7, 0, 1.1], -14, axis='h'); vp.dim([3.7, 0, 1.1], [4.3, 0, 1.1], -14, axis='h')
 vp.label([4.95, 0, .5], 'Evaporator above', dx=-14, dy=-9, size=2.1, leader=True)
 vp.label([3.4, 0, .7], 'Tank*', dx=6, dy=-5, size=2.1, leader=True, anchor='start')
 vp.label([5.22, 0, .5], 'Intake grille*', dx=8, dy=2, size=2.1, leader=True, anchor='start')
-vp.label([4.7, 0, 1.12], 'C40 + UPS outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
+vp.label([4.7, 0, 1.12], 'C20 + UPS outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
 vp.label([2.95, 0, .5], 'Fruiting room', dx=-4, dy=0, size=2.1, anchor='end')
-vp.label([3.75, 0, .85], 'Coil return duct: damper, F7 filter, fan (above)', dx=-26, dy=40, size=2.1, leader=True, anchor='start')
 vp.title((2.9, 0.55), 'PLAN', 'cut at 1.2 m')
 # --- front elevation (from the car bay side)
 ve = View(s2, 'front', 20, 25, 135)
@@ -399,8 +398,8 @@ ve.draw(['copper_pipes', 'condensate'], sect=([5.0, 0, -0.5], [5.45, 2.4, 1.3]),
 ve.draw(['fruit_wall_2'], width=.15, stroke='#777')
 ve.dim([3.1, 0, 1.1], [5.2, 0, 1.1], -8, axis='h', text='2100'); ve.dim([5.2, 0, 1.1], [5.2, 2.1, 1.1], 8, axis='v')
 ve.dim([3.7, 0, 1.1], [3.7, 1.7, 1.1], -6, axis='v'); ve.dim([3.7, 1.7, 1.1], [4.3, 1.7, 1.1], 5, axis='h')
-ve.dim([4.9, 0, 1.1], [4.9, 1.2, 1.1], 14, axis='v', text='1200 to C40 base*')
-ve.label([4.7, 1.4, 1.12], 'Omni C40 (IP65)*', dx=14, dy=-4, size=2.1, leader=True, anchor='start')
+ve.dim([4.9, 0, 1.1], [4.9, 1.2, 1.1], 14, axis='v', text='1200 to C20 base*')
+ve.label([4.7, 1.4, 1.12], 'Omni C20 (IP65)*', dx=14, dy=-4, size=2.1, leader=True, anchor='start')
 ve.label([4.7, 1.75, 1.12], 'Beacon*', dx=14, dy=-6, size=2.1, leader=True, anchor='start')
 ve.label([4.7, .6, 1.12], 'UPS + 4G dialler*', dx=14, dy=3, size=2.1, leader=True, anchor='start')
 ve.label([4.0, .9, 1.12], 'Door*', size=2.2)
@@ -412,7 +411,7 @@ for i in ('pre_wall_2',): vs.rect([3.1, 2.0, -0.1], [5.2, 2.1, 0.5], hatch='pane
 vs.rect([5.1, 0, -0.1], [5.2, 2.1, .5], hatch='panel'); vs.rect([3.0, 0, -0.1], [3.1, 2.05, .5], hatch='panel')
 vs.rect([2.3, 1.95, -0.1], [3.0, 2.05, .5], hatch='panel')
 vs.draw(PRE_IDS + ['mixing_box', 'recirc_fan', 'pre_wall_0'], sect=sect, width=.25)
-vs.draw(['supply_duct', 'coil_return_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate'], sect=sect, width=.18, stroke='#1d4f91')
+vs.draw(['supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate'], sect=sect, width=.18, stroke='#1d4f91')
 vs.dim([3.1, 0, .5], [3.1, 2.0, .5], -18, axis='v')
 vs.dim([5.1, 1.56, .5], [5.1, 1.88, .5], 10, axis='v', text='evap.*')
 for p, s_, dx, dy in [([4.95, 1.72, .5], 'Evaporator* (ceiling end)', -2, -14), ([3.2, 1.75, .5], 'Supply EC fan + backdraft damper', -8, -18),
@@ -439,9 +438,8 @@ rows = [('No.', 'Wall', 'Purpose', 'Size', 'Height (to centre)'),
         ('P5', 'Far end', 'Copper pair (refrigerant)', '2 x 20 dia', '1800*'),
         ('P6', 'Far end', 'Condensate drain', '20 dia', '1550*'),
         ('P7', 'Back wall', 'Mains water to tank', '15 dia', '50*'),
-        ('P8', 'Front wall', 'Cables to C40 (outside)', '25 conduit', '1600*'),
-        ('P9', 'Far end', 'Tank overflow (low level)', '20 dia', '100*'),
-        ('P10', 'Shared wall', 'Coil return duct (mode 2)', '150 dia', '1850*')]
+        ('P8', 'Front wall', 'Cables to C20 (outside)', '25 conduit', '1600*'),
+        ('P9', 'Far end', 'Tank overflow (low level)', '20 dia', '100*')]
 tx, ty = 205, 165
 s2.text(tx, ty - 4, 'PENETRATION SCHEDULE (pre-con room)', 3.2, weight='bold')
 cw = [10, 22, 58, 22, 30]
@@ -454,7 +452,7 @@ s2.text(tx, ty + 3.6 + len(rows) * 5 + 2, 'Seal every penetration airtight (pre-
 ny2 = ty + 3.6 + len(rows) * 5 + 9
 s2.text(tx, ny2, 'Internal: 2000 L x 1000 D x 2000 H = 4 m3. Panels assumed 100 mm.', 2.3)
 s2.text(tx, ny2 + 4.5, 'Door: about 600 x 1700, opens out, hinged on the left (towards', 2.3)
-s2.text(tx, ny2 + 9, 'the fruiting room) so it clears the C40. Door switch on UI07.', 2.3)
+s2.text(tx, ny2 + 9, 'the fruiting room) so it clears the C20. Door switch on UI07.', 2.3)
 s2.text(tx, ny2 + 13.5, 'No floor drain: condensate falls >= 1:100 to outside, or pump.', 2.3)
 
 # ================================================================ SHEET 3: fruiting room 1:20
@@ -465,7 +463,6 @@ for i in ('fruit_wall_0', 'fruit_wall_1', 'fruit_wall_2', 'fruit_wall_4', 'fruit
 vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] < CUT], width=.25)
 vf.draw(['exhaust_duct'], sect=([2.5, -0.1, 2.0], [3.6, 2.4, 3.6]), width=.2, stroke='#555', dash='2 1 .5 1')
 vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] >= CUT] + ['return_duct', 'recirc_to_sock', 'fog_hp_line', 'supply_duct'], width=.16, stroke='#555', dash='2 1 .5 1')
-vf.draw(['coil_return_duct'], sect=([2.5, -0.1, 0.5], [3.12, 2.4, 1.2]), width=.16, stroke='#555', dash='2 1 .5 1')
 vf.arc([2.0, 0, 3.1], .8, 180, 90)
 vf.dim([0, 0, 0], [3, 0, 0], 8, axis='h'); vf.dim([3, 0, 0], [3, 0, 3], 26, axis='v')
 vf.dim([0, 0, 3.1], [1.2, 0, 3.1], -22, axis='h'); vf.dim([1.2, 0, 3.1], [2.0, 0, 3.1], -22, axis='h')
@@ -485,9 +482,8 @@ sectB = ([1.95, -0.01, -0.2], [3.2, 2.3, 3.2])
 vb.rect([3.0, 0, -0.1], [3.1, 2.05, 3.1], fill='none', stroke='#999', width=.15)
 vb.rect([1.95, 1.95, -0.1], [3.1, 2.05, 3.1], hatch='panel'); vb.rect([1.95, 0, -0.1], [3.1, 2.05, 0], hatch='panel'); vb.rect([1.95, 0, 3.0], [3.1, 2.05, 3.1], hatch='panel')
 vb.draw([i for i in FR_IDS if i not in ('fruiting_drain',)] + ['fruit_wall_2'], sect=sectB, width=.25)
-vb.draw(['exhaust_duct', 'return_duct', 'coil_return_duct', 'supply_duct', 'recirc_to_sock', 'fog_hp_line'], sect=sectB, width=.2, stroke='#1d4f91')
+vb.draw(['exhaust_duct', 'return_duct', 'supply_duct', 'recirc_to_sock', 'fog_hp_line'], sect=sectB, width=.2, stroke='#1d4f91')
 vb.draw(['sock'], width=.2, stroke='#777', dash='2 1')
-vb.label([2.98, 1.85, 0.85], 'Coil return grille (mode 2)*', dx=14, dy=-14, size=2.0, leader=True, anchor='start')
 vb.dim([3, 0, 3.0], [3, 1.95, 3.0], 10, axis='v'); vb.dim([3, 0, 0], [3, 0, 3], -10, axis='h')
 vb.dim([3, 0, 2.75], [3, .2, 2.75], 22, axis='v', text='200*'); vb.dim([3, 1.6, 0.1], [3, 1.6, 1.9], 6, axis='h', text='1800')
 vb.dim([3, 0, .1], [3, 1.7, .1], -12, axis='v', text='1650 rack')
