@@ -193,6 +193,7 @@ Contact for training and purchase:
 | UO06 | DO | Coolroom system enable/disable | 12VDC → RL12 relay → 240V | Coolroom controller power |
 | UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | Main switch |
 | UO08 | DO | Alarm output | 12VDC → RL12 relay → 24V | Beacon/buzzer |
+| UO09 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
 
 **Note:** The Omni C20 digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. UO06 switches the coolroom controller's 240V power feed — de-energising UO06 cuts power to the coolroom controller, cleanly shutting down the entire refrigeration system.
 | | | **Total Outputs: 8** | | |
@@ -200,9 +201,9 @@ Contact for training and purchase:
 ### Point Utilization
 
 ```
-Used:     17 points (9 inputs + 8 outputs)
+Used:     18 points (9 inputs + 9 outputs)
 Available: 20 points
-Spare:     3 points (15% reserve for future)
+Spare:     2 points (10% reserve for future)
 ```
 
 ---
@@ -505,6 +506,77 @@ IF Door OPEN:
   - Supply fan → 5% (not OFF)
   - Backdraft dampers provide additional protection
 ```
+
+---
+
+### 8. Air Circulation (Recirculation Breeze)
+
+The fruiting room needs a **gentle, even breeze** across the bags: **0.1-0.3 m/s** (barely felt on skin). Strong airflow dries and cracks caps. Circulation is separate from fresh-air exchange.
+
+#### Two Airflows, Two Jobs
+
+| Airflow | Path | Rate | Job | Controlled by |
+|---------|------|------|-----|---------------|
+| **Fresh air** | Outside → filter → pre-con (cooled) → supply fan → fruiting room → exhaust fan → outside | 25-150 m³/hr, varies | Removes CO2, brings cooling | CO2 sensor (+ temperature, see below) |
+| **Recirculation** | Fruiting room → recirc fan → fabric sock → back into fruiting room | ~150-200 m³/hr (8-11 air changes/hr), constant | Even temperature, humidity and CO2; gentle breeze; spreads fog | Fixed speed (Omni UO09) |
+
+Recirculation **does not remove CO2**. It only stirs the room so there are no stale pockets around the bags and the CO2 sensor reads the room average. CO2 removal is still done only by the fresh-air path.
+
+#### Layout: Fabric Sock Along the Ceiling
+
+```
+ PRE-CON ROOM                FRUITING ROOM
+ (15-17°C)
+             supply EC fan
+   ═════════[backdraft]══►┐  (insulated duct, through shared wall)
+                          ▼
+              ┌────────────────┐    ┌──────────────────────────────────────────────┐
+ room air ───►│  MIXING BOX    │───►│ RECIRC EC FAN ├─► FABRIC SOCK (ceiling) ● ● ● ●│
+ (return      │ cold fresh air │    └──────────────────────────────────────────────┘
+  grille,     │ + room air     │                     ↓ ↓ ↓ ↓  holes along one side,
+  far wall,   └────────────────┘                     ↓ ↓ ↓ ↓  angled toward the racks
+  mid-height)                                   [RACKS + BAGS]  0.1-0.3 m/s
+                                                     CO2 sensor at bag height, mid-room
+                                       exhaust grille ──► exhaust EC fan ──► outside
+```
+
+**Why mix the fresh air into the recirculation:**
+- Cold supply air (15-17°C) mixes with a larger stream of room air (~20°C) before it leaves the sock. Example: 50 m³/hr at 16°C + 150 m³/hr at 20°C → ~19°C. No cold jet onto the bags, and no cold spot where condensation forms.
+- One set of holes distributes both the fresh air and the breeze evenly.
+
+**Why join on the fan's suction side (mixing box before the recirc fan):**
+- The mixing box is always slightly below room pressure, so the supply duct always flows *toward* the fruiting room. Air can never be pushed back into the pre-con room, even when the supply fan is at minimum speed.
+- Joining after the fan (into the pressurised sock) would risk recirculated, spore-laden air backing into the pre-con room when the supply fan runs slowly.
+- Side effect: the recirc fan's suction draws a little extra fresh air. The fruiting room is sealed, so fresh air in ≈ air out through the exhaust; the exhaust fan still sets the overall exchange rate. Tune at commissioning by watching CO2 response.
+
+#### Fresh-Air Control (CO2 + Temperature)
+
+The fruiting room's only cooling is the cool fresh air. When CO2 is low (e.g. early pinning, light load), fresh-air flow drops, and on a hot day the room can drift warm. So the fan speed is set by **whichever demand is higher**:
+
+```
+CO2 demand   = scale(CO2 500→1500 ppm  →  12%→100%)
+Temp demand  = scale(Fruiting temp target→target+3°C  →  12%→100%)
+Exhaust fan  = MAX(CO2 demand, Temp demand)
+Supply fan   = Exhaust × ratio (keeps negative pressure, see section 1)
+Recirc fan   = constant (e.g. 40-60%), never off
+```
+
+- Recirc fan keeps running when the door is open (it doesn't affect pressure balance).
+- Fog nozzles are placed so the sock's airflow carries fog across the room; fog should evaporate before reaching surfaces.
+- Return grille and CO2 sensor are kept away from the sock outlets so they read mixed room air.
+
+#### Recirculation Fan Selection (90%+ RH, fog, spores)
+
+| Option | Notes |
+|--------|-------|
+| **Recommended: refrigeration-grade EC fan, IP55 + humidity class H2** (e.g. ebm-papst evaporator/AxiBlade range) | Built for coolroom evaporators: wet, condensing air. Stocked by Australian refrigeration wholesalers. |
+| Inline EC duct fan, IP65+ (e.g. AC Infinity Cloudline H-series, Sigilventus IP68) | Marketed for mushroom rooms; check rated humidity (H4 lists up to 95% RH — borderline). |
+| ❌ Grow-tent clip fans (IP44/IP54, e.g. Cloudray) | Rated to ~85% RH — below fruiting room conditions. |
+| ❌ Bathroom exhaust fans | Not rated for continuous 90%+ RH. |
+
+- 150mm EC fan, 0-10V speed control, runs at low speed continuously.
+- Mount at the ceiling near the shared wall, accessible for cleaning. Oyster spores coat everything: add fan + sock cleaning to the maintenance schedule.
+- **Fabric sock:** washable fabric duct or cheap replaceable perforated poly tube, 150-200mm diameter, running the length of the room. Size holes so the sock stays gently inflated.
 
 ---
 
@@ -1281,7 +1353,10 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Backdraft Damper 150mm | 2 | $50 | $100 |
 | Damper 150mm + Actuator | 1 | $300 | $300 |
 | LED Grow Light (dimmable) | 1 | $300 | $300 |
-| **Subtotal** | | | **$1,400** |
+| EC Fan 150mm (Recirculation, IP55/H2) | 1 | $350 | $350 |
+| Fabric air sock 150-200mm (ceiling length) | 1 | $250 | $250 |
+| Mixing box + return grille + duct insulation | 1 | $80 | $80 |
+| **Subtotal** | | | **$2,080** |
 
 ### Humidification System
 
@@ -1370,7 +1445,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 |----------|------------|
 | Controller & Infrastructure | $3,730 |
 | Sensors | $1,140 |
-| Actuators (fans, dampers, lights) | $1,400 |
+| Actuators (fans, dampers, lights, recirculation) | $2,080 |
 | Humidification System | $2,225 |
 | Wiring & Accessories | $470 |
 | Ducting | $182 |
@@ -1378,9 +1453,11 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Coolroom Refrigeration System | $3,080 |
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
-| **TOTAL** | **$14,177** |
-| Contingency (15%) | $2,127 |
-| **GRAND TOTAL** | **$16,304** |
+| **TOTAL** | **$14,857** |
+| Contingency (15%) | $2,229 |
+| **GRAND TOTAL** | **$17,086** |
+
+*Cooling line still shows the Kirby BA9 — to be updated once the coolroom quote vs split AC decision is made.*
 
 ---
 
@@ -1451,6 +1528,8 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Check door switch operation | Monthly |
 | Backup controller configuration | Monthly |
 | Wipe walls/ceiling (spore management) | Monthly |
+| Clean recirculation fan blades + return grille | Monthly |
+| Wash or replace fabric air sock | Every 1-3 months (or between crops) |
 | Inspect exhaust duct interior (spores) | Monthly |
 | Clean coolroom evaporator coils | Monthly |
 | Replace G4 pre-filter | 3-6 months |
