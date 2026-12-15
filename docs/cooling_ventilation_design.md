@@ -104,8 +104,8 @@ The earlier 2D and 3D pages held the pre-con room at 16 °C and the fruiting roo
 | Supply EC fan + backdraft damper (UO02) | Through the shared wall into the Y-junction. |
 | 200 mm Y-junction (150 mm branch) + room-air grille + recirculation EC fan (UO09) + sock | Off the shelf. Cold supply on the 150 mm branch, room air through a grille on the open branch, fan on the outlet into the sock. The mix is warmer, so cold air never blasts the mushrooms. Insulate the cold supply duct and the Y with closed-cell foam, or they sweat in the 90% RH room. |
 | Exhaust EC fan + backdraft damper (UO01) | From low in the fruiting room to the front wall. |
-| Fresh-air fans sized for 250 m³/h | Quiet at the 12% baseline (about 28 m³/h). |
-| Fan fault relays wired to UI11, leak float to UI12 | Monitoring that fits on the C20. |
+| Fans: 2 × Fantech Jetline EcoWatt 150 (exhaust, supply), 1 × Blauberg Centro EC 200 IP55 (recirculation) | Sized for 250 m³/h and the supply filter's pressure; quiet at the 12% baseline (about 28 m³/h). About $2,500 for the three. See [automation_system.md](./automation_system.md#ec-inline-fans). |
+| 3 air-pressure switches (Siemens QBM81-3) in series to UI11, leak float to UI12 | A failed fan, blocked filter or fallen duct raises the alarm. |
 | Split isolator switch | Lockable, at the outdoor unit. The C20 does not switch the split. |
 | Alarm path | C20 alarm relay (UO08) → Wi-Fi dry-contact input → Home Assistant → phone. Plus Wi-Fi/Zigbee room sensors straight to Home Assistant as a backup. |
 | **Omni C20** | 15 of 20 points. See [automation_system.md](./automation_system.md). |

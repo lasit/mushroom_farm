@@ -90,6 +90,29 @@ Inside the room the exhaust grille sits near the floor in this corner and the du
 6. **No hole for return air.** The design has none: only these 13.
 7. **No holes needed** for the door switches, the pre-con temperature probe or the leak float: they are surface-mounted and their cables come in through P8a.
 
+## How to cut the holes
+
+Not hard. Insulated sandwich panels (two thin painted steel skins around a foam core) cut easily with ordinary tools. Allow about 10-15 minutes a hole.
+
+| Hole | Tool |
+|---|---|
+| Round holes up to 70 mm (P2, P3, P5, P7, P8, P9) | Bi-metal hole saw in a cordless drill. |
+| 160 mm duct holes (P1, F1) | 160 mm bi-metal hole saw on an arbor with a pilot drill. A standard hole saw is only about 40-50 mm deep, so it cuts one skin at a time (see below). |
+| 300 × 300 intake (P4) | Drill a 10-12 mm hole in each corner, then cut between them with a jigsaw (fine metal-cutting blade, low speed) or an oscillating multi-tool. Then cut the foam with a long knife or saw. |
+| Brick cores (B1, B2) | Core drill (wet or dry diamond core). Hire one, or the split installer usually has one for B2. |
+
+**The method for round holes, cleanest result:**
+1. Mark the centre and drill a 6-8 mm pilot hole **straight through** the whole panel, square to the face.
+2. Cut the first skin and the foam from one side, as deep as the hole saw reaches.
+3. Go to the other side, put the pilot drill in the pilot hole, and cut the second skin. Cutting from both sides stops the far skin tearing or bending outwards.
+4. Clear the foam plug out with a knife.
+
+**Avoid an angle grinder.** The hot sparks burn the paint and rust-stain the panel skins, and can melt or scorch a polystyrene (EPS) core. Use a jigsaw, nibbler or multi-tool instead.
+
+**Clean up straight away.** Vacuum or wipe off the metal filings: on painted steel they rust and leave orange spots within days. Deburr the cut edges.
+
+**Seal the exposed foam.** Sealant or expanding foam on the cut edge of every hole, then fit the sleeve, grommet or flange (see "Things to tell the builder" above). The owner can cut these too: a hole-saw kit plus a 160 mm saw and arbor costs roughly $100-200 (estimate).
+
 ## What goes through each hole, later
 
 | Hole | Fitted by |

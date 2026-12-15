@@ -587,7 +587,7 @@ Recirc fan   = constant (e.g. 40-60%), never off
 | ❌ Grow-tent clip fans (IP44/IP54, e.g. Cloudray) | Rated to ~85% RH — below fruiting room conditions. |
 | ❌ Bathroom exhaust fans | Not rated for continuous 90%+ RH. |
 
-- 150mm EC fan, 0-10V speed control, runs at low speed continuously.
+- Chosen: Blauberg Centro EC 200 (IP55, 0-10 V); see [EC Inline Fans](#ec-inline-fans). Runs at a steady, gentle speed all the time.
 - Mount at the ceiling near the shared wall, accessible for cleaning. Oyster spores coat everything: add fan + sock cleaning to the maintenance schedule.
 - **Fabric sock:** washable fabric duct or cheap replaceable perforated poly tube, 150-200mm diameter, running the length of the room. Size holes so the sock stays gently inflated.
 
@@ -668,29 +668,39 @@ Recirc fan   = constant (e.g. 40-60%), never off
 
 #### EC Inline Fans
 
-| Specification | Requirement |
-|---------------|-------------|
-| Size | 150mm (6") |
-| Type | EC motor (electronically commutated) |
-| Control | 0-10V speed input |
-| Airflow | 400-600 m³/hr (adjustable) |
-| Power | 240V |
-| Noise | < 40 dB(A) at 50% speed |
+Three fans, all run by the C20 with a 0-10 V speed signal. The split's own two fans (indoor and outdoor) are not on the C20.
 
-**Recommended Products (Australia):**
+| | Exhaust (UO01) | Supply (UO02) | Recirculation (UO09) |
+|---|---|---|---|
+| Where | Duct from low in the fruiting room to the front brick wall | Pre-con room, pushing through the shared wall into the Y-junction | Fruiting room ceiling, after the Y-junction, feeding the sock |
+| Size | 150 mm | 150 mm | 200 mm (matches the sock) |
+| Flow | Up to 250 m³/h | Up to ~200 m³/h | ~300-400 m³/h at full, run around 50% |
+| Pressure to beat (estimate) | ~100-150 Pa (grille, ~3 m duct, bends, backdraft flap, wall cowl) | **~150-250 Pa** (intake grille, G4/F7 filter, flap, duct) | ~80-120 Pa (Y-junction, sock) |
+| Air it handles | Saturated, spore-laden | Cold (12-14 °C), near saturated | 90% RH, fog, spores |
+| Rating | IP44 minimum, IP55 better | IP44+ | **IP55** |
 
-| Product | Supplier | Airflow | Price (est) |
-|---------|----------|---------|-------------|
-| Jetline Eco 150mm EC | Sherriff Electrical | 530 m³/hr | ~$300-400 |
-| Sigilventus EC 150mm | Happy Hydroponics | 520 m³/hr | ~$250-350 |
-| Fantech PowerLine EC | Fantech Australia | Various | ~$350-500 |
-| Airvent EC 150mm | Airvent | 350 m³/hr | ~$200-300 |
+**Chosen models**
 
-**Australian Suppliers:**
-- [Sherriff Electrical](https://shop.sherriff.com.au/) - Jetline EC fans
-- [Happy Hydroponics](https://happyhydroponics.com.au/) - Sigilventus fans
-- [Fantech Australia](https://www.fantech.com.au/) - PowerLine EC series
-- [Airvent](https://airvent.com.au/) - EC inline fans
+| Fan | Model | Why | Price (AUD, Dec 2026) |
+|---|---|---|---|
+| Exhaust | **Fantech Jetline EcoWatt 150 (JETLINE-150ECO)** | EC, 10-100% speed by 0-10 V. Curve: about 530 m³/h at 50 Pa and 110 m³/h at 300 Pa, 58 W, so it has the pressure for the filter. | ~$780-1,110 (SCHNAP trade $782-933, iSupply $1,111 inc GST) |
+| Supply | **Fantech Jetline EcoWatt 150 (JETLINE-150ECO)** | Same fan: the supply has the hardest job (the F7 filter). One spare fits both. | ~$780-1,110 |
+| Recirculation | **Blauberg Centro EC 200** | EC, IP55, 0-10 V, 84 W, Blauberg Australia datasheet. | No Australian price found; UK £238, so roughly $500-700 here (estimate) |
+
+**Alternatives**
+- **Fantech TD-P EcoWatt 150/200:** cheaper bathroom-type EC fan, IP44, 0-10 V input. Fine for the exhaust if the duct stays short; less pressure for the supply filter.
+- **Systemair KD EC** (recirculation): IP55 terminal box, 0-10 V; some sizes have an alarm relay. Usually dearer; get a quote.
+- **Sodeca CA/LINE/EC:** 0-10 V, Modbus and an alarm relay on some sizes; 150 mm size and Australian supply not confirmed.
+
+**Fan failure detection (UI11):** small EC fans like the Jetline have no simple fault contact. Fit an **air pressure switch on each fan**: **Siemens QBM81-3** (20-300 Pa). RS Australia lists it at about $227 (indicative, probably ex GST); US sellers list it around US$62. A generic HVAC air pressure switch with a 20-300 Pa range does the same job and may be cheaper. Wire the three switches **in series** to UI11: any fan stopping, or a blocked filter or fallen duct, opens the circuit and raises the alarm.
+
+**Ask every supplier:** 0-10 V input; airflow at our pressure; the **airflow at the lowest speed** (our baseline is ~28 m³/h, and many EC fans don't turn down below 10% of full flow); IP rating; fault relay or not. Use a large filter face on the intake so the F7 doesn't choke the supply fan as it loads up.
+
+**Australian suppliers:**
+- [SCHNAP Electric Products](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) and [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008): Fantech Jetline EcoWatt
+- [Fantech Australia](https://www.fantech.com.au/images/PDF/Catalogue/jetline_ec.pdf): Jetline EC catalogue
+- [Blauberg Australia](https://blaubergventilation.com.au/download/centro-ec-aus-datasheet-12237.pdf): Centro EC datasheet; ask them for the nearest stockist
+- [RS Australia](https://au.rs-online.com/web/p/pressure-calibrator-accessories/2825194): Siemens QBM81-3
 
 #### Damper Actuator (not used)
 
@@ -1300,19 +1310,19 @@ SPLIT + COOLBOT — independent system, no wires to the C20:
 
 ### Actuators
 
-Fan prices are realistic retail for quality EC inline fans with 0-10 V control (e.g. Fantech Jetline EcoWatt 150 for exhaust and supply; an IP55 EC fan such as Systemair KD EC or Blauberg Centro EC for the humid recirculation duty). Each fan has a Siemens QBM81-3 air-pressure switch; the three are wired in series to UI11 so any failed fan raises the alarm.
+Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an air-pressure switch; the three are wired in series to UI11 so any failed fan raises the alarm.
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| EC Fan 150mm 0-10V (Exhaust) | 1 | $800 | $800 |
-| EC Fan 150mm 0-10V (Supply) | 1 | $800 | $800 |
-| EC Fan 200mm 0-10V, IP55 (Recirculation) | 1 | $900 | $900 |
-| Air-pressure switch (Siemens QBM81-3) for fan failure | 3 | $80 | $240 |
+| Fantech Jetline EcoWatt 150 (JETLINE-150ECO), exhaust | 1 | $950 | $950 |
+| Fantech Jetline EcoWatt 150 (JETLINE-150ECO), supply | 1 | $950 | $950 |
+| Blauberg Centro EC 200, IP55, recirculation | 1 | $600 | $600 |
+| Air-pressure switch (Siemens QBM81-3, 20-300 Pa) for fan failure | 3 | $230 | $690 |
 | Backdraft flap 150mm (intake, supply, exhaust) | 3 | $50 | $150 |
 | LED Grow Light | 1 | $300 | $300 |
 | Fabric air sock 150-200mm (ceiling length) | 1 | $250 | $250 |
 | 200mm Y-junction (150mm branch) + room-air grille + closed-cell insulation | 1 | $120 | $120 |
-| **Subtotal** | | | **$3,560** |
+| **Subtotal** | | | **$4,010** |
 
 ### Humidification System
 
@@ -1407,7 +1417,7 @@ Fan prices are realistic retail for quality EC inline fans with 0-10 V control (
 |----------|------------|
 | Controller & Infrastructure | $3,730 |
 | Sensors | $1,240 |
-| Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $3,560 |
+| Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,010 |
 | Humidification System | $2,225 |
 | Wiring & Accessories | $430 |
 | Ducting | $182 |
@@ -1416,9 +1426,9 @@ Fan prices are realistic retail for quality EC inline fans with 0-10 V control (
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$16,927** |
-| Contingency (15%) | $2,539 |
-| **GRAND TOTAL** | **$19,466** |
+| **TOTAL** | **$17,377** |
+| Contingency (15%) | $2,607 |
+| **GRAND TOTAL** | **$19,984** |
 
 *Not included: building the pre-con and fruiting rooms (panels, doors, seals, floor, drain), general electrical work, racks, bags and lab equipment.*
 
