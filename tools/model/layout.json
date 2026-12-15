@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 10,
+  "version": 11,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -100,12 +100,12 @@
         "min": [
           -4.3,
           0,
-          4.4
+          4.05
         ],
         "max": [
           -3.6,
           2.05,
-          4.4
+          4.05
         ],
         "assumed": true
       }
@@ -158,12 +158,12 @@
       "min": [
         -4.3,
         0,
-        6.7
+        6.0
       ],
       "max": [
         -3.0,
         1.2,
-        7.7
+        7.0
       ],
       "notes": "Outside, on the other side of the front brick wall from the bathroom",
       "assumed": true
@@ -217,12 +217,12 @@
       "min": [
         3.4,
         0,
-        5.35
+        4.65
       ],
       "max": [
         6.2,
         2.3,
-        6.1
+        5.4
       ],
       "rises_towards": "+x (towards the brick wall with the cooling unit)",
       "notes": "Steep stair to the mezzanine, along the front brick wall, climbing towards the brick wall with the cooling unit. Width, length and start point assumed.",
@@ -234,12 +234,12 @@
         "min": [
           -4.6,
           0,
-          6.1
+          5.4
         ],
         "max": [
           -0.3,
           2.7,
-          6.33
+          5.63
         ],
         "normal": [
           0,
@@ -256,12 +256,12 @@
         "min": [
           -0.3,
           2.3,
-          6.1
+          5.4
         ],
         "max": [
           2.1,
           2.7,
-          6.33
+          5.63
         ],
         "normal": [
           0,
@@ -278,12 +278,12 @@
         "min": [
           2.1,
           0,
-          6.1
+          5.4
         ],
         "max": [
           8.43,
           2.7,
-          6.33
+          5.63
         ],
         "normal": [
           0,
@@ -300,12 +300,12 @@
         "min": [
           8.2,
           0,
-          3.4
+          4.265
         ],
         "max": [
           8.43,
           2.7,
-          6.33
+          5.63
         ],
         "normal": [
           1,
@@ -322,12 +322,12 @@
         "min": [
           -1.5,
           0,
-          4.45
+          4.1
         ],
         "max": [
           -1.4,
           2.25,
-          6.1
+          5.4
         ],
         "normal": [
           1,
@@ -349,7 +349,7 @@
         "max": [
           8.43,
           2.7,
-          1.3
+          0.865
         ],
         "normal": [
           1,
@@ -366,12 +366,12 @@
         "min": [
           8.2,
           2.3,
-          1.3
+          0.865
         ],
         "max": [
           8.43,
           2.7,
-          3.4
+          4.265
         ],
         "normal": [
           1,
@@ -379,8 +379,8 @@
           0
         ],
         "material": "brick",
-        "label": "Right-hand roller door (open)",
-        "notes": "",
+        "label": "Car roller door (open)",
+        "notes": "Wide roller door where the car goes through, centred on this wall. Width assumed (3.4 m).",
         "assumed": true
       },
       {
@@ -393,7 +393,7 @@
         "max": [
           -4.6,
           2.7,
-          6.33
+          5.63
         ],
         "normal": [
           -1,
@@ -520,12 +520,12 @@
         "min": [
           -3.6,
           0,
-          4.35
+          4.0
         ],
         "max": [
           -1.5,
           2.25,
-          4.45
+          4.1
         ],
         "normal": [
           0,
@@ -542,12 +542,12 @@
         "min": [
           -4.3,
           2.05,
-          4.35
+          4.0
         ],
         "max": [
           -3.6,
           2.25,
-          4.45
+          4.1
         ],
         "normal": [
           0,
@@ -564,12 +564,12 @@
         "min": [
           -4.6,
           0,
-          4.35
+          4.0
         ],
         "max": [
           -4.3,
           2.25,
-          4.45
+          4.1
         ],
         "normal": [
           0,
@@ -591,9 +591,9 @@
       "max": [
         3.1,
         2.3,
-        6.1
+        5.4
       ],
-      "notes": "Lab/incubation front aligned with the fruiting room front (owner, Dec 2026). Opens out in front of the fruiting room to the front brick wall and roller door. Widths assumed.",
+      "notes": "About 0.9 m wide between the lab and the bathroom, then opens out in front of the fruiting room to the front brick wall and roller door. Widths assumed.",
       "assumed": true
     },
     "fixtures": [
@@ -603,12 +603,12 @@
         "min": [
           -1.2,
           0.8,
-          5.75
+          5.05
         ],
         "max": [
           -0.6,
           0.9,
-          6.1
+          5.4
         ],
         "notes": "Between the bathroom wall and the roller door, against the front brick wall",
         "assumed": true
@@ -619,12 +619,12 @@
         "min": [
           -4.6,
           0,
-          5.2
+          4.5
         ],
         "max": [
           -3.95,
           0.45,
-          5.65
+          4.95
         ],
         "notes": "On the right as you enter the bathroom, against the brick wall",
         "assumed": true
@@ -635,12 +635,12 @@
         "min": [
           -3.5,
           0,
-          5.1
+          4.5
         ],
         "max": [
           -2.6,
           0.05,
-          6.1
+          5.4
         ],
         "notes": "On the left as you enter the bathroom",
         "assumed": true
@@ -650,15 +650,78 @@
       "min": [
         -4.6,
         0,
-        4.45
+        4.1
       ],
       "max": [
         -1.5,
         2.4,
-        6.1
+        5.4
       ],
-      "notes": "Rectangle from the end brick wall to the lab door line, about 3.1 × 1.65 m. Toilet on the right against the end wall, shower on the left. Size assumed.",
+      "notes": "Rectangle from the end brick wall to the lab door line, about 3.1 × 1.3 m. Size assumed.",
       "assumed": true
+    },
+    "ac_brick_wall_roller_door_z": [
+      0.865,
+      4.265
+    ],
+    "fences": [
+      {
+        "id": "fence_back",
+        "from": [
+          -0.55,
+          -0.45
+        ],
+        "to": [
+          8.43,
+          -0.45
+        ],
+        "height": 1.8,
+        "label": "Boundary fence (neighbour)",
+        "notes": "About 30 cm behind the rooms",
+        "assumed": true
+      },
+      {
+        "id": "fence_front",
+        "from": [
+          -4.83,
+          9.41
+        ],
+        "to": [
+          8.43,
+          9.41
+        ],
+        "height": 1.8,
+        "label": "Front boundary fence",
+        "notes": "Outside yard about 3.8 m deep: about a third narrower than the building inside. Assumed.",
+        "assumed": true
+      },
+      {
+        "id": "fence_left",
+        "from": [
+          -4.83,
+          5.63
+        ],
+        "to": [
+          -4.83,
+          9.41
+        ],
+        "height": 1.8,
+        "label": "Side boundary fence",
+        "assumed": true
+      }
+    ],
+    "yard": {
+      "min": [
+        -4.83,
+        0,
+        5.63
+      ],
+      "max": [
+        8.43,
+        0,
+        9.41
+      ],
+      "notes": "Outside, between the front brick wall and the front fence; pasteurisation here"
     }
   },
   "components": [
@@ -669,7 +732,7 @@
       "center": [
         8.65,
         2.3,
-        0.6
+        0.1
       ],
       "size": [
         0.3,
@@ -1094,7 +1157,7 @@
       "center": [
         3.3,
         2.2,
-        5.4
+        4.7
       ],
       "diameter": 0.15,
       "axis": "z",
@@ -1112,7 +1175,7 @@
       "center": [
         3.3,
         2.2,
-        6.1
+        5.4
       ],
       "diameter": 0.15,
       "room": "outside",
@@ -1375,7 +1438,7 @@
         [
           3.3,
           2.2,
-          6.33
+          5.63
         ]
       ],
       "notes": "Grille low inside the room; riser inside the room up the right-front corner; leaves the room high and runs at about 2.2 m to the front brick wall, so nothing is at floor level where you walk. The stairs start just to the right of it."
@@ -1412,7 +1475,7 @@
         [
           8.55,
           2.2,
-          0.3
+          0.1
         ]
       ]
     },
@@ -1784,7 +1847,10 @@
     "In the bathroom: toilet on the right against the brick wall, shower on the left",
     "Pasteurisation is outside, on the other side of the brick wall from the bathroom",
     "Sink is beside the bathroom, against the front brick wall",
-    "The front brick wall runs in one line from the bathroom to the stairs"
+    "The front brick wall runs in one line from the bathroom to the stairs",
+    "Car roller door is wide and centred on the cooling-unit wall",
+    "Corridor between lab and bathroom is narrow; the whole building is narrower",
+    "Outside yard about a third narrower than the building inside"
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/"
