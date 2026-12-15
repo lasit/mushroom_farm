@@ -1,0 +1,688 @@
+// 3D model of the pre-con room + fruiting room, built from layout.json and driven by climate_sim.js
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const Sim = window.ClimateSim;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const f1 = x => x.toFixed(1);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let L;
+try {
+  const r = await fetch('layout.json');
+  L = await r.json();
+} catch (e) {
+  $('loading').textContent = 'Could not load layout.json.';
+  throw e;
+}
+
+/* ---------- renderer, camera, lights ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x1b1f24);
+stage.prepend(renderer.domElement);
+$('loading').remove();
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x1b1f24, 22, 40);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 1.2; controls.maxDistance = 24;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3328, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-4, 9, 7); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.5); fill.position.set(8, 4, -6); scene.add(fill);
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+/* ---------- materials ---------- */
+const P = L.palette;
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, metalness: .05, ...o });
+const M = {
+  panel: () => mat(0xeef0f2, { transparent: true }),
+  brick: () => mat(0xa8553a, { transparent: true, roughness: .95 }),
+  floor: mat(0xbdbab4, { roughness: .95 }),
+  outside: mat(0x8f8a82, { roughness: 1 }),
+  duct: mat(P.duct, { transparent: true, opacity: .5, depthWrite: false }), sock: mat(P.sock, { roughness: 1 }),
+  metal: mat(0xc9ced6, { metalness: .4, roughness: .45 }),
+  dark: mat(0x3a424d), copper: mat(P.copper, { metalness: .6, roughness: .35 }),
+  water: mat(0x2f6fb8), drain: mat(0x7a8796), cable: mat(0x222831),
+  steel: mat(0x5a6470, { metalness: .5, roughness: .5, transparent: true }),
+  rack: mat(0xb9c0c8, { metalness: .5, roughness: .4 }),
+  bag: mat(0xe9e4d8, { roughness: .8 }),
+  door: () => mat(0xf4f5f6, { transparent: true })
+};
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x2a3038, transparent: true, opacity: .55 });
+
+/* ---------- registry for picking, labels, fading ---------- */
+const pickables = [];   // meshes with userData.info
+const labels = [];      // {pos, text, assumed}
+const fadeWalls = [];   // {mesh, n, c, base}
+const assumedBoxes = [];
+function info(obj, data) { obj.traverse(o => { if (o.isMesh) { o.userData.info = data; pickables.push(o); } }); }
+
+function boxMesh(min, max, material) {
+  const s = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+  const m = new THREE.Mesh(new THREE.BoxGeometry(...s), material);
+  m.position.set(min[0] + s[0] / 2, min[1] + s[1] / 2, min[2] + s[2] / 2);
+  return m;
+}
+function wall(min, max, n, material, data) {
+  const m = boxMesh(min, max, material);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat); m.add(e);
+  scene.add(m);
+  fadeWalls.push({ mesh: m, n: new THREE.Vector3(...n), c: m.position.clone(), base: material.opacity ?? 1 });
+  if (data) info(m, data);
+  return m;
+}
+
+/* ---------- ground ---------- */
+{
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(13.03, 5.08), M.floor);
+  g.rotation.x = -Math.PI / 2; g.position.set(1.915, 0, 2.04); scene.add(g);
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), M.outside);
+  o.rotation.x = -Math.PI / 2; o.position.set(2, -0.005, 2); scene.add(o);
+  // neighbour boundary line
+  const b = boxMesh([-4.83, 0, -0.43], [8.43, 0.02, -0.4], mat(0xffb44c)); scene.add(b);
+  info(b, { label: 'Boundary with the neighbour', notes: 'About 30 cm behind the rooms. Nothing vents or drains to the back.' });
+  labels.push({ pos: new THREE.Vector3(-2, 0.1, -0.42), text: 'Neighbour boundary' });
+}
+
+/* ---------- brick walls (with roller door openings) ---------- */
+{
+  const S = L.structure;
+  const bi = { label: 'Brick wall', notes: 'Outside wall of the building' };
+  const fw = S.front_brick_wall, rd = fw.roller_door_x;
+  wall([fw.min[0], 0, fw.min[2]], [rd[0], 2.7, fw.max[2]], [0, 0, 1], M.brick(), { ...bi, label: 'Front brick wall' });
+  wall([rd[1], 0, fw.min[2]], [fw.max[0], 2.7, fw.max[2]], [0, 0, 1], M.brick(), { ...bi, label: 'Front brick wall' });
+  wall([rd[0], 2.3, fw.min[2]], [rd[1], 2.7, fw.max[2]], [0, 0, 1], M.brick(), { ...bi, label: 'Front roller door (open)' });
+  const aw = S.ac_brick_wall, rz = aw.roller_door_z;
+  wall([aw.min[0], 0, aw.min[2]], [aw.max[0], 2.7, rz[0]], [1, 0, 0], M.brick(), { ...bi, label: 'Right-hand brick wall', notes: 'Outdoor unit and fresh-air hood on the outside of this wall' });
+  wall([aw.min[0], 0, rz[1]], [aw.max[0], 2.7, aw.max[2]], [1, 0, 0], M.brick(), { ...bi, label: 'Right-hand brick wall' });
+  wall([aw.min[0], 2.3, rz[0]], [aw.max[0], 2.7, rz[1]], [1, 0, 0], M.brick(), { ...bi, label: 'Right-hand roller door (open)' });
+  const lw = S.left_brick_wall;
+  wall(lw.min, lw.max, [-1, 0, 0], M.brick(), { ...bi, label: 'Left brick wall' });
+  // lab + incubation outline
+  const lab = boxMesh([-4.5, 0, -0.2], [-0.6, 2.25, 3.4], new THREE.MeshBasicMaterial({ visible: false }));
+  const le = new THREE.LineSegments(new THREE.EdgesGeometry(lab.geometry), new THREE.LineBasicMaterial({ color: 0x8c939c, transparent: true, opacity: .5 }));
+  lab.add(le); scene.add(lab);
+  const curtain = boxMesh([-2.62, 0, -0.2], [-2.58, 2.2, 3.4], mat(0xd8cdb8, { transparent: true, opacity: .35 })); scene.add(curtain);
+  info(curtain, { label: 'Curtain between lab and incubation', notes: S.incubation_room.notes });
+  wall([-0.65, 0, -0.2], [-0.55, 2.25, 3.4], [1, 0, 0], M.panel(), { label: 'Lab wall', notes: S.lab.notes });
+  labels.push({ pos: new THREE.Vector3(-3.5, 1.2, 1.6), text: 'Lab' }, { pos: new THREE.Vector3(-1.6, 1.2, 1.6), text: 'Incubation' });
+  const ac = boxMesh([-2.2, 1.9, 3.15], [-1.4, 2.15, 3.35], mat(0xf4f5f6)); scene.add(ac);
+  info(ac, { label: 'Lab split AC (indoor unit)', notes: 'Serves the lab side; incubation needs no climate control', assumed: true });
+  const pa = S.pasteurisation; const pm = boxMesh(pa.min, pa.max, mat(0x9aa3ad, { metalness: .5 })); scene.add(pm);
+  info(pm, { label: 'Pasteurisation', notes: pa.notes, assumed: true });
+}
+
+/* ---------- mezzanine beams ---------- */
+const beams = new THREE.Group(); scene.add(beams);
+{
+  const y = L.structure.mezzanine_soffit.min[1];
+  for (let x = -4.4; x < 8.3; x += 1.2) beams.add(boxMesh([x, y, -0.5], [x + 0.08, y + 0.2, 4.58], M.steel));
+  beams.add(boxMesh([-4.6, y - 0.05, 1.55], [8.43, y + 0.2, 1.7], M.steel));
+  info(beams, { label: 'Mezzanine steel joists', notes: L.structure.mezzanine_soffit.notes });
+  const sp = L.structure.steel_prop;
+  const prop = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, y, 10), M.metal);
+  prop.position.set(sp.center[0], y / 2, sp.center[2]); scene.add(prop);
+  const foot = boxMesh([sp.center[0] - .1, 0, sp.center[2] - .1], [sp.center[0] + .1, .01, sp.center[2] + .1], M.metal); scene.add(foot);
+  info(prop, { label: 'Steel prop', notes: sp.notes + ' The pre-con door swings clear of it.', assumed: true });
+}
+
+/* ---------- rooms ---------- */
+const doors = {};
+{
+  const S = L.structure, t = 0.1;
+  const fr = S.fruiting_room.interior, fi = { label: 'Fruiting room (built)', notes: `${fr.max[0]} × ${fr.max[2]} m inside, ${fr.max[1]} m high, about ${S.fruiting_room.volume_m3} m³. ${S.fruiting_room.notes}` };
+  const H = fr.max[1] + t;
+  wall([-t, 0, -t], [0, H, 3 + t], [-1, 0, 0], M.panel(), fi);
+  wall([0, 0, -t], [3, H, 0], [0, 0, -1], M.panel(), fi);
+  wall([3, 0, -t], [3 + t, H, 3 + t], [1, 0, 0], M.panel(), { ...fi, label: 'Fruiting room right wall (shared with the pre-con room at the back)' });
+  wall([-t, fr.max[1], -t], [3 + t, H, 3 + t], [0, 1, 0], M.panel(), fi);
+  const fd = S.doors.fruiting_door;
+  wall([-t, 0, 3], [fd.min[0], H, 3 + t], [0, 0, 1], M.panel(), fi);
+  wall([fd.max[0], 0, 3], [3 + t, H, 3 + t], [0, 0, 1], M.panel(), fi);
+  wall([fd.min[0], fd.max[1], 3], [fd.max[0], fr.max[1], 3 + t], [0, 0, 1], M.panel(), fi);
+  // drain
+  const dr = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .01, 16), M.dark); dr.position.set(1.3, .005, 1.5); scene.add(dr);
+  info(dr, { label: 'Floor drain', notes: 'Not used for condensate' });
+
+  const pr = S.precon_room.interior, pi = { label: 'Pre-con room (to be built)', notes: `2.0 × 1.0 m, 2.0 m high, 4 m³. ${S.precon_room.notes}` };
+  const PH = pr.max[1] + t;
+  wall([pr.min[0], 0, -t], [pr.max[0] + t, PH, 0], [0, 0, -1], M.panel(), pi);
+  wall([pr.max[0], 0, -t], [pr.max[0] + t, PH, 1 + t], [1, 0, 0], M.panel(), pi);
+  wall([pr.min[0], pr.max[1], -t], [pr.max[0] + t, PH, 1 + t], [0, 1, 0], M.panel(), pi);
+  const pd = S.doors.precon_door;
+  wall([pr.min[0], 0, 1], [pd.min[0], PH, 1 + t], [0, 0, 1], M.panel(), pi);
+  wall([pd.max[0], 0, 1], [pr.max[0] + t, PH, 1 + t], [0, 0, 1], M.panel(), pi);
+  wall([pd.min[0], pd.max[1], 1], [pd.max[0], pr.max[1], 1 + t], [0, 0, 1], M.panel(), pi);
+  // the fruiting room wall extends to 2.05; top up the shared section to 2.1
+  labels.push({ pos: new THREE.Vector3(1.5, 2.15, 1.5), text: 'Fruiting room' }, { pos: new THREE.Vector3(4.1, 2.2, .5), text: 'Pre-con room' });
+
+  // door leaves, hinged
+  function leaf(d, hingeX, sign, z, label, data) {
+    const w = d.max[0] - d.min[0], h = d.max[1];
+    const g = new THREE.Group(); g.position.set(hingeX, 0, z + t);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .08), M.door());
+    m.position.set(-sign * w / 2, h / 2, .04); g.add(m);
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat));
+    const handle = boxMesh([0, 0, 0], [.04, .14, .05], mat(0x2fae4f)); handle.position.set(-sign * (w - .1), 1.05, .1); g.add(handle);
+    scene.add(g); info(g, data);
+    return { g, sign, open: 0 };
+  }
+  doors.fruit = leaf(fd, fd.max[0], 1, 3, 'fruit', { label: 'Fruiting room door', io: 'UI06', notes: 'Swings out to the right. Door switch on UI06; fans drop to 5% while it is open.' });
+  doors.pre = leaf(pd, pd.min[0], -1, 1, 'pre', { label: 'Pre-con room door', io: 'UI07', notes: 'Smaller door, rarely opened. Swings out towards the fruiting room, clear of the controller and the steel prop. Open over 5 minutes: cooling off and alarm.', assumed: true });
+}
+
+/* ---------- component builders ---------- */
+const anim = {};  // id -> object refs for animation
+function fanObj(d, color = 0x3a424d) {
+  const g = new THREE.Group();
+  const r = d / 2;
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(r, r * .14, 8, 24), M.metal));
+  const blades = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(r * .32, r * .85, r * .06), mat(color));
+    b.position.y = r * .45; const p = new THREE.Group(); p.rotation.z = i * 2.094; p.add(b); blades.add(p);
+  }
+  blades.add(new THREE.Mesh(new THREE.CylinderGeometry(r * .2, r * .2, r * .3, 12).rotateX(Math.PI / 2), M.dark));
+  g.add(blades);
+  return { g, blades };
+}
+const build = {
+  box(c) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...c.size), mat(c.id === 'evaporator' ? 0xf1f3f5 : c.id === 'outdoor_unit' ? 0xd6dade : c.id === 'controller' ? 0x9aa3ad : c.id === 'intake_filter' ? 0xd9d2a6 : c.id === 'mixing_box' ? 0xd9dee5 : 0xb8bec6));
+    const g = new THREE.Group(); g.add(m);
+    if (c.id === 'evaporator') {
+      const coil = new THREE.Mesh(new THREE.BoxGeometry(.02, c.size[1] * .7, c.size[2] * .85), mat(0x6c7a8a, { emissive: 0x1d63b8, emissiveIntensity: 0 }));
+      coil.position.x = -c.size[0] / 2 - .011; g.add(coil); anim.coil = coil;
+      const f = fanObj(.16); f.g.rotation.y = Math.PI / 2; f.g.position.set(-c.size[0] / 2 - .02, -.05, 0); g.add(f.g); anim.evapFan = f.blades;
+    }
+    if (c.id === 'outdoor_unit') {
+      const f = fanObj(.4); f.g.rotation.y = Math.PI / 2; f.g.position.x = c.size[0] / 2 + .01; g.add(f.g); anim.odFan = f.blades;
+    }
+    if (c.id === 'fog_pump') {
+      const led = new THREE.Mesh(new THREE.SphereGeometry(.02, 10, 8), mat(0x7a8796, { emissive: 0x2fae4f, emissiveIntensity: 0 }));
+      led.position.set(0, .06, c.size[2] / 2 + .01); g.add(led); anim.pumpLed = led;
+    }
+    if (c.id === 'controller') {
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(.22, .12), mat(0x14324f, { emissive: 0x1d63b8, emissiveIntensity: .6 }));
+      scr.position.set(0, .08, c.size[2] / 2 + .002); g.add(scr); anim.screen = scr;
+    }
+    return g;
+  },
+  cylinder(c) {
+    const color = c.id === 'fog_tank' ? 0x4f86c6 : c.id === 'fog_uv' ? 0xc9ced6 : 0xe9ecef;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(c.diameter / 2, c.diameter / 2, c.height, 20), mat(color, c.id === 'fog_tank' ? { transparent: true, opacity: .75 } : c.id === 'fog_uv' ? { emissive: 0x8b5cf6, emissiveIntensity: 0 } : {}));
+    if (c.id === 'fog_uv') anim.uv = m;
+    return m;
+  },
+  fan(c) {
+    const f = fanObj(c.diameter);
+    if (c.axis === 'x') f.g.rotation.y = Math.PI / 2;
+    const housing = new THREE.Mesh(new THREE.CylinderGeometry(c.diameter / 2 + .02, c.diameter / 2 + .02, .12, 20, 1, true), mat(0x9aa3ad, { side: THREE.DoubleSide }));
+    housing.rotation.x = Math.PI / 2; f.g.add(housing);
+    anim[c.id] = f.blades;
+    return f.g;
+  },
+  damper(c) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(c.diameter / 2, .012, 8, 24), M.dark));
+    const blade = new THREE.Mesh(new THREE.CircleGeometry(c.diameter / 2 - .01, 20), mat(0x5b6270, { side: THREE.DoubleSide }));
+    g.add(blade); anim[c.id] = blade;
+    if (c.axis !== 'z') g.rotation.y = Math.PI / 2;
+    if (c.id === 'fresh_air_damper') g.rotation.set(0, 0, 0);
+    return g;
+  },
+  sensor(c) {
+    if (c.id === 'beacon') {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(.05, 14, 10), mat(0x7a1f25, { emissive: 0xe4002b, emissiveIntensity: 0 }));
+      anim.beacon = m; return m;
+    }
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.1, .14, .05), mat(0xf4f5f6));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), mat(0x1d63b8, { emissive: 0x1d63b8, emissiveIntensity: .8 }));
+    dot.position.z = .03; m.add(dot); return m;
+  },
+  grille(c) {
+    return new THREE.Mesh(new THREE.BoxGeometry(...c.size), mat(0x5b6270));
+  },
+  tube(c) {
+    const a = V3(c.from), b = V3(c.to), len = a.distanceTo(b);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(c.diameter / 2, c.diameter / 2, len, 20, 1), M.sock);
+    m.position.copy(a.clone().add(b).multiplyScalar(.5));
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    const end = new THREE.Mesh(new THREE.SphereGeometry(c.diameter / 2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.sock);
+    end.position.copy(b); end.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    const g = new THREE.Group(); g.add(m, end); g.userData.world = true;
+    return g;
+  },
+  rack_set(c) {
+    const g = new THREE.Group(); g.userData.world = true;
+    const shelfY = [.12, .52, .92, 1.32];
+    const bagGeo = new THREE.BoxGeometry(.2, .32, .22);
+    const nBags = c.racks.length * shelfY.length * 7;
+    const bags = new THREE.InstancedMesh(bagGeo, M.bag, nBags);
+    const cap = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 10, 6), mat(0xffffff), nBags * 2);
+    const pink = new THREE.Color(P.pink_oyster), grey = new THREE.Color(P.grey_oyster);
+    const o = new THREE.Object3D(); let bi = 0, ci = 0;
+    for (const r of c.racks) {
+      const [cx, , cz] = r.center, [w, h, d] = r.size;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const post = boxMesh([0, 0, 0], [.025, h, .025], M.rack); post.position.set(cx + sx * (w / 2 - .012), h / 2 + .05, cz + sz * (d / 2 - .012)); g.add(post);
+        const wh = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), M.dark); wh.position.set(cx + sx * (w / 2 - .012), .03, cz + sz * (d / 2 - .012)); g.add(wh);
+      }
+      for (const y of shelfY) {
+        const sh = boxMesh([0, 0, 0], [w, .02, d], M.rack); sh.position.set(cx, y + .05, cz); g.add(sh);
+        for (let k = 0; k < 7; k++) {
+          const z = cz - d / 2 + .14 + k * (d - .28) / 6;
+          o.position.set(cx, y + .06 + .16, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); bags.setMatrixAt(bi++, o.matrix);
+          const face = cx < 1.5 ? 1 : -1;
+          for (const dz of [-.05, .05]) {
+            o.position.set(cx + face * .11, y + .06 + .14 + dz * 1.2, z + dz * .6); o.scale.set(.5, .55, .9); o.rotation.set(0, 0, face * .5); o.updateMatrix();
+            cap.setMatrixAt(ci, o.matrix); cap.setColorAt(ci, (k + ci) % 3 === 0 ? pink : grey); ci++;
+          }
+        }
+      }
+    }
+    g.add(bags, cap);
+    return g;
+  },
+  nozzle_set(c) {
+    const g = new THREE.Group(); g.userData.world = true;
+    for (const p of c.points) { const n = new THREE.Mesh(new THREE.ConeGeometry(.025, .05, 10), M.metal); n.rotation.x = Math.PI; n.position.set(...p); g.add(n); }
+    anim.nozzles = c.points.map(V3);
+    return g;
+  }
+};
+
+const compPos = {};
+for (const c of L.components) {
+  const fn = build[c.type]; if (!fn) continue;
+  const obj = fn(c);
+  if (!obj.userData.world && c.center) obj.position.set(...c.center);
+  scene.add(obj);
+  const data = { label: c.label, notes: c.notes, io: c.io ? c.io.join(', ') : '', assumed: c.assumed || c.arrangement_assumed };
+  info(obj, data);
+  const anchor = c.center ? V3(c.center) : c.from ? V3(c.from).add(V3(c.to)).multiplyScalar(.5) : c.points ? V3(c.points[0]) : new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
+  compPos[c.id] = anchor;
+  labels.push({ pos: anchor.clone().add(new THREE.Vector3(0, .12, 0)), text: c.label.replace(/ \(.*\)$/, ''), assumed: data.assumed, comp: true });
+  if (data.assumed) { const bh = new THREE.BoxHelper(obj, 0xffb44c); bh.visible = false; scene.add(bh); assumedBoxes.push(bh); }
+}
+
+/* ---------- lines: ducts, pipes, cables ---------- */
+const lineMat = { air: M.duct, refrigerant: M.copper, water_drain: M.drain, water: M.water, water_hp: mat(0x173f73), cable: M.cable };
+const lineDia = { refrigerant: .022, water_drain: .02, water: .016, water_hp: .012, cable: .05 };
+const linePts = {};
+function polyline(pts, d, material, data) {
+  const g = new THREE.Group();
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], len = a.distanceTo(b); if (len < 1e-4) continue;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, len + (i ? d * .5 : 0), 14), material);
+    m.position.copy(a.clone().add(b).multiplyScalar(.5));
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    g.add(m);
+  }
+  scene.add(g); if (data) info(g, data);
+  return g;
+}
+const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', fresh_air_duct: 'Fresh-air duct', recirc_to_sock: 'Recirculation fan to sock' };
+for (const l of L.lines) {
+  const pts = l.points.map(V3); linePts[l.id] = pts;
+  const d = l.diameter || lineDia[l.kind] || .03;
+  const material = l.kind === 'cable' ? M.cable : lineMat[l.kind] || M.duct;
+  const data = { label: lineNames[l.id] || l.id, notes: l.notes || '' };
+  polyline(pts, l.kind === 'cable' ? .04 : d, material, data);
+  if (l.branches) for (const br of l.branches) polyline(br.map(V3), d, material, data);
+}
+// copper pipes are a pair: add the second, thinner line beside the first
+polyline(linePts.copper_pipes.map(p => p.clone().add(new THREE.Vector3(0, -.05, 0))), .014, M.copper);
+
+/* ---------- wiring (controller to each I/O point) ---------- */
+const S0 = L.structure.doors;
+const doorPos = d => new THREE.Vector3((d.min[0] + d.max[0]) / 2, d.max[1] + .05, d.min[2] + .1);
+const IO = [
+  { k: 'UI01–03', n: 'CO₂, temperature and humidity sensor', dev: 'room_sensor', io: 'in', v: S => `${Math.round(S.C)} ppm · ${f1(S.Tr)} °C · ${Math.round(S.RH)}%`, a: () => 1 },
+  { k: 'UI04', n: 'Pre-con temperature probe', dev: 'precon_temp', io: 'in', v: S => f1(S.Tp) + ' °C', a: () => 1 },
+  { k: 'UI05', n: 'Supply duct temperature', dev: 'duct_temp', io: 'in', v: S => f1(S.Tp + .5) + ' °C', a: () => 1 },
+  { k: 'UI06', n: 'Fruiting room door switch', pos: doorPos(S0.fruiting_door), io: 'in', v: S => S.door ? 'open' : 'closed', a: S => S.door ? 2 : 1 },
+  { k: 'UI07', n: 'Pre-con door switch', pos: doorPos(S0.precon_door), io: 'in', v: S => S.pdoor ? 'open' : 'closed', a: S => S.pdoor ? 2 : 1 },
+  { k: 'UI08', n: 'Tank low-water switch', dev: 'fog_tank', io: 'in', v: () => 'water OK', a: () => 1 },
+  { k: 'UI09', n: 'Cooling unit alarm contact', dev: 'evaporator', io: 'in', v: S => S.fault ? 'FAULT' : 'normal', a: S => S.fault ? 2 : 1 },
+  { k: 'UI10', n: 'UPS on battery (power fail)', dev: 'ups_dialler', io: 'in', v: () => 'mains OK', a: () => 1 },
+  { k: 'UO01', n: 'Exhaust fan speed (0-10 V)', dev: 'exhaust_fan', io: 'out', v: S => Math.round(S.ex) + '%', a: S => S.ex / 100 },
+  { k: 'UO02', n: 'Supply fan speed (0-10 V)', dev: 'supply_fan', io: 'out', v: S => Math.round(S.su) + '%', a: S => S.su / 100 },
+  { k: 'UO03', n: 'Fresh-air damper actuator (0-10 V)', dev: 'fresh_air_damper', io: 'out', v: S => Math.round(S.dmp) + '% open', a: S => S.dmp / 100 },
+  { k: 'UO05', n: 'Fog pump (relay)', dev: 'fog_pump', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
+  { k: 'UO06', n: 'Cooling unit enable (relay)', dev: 'evaporator', io: 'out', v: S => S.enable ? 'enabled' : 'DISABLED', a: S => S.enable ? .6 : 2 },
+  { k: 'UO08', n: 'Alarm beacon + 4G dialler', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
+  { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 }
+];
+const wires = new THREE.Group(); wires.visible = false; scene.add(wires);
+{
+  const ctl = compPos.controller, trayY = 2.2;
+  IO.forEach((s, i) => {
+    const d = s.pos || compPos[s.dev]; const o = i * .012;
+    const pts = [new THREE.Vector3(ctl.x - .15 + o, ctl.y + .2, ctl.z + .06), new THREE.Vector3(ctl.x - .15 + o, trayY + o * .3, ctl.z + .06),
+      new THREE.Vector3(ctl.x - .15 + o, trayY + o * .3, .5 + o), new THREE.Vector3(d.x, trayY + o * .3, .5 + o), new THREE.Vector3(d.x, trayY + o * .3, d.z), d.clone()];
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const m = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: s.io === 'in' ? 0x6aaee8 : 0xe6e9ee, transparent: true, opacity: .6 }));
+    m.renderOrder = 5; wires.add(m); s.line = m; s.pts = pts;
+  });
+}
+
+/* ---------- particles ---------- */
+const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+function pointCloud(n, size, opacity = 1) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3).fill(-100), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+  const m = new THREE.Points(geo, new THREE.PointsMaterial({ size, map: dot, vertexColors: true, transparent: true, opacity, depthWrite: false, sizeAttenuation: true }));
+  m.frustumCulled = false; m.renderOrder = 10; scene.add(m); return m;
+}
+const AIR_N = 700, air = pointCloud(AIR_N, .1), mist = pointCloud(220, .16, .45), water = pointCloud(160, .045), sig = pointCloud(IO.length * 3, .06);
+const STOPS = [[12, [29, 99, 184]], [20, [140, 147, 156]], [28, [224, 102, 42]], [38, [193, 18, 31]]];
+function tcol(T, out) {
+  if (T <= STOPS[0][0]) out.setRGB(...STOPS[0][1].map(v => v / 255)); else if (T >= 38) out.setRGB(...STOPS[3][1].map(v => v / 255));
+  else for (let i = 0; i < 3; i++) { const [a, ca] = STOPS[i], [b, cb] = STOPS[i + 1]; if (T <= b) { const f = (T - a) / (b - a); out.setRGB(...ca.map((v, j) => (v + (cb[j] - v) * f) / 255)); break; } }
+  return out;
+}
+
+// paths (from layout)
+const C = compPos;
+const v = (x, y, z) => new THREE.Vector3(x, y, z);
+const hoodOut = C.fresh_air_hood.clone().add(v(.25, 0, 0));
+const FRESH = [hoodOut, ...linePts.fresh_air_duct, C.intake_filter.clone(), v(4.85, 1.35, .5), C.evaporator.clone().add(v(.05, 0, 0)), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .5), C.supply_fan.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
+const COIL_I = 6;
+const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
+const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };
+const RETURN = [C.return_grille.clone().add(v(-.08, 0, 0)), ...linePts.return_duct, C.mixing_box.clone()];
+const EXH = [C.exhaust_grille.clone().add(v(-.08, 0, 0)), ...linePts.exhaust_duct, linePts.exhaust_duct.at(-1).clone().add(v(0, 0, .6))];
+const ROOM = { x: [.15, 2.85], y: [.2, 1.7], z: [.15, 2.85] };
+
+let S = Sim.init(); S.paused = reduce;
+const parts = [];
+const ppos = air.geometry.attributes.position, pcol = air.geometry.attributes.color, tmpC = new THREE.Color();
+function mkPart(kind) { if (parts.length >= AIR_N) return null; const p = { kind, pts: null, i: 0, s: 0, spd: 1, mode: 'path', T: 30, off: v(rnd(-.03, .03), rnd(-.03, .03), rnd(-.03, .03)), pos: v(0, 0, 0) }; parts.push(p); return p; }
+function setPath(p, pts, spd, mode, next) { p.pts = pts; p.i = 0; p.s = 0; p.spd = spd; p.mode = mode; p.next = next; p.pos.copy(pts[0]); }
+const ductSpd = pct => .45 + 1.6 * Math.min(pct, 100) / 100;
+function toSock(p) { setPath(p, FEED, ductSpd(S.rec), 'feed', toRoom); }
+function toRoom(p) {
+  const f = Math.random(); const a = SOCK.a.clone().lerp(SOCK.b, f);
+  const side = Math.random() < .5 ? -1 : 1;
+  const tgt = v(a.x + side * rnd(.4, 1.3), rnd(ROOM.y[0], 1.5), a.z + rnd(-.25, .25));
+  setPath(p, [SOCK.a.clone(), a, tgt], 0.6, 'jet', wander);
+}
+function wander(p) {
+  const tgt = v(rnd(...ROOM.x), rnd(...ROOM.y), rnd(...ROOM.z));
+  p.wanders = (p.wanders || 0) + 1;
+  setPath(p, [p.pos.clone(), tgt.lerp(p.pos, .3).setY(Math.max(.15, p.pos.y - rnd(.1, .5)))], rnd(.12, .25), 'room', leave);
+}
+function leave(p) {
+  if (p.wanders < 2 && Math.random() < .6) return wander(p);
+  const qex = S.door ? 250 : Sim.flow(S.ex), qrec = S.rec * 4;
+  if (Math.random() < qex / (qex + qrec)) setPath(p, [p.pos.clone(), ...EXH], ductSpd(S.ex), 'exh', kill);
+  else { p.wanders = 0; setPath(p, [p.pos.clone(), ...RETURN], ductSpd(S.rec), 'ret', toSock); }
+}
+function kill(p) { p.dead = true; }
+// prefill the room with recirculating air
+for (let i = 0; i < 260; i++) { const p = mkPart('rec'); p.pos.set(rnd(...ROOM.x), rnd(...ROOM.y), rnd(...ROOM.z)); p.wanders = 0; wander(p); }
+let spawnAcc = 0;
+function stepParts(dt) {
+  const rate = S.door ? 2 : Sim.flow(S.ex) / 150 * 34;
+  spawnAcc += rate * dt;
+  while (spawnAcc >= 1) { spawnAcc--; const p = mkPart('fresh'); if (p) { p.fresh = true; setPath(p, FRESH, ductSpd(S.su), 'fresh', toSock); } }
+  const Tout = Sim.SEASONS[S.season].T;
+  for (const p of parts) {
+    let d = p.spd * dt;
+    while (d > 0 && !p.dead) {
+      const a = p.pts[p.i], b = p.pts[p.i + 1];
+      if (!b) { p.next(p); break; }
+      const L2 = a.distanceTo(b), rem = L2 - p.s;
+      if (d < rem) { p.s += d; d = 0; } else { d -= rem; p.i++; p.s = 0; }
+      const a2 = p.pts[p.i], b2 = p.pts[p.i + 1];
+      if (b2) p.pos.copy(a2).lerp(b2, p.s / a2.distanceTo(b2)); else p.pos.copy(a2);
+    }
+    if (p.mode === 'fresh') p.T = p.i < COIL_I ? Tout : S.Tp;
+    else if (p.mode === 'feed') p.T += ((S.Tp + S.Tr) / 2 - p.T) * Math.min(1, dt * 2);
+    else p.T += (S.Tr - p.T) * Math.min(1, dt * .8);
+  }
+  for (let i = parts.length - 1; i >= 0; i--) if (parts[i].dead) parts.splice(i, 1);
+  for (let i = 0; i < AIR_N; i++) {
+    const p = parts[i];
+    if (p) { ppos.setXYZ(i, p.pos.x + p.off.x * (p.mode === 'room' ? 3 : 1), p.pos.y + p.off.y, p.pos.z + p.off.z); tcol(p.T, tmpC); pcol.setXYZ(i, tmpC.r, tmpC.g, tmpC.b); }
+    else ppos.setXYZ(i, 0, -100, 0);
+  }
+  ppos.needsUpdate = true; pcol.needsUpdate = true;
+}
+
+// fog mist + water
+const mistP = Array.from({ length: 220 }, () => ({ life: 0, pos: v(0, -100, 0), vel: v(0, 0, 0) }));
+const waterP = Array.from({ length: 160 }, (_, i) => ({ line: i < 90 ? 'fog' : 'cond', u: Math.random() }));
+const FOGLINE = [C.fog_tank.clone().add(v(0, .35, 0)), ...linePts.fog_supply.slice(1), ...linePts.fog_hp_line, ...L.lines.find(l => l.id === 'fog_hp_line').branches[0].map(V3)];
+const CONDLINE = linePts.condensate;
+const lens = pts => { const a = [0]; for (let i = 1; i < pts.length; i++) a.push(a[i - 1] + pts[i].distanceTo(pts[i - 1])); return a; };
+const FOGL = lens(FOGLINE), CONDL = lens(CONDLINE);
+function along(pts, cum, u, out) { const t = u * cum.at(-1); let i = 1; while (i < cum.length - 1 && cum[i] < t) i++; const f = (t - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]); return out.copy(pts[i - 1]).lerp(pts[i], Math.min(1, f)); }
+function stepWater(dt) {
+  const mp = mist.geometry.attributes.position, wp = water.geometry.attributes.position, wc = water.geometry.attributes.color;
+  mistP.forEach((m, i) => {
+    m.life -= dt;
+    if (m.life <= 0) {
+      if (S.fog && anim.nozzles) { const n = anim.nozzles[i % anim.nozzles.length]; m.pos.copy(n).add(v(0, -.04, 0)); m.vel.set(rnd(-.25, .25), rnd(-.35, -.1), rnd(-.25, .25)); m.life = rnd(1.2, 2.6); }
+      else { m.pos.set(0, -100, 0); m.life = rnd(0, .5); }
+    } else { m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(1 - dt * .9); }
+    mp.setXYZ(i, m.pos.x, m.pos.y, m.pos.z);
+  });
+  mp.needsUpdate = true;
+  const tv = v(0, 0, 0);
+  waterP.forEach((w, i) => {
+    const on = w.line === 'fog' ? S.fog : S.cond > .05;
+    if (!on) { wp.setXYZ(i, 0, -100, 0); return; }
+    w.u = (w.u + dt * (w.line === 'fog' ? .12 : .05 + S.cond * .05)) % 1;
+    along(w.line === 'fog' ? FOGLINE : CONDLINE, w.line === 'fog' ? FOGL : CONDL, w.u, tv);
+    wp.setXYZ(i, tv.x, tv.y + .015, tv.z); wc.setXYZ(i, .24, .55, 1);
+  });
+  wp.needsUpdate = true; wc.needsUpdate = true;
+}
+{ const mc = mist.geometry.attributes.color; for (let i = 0; i < 220; i++) mc.setXYZ(i, .85, .92, 1); }
+
+// signal pulses along wires
+const sigP = IO.flatMap((s, i) => [0, .33, .66].map(u => ({ i, u })));
+const wireLens = IO.map(s => lens(s.pts));
+function stepSignals(dt) {
+  const sp = sig.geometry.attributes.position, sc = sig.geometry.attributes.color, tv = v(0, 0, 0);
+  sigP.forEach((q, j) => {
+    const s = IO[q.i], a = s.a(S);
+    if (!wires.visible || a < .05) { sp.setXYZ(j, 0, -100, 0); return; }
+    q.u = (q.u + dt * (.15 + .3 * Math.min(a, 1))) % 1;
+    along(s.pts, wireLens[q.i], s.io === 'in' ? 1 - q.u : q.u, tv);
+    sp.setXYZ(j, tv.x, tv.y, tv.z);
+    if (a >= 2) sc.setXYZ(j, 1, .3, .3); else if (s.io === 'in') sc.setXYZ(j, .42, .68, .91); else sc.setXYZ(j, .95, .95, .95);
+  });
+  sp.needsUpdate = true; sc.needsUpdate = true;
+}
+
+/* ---------- views ---------- */
+const VIEWS = {
+  overview: [v(-1.6, 5.4, 7.8), v(2.8, .7, 1.2)],
+  fruiting: [v(1.5, 3.4, 6.4), v(1.5, .8, 1.3)],
+  precon: [v(6.2, 3.1, 3.9), v(4.1, 1.1, .5)],
+  outside: [v(11.5, 3.6, 3.4), v(7, 1.3, .2)],
+  controller: [v(4.3, 1.9, 3.1), v(4.4, 1.2, 1.05)],
+  plan: [v(2, 15, 2.6), v(2, 0, 1.9)]
+};
+let tween = null;
+function go(name, instant) {
+  const [p, t] = VIEWS[name];
+  if (instant || reduce) { camera.position.copy(p); controls.target.copy(t); controls.update(); return; }
+  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p, t, k: 0 };
+}
+$('views').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of $('views').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+  go(b.dataset.v);
+});
+go('overview', true);
+
+/* ---------- picking ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const selBox = new THREE.BoxHelper(new THREE.Object3D(), 0xffffff); selBox.visible = false; scene.add(selBox);
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(pickables, false).filter(h => {
+    const m = h.object.material; return !(m && m.transparent && m.opacity < .3);
+  });
+  const box = $('info');
+  if (!hits.length) { box.style.display = 'none'; selBox.visible = false; return; }
+  const o = hits[0].object, d = o.userData.info;
+  let top = o; while (top.parent && top.parent !== scene && top.parent.userData.info !== undefined) top = top.parent;
+  while (top.parent && top.parent !== scene) top = top.parent;
+  selBox.setFromObject(top); selBox.visible = true;
+  box.innerHTML = `<b>${esc(d.label)}</b>${d.io ? `<div>Controller point: ${esc(d.io)}</div>` : ''}${d.notes ? `<div>${esc(d.notes)}</div>` : ''}${d.assumed ? '<div class="as">Position assumed: to confirm on site.</div>' : ''}`;
+  box.style.display = 'block';
+});
+
+/* ---------- labels overlay ---------- */
+const labEl = $('labels');
+labEl.innerHTML = labels.map(l => `<span class="${l.assumed ? 'as' : ''}">${esc(l.text)}</span>`).join('');
+const labSpans = [...labEl.children];
+let showLabels = false;
+function drawLabels() {
+  if (!showLabels) { labEl.style.display = 'none'; return; }
+  labEl.style.display = '';
+  const w = stage.clientWidth, h = stage.clientHeight, tv = v(0, 0, 0);
+  labels.forEach((l, i) => {
+    tv.copy(l.pos).project(camera);
+    const s = labSpans[i];
+    const dist = camera.position.distanceTo(l.pos);
+    if (tv.z > 1 || (l.comp && dist > 9)) { s.style.display = 'none'; return; }
+    s.style.display = ''; s.style.left = ((tv.x + 1) / 2 * w).toFixed(0) + 'px'; s.style.top = ((1 - tv.y) / 2 * h).toFixed(0) + 'px';
+  });
+}
+
+/* ---------- per-frame visuals ---------- */
+const camDir = v(0, 0, 0);
+function fade(dt) {
+  for (const w of fadeWalls) {
+    camDir.copy(camera.position).sub(w.c);
+    const facing = camDir.dot(w.n) > 0;
+    const target = facing ? .1 : .96;
+    const m = w.mesh.material;
+    m.opacity += (target - m.opacity) * Math.min(1, dt * 6);
+    m.depthWrite = m.opacity > .5;
+  }
+  M.steel.opacity = camera.position.y > 2.4 ? .22 : 1; M.steel.depthWrite = camera.position.y <= 2.4;
+}
+let blink = 0;
+function visuals(dt) {
+  const spin = (o, pct) => { if (o) o.rotation.z += dt * pct / 100 * 28; };
+  spin(anim.exhaust_fan, S.ex); spin(anim.supply_fan, S.su); spin(anim.recirc_fan, S.rec);
+  spin(anim.evapFan, S.comp > .02 || S.enable ? 60 : 0); spin(anim.odFan, S.comp * 100);
+  for (const [id, pct] of [['fresh_air_damper', S.dmp], ['supply_damper', S.su], ['exhaust_damper', S.ex]])
+    if (anim[id]) anim[id].rotation.x = (1 - Math.min(pct, 100) / 100) * 0 + Math.min(pct, 100) / 100 * 1.4;
+  if (anim.coil) anim.coil.material.emissiveIntensity = .15 + 1.1 * S.comp;
+  if (anim.pumpLed) anim.pumpLed.material.emissiveIntensity = S.fog ? 2 : 0;
+  if (anim.uv) anim.uv.material.emissiveIntensity = S.fog ? 1.4 : 0;
+  blink += dt; const al = Sim.alarms(S).length;
+  if (anim.beacon) anim.beacon.material.emissiveIntensity = al && Math.floor(blink * 2) % 2 === 0 ? 3 : 0;
+  if (anim.screen) anim.screen.material.emissive.setHex(al ? 0xc1121f : 0x1d63b8);
+  for (const [k, on] of [['fruit', S.door], ['pre', S.pdoor]]) {
+    const d = doors[k]; d.open += ((on ? 1 : 0) - d.open) * Math.min(1, dt * 4);
+    d.g.rotation.y = d.sign * d.open * 1.75;
+  }
+  IO.forEach((s, i) => {
+    const a = s.a(S), m = s.line.material;
+    m.color.setHex(a >= 2 ? 0xff5a5f : s.io === 'in' ? 0x6aaee8 : 0xe6e9ee);
+    m.opacity = i === hoverIO ? 1 : a >= 2 ? .95 : s.io === 'in' ? .55 : .15 + .6 * Math.min(a, 1);
+  });
+}
+
+/* ---------- HUD (same as 2D page) ---------- */
+const bars = rows => rows.map(([n, val, txt, c]) => `<div class="bar"><span>${n}</span><i><u class="${c || ''}" style="width:${Sim.clamp(val, 0, 100).toFixed(1)}%"></u></i><em>${txt}</em></div>`).join('');
+let hoverIO = -1;
+function hud() {
+  $('vTr').textContent = f1(S.Tr) + ' °C'; $('vC').textContent = Math.round(S.C) + ' ppm'; $('vRH').textContent = Math.round(S.RH) + '%'; $('vTp').textContent = f1(S.Tp) + ' °C';
+  $('fanBars').innerHTML = bars([['Exhaust fan', S.ex, Math.round(S.ex) + '%'], ['Supply fan', S.su, Math.round(S.su) + '%'], ['Recirculation fan', S.rec, Math.round(S.rec) + '%'], ['Cooling unit', S.comp * 100, Math.round(S.comp * 100) + '%', 'c']]);
+  $('fQ').textContent = Math.round(Sim.flow(S.ex)) + ' m³/h'; $('fLoad').textContent = S.load_kW.toFixed(2) + ' kW';
+  $('fCond').textContent = S.cond.toFixed(2) + ' L/h'; $('fFog').textContent = S.fog ? 'on' : 'off';
+  const hh = Math.floor(S.t), mm = Math.floor((S.t - hh) * 60); $('fTime').textContent = `${hh} h ${String(mm).padStart(2, '0')} min`;
+  const mx = Math.max(S.heatIn, S.heatOut, 100);
+  $('heatBars').innerHTML = bars([['Heat coming in', S.heatIn / mx * 100, Math.round(S.heatIn) + ' W', 'w'], ['Removed by cool air', S.heatOut / mx * 100, Math.round(Math.max(0, S.heatOut)) + ' W', 'c']]);
+  const [st, bad] = Sim.status(S); $('status').textContent = st; $('status3d').textContent = st; $('status3d').className = bad ? 'bad' : '';
+  $('alarms').innerHTML = Sim.alarms(S).map(a => `<li>${esc(a)}</li>`).join('');
+  $('ioRows').innerHTML = IO.map((s, i) => { const a = s.a(S); return `<tr data-i="${i}" class="${a >= 2 ? 'bad' : (s.io === 'out' && a > .05) ? 'on' : ''}${i === hoverIO ? ' hl' : ''}"><td>${s.k}</td><td>${s.n}</td><td>${esc(s.v(S))}</td></tr>`; }).join('') + '<tr><td>UO04, UO07</td><td>Lights dimming and on/off (not drawn)</td><td>schedule</td></tr>';
+}
+$('ioRows').addEventListener('click', e => {
+  const r = e.target.closest('tr'); if (!r || r.dataset.i === undefined) return;
+  const i = Number(r.dataset.i); hoverIO = hoverIO === i ? -1 : i;
+  if (hoverIO >= 0 && !wires.visible) { wires.visible = true; syncButtons(); }
+  hud();
+});
+
+/* ---------- controls ---------- */
+function syncButtons() {
+  for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) for (const b of $(g).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(S[k])));
+  $('bDoor').setAttribute('aria-pressed', String(S.door)); $('bDoor').textContent = S.door ? 'Close fruiting room door' : 'Open fruiting room door';
+  $('bPDoor').setAttribute('aria-pressed', String(S.pdoor)); $('bPDoor').textContent = S.pdoor ? 'Close pre-con door' : 'Open pre-con door';
+  $('bFault').setAttribute('aria-pressed', String(S.fault)); $('bFault').textContent = S.fault ? 'Repair cooling unit' : 'Cooling unit fault';
+  $('bPause').setAttribute('aria-pressed', String(S.paused)); $('bPause').textContent = S.paused ? 'Play' : 'Pause';
+  $('bWire').setAttribute('aria-pressed', String(wires.visible));
+  $('bLabels').setAttribute('aria-pressed', String(showLabels));
+  $('bBeams').setAttribute('aria-pressed', String(beams.visible));
+  $('bAssumed').setAttribute('aria-pressed', String(assumedBoxes[0]?.visible || false));
+  const genL = 5 + 90 * S.load; $('loadTxt').textContent = `Bags give off about ${Math.round(genL)} L of CO₂ per hour and about ${Math.round(genL * 5.4)} W of heat.`;
+  $('setpTxt').textContent = `Air leaves the pre-con room at about ${S.setp} °C.`;
+  $('load').value = Math.round(S.load * 100); $('setp').value = S.setp;
+}
+for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = k === 'speed' ? Number(b.dataset.v) : b.dataset.v; syncButtons(); hud(); });
+$('load').addEventListener('input', e => { S.load = e.target.value / 100; syncButtons(); });
+$('setp').addEventListener('input', e => { S.setp = Number(e.target.value); syncButtons(); });
+$('bDoor').addEventListener('click', () => { S.door = !S.door; syncButtons(); hud(); });
+$('bPDoor').addEventListener('click', () => { S.pdoor = !S.pdoor; syncButtons(); hud(); });
+$('bFault').addEventListener('click', () => { S.fault = !S.fault; syncButtons(); hud(); });
+$('bPause').addEventListener('click', () => { S.paused = !S.paused; syncButtons(); });
+$('bReset').addEventListener('click', () => { const sp = S.speed; S = Sim.init(); S.speed = sp; syncButtons(); hud(); });
+$('bWire').addEventListener('click', () => { wires.visible = !wires.visible; if (!wires.visible) hoverIO = -1; syncButtons(); });
+$('bLabels').addEventListener('click', () => { showLabels = !showLabels; syncButtons(); });
+$('bBeams').addEventListener('click', () => { beams.visible = !beams.visible; syncButtons(); });
+$('bAssumed').addEventListener('click', () => { const on = !(assumedBoxes[0]?.visible); for (const b of assumedBoxes) { b.visible = on; b.update(); } syncButtons(); });
+syncButtons(); hud();
+
+/* ---------- loop ---------- */
+let last = performance.now(), hudT = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!S.paused) {
+    const h = dt * S.speed / 60, n = Math.ceil(h / (1 / 240));
+    for (let i = 0; i < n; i++) Sim.step(S, h / n);
+    stepParts(dt); stepWater(dt); visuals(dt);
+  } else visuals(0);
+  stepSignals(S.paused ? 0 : dt);
+  if (tween) {
+    tween.k = Math.min(1, tween.k + dt / .8); const e = tween.k < .5 ? 2 * tween.k ** 2 : 1 - ((-2 * tween.k + 2) ** 2) / 2;
+    camera.position.lerpVectors(tween.p0, tween.p, e); controls.target.lerpVectors(tween.t0, tween.t, e);
+    if (tween.k >= 1) tween = null;
+  }
+  controls.update(); fade(dt);
+  renderer.render(scene, camera); drawLabels();
+  hudT += dt; if (hudT > .25) { hudT = 0; hud(); }
+  requestAnimationFrame(frame);
+}
+resize();
+// draw one frame of particles even when paused (reduced motion)
+stepParts(0); stepWater(0); visuals(0);
+requestAnimationFrame(frame);
