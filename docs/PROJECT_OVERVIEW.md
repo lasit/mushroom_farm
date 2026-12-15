@@ -141,7 +141,7 @@ Lion's mane and other cool-weather varieties will require significant cooling. M
 
 ## Next Steps
 
-1. **Immediate**: Build pre-conditioning room and choose cooling system (coolroom unit vs inverter split AC)
+1. **Immediate**: Measure bag heat in the fruiting room (CO2 rise test), then choose the cooling system and build the pre-conditioning room. Set up phone alerts and power backup before the first crop
 2. **Pre-launch**: Set up simple website with availability updates
 3. **Launch**: Start with 5kg/week, validate demand and refine process
 4. **Document**: Begin video SOPs as you establish routines

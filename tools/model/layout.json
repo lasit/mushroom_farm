@@ -1,0 +1,1077 @@
+{
+  "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
+  "version": 2,
+  "updated": "2026-12-15",
+  "axes": {
+    "origin": "Pre-con room interior: floor, inside face of its outer wall (opposite the shared wall), inside face of its front wall",
+    "x": "Left to right: AC brick wall (3 m left of the pre-con) → pre-con room → shared wall → fruiting room",
+    "y": "Up",
+    "z": "Front to back (front walls, with both doors, at z 0; the exhaust brick wall is 2 m in front)"
+  },
+  "structure": {
+    "precon_room": {
+      "interior": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          1.0,
+          2.0,
+          2.0
+        ]
+      },
+      "volume_m3": 4.0,
+      "panel_thickness": 0.1,
+      "notes": "2.0 m high confirmed. Assumed 1.0 m deep (outer wall to shared wall) and 2.0 m along the shared wall.",
+      "assumed": true
+    },
+    "shared_wall": {
+      "min": [
+        1.0,
+        0,
+        0
+      ],
+      "max": [
+        1.15,
+        2.1,
+        2.95
+      ],
+      "panel_thickness": 0.15
+    },
+    "fruiting_room": {
+      "interior": {
+        "min": [
+          1.15,
+          0,
+          0
+        ],
+        "max": [
+          4.3,
+          1.95,
+          2.95
+        ]
+      },
+      "volume_m3": 18.12,
+      "panel_thickness": 0.15,
+      "notes": "Built, freestanding: 2.95 x 3.15 x 1.95 m. Assumed 3.15 m along x, 2.95 m along z.",
+      "assumed": true
+    },
+    "doors": {
+      "precon_door": {
+        "wall": "precon front (z 0)",
+        "min": [
+          0.2,
+          0,
+          0
+        ],
+        "max": [
+          0.8,
+          1.7,
+          0
+        ],
+        "swing": "outwards",
+        "notes": "Smaller than the fruiting room door",
+        "switch_point": "UI07",
+        "assumed": true
+      },
+      "fruiting_door": {
+        "wall": "fruiting front (z 0)",
+        "min": [
+          3.35,
+          0,
+          0
+        ],
+        "max": [
+          4.15,
+          1.85,
+          0
+        ],
+        "swing": "outwards",
+        "switch_point": "UI06",
+        "assumed": true
+      }
+    },
+    "ac_brick_wall": {
+      "min": [
+        -3.23,
+        0,
+        -1.0
+      ],
+      "max": [
+        -3.0,
+        2.6,
+        4.0
+      ],
+      "material": "brick",
+      "notes": "About 3 m from the pre-con room",
+      "assumed_position": true
+    },
+    "exhaust_brick_wall": {
+      "min": [
+        0.5,
+        0,
+        -2.23
+      ],
+      "max": [
+        5.0,
+        2.6,
+        -2.0
+      ],
+      "material": "brick",
+      "notes": "About 2 m in front of the fruiting room, near its door",
+      "assumed_position": true
+    }
+  },
+  "components": [
+    {
+      "id": "outdoor_unit",
+      "label": "Cooling outdoor unit",
+      "type": "box",
+      "center": [
+        -3.55,
+        0.35,
+        1.0
+      ],
+      "size": [
+        0.3,
+        0.6,
+        0.8
+      ],
+      "room": "outside",
+      "notes": "On the outside of the AC brick wall, about 3 m of pipe from the evaporator",
+      "assumed": true
+    },
+    {
+      "id": "evaporator",
+      "label": "Evaporator (indoor unit)",
+      "type": "box",
+      "center": [
+        0.15,
+        1.72,
+        0.8
+      ],
+      "size": [
+        0.28,
+        0.32,
+        0.8
+      ],
+      "room": "precon",
+      "io": [
+        "UI09",
+        "UO06"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "fresh_air_hood",
+      "label": "Fresh-air intake hood + insect mesh",
+      "type": "box",
+      "center": [
+        -3.33,
+        2.2,
+        1.7
+      ],
+      "size": [
+        0.2,
+        0.3,
+        0.35
+      ],
+      "room": "outside",
+      "assumed": true,
+      "notes": "Fresh-air intake location to confirm: assumed through the AC brick wall, ducted ~3 m to the pre-con room"
+    },
+    {
+      "id": "fresh_air_damper",
+      "label": "Fresh-air damper (Belimo)",
+      "type": "damper",
+      "center": [
+        -0.2,
+        1.4,
+        1.7
+      ],
+      "diameter": 0.15,
+      "room": "duct",
+      "io": [
+        "UO03"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "intake_filter",
+      "label": "G4/F7 filter",
+      "type": "box",
+      "center": [
+        0.06,
+        1.4,
+        1.7
+      ],
+      "size": [
+        0.1,
+        0.35,
+        0.4
+      ],
+      "room": "precon",
+      "assumed": true
+    },
+    {
+      "id": "precon_temp",
+      "label": "Pre-con temperature probe",
+      "type": "sensor",
+      "center": [
+        0.9,
+        1.2,
+        0.3
+      ],
+      "room": "precon",
+      "io": [
+        "UI04"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "supply_damper",
+      "label": "Backdraft damper (supply)",
+      "type": "damper",
+      "center": [
+        0.75,
+        1.75,
+        1.5
+      ],
+      "diameter": 0.15,
+      "room": "precon",
+      "assumed": true
+    },
+    {
+      "id": "supply_fan",
+      "label": "Supply EC fan (in-duct)",
+      "type": "fan",
+      "center": [
+        0.9,
+        1.75,
+        1.5
+      ],
+      "diameter": 0.15,
+      "axis": "x",
+      "room": "precon",
+      "io": [
+        "UO02"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "duct_temp",
+      "label": "Supply duct temperature",
+      "type": "sensor",
+      "center": [
+        1.07,
+        1.83,
+        1.5
+      ],
+      "room": "wall",
+      "io": [
+        "UI05"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "mixing_box",
+      "label": "Mixing box",
+      "type": "box",
+      "center": [
+        1.32,
+        1.75,
+        1.5
+      ],
+      "size": [
+        0.3,
+        0.28,
+        0.35
+      ],
+      "room": "fruiting",
+      "assumed": true
+    },
+    {
+      "id": "return_grille",
+      "label": "Return grille (room air)",
+      "type": "grille",
+      "center": [
+        1.17,
+        1.0,
+        0.5
+      ],
+      "size": [
+        0.04,
+        0.25,
+        0.25
+      ],
+      "room": "fruiting",
+      "assumed": true
+    },
+    {
+      "id": "recirc_fan",
+      "label": "Recirculation EC fan",
+      "type": "fan",
+      "center": [
+        1.6,
+        1.75,
+        1.5
+      ],
+      "diameter": 0.15,
+      "axis": "x",
+      "room": "fruiting",
+      "io": [
+        "UO09"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "sock",
+      "label": "Fabric air sock",
+      "type": "tube",
+      "from": [
+        1.75,
+        1.8,
+        1.5
+      ],
+      "to": [
+        4.2,
+        1.8,
+        1.5
+      ],
+      "diameter": 0.2,
+      "room": "fruiting",
+      "holes": "one row along the lower side, angled toward the racks",
+      "assumed": true
+    },
+    {
+      "id": "racks",
+      "label": "Shelving racks with bags",
+      "type": "rack_set",
+      "racks": [
+        {
+          "center": [
+            1.4,
+            0.8,
+            2.0
+          ],
+          "size": [
+            0.4,
+            1.6,
+            1.8
+          ],
+          "shelves": 4,
+          "wheels": true
+        },
+        {
+          "center": [
+            1.8,
+            0.8,
+            2.0
+          ],
+          "size": [
+            0.4,
+            1.6,
+            1.8
+          ],
+          "shelves": 4,
+          "wheels": true
+        },
+        {
+          "center": [
+            2.75,
+            0.8,
+            2.0
+          ],
+          "size": [
+            0.4,
+            1.6,
+            1.8
+          ],
+          "shelves": 4,
+          "wheels": true
+        },
+        {
+          "center": [
+            3.15,
+            0.8,
+            2.0
+          ],
+          "size": [
+            0.4,
+            1.6,
+            1.8
+          ],
+          "shelves": 4,
+          "wheels": true
+        },
+        {
+          "center": [
+            4.1,
+            0.8,
+            2.0
+          ],
+          "size": [
+            0.4,
+            1.6,
+            1.8
+          ],
+          "shelves": 4,
+          "wheels": true
+        }
+      ],
+      "room": "fruiting",
+      "notes": "Confirmed: 5 racks on wheels, 4 shelves, ~1.6 x 1.8 x 0.4 m. Arrangement assumed: rows run front-to-back, a double row by the shared wall, a double row in the middle, a single row on the far wall, two ~0.55 m aisles, ~1.1 m clear at the door end.",
+      "assumed": false,
+      "arrangement_assumed": true
+    },
+    {
+      "id": "room_sensor",
+      "label": "CO2 + temp + RH sensor",
+      "type": "sensor",
+      "center": [
+        2.28,
+        1.1,
+        2.0
+      ],
+      "room": "fruiting",
+      "io": [
+        "UI01",
+        "UI02",
+        "UI03"
+      ],
+      "assumed": true,
+      "notes": "Hung in an aisle at bag height"
+    },
+    {
+      "id": "fog_nozzles",
+      "label": "Fog nozzles",
+      "type": "nozzle_set",
+      "points": [
+        [
+          2.28,
+          1.88,
+          1.5
+        ],
+        [
+          2.28,
+          1.88,
+          2.5
+        ],
+        [
+          3.62,
+          1.88,
+          1.5
+        ],
+        [
+          3.62,
+          1.88,
+          2.5
+        ]
+      ],
+      "room": "fruiting",
+      "assumed": true,
+      "notes": "Above the two aisles"
+    },
+    {
+      "id": "fog_tank",
+      "label": "100 L water tank + float valve",
+      "type": "cylinder",
+      "center": [
+        0.7,
+        0.35,
+        1.65
+      ],
+      "diameter": 0.45,
+      "height": 0.7,
+      "room": "precon",
+      "io": [
+        "UI08"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "fog_filter",
+      "label": "5 μm sediment filter",
+      "type": "cylinder",
+      "center": [
+        0.4,
+        0.35,
+        1.85
+      ],
+      "diameter": 0.12,
+      "height": 0.35,
+      "room": "precon",
+      "assumed": true
+    },
+    {
+      "id": "fog_uv",
+      "label": "UV sterilizer",
+      "type": "cylinder",
+      "center": [
+        0.27,
+        0.35,
+        1.85
+      ],
+      "diameter": 0.08,
+      "height": 0.4,
+      "room": "precon",
+      "assumed": true
+    },
+    {
+      "id": "fog_pump",
+      "label": "Mistify fog pump (180 W)",
+      "type": "box",
+      "center": [
+        0.85,
+        0.95,
+        1.85
+      ],
+      "size": [
+        0.4,
+        0.25,
+        0.25
+      ],
+      "room": "precon",
+      "io": [
+        "UO05"
+      ],
+      "notes": "Wall-mounted above the tank",
+      "assumed": true
+    },
+    {
+      "id": "exhaust_grille",
+      "label": "Exhaust grille",
+      "type": "grille",
+      "center": [
+        3.0,
+        1.65,
+        0.0
+      ],
+      "size": [
+        0.25,
+        0.25,
+        0.04
+      ],
+      "room": "fruiting",
+      "assumed": true,
+      "notes": "High on the front wall, near the door"
+    },
+    {
+      "id": "exhaust_fan",
+      "label": "Exhaust EC fan",
+      "type": "fan",
+      "center": [
+        3.0,
+        1.9,
+        -1.6
+      ],
+      "diameter": 0.15,
+      "axis": "z",
+      "room": "outside",
+      "io": [
+        "UO01"
+      ],
+      "assumed": true,
+      "notes": "Inline near the brick wall end of the ~2 m duct"
+    },
+    {
+      "id": "exhaust_damper",
+      "label": "Backdraft damper (exhaust)",
+      "type": "damper",
+      "center": [
+        3.0,
+        1.9,
+        -2.0
+      ],
+      "diameter": 0.15,
+      "room": "outside",
+      "assumed": true,
+      "axis": "z"
+    },
+    {
+      "id": "controller",
+      "label": "Omni C20 in IP65 enclosure",
+      "type": "box",
+      "center": [
+        -0.12,
+        1.4,
+        0.5
+      ],
+      "size": [
+        0.15,
+        0.4,
+        0.4
+      ],
+      "room": "outside",
+      "io": [
+        "UO08"
+      ],
+      "notes": "Recommended on the pre-con room's outside wall (shown). Alternative: inside the pre-con room.",
+      "assumed": true
+    },
+    {
+      "id": "beacon",
+      "label": "Alarm beacon",
+      "type": "sensor",
+      "center": [
+        -0.12,
+        1.75,
+        0.5
+      ],
+      "room": "outside",
+      "io": [
+        "UO08"
+      ],
+      "assumed": true
+    },
+    {
+      "id": "ups_dialler",
+      "label": "UPS + 4G alarm dialler",
+      "type": "box",
+      "center": [
+        -0.12,
+        0.6,
+        0.5
+      ],
+      "size": [
+        0.2,
+        0.3,
+        0.4
+      ],
+      "room": "outside",
+      "io": [
+        "UI10"
+      ],
+      "assumed": true
+    }
+  ],
+  "lines": [
+    {
+      "id": "supply_duct",
+      "kind": "air",
+      "diameter": 0.15,
+      "insulated": true,
+      "points": [
+        [
+          0.65,
+          1.75,
+          1.5
+        ],
+        [
+          1.18,
+          1.75,
+          1.5
+        ]
+      ]
+    },
+    {
+      "id": "return_duct",
+      "kind": "air",
+      "diameter": 0.15,
+      "points": [
+        [
+          1.2,
+          1.02,
+          0.5
+        ],
+        [
+          1.2,
+          1.75,
+          0.5
+        ],
+        [
+          1.2,
+          1.75,
+          1.33
+        ]
+      ]
+    },
+    {
+      "id": "exhaust_duct",
+      "kind": "air",
+      "diameter": 0.15,
+      "points": [
+        [
+          3.0,
+          1.65,
+          0.0
+        ],
+        [
+          3.0,
+          1.9,
+          -0.2
+        ],
+        [
+          3.0,
+          1.9,
+          -2.23
+        ]
+      ]
+    },
+    {
+      "id": "copper_pipes",
+      "kind": "refrigerant",
+      "points": [
+        [
+          0.02,
+          1.8,
+          0.8
+        ],
+        [
+          -0.1,
+          2.15,
+          0.8
+        ],
+        [
+          -3.0,
+          2.15,
+          0.8
+        ],
+        [
+          -3.4,
+          2.15,
+          0.8
+        ],
+        [
+          -3.4,
+          0.7,
+          0.8
+        ]
+      ]
+    },
+    {
+      "id": "condensate",
+      "kind": "water_drain",
+      "points": [
+        [
+          0.05,
+          1.55,
+          1.3
+        ],
+        [
+          -0.3,
+          1.5,
+          1.3
+        ],
+        [
+          -0.3,
+          0.02,
+          1.3
+        ]
+      ],
+      "notes": "Tank overflow joins this line"
+    },
+    {
+      "id": "mains_water",
+      "kind": "water",
+      "points": [
+        [
+          -3.0,
+          0.05,
+          1.65
+        ],
+        [
+          0.7,
+          0.05,
+          1.65
+        ],
+        [
+          0.7,
+          0.7,
+          1.65
+        ]
+      ]
+    },
+    {
+      "id": "fog_supply",
+      "kind": "water",
+      "points": [
+        [
+          0.7,
+          0.7,
+          1.65
+        ],
+        [
+          0.4,
+          0.6,
+          1.85
+        ],
+        [
+          0.27,
+          0.6,
+          1.85
+        ],
+        [
+          0.85,
+          0.95,
+          1.85
+        ]
+      ]
+    },
+    {
+      "id": "fog_hp_line",
+      "kind": "water_hp",
+      "points": [
+        [
+          0.95,
+          0.95,
+          1.85
+        ],
+        [
+          0.95,
+          1.9,
+          1.6
+        ],
+        [
+          3.8,
+          1.9,
+          1.6
+        ]
+      ],
+      "branches": [
+        [
+          [
+            2.9,
+            1.9,
+            1.6
+          ],
+          [
+            2.9,
+            1.9,
+            0.6
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "cable_tray",
+      "kind": "cable",
+      "points": [
+        [
+          -0.12,
+          2.2,
+          0.5
+        ],
+        [
+          0.5,
+          2.2,
+          0.5
+        ],
+        [
+          4.2,
+          2.2,
+          0.5
+        ]
+      ]
+    },
+    {
+      "id": "fresh_air_duct",
+      "kind": "air",
+      "diameter": 0.15,
+      "points": [
+        [
+          -3.23,
+          2.2,
+          1.7
+        ],
+        [
+          -0.2,
+          2.2,
+          1.7
+        ],
+        [
+          -0.2,
+          1.4,
+          1.7
+        ],
+        [
+          0.0,
+          1.4,
+          1.7
+        ]
+      ],
+      "notes": "Assumed route; intake location to confirm"
+    }
+  ],
+  "air_paths": {
+    "fresh": [
+      "outside",
+      "fresh_air_hood",
+      "fresh_air_duct",
+      "fresh_air_damper",
+      "intake_filter",
+      "precon_room",
+      "evaporator",
+      "supply_damper",
+      "supply_fan",
+      "supply_duct",
+      "mixing_box"
+    ],
+    "recirculation": [
+      "fruiting_room",
+      "return_grille",
+      "return_duct",
+      "mixing_box",
+      "recirc_fan",
+      "sock",
+      "fruiting_room"
+    ],
+    "exhaust": [
+      "fruiting_room",
+      "exhaust_grille",
+      "exhaust_duct",
+      "exhaust_fan",
+      "exhaust_damper",
+      "outside"
+    ],
+    "cooling_heat_rejection": [
+      "evaporator",
+      "copper_pipes",
+      "outdoor_unit",
+      "outside"
+    ],
+    "fog_water": [
+      "mains_water",
+      "fog_tank",
+      "fog_filter",
+      "fog_uv",
+      "fog_pump",
+      "fog_hp_line",
+      "fog_nozzles"
+    ]
+  },
+  "io_points": {
+    "UI01": {
+      "signal": "CO2",
+      "device": "room_sensor",
+      "range": "0-2000 ppm"
+    },
+    "UI02": {
+      "signal": "Fruiting room temperature",
+      "device": "room_sensor"
+    },
+    "UI03": {
+      "signal": "Fruiting room humidity",
+      "device": "room_sensor"
+    },
+    "UI04": {
+      "signal": "Pre-con temperature",
+      "device": "precon_temp"
+    },
+    "UI05": {
+      "signal": "Supply duct temperature",
+      "device": "duct_temp"
+    },
+    "UI06": {
+      "signal": "Fruiting room door switch",
+      "device": "fruiting_door"
+    },
+    "UI07": {
+      "signal": "Pre-con door switch",
+      "device": "precon_door"
+    },
+    "UI08": {
+      "signal": "Tank low water",
+      "device": "fog_tank"
+    },
+    "UI09": {
+      "signal": "Cooling unit alarm",
+      "device": "evaporator"
+    },
+    "UI10": {
+      "signal": "UPS on battery (power fail)",
+      "device": "ups_dialler"
+    },
+    "UO01": {
+      "signal": "Exhaust fan speed 0-10 V",
+      "device": "exhaust_fan"
+    },
+    "UO02": {
+      "signal": "Supply fan speed 0-10 V",
+      "device": "supply_fan"
+    },
+    "UO03": {
+      "signal": "Fresh-air damper 0-10 V",
+      "device": "fresh_air_damper"
+    },
+    "UO04": {
+      "signal": "Light dimming 0-10 V",
+      "device": "lights"
+    },
+    "UO05": {
+      "signal": "Fog pump relay",
+      "device": "fog_pump"
+    },
+    "UO06": {
+      "signal": "Cooling unit enable relay",
+      "device": "evaporator"
+    },
+    "UO07": {
+      "signal": "Lights on/off relay",
+      "device": "lights"
+    },
+    "UO08": {
+      "signal": "Alarm beacon + 4G dialler",
+      "device": "beacon"
+    },
+    "UO09": {
+      "signal": "Recirculation fan speed 0-10 V",
+      "device": "recirc_fan"
+    }
+  },
+  "simulation": {
+    "source": "tools/climate_system_animation.html (step function); to be extracted into tools/model/climate_sim.js",
+    "fruiting_volume_m3": 18,
+    "air_heat_W_per_m3h_K": 0.335,
+    "fan_flow_m3h": "12% → 28, 100% → 150 (linear)",
+    "supply_to_exhaust_ratio": "0.83 at 12% → 0.65 at 100%",
+    "door_open_fan_pct": 5,
+    "co2_demand": "500 → 1500 ppm maps to 12 → 100%",
+    "temp_demand": "target → target + 3 °C maps to 12 → 100%",
+    "fog": "on < 87% RH, off > 93% RH",
+    "bag_heat_W_per_LhCO2": 5.4,
+    "cooling_capacity_W": {
+      "inverter_split_2_5kW": 2600,
+      "kirby_ba9": 900
+    },
+    "precon_door_cooling_cutout_min": 5,
+    "seasons": {
+      "wet_afternoon": {
+        "T": 33,
+        "dew_point": 25
+      },
+      "wet_night": {
+        "T": 27,
+        "dew_point": 24
+      },
+      "dry_afternoon": {
+        "T": 32,
+        "dew_point": 12
+      }
+    }
+  },
+  "palette": {
+    "cold_air": "#1d63b8",
+    "room_air": "#8c939c",
+    "hot_air": "#c1121f",
+    "insulated_panel": "#e3e7ec",
+    "brick": "#a8553a",
+    "duct": "#d9dee5",
+    "sock": "#ece4d4",
+    "copper": "#b87333",
+    "water": "#0b4f8a",
+    "pink_oyster": "#e48aa3",
+    "grey_oyster": "#9aa3ad"
+  },
+  "site_facts_confirmed": [
+    "Rooms are freestanding panel rooms inside a building; neither touches a brick wall",
+    "Pre-con room shares one wall with the fruiting room; height 2.0 m",
+    "Cooling outdoor unit on a brick wall about 3 m from the pre-con room",
+    "Pre-con door smaller than the fruiting room door; both swing outwards",
+    "5 racks on wheels, 4 shelves each, about 1.6 m high, 1.8 m long, 0.4 m deep",
+    "Exhaust leaves near the fruiting room door and runs about 2 m to an outside brick wall",
+    "Controller inside the pre-con room or on its outside wall (recommended: outside wall)"
+  ]
+}

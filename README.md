@@ -14,6 +14,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Project Overview](./docs/PROJECT_OVERVIEW.md) | Vision, strategy, infrastructure status, and business plan |
 | [Production Planning](./docs/production_planning.md) | Varieties, grow schedules, yields, and substrate recipes |
 | [Automation System](./docs/automation_system.md) | Omni C20 controller, sensors, wiring, humidity/climate control, and BOM |
+| [3D Model Plan](./docs/3d_model_plan.md) | Plan, open questions and layout data for the interactive 3D model |
 
 ## Tools
 
@@ -21,6 +22,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |------|-------------|
 | [Mushroom Calculator](./tools/mushroom_calculator.xlsx) | Production and yield calculator spreadsheet |
 | [Climate System Animation](./tools/climate_system_animation.html) | Interactive 2D animation of the pre-con and fruiting room airflow, cooling, fog and CO2 control (open in a browser) |
+| [3D Layout Data](./tools/model/layout.json) | Room and component positions in metres, air paths and I/O mapping for the 3D model |
 | [Scripts](./tools/scripts/) | Python helper scripts for calculations and scenarios |
 
 ## Structure

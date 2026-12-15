@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Climate system animation</title>
-<meta name="claude:search" content="An animated cut-through of a mushroom farm's pre-conditioning room and fruiting room, showing fresh air being filtered, cooled and mixed, a recirculation breeze through a ceiling fabric duct, fog humidification from a pump and tank in the pre-con room, CO2-driven exhaust and condensate draining. Controls change the season, bag load, cooling unit and setpoint, and open the door or trigger a cooling fault while live readings update. Like an HVAC schematic or building-automation screen that moves.">
+<meta name="claude:search" content="An animated cut-through of a mushroom farm's pre-conditioning room and fruiting room, showing fresh air being filtered, cooled and mixed, a recirculation breeze through a ceiling fabric duct, fog humidification from a pump and tank in the pre-con room, CO2-driven exhaust and condensate draining. Controls change the season, bag load, cooling unit and setpoint, and open either door or trigger a cooling fault while live readings and controller wiring update. Like an HVAC schematic or building-automation screen that moves.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
@@ -61,6 +61,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 #status{font-size:16px;border-left:4px solid var(--cold);padding:6px 0 6px 12px;margin:0 0 10px;max-width:none}
 #status.bad{border-color:var(--warm)}
 #alarms{margin:0;padding:0;list-style:none;font-size:14px;color:var(--warm)}
+table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table.io th,table.io td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}table.io th{color:var(--soft);font-weight:400}table.io td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}table.io tr.on td{color:var(--cold)}table.io tr.bad td{color:var(--warm)}
 .notes ul{margin:0;padding-left:20px;max-width:75ch}.notes li{margin-bottom:8px}
 .small{font-size:14px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.bar i u{transition:none}}
@@ -113,6 +114,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <path d="M219 392V448M224 392V448" stroke="#b9ae86"/>
 <text x="232" y="386" style="font-size:12px">G4/F7 filter</text>
 <text x="108" y="378" text-anchor="middle">Fresh air in</text>
+<text x="12" y="112" style="font-size:12px">Not to scale:</text>
+<text x="12" y="128" style="font-size:12px">outdoor unit is ~3 m away</text>
 
 <!-- evaporator -->
 <rect x="218" y="122" width="96" height="50" rx="4" fill="var(--metal)" stroke="currentColor" stroke-opacity=".3"/>
@@ -171,8 +174,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <text x="1145" y="330" text-anchor="middle" style="font-size:12px">Omni C20</text>
 <text x="1145" y="350" text-anchor="middle" style="font-size:11px" id="ctlTxt">running</text>
 <text x="1145" y="368" text-anchor="middle" style="font-size:11px" id="ctlFog">fog off</text>
-<circle id="beacon" cx="1145" cy="290" r="8" fill="var(--metal)"/>
+<circle id="beacon" cx="1145" cy="394" r="8" fill="var(--metal)"/>
 
+<!-- pre-con door (in the front wall, drawn as an outline) -->
+<rect id="pdoorR" x="250" y="196" width="80" height="208" rx="2" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="5 4"/>
+<text x="252" y="192" style="font-size:11px">pre-con door (front wall)</text>
+<circle cx="330" cy="200" r="3.5" fill="currentColor" fill-opacity=".6"/>
+<!-- supply duct temperature sensor -->
+<circle cx="455" cy="140" r="4" fill="var(--cold)"/>
+<!-- fresh-air damper + actuator -->
+<rect x="176" y="372" width="12" height="12" rx="2" fill="var(--metal)" stroke="currentColor" stroke-opacity=".5"/>
+<line id="dmpF" x1="170" y1="398" x2="170" y2="448" stroke="currentColor" stroke-width="2.5"/>
+<g id="wires" fill="none"></g>
 <g id="fans"></g>
 <g id="drops"></g>
 <g id="mist"></g>
@@ -192,7 +205,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <text x="196" y="546">Condensate out</text>
 <text x="698" y="546" text-anchor="middle">CO₂ · temp · RH sensor</text><line class="lead" x1="698" y1="352" x2="698" y2="532"/>
 <text x="300" y="546">Fog: tank → filter → UV → pump</text><line class="lead" x1="340" y1="532" x2="340" y2="508"/>
-<text x="1196" y="200" text-anchor="end" style="font-size:12px">to outside</text>
+<text x="1196" y="188" text-anchor="end" style="font-size:12px">~2 m to outside</text>
 </g>
 </svg>
 </div>
@@ -227,7 +240,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 </div>
 <span class="lab">Events</span>
 <div class="seg">
-<button id="bDoor" class="alert" aria-pressed="false">Open door</button>
+<button id="bDoor" class="alert" aria-pressed="false">Open fruiting room door</button>
+<button id="bPDoor" class="alert" aria-pressed="false">Open pre-con door</button>
 <button id="bFault" class="alert" aria-pressed="false">Cooling unit fault</button>
 </div>
 <span class="lab">Simulation speed</span>
@@ -239,6 +253,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <div class="seg" style="margin-top:10px">
 <button id="bPause" aria-pressed="false">Pause</button>
 <button id="bReset">Reset</button>
+<button id="bWire" aria-pressed="true">Show wiring</button>
 </div>
 </div>
 
@@ -262,6 +277,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 </div>
 <span class="lab small">Fruiting room heat balance</span>
 <div class="bars" id="heatBars"></div>
+<span class="lab small">Controller points (hover a row to highlight its wire)</span>
+<div class="scroll"><table class="io"><thead><tr><th>Point</th><th>Connected to</th><th>Now</th></tr></thead><tbody id="ioRows"></tbody></table></div>
 </div>
 </div></section>
 
@@ -271,8 +288,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <li><b>Fresh air does two jobs:</b> it removes CO₂ and it is the fruiting room's only cooling. Fan speed follows whichever needs more air: the CO₂ reading or the room temperature.</li>
 <li><b>The recirculation fan never changes CO₂.</b> It stirs the room so the breeze is even and the sensor reads the room average. Only the exhaust removes CO₂.</li>
 <li><b>Bag heat is the open question.</b> The bags' CO₂ and heat come from the same respiration, so the heat is estimated from the CO₂ output (about 5.4 W per litre of CO₂ per hour). At heavier loads, 16 °C fresh air at up to 150 m³/h cannot carry that heat away and the room drifts above target. Try a lower pre-con setpoint to see the effect. Measure the real room before deciding.</li>
+<li><b>Controller wiring:</b> blue dashed lines are inputs flowing into the C20; dark lines are outputs, brighter and faster the harder they drive. Red means an alarm signal. They run in a cable tray above the rooms. Hover a row in the controller points table to find its wire.</li>
+<li><b>Pre-con door:</b> opening it lets warm outside air in and loads the cooling unit. After 5 minutes the C20 switches the cooling off through UO06 and raises the alarm, as the documented door logic says. That protects the compressor but means long maintenance visits stop the cooling.</li>
 <li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C20 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
 <li><b>Condensate forms in the pre-con room</b> on the evaporator and drains out through the brick wall. In the wet season it is mostly moisture removal, not cooling.</li>
+<li><b>Not to scale:</b> both rooms stand free inside a building. The outdoor unit and fresh-air intake are on a brick wall about 3 m from the pre-con room, and the exhaust runs about 2 m to another brick wall. The drawing pulls them close to fit.</li>
 <li><b>The Kirby BA9</b> falls behind at high fresh-air flow in the wet season. The inverter split keeps up.</li>
 </ul>
 <p class="small">Simplified model: room heat capacity, wall losses (150 mm and 100 mm panels), cooling capacities and fog output are estimates. Fan speeds follow the documented control logic (12% minimum, 5% with the door open, supply-to-exhaust ratio 0.83 to 0.65).</p>
@@ -292,7 +312,7 @@ const flow=p=>p<=12?28*p/12:28+(p-12)/88*122;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
-const init=()=>({season:'wet',load:.15,setp:16,variety:'oyster',unit:'split',door:false,fault:false,speed:10,paused:reduce,
+const init=()=>({season:'wet',load:.15,setp:16,variety:'oyster',unit:'split',door:false,pdoor:false,wires:true,fault:false,speed:10,paused:reduce,pdoorMin:0,enable:true,dmp:12,
 C:650,Tr:20,RH:90,Tp:16,fog:false,t:0,doorMin:0,hotMin:0,ex:12,su:10,rec:50,cool:0,comp:0,cond:0,load_kW:0,heatIn:0,heatOut:0,co2d:12,tmpd:12});
 let S=init();
 
@@ -331,14 +351,15 @@ S.tmpd=12+clamp((S.Tr-target)/3,0,1)*88;
 const d=Math.max(S.co2d,S.tmpd);
 S.ex=S.door?5:d;
 S.su=S.door?5:S.ex*(0.83-(S.ex-12)/88*0.18);
-S.rec=50;
-const Qex=flow(S.ex),Qd=S.door?250:0;
+S.rec=50;S.dmp=S.door?5:S.ex;
+const Qex=flow(S.ex),Qd=S.door?250:0,Qpd=S.pdoor?120:0;
 // pre-con: all intake air passes through it
 const Qs=Qex;
-const sens=Qs*RCP*(Tout-S.Tp)+3.5*(Tout-S.Tp)+20+(S.fog?180:0);
+const sens=(Qs+Qpd)*RCP*(Tout-S.Tp)+3.5*(Tout-S.Tp)+20+(S.fog?180:0);
 const wsat=wOf(es(S.Tp));
-const lat=Qs*1.2*Math.max(0,wout-wsat)*2450000/3600;
-const cap=S.fault?0:UNITS[S.unit];
+const lat=(Qs+Qpd)*1.2*Math.max(0,wout-wsat)*2450000/3600;
+S.enable=!(S.pdoorMin>5)&&S.Tp>=10;
+const cap=(S.fault||!S.enable)?0:UNITS[S.unit];
 const cool=clamp(sens+lat+400*(S.Tp-S.setp),0,cap);
 S.Tp+=(sens+lat-cool)/60000*3600*h;
 S.cool=cool;S.comp=cap?cool/cap:0;
@@ -362,6 +383,7 @@ S.RH+=((S.fog?400:0)+8*S.load-(Qex/V)*(S.RH-RHin)-(Qd/V)*(S.RH-RHd))*h;
 S.RH=clamp(S.RH,30,100);S.C=Math.max(420,S.C);
 // alarm timers (minutes)
 S.doorMin=S.door?S.doorMin+h*60:0;
+S.pdoorMin=S.pdoor?S.pdoorMin+h*60:0;
 S.hotMin=S.Tp>20?S.hotMin+h*60:0;
 S.t+=h;
 }
@@ -428,13 +450,14 @@ acc.fresh+=dt*Qex*0.22;
 while(acc.fresh>=1){acc.fresh--;if(live.length<320){const p=mk(FRESH,0,se.T,null);if(p){p.spdK='sup';p.fresh=true;p.done=toSock;}}}
 acc.hot+=dt*S.comp*10;
 while(acc.hot>=1){acc.hot--;const p=mk([[66,466],[-20,rnd(430,515)]],0,44,kill);if(p){p.spdK='hot';}}
+if(S.pdoor){acc.pdoor=(acc.pdoor||0)+dt*3;while(acc.pdoor>=1){acc.pdoor--;const p=mk([[rnd(262,318),rnd(230,390)],[262,240]].concat(FRESH.slice(6)),0,se.T,null);if(p){p.spdK='sup';p.fresh=true;p.coilI=3;p.done=toSock;}}}
 if(S.door){acc.door+=dt*4;while(acc.door>=1){acc.door--;const y=rnd(400,500);const p=mk([[1170,y],[1000,y]],0,se.T,toRoom);if(p)p.spdK='door';}}
 const target=S.Tr,mixT=S.Tp+0.5+(S.Tr-S.Tp-0.5)*0.7;
 for(const p of live){
 if(p.dead)continue;
 if(p.mode==='path'){
 const end=advance(p,spdOf(p)*dt);
-if(p.fresh&&p.i>=COIL_I){p.T+=(S.Tp-p.T)*Math.min(1,dt*6);}
+if(p.fresh&&p.i>=(p.coilI||COIL_I)){p.T+=(S.Tp-p.T)*Math.min(1,dt*6);}
 if(p.mix&&p.i>=1)p.T+=(mixT-p.T)*Math.min(1,dt*5);
 if(end){p.fresh=false;p.mix=false;const d=p.done;if(d)d(p);}
 }else{
@@ -463,7 +486,47 @@ for(const k in sp){ang[k]=(ang[k]+dt*sp[k]*14)%360;$(k).setAttribute('transform'
 const opS=Math.min(80,S.su*2),opE=Math.min(80,S.ex*2);
 $('dmpS').setAttribute('transform',`rotate(${-opS} 340 141)`);
 $('dmpE').setAttribute('transform',`rotate(${-opE} 1124 199)`);
+$('dmpF').setAttribute('transform',`rotate(${-Math.min(80,S.dmp*1.6)} 170 398)`);
 }
+
+/* controller wiring */
+const SIG=[
+{k:'UI01–03',n:'CO₂, temperature and humidity sensor (fruiting room)',x:698,y:318,io:'in',v:()=>`${Math.round(S.C)} ppm · ${f1(S.Tr)} °C · ${Math.round(S.RH)}%`,a:()=>1},
+{k:'UI04',n:'Pre-con temperature probe',x:382,y:325,io:'in',v:()=>f1(S.Tp)+' °C',a:()=>1},
+{k:'UI05',n:'Supply duct temperature',x:455,y:136,io:'in',v:()=>f1(S.Tp+0.5)+' °C',a:()=>1},
+{k:'UI06',n:'Fruiting room door switch',x:1016,y:350,io:'in',v:()=>S.door?'open':'closed',a:()=>S.door?2:1},
+{k:'UI07',n:'Pre-con door switch',x:330,y:200,io:'in',v:()=>S.pdoor?'open':'closed',a:()=>S.pdoor?2:1},
+{k:'UI08',n:'Tank low-water switch',x:372,y:444,io:'in',v:()=>'water OK',a:()=>1},
+{k:'UI09',n:'Cooling unit alarm contact',x:236,y:122,io:'in',v:()=>S.fault?'FAULT':'normal',a:()=>S.fault?2:1},
+{k:'UO01',n:'Exhaust fan speed (0-10 V)',x:1080,y:199,io:'out',v:()=>Math.round(S.ex)+'%',a:()=>S.ex/100},
+{k:'UO02',n:'Supply fan speed (0-10 V)',x:376,y:141,io:'out',v:()=>Math.round(S.su)+'%',a:()=>S.su/100},
+{k:'UO03',n:'Fresh-air damper actuator (0-10 V)',x:182,y:372,io:'out',v:()=>Math.round(S.dmp)+'% open',a:()=>S.dmp/100},
+{k:'UO05',n:'Fog pump (relay)',x:315,y:410,io:'out',v:()=>S.fog?'on':'off',a:()=>S.fog?1:0},
+{k:'UO06',n:'Cooling unit enable (relay)',x:248,y:122,io:'out',v:()=>S.enable?'enabled':'DISABLED',a:()=>S.enable?.6:2},
+{k:'UO09',n:'Recirculation fan speed (0-10 V)',x:542,y:139,io:'out',v:()=>Math.round(S.rec)+'%',a:()=>S.rec/100},
+];
+{
+const g=$('wires');
+g.innerHTML=SIG.map((s,i)=>{const ty=(83+i*0.75).toFixed(2),dx=1112+i*5;
+const d=s.io==='in'?`M${s.x} ${s.y}V${ty}H${dx}V300`:`M${dx} 300V${ty}H${s.x}V${s.y}`;
+return `<path id="w${i}" d="${d}" stroke-width="1.4" stroke-dasharray="3 5"><title>${s.k}: ${s.n}</title></path>`;}).join('');
+}
+const wOff=SIG.map(()=>0);let hoverK=-1;
+function wires(dt){
+if(!S.wires)return;
+SIG.forEach((s,i)=>{const a=s.a(),el=$('w'+i);
+const bad=a>=2,col=bad?'var(--warm)':s.io==='in'?'var(--cold)':'currentColor';
+wOff[i]-=dt*(s.io==='in'?14:8+40*Math.min(a,1));
+el.setAttribute('stroke',col);
+el.setAttribute('stroke-opacity',(i===hoverK?1:bad?.95:s.io==='in'?.55:.2+.6*Math.min(a,1)).toFixed(2));
+el.setAttribute('stroke-width',i===hoverK?'3':'1.4');
+el.setAttribute('stroke-dashoffset',wOff[i].toFixed(1));});
+}
+function ioTable(){
+$('ioRows').innerHTML=SIG.map((s,i)=>{const a=s.a();return `<tr data-i="${i}" class="${a>=2?'bad':(s.io==='out'&&a>0.05)?'on':''}"><td>${s.k}</td><td>${s.n}</td><td>${s.v()}</td></tr>`;}).join('')+'<tr><td>UO04, UO07</td><td>Lights dimming and on/off (not drawn)</td><td>schedule</td></tr><tr><td>UO08</td><td>Alarm beacon (under the C20)</td><td>'+(alarms().length?'flashing':'off')+'</td></tr>';
+}
+$('ioRows').addEventListener('mouseover',e=>{const r=e.target.closest('tr');hoverK=r&&r.dataset.i!==undefined?Number(r.dataset.i):-1;});
+$('ioRows').addEventListener('mouseleave',()=>{hoverK=-1;});
 
 /* HUD */
 const f1=x=>x.toFixed(1);
@@ -473,14 +536,16 @@ if(S.fault)a.push('Cooling unit alarm input (UI09) is active.');
 if(S.hotMin>10)a.push('Pre-con room above 20 °C for more than 10 minutes.');
 if(S.Tr>target+6)a.push('Fruiting room over the emergency high temperature.');
 if(S.RH<75)a.push('Humidity below 75%.');
-if(S.doorMin>5)a.push('Door open for more than 5 minutes.');
+if(S.doorMin>5)a.push('Fruiting room door open for more than 5 minutes.');
+if(S.pdoorMin>5)a.push('Pre-con door open for more than 5 minutes: cooling switched off (UO06).');
 return a;
 }
 function status(){
 const target=S.variety==='oyster'?20:18;
 const cap=UNITS[S.unit];
 if(S.fault)return ['The cooling unit has failed, so the pre-con room warms towards the outside temperature. The C20 cannot cool by itself; it raises the alarm.',1];
-if(S.door)return ['Door open: fans drop to 5% to limit humidity loss. The recirculation fan keeps running.',0];
+if(S.pdoor)return [S.pdoorMin>5?'Pre-con door open for over 5 minutes: the C20 has switched the cooling unit off (UO06) and raised the alarm. Close the door to restart it.':`Pre-con door open: warm outside air comes in and the cooling unit works harder. The C20 switches the cooling off after 5 minutes (${f1(Math.max(0,5-S.pdoorMin))} min left).`,S.pdoorMin>5?1:0];
+if(S.door)return ['Fruiting room door open: fans drop to 5% to limit humidity loss. The recirculation fan keeps running.',0];
 if(S.comp>0.99&&S.Tp>S.setp+0.7)return [`The cooling unit is at full capacity (${(cap/1000).toFixed(1)} kW) and cannot hold ${S.setp} °C: the fresh-air load is ${S.load_kW.toFixed(1)} kW.`,1];
 if(S.tmpd>S.co2d+2){
 let s=`The room is ${f1(S.Tr)} °C, above the ${target} °C target, so temperature is driving the fans to ${Math.round(S.ex)}%, not CO₂.`;
@@ -508,6 +573,8 @@ $('ctlTxt').textContent=al.length?'ALARM':'running';
 const se=SEASONS[S.season];$('lOut').textContent=`Outside: ${se.T} °C, dew point ${se.dp} °C`;
 $('coil').setAttribute('stroke-opacity',(0.25+0.75*S.comp).toFixed(2));
 $('doorC').style.display=S.door?'none':'';$('doorO').style.display=S.door?'':'none';
+$('pdoorR').setAttribute('fill',S.pdoor?'rgba(224,102,42,.14)':'none');$('pdoorR').setAttribute('stroke-dasharray',S.pdoor?'':'5 4');
+ioTable();
 }
 let blink=0;
 function beacon(dt){blink+=dt;const on=alarms().length&&(Math.floor(blink*2)%2===0);$('beacon').setAttribute('fill',on?'#e4002b':'var(--metal)');}
@@ -515,7 +582,9 @@ function beacon(dt){blink+=dt;const on=alarms().length&&(Math.floor(blink*2)%2==
 /* controls */
 function syncButtons(){
 for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed']])for(const b of $(g).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(S[k])));
-$('bDoor').setAttribute('aria-pressed',String(S.door));$('bDoor').textContent=S.door?'Close door':'Open door';
+$('bDoor').setAttribute('aria-pressed',String(S.door));$('bDoor').textContent=S.door?'Close fruiting room door':'Open fruiting room door';
+$('bPDoor').setAttribute('aria-pressed',String(S.pdoor));$('bPDoor').textContent=S.pdoor?'Close pre-con door':'Open pre-con door';
+$('bWire').setAttribute('aria-pressed',String(S.wires));$('wires').style.display=S.wires?'':'none';
 $('bFault').setAttribute('aria-pressed',String(S.fault));$('bFault').textContent=S.fault?'Repair cooling unit':'Cooling unit fault';
 $('bPause').setAttribute('aria-pressed',String(S.paused));$('bPause').textContent=S.paused?'Play':'Pause';
 const genL=5+90*S.load;$('loadTxt').textContent=`Bags give off about ${Math.round(genL)} L of CO₂ per hour and about ${Math.round(genL*5.4)} W of heat.`;
@@ -526,9 +595,11 @@ for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['c
 $('load').addEventListener('input',e=>{S.load=e.target.value/100;syncButtons();});
 $('setp').addEventListener('input',e=>{S.setp=Number(e.target.value);syncButtons();});
 $('bDoor').addEventListener('click',()=>{S.door=!S.door;syncButtons();hud();});
+$('bPDoor').addEventListener('click',()=>{S.pdoor=!S.pdoor;syncButtons();hud();});
+$('bWire').addEventListener('click',()=>{S.wires=!S.wires;syncButtons();});
 $('bFault').addEventListener('click',()=>{S.fault=!S.fault;syncButtons();hud();});
 $('bPause').addEventListener('click',()=>{S.paused=!S.paused;syncButtons();});
-$('bReset').addEventListener('click',()=>{const sp=S.speed;S=init();S.speed=sp;S.paused=false;syncButtons();hud();});
+$('bReset').addEventListener('click',()=>{const sp=S.speed,wr=S.wires;S=init();S.speed=sp;S.wires=wr;S.paused=false;syncButtons();hud();});
 
 /* loop */
 let last=performance.now(),hudT=0;
@@ -538,7 +609,7 @@ if(!S.paused){
 let h=dt*S.speed/60;const n=Math.ceil(h/(1/240));for(let i=0;i<n;i++)step(h/n);
 animate(dt);
 }
-beacon(dt);
+beacon(dt);wires(dt);
 hudT+=dt;if(hudT>0.25){hudT=0;hud();}
 requestAnimationFrame(frame);
 }

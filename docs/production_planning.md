@@ -276,20 +276,20 @@ Pre-conditioning space is sized based on airflow. With demand-based ventilation,
 | Dimensions | 2.0m × 2.0m × 1.0m (orientation to confirm) |
 | Volume | 4.0 m³ |
 | Insulation | 100mm panels (minimum) |
-| Layout | Adjacent to fruiting room (shared wall), exterior brick wall on opposite side |
+| Layout | Freestanding inside a building; shares one wall with the fruiting room. Outdoor unit on a brick wall ~3 m away |
 | Cooling | Under review — coolroom split system (quote pending) vs inverter split AC. Both: evaporator inside, condenser outside |
 
 This room functions as a pure air conditioning plenum. The smaller volume is possible because the dedicated coolroom unit (low temperature differential evaporator) conditions air more effectively than a residential split AC, requiring less mixing volume.
 
 **Equipment inside pre-con room:**
-- Coolroom evaporator (wall-mounted on brick wall side)
+- Evaporator (wall-mounted on the outer wall, opposite the shared wall)
 - G4/F7 intake filter
 - Fog system: 100L tank, 5μm filter, UV sterilizer, fog pump (along the walls, clear of the air path)
 - Temperature probe (coolroom controller)
 - Temperature probe (Omni C20 monitoring)
 
 **Equipment relocated outside pre-con room:**
-- Coolroom condensing unit — mounted outside on brick wall (short copper pipe run through wall)
+- Cooling outdoor unit: on a brick wall ~3 m away (copper pipes and condensate line run ~3 m)
 - Supply fan — now an in-duct EC fan in the 150mm supply duct (shared wall)
 
 **Why a small plenum works:**
@@ -356,7 +356,7 @@ This room functions as a pure air conditioning plenum. The smaller volume is pos
 ```
 
 **Airflow path through pre-con room:**
-The evaporator mounts on the brick wall (interior side), blowing cold air across the full width of the room. The supply duct is on the opposite wall (shared with fruiting room). This forces air to travel the full room width before exiting, ensuring proper mixing and preventing cold discharge air from entering the fruiting room unmixed.
+The evaporator mounts on the pre-con room's outer wall, blowing cold air across the full width of the room. The supply duct is on the opposite wall (shared with fruiting room). This forces air to travel the full room width before exiting, ensuring proper mixing and preventing cold discharge air from entering the fruiting room unmixed.
 
 ### Fresh Air vs Recirculation
 
@@ -375,8 +375,8 @@ Recirculated air is already at target temperature and humidity, reducing energy 
 
 | Component | Specification | Purpose |
 |-----------|---------------|---------|
-| Coolroom evaporator | Kirby matched evaporator (inside pre-con room, on brick wall) | Cool air from 30-35°C → 15°C |
-| Coolroom condensing unit | Kirby BA9MHYB1, 1/4 HP, R134a, 45°C ambient rated (outside brick wall) | Reject heat to outside |
+| Coolroom evaporator | Kirby matched evaporator (inside pre-con room, on its outer wall) | Cool air from 30-35°C → 15°C |
+| Coolroom condensing unit | Kirby BA9MHYB1, 1/4 HP, R134a, 45°C ambient rated (outside brick wall) | Reject heat to outside (on a brick wall ~3 m away) |
 | Coolroom controller | Carel IR33 or Dixell XR06CX (manages compressor, defrost, safety) | Refrigeration management |
 | Pre-filter | G4 + F7 (3-stage with insect mesh) | Remove dust, mold spores from intake |
 | Supply fan | 150mm in-duct EC fan, 0-10V control | Deliver air to fruiting room |
@@ -446,6 +446,53 @@ Fresh air (sensible + latent, Δh ≈ 42 kJ/kg):
 - Built-in defrost cycles and compressor protection
 - 10-15+ year lifespan at this light duty cycle
 - Residential split ACs struggle below 16°C and risk evaporator icing in Darwin's heat
+
+### Fruiting Room Cooling Capacity (Open Issue, Dec 2026)
+
+**The problem:** the cool fresh air from the pre-con room is the fruiting room's *only* cooling. The bags give off heat as well as CO2, and on current estimates that heat is more than 16°C fresh air can carry away in the wet season. The interactive animation (`tools/climate_system_animation.html`) shows the room drifting above target with the fans at 100%.
+
+**Where the bag heat estimate comes from:** CO2 and heat come from the same respiration, about **5.4 W of heat per litre of CO2 per hour**. The ventilation design assumes peaks of ~150 m³/hr holding CO2 near 1000 ppm, which means the bags produce ~87 L/hr of CO2, or **~470W of heat** at peak.
+
+**Heat coming in (wet season afternoon, room at 20°C):**
+
+| Source | Light load | Medium load | Design peak |
+|--------|-----------|-------------|-------------|
+| Bags (CO2 output) | ~110W (20 L/hr) | ~215W (40 L/hr) | ~470W (87 L/hr) |
+| Walls (150mm panels, 33°C outside) | ~80W | ~80W | ~80W |
+| Lights | ~40W | ~40W | ~40W |
+| **Total** | **~230W** | **~335W** | **~590W** |
+
+**Heat removed by fresh air at 150 m³/hr (fans at 100%), room at 20°C:**
+
+| Supply air temperature | Heat removed |
+|------------------------|--------------|
+| 16.5°C (pre-con at 16°C) | ~175W |
+| 14.5°C (pre-con at 14°C) | ~275W |
+| 12.5°C (pre-con at 12°C) | ~375W |
+| 10.5°C (pre-con at 10°C) | ~475W |
+
+At a 16°C pre-con setpoint, the room only holds 20°C at very light bag loads. **This must be settled before choosing the cooling unit.**
+
+#### Step 1: Measure the real bag heat (before accepting a cooling quote)
+
+Use the built fruiting room with a full load of bags at peak fruiting:
+
+1. Close the room and stop all ventilation for 20-30 minutes.
+2. Log CO2 every minute with a handheld or logging CO2 meter.
+3. CO2 production (L/hr) = CO2 rise rate (ppm/hr) × 18 m³ ÷ 1000.
+   *Example: a rise of 600 ppm in 30 min = 1,200 ppm/hr → 21.6 L/hr → ~115W of heat.*
+4. Bag heat (W) ≈ CO2 production (L/hr) × 5.4.
+5. Repeat on a few days and at different crop stages. Also log room temperature over a few days.
+
+#### Step 2: Choose a fix if the heat is more than ~200W
+
+| Option | How it works | Pros | Cons |
+|--------|--------------|------|------|
+| **A. Colder supply air** | Pre-con setpoint 10-12°C | No extra ducts; mixing box already softens the cold air | Needs a coolroom unit or a split with CoolBot; drier air means more fogging; insulate supply duct and mixing box to avoid condensation |
+| **B. Recirculate room air through the pre-con cooler** (standard in commercial rooms) | Return duct from fruiting room back to the pre-con room; coil cools a mix of room air and fresh air | Most cooling capacity; room air at 20°C is far easier to cool than 33°C humid outside air | Extra duct through the shared wall; spores reach the evaporator (needs a G4 filter on the return and coil cleaning) |
+| **C. Separate cooling in the fruiting room** | Small cooling head inside the fruiting room | Independent control | Spores and fog on the coil; it dries the room and fights the fog; not recommended |
+
+**Leaning towards:** B if the measured heat is high, A if it is moderate. Either way, the cooling quote must cover the fresh-air load (~2 kW at peak) **plus** the room heat (up to ~0.6 kW), so roughly **2.5-3 kW** of cooling capacity in total.
 
 ### Spore Protection
 
@@ -606,11 +653,12 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 | Distance apart | 2.95-3.15m (room dimensions) | Cross-flow pattern |
 
 **Room arrangement:**
-- Pre-con room sits between the exterior brick wall and the fruiting room
-- Evaporator on brick wall side, supply duct on shared wall side
-- Condensing unit outside the brick wall (short copper pipe run)
+- Both rooms are freestanding inside a building; the pre-con room shares one wall with the fruiting room
+- Evaporator on the pre-con room's outer wall, supply duct on the shared wall
+- Outdoor unit on a brick wall ~3 m away
 - Supply duct: through shared wall (in-duct fan in this duct)
-- Exhaust duct: 1-2m to external wall where exhaust fan is mounted
+- Exhaust duct: ~2 m from near the fruiting room door to an outside brick wall, exhaust fan inline near the wall
+- 5 racks on wheels (1.6 m high, 1.8 m long, 0.4 m deep, 4 shelves) in rows with two aisles; the sock and fog nozzles run above the aisles
 
 ### Ventilation Control Options
 
