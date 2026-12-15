@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 5,
+  "version": 6,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -126,10 +126,10 @@
       ],
       "material": "brick",
       "roller_door_z": [
-        1.6,
-        3.8
+        1.3,
+        3.4
       ],
-      "notes": "About 3 m from the pre-con room's right end",
+      "notes": "The wall the owner calls the front: cooling outdoor unit mounted 2 m off the ground. Roller door position assumed.",
       "assumed": true
     },
     "left_brick_wall": {
@@ -236,6 +236,35 @@
       ],
       "notes": "Cabinets at the back of the car bay; to be moved to make room for the pre-con room",
       "assumed": true
+    },
+    "lab_back_brick_wall": {
+      "min": [
+        -4.6,
+        0,
+        -0.5
+      ],
+      "max": [
+        -0.55,
+        2.7,
+        -0.27
+      ],
+      "material": "brick",
+      "notes": "Brick wall at the back of the lab/incubation room, opposite the brick wall in front of it"
+    },
+    "stairs": {
+      "min": [
+        3.4,
+        0,
+        3.55
+      ],
+      "max": [
+        6.2,
+        2.3,
+        4.3
+      ],
+      "rises_towards": "+x (towards the brick wall with the cooling unit)",
+      "notes": "Steep stair to the mezzanine. Starts beside the fruiting room right wall near the front and climbs towards the brick wall with the cooling unit. Width and length assumed.",
+      "assumed": true
     }
   },
   "components": [
@@ -245,7 +274,7 @@
       "type": "box",
       "center": [
         8.65,
-        0.4,
+        2.3,
         0.6
       ],
       "size": [
@@ -254,8 +283,8 @@
         0.8
       ],
       "room": "outside",
-      "notes": "Outside the right-hand brick wall, near the back corner",
-      "assumed": true
+      "notes": "Outside the brick wall with the right-hand roller door (the wall the owner calls the front), mounted on a bracket 2 m off the ground.",
+      "assumed": false
     },
     {
       "id": "evaporator",
@@ -280,55 +309,58 @@
       "notes": "On the pre-con room far end wall (confirmed: square in the sketch), blowing along the 2 m length towards the shared wall"
     },
     {
-      "id": "fresh_air_hood",
-      "label": "Fresh-air intake hood + insect mesh",
-      "type": "box",
+      "id": "intake_grille",
+      "label": "Fresh-air intake grille (air from the shed)",
+      "type": "grille",
       "center": [
-        8.6,
-        1.9,
-        -0.3
+        5.22,
+        0.45,
+        0.5
       ],
       "size": [
-        0.35,
+        0.04,
         0.3,
-        0.2
+        0.3
       ],
-      "room": "outside",
-      "assumed": false,
-      "notes": "On the right-hand brick wall (confirmed). Keep at least 1 m from the outdoor unit hot-air outlet."
+      "room": "precon",
+      "notes": "On the pre-con room far end wall, low. Draws air from inside the shed (owner, Dec 2026): no outside hood or long duct. The evaporator above draws the air up through its coil.",
+      "assumed": true
     },
     {
       "id": "fresh_air_damper",
       "label": "Fresh-air damper (Belimo)",
       "type": "damper",
       "center": [
-        4.6,
-        1.95,
-        -0.02
+        5.17,
+        0.45,
+        0.5
       ],
       "diameter": 0.15,
       "room": "duct",
       "io": [
         "UO03"
       ],
-      "assumed": true
+      "assumed": true,
+      "axis": "x",
+      "notes": "Behind the intake grille"
     },
     {
       "id": "intake_filter",
       "label": "G4/F7 filter",
       "type": "box",
       "center": [
-        4.6,
-        1.85,
-        0.06
+        4.98,
+        0.45,
+        0.5
       ],
       "size": [
-        0.4,
+        0.08,
         0.35,
-        0.1
+        0.4
       ],
       "room": "precon",
-      "assumed": true
+      "assumed": true,
+      "notes": "Just inside the intake"
     },
     {
       "id": "precon_temp",
@@ -659,15 +691,15 @@
       ],
       "room": "fruiting",
       "assumed": true,
-      "notes": "Low, near the floor, on the right wall near the front corner"
+      "notes": "Low, near the floor, on the right wall near the front corner. The duct rises inside the room before leaving it."
     },
     {
       "id": "exhaust_fan",
       "label": "Exhaust EC fan",
       "type": "fan",
       "center": [
-        3.35,
-        0.25,
+        3.3,
+        2.2,
         3.9
       ],
       "diameter": 0.15,
@@ -677,15 +709,15 @@
         "UO01"
       ],
       "assumed": true,
-      "notes": "Inline in the duct near the front brick wall"
+      "notes": "Inline in the high-level duct near the front brick wall"
     },
     {
       "id": "exhaust_damper",
       "label": "Backdraft damper (exhaust)",
       "type": "damper",
       "center": [
-        3.35,
-        0.25,
+        3.3,
+        2.2,
         4.35
       ],
       "diameter": 0.15,
@@ -765,6 +797,24 @@
       ],
       "room": "fruiting",
       "assumed": false
+    },
+    {
+      "id": "lab_ac",
+      "label": "Lab split AC (indoor unit)",
+      "type": "box",
+      "center": [
+        -3.0,
+        2.0,
+        -0.15
+      ],
+      "size": [
+        0.8,
+        0.28,
+        0.2
+      ],
+      "room": "lab",
+      "notes": "On the lab back brick wall, right-hand side. Lab side only; incubation needs no climate control. Exact position assumed.",
+      "assumed": true
     }
   ],
   "lines": [
@@ -814,21 +864,32 @@
       "diameter": 0.15,
       "points": [
         [
-          3.0,
+          2.9,
           0.2,
           2.75
         ],
         [
-          3.35,
-          0.2,
+          2.9,
+          1.75,
           2.75
         ],
         [
-          3.35,
-          0.25,
+          3.3,
+          1.75,
+          2.75
+        ],
+        [
+          3.3,
+          2.2,
+          2.75
+        ],
+        [
+          3.3,
+          2.2,
           4.58
         ]
-      ]
+      ],
+      "notes": "Grille low inside the room; riser inside the room up the right-front corner; leaves the room high and runs at about 2.2 m to the front brick wall, so nothing is at floor level where you walk. The stairs start just to the right of it."
     },
     {
       "id": "copper_pipes",
@@ -861,13 +922,8 @@
         ],
         [
           8.55,
-          0.7,
-          -0.18
-        ],
-        [
-          8.55,
-          0.7,
-          0.25
+          2.2,
+          0.3
         ]
       ]
     },
@@ -1018,29 +1074,6 @@
       "notes": "In the 20 cm space under the mezzanine joists"
     },
     {
-      "id": "fresh_air_duct",
-      "kind": "air",
-      "diameter": 0.15,
-      "points": [
-        [
-          8.2,
-          1.9,
-          -0.3
-        ],
-        [
-          4.6,
-          1.9,
-          -0.3
-        ],
-        [
-          4.6,
-          1.9,
-          0.05
-        ]
-      ],
-      "notes": "About 3.6 m in the 30 cm gap behind the rooms, beside the copper pipes, to the hood on the right-hand brick wall. Enters the pre-con room through its back wall."
-    },
-    {
       "id": "recirc_to_sock",
       "kind": "air",
       "diameter": 0.2,
@@ -1060,9 +1093,8 @@
   ],
   "air_paths": {
     "fresh": [
-      "outside",
-      "fresh_air_hood",
-      "fresh_air_duct",
+      "shed",
+      "intake_grille",
       "fresh_air_damper",
       "intake_filter",
       "precon_room",
@@ -1249,9 +1281,14 @@
     "Lab and incubation are one room split by a curtain; split AC on the lab side; incubation needs no climate control",
     "Rooms sit just under the mezzanine steel joists (photos)",
     "Pre-con room goes in the car bay where the grey cabinets are; they must be moved",
-    "Fresh-air intake on the right-hand brick wall",
     "About 20 cm between the room tops and the mezzanine joists",
-    "About 30 cm gap behind the rooms, then the neighbour"
+    "About 30 cm gap behind the rooms, then the neighbour",
+    "Exhaust captured low inside the fruiting room; the duct rises before running to the front wall",
+    "Stairs to the mezzanine start beside the fruiting room right wall near the front and climb towards the brick wall with the cooling unit",
+    "Brick wall at the back of the lab/incubation room, opposite the brick wall in front of it",
+    "Lab split AC on the lab brick wall, right-hand side",
+    "New cooling outdoor unit mounted 2 m off the ground",
+    "Fresh-air intake draws from inside the shed (clean, EV)"
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/"
