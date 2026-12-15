@@ -8,7 +8,7 @@
     dry: { T: 32, dp: 12, n: 'dry season afternoon' }
   };
   const UNITS = { split: 2600, kirby: 900 };
-  const V = 18, RCP = 0.335;
+  const V = 17.6, RCP = 0.335;
   const es = T => 0.6108 * Math.exp(17.27 * T / (T + 237.3));
   const wOf = e => 0.622 * e / (101.325 - e);
   const flow = p => p <= 12 ? 28 * p / 12 : 28 + (p - 12) / 88 * 122;
