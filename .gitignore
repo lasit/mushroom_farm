@@ -16,3 +16,4 @@ Thumbs.db
 # Local notes (if any)
 local/
 private/
+__pycache__/
