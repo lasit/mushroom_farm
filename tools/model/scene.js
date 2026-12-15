@@ -372,7 +372,7 @@ function polyline(pts, d, material, data) {
   scene.add(g); if (data) info(g, data);
   return g;
 }
-const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', return_duct: 'Return duct (room air to the mixing box)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
+const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
 for (const l of L.lines) {
   const pts = l.points.map(V3); linePts[l.id] = pts;
   const d = l.diameter || lineDia[l.kind] || .03;
@@ -397,9 +397,7 @@ const IO = [
   { k: 'UI10', n: 'UPS on battery (power fail)', dev: 'ups_dialler', io: 'in', v: () => 'mains OK', a: () => 1 },
   { k: 'UO01', n: 'Exhaust fan speed (0-10 V)', dev: 'exhaust_fan', io: 'out', v: S => Math.round(S.ex) + '%', a: S => S.ex / 100 },
   { k: 'UO02', n: 'Supply fan speed (0-10 V)', dev: 'supply_fan', io: 'out', v: S => Math.round(S.su) + '%', a: S => S.su / 100 },
-  { k: 'UO03', n: 'Fresh-air damper actuator (0-10 V)', dev: 'fresh_air_damper', io: 'out', v: S => Math.round(S.dmp) + '% open', a: S => S.dmp / 100 },
   { k: 'UO05', n: 'Fog pump (relay)', dev: 'fog_pump', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
-  { k: 'UO06', n: 'Cooling unit enable (relay)', dev: 'evaporator', io: 'out', v: S => S.enable ? 'enabled' : 'DISABLED', a: S => S.enable ? .6 : 2 },
   { k: 'UO08', n: 'Alarm beacon + 4G dialler', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
   { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 },
   { k: 'UI11', n: 'Fan failure: exhaust, supply or recirculation (fault relays in series)', dev: 'exhaust_fan', io: 'in', v: () => 'all running', a: () => 1 },
@@ -442,7 +440,7 @@ const FRESH = [C.intake_grille.clone().add(v(.5, 0, 0)), C.intake_grille.clone()
 const COIL_I = 5;
 const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
 const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };
-const RETURN = [C.return_grille.clone().add(v(-.08, 0, 0)), ...linePts.return_duct, C.mixing_box.clone()];
+const RETURN = [C.return_grille.clone().add(v(0, -.15, 0)), C.return_grille.clone(), C.mixing_box.clone()];
 const EXH = [C.exhaust_grille.clone().add(v(-.08, 0, 0)), ...linePts.exhaust_duct, linePts.exhaust_duct.at(-1).clone().add(v(0, 0, .6))];
 const ROOM = { x: [.15, 2.85], y: [.2, 1.7], z: [.15, 2.85] };
 
@@ -630,7 +628,7 @@ let blink = 0;
 function visuals(dt) {
   const spin = (o, pct) => { if (o) o.rotation.z += dt * pct / 100 * 28; };
   spin(anim.exhaust_fan, S.ex); spin(anim.supply_fan, S.su); spin(anim.recirc_fan, S.rec);
-  spin(anim.evapFan, S.comp > .02 || S.enable ? 60 : 0); spin(anim.odFan, S.comp * 100);
+  spin(anim.evapFan, S.fault ? 0 : 60); spin(anim.odFan, S.comp * 100);
   for (const [id, pct] of [['fresh_air_damper', S.dmp], ['supply_damper', S.su], ['exhaust_damper', S.ex]])
     if (anim[id]) anim[id].rotation.x = (1 - Math.min(pct, 100) / 100) * 0 + Math.min(pct, 100) / 100 * 1.4;
   if (anim.coil) anim.coil.material.emissiveIntensity = .15 + 1.1 * S.comp;

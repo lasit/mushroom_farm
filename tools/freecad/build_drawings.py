@@ -415,8 +415,8 @@ vs.draw(['supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_l
 vs.dim([3.1, 0, .5], [3.1, 2.0, .5], -18, axis='v')
 vs.dim([5.1, 1.56, .5], [5.1, 1.88, .5], 10, axis='v', text='evap.*')
 for p, s_, dx, dy in [([4.95, 1.72, .5], 'Evaporator* (ceiling end)', -2, -14), ([3.2, 1.75, .5], 'Supply EC fan + backdraft damper', -8, -18),
-                      ([2.78, 1.75, .5], 'Mixing box (fruiting room)', -6, -10), ([3.4, .35, .7], '100 L tank + float*', 6, 8),
-                      ([3.25, .95, .3], 'Fog pump*', 10, -6), ([4.98, .45, .5], 'Filter + damper + intake grille*', -4, 12),
+                      ([2.78, 1.75, .5], 'Y-junction (fruiting room)', -6, -10), ([3.4, .35, .7], '100 L tank + float*', 6, 8),
+                      ([3.25, .95, .3], 'Fog pump*', 10, -6), ([4.98, .45, .5], 'Filter + backdraft flap + grille*', -4, 12),
                       ([5.08, 1.55, .3], 'Condensate + copper out*', 10, -14)]:
     vs.label(p, s_, dx=dx, dy=dy, size=2.0, leader=True, anchor='start' if dx >= 0 else 'end')
 x0, y0 = vs.L([3.1, 1.75, .5]); s2.text(x0 - 2, y0 + 5, 'Duct through shared wall: 150 mm, at 1750', 2.0, 'end', fill='#1d4f91')
@@ -434,7 +434,7 @@ rows = [('No.', 'Wall', 'Purpose', 'Size', 'Height (to centre)'),
         ('P1', 'Shared wall', 'Supply duct to fruiting room', '150 dia', '1750'),
         ('P2', 'Shared wall', 'Fog high-pressure line', '15 dia', '950*'),
         ('P3', 'Shared wall', 'Sensor + control cables', '25 conduit', '1900*'),
-        ('P4', 'Far end', 'Fresh-air intake grille + damper', '300x300', '450*'),
+        ('P4', 'Far end', 'Fresh-air intake grille + backdraft flap', '300x300', '450*'),
         ('P5', 'Far end', 'Copper pair (refrigerant)', '2 x 20 dia', '1800*'),
         ('P6', 'Far end', 'Condensate drain', '20 dia', '1550*'),
         ('P7', 'Back wall', 'Mains water to tank', '15 dia', '50*'),
@@ -462,7 +462,7 @@ vf = View(s3, 'top', 20, 35, 50)
 for i in ('fruit_wall_0', 'fruit_wall_1', 'fruit_wall_2', 'fruit_wall_4', 'fruit_wall_5'): vf.rect(ITEM[i]['wmin'], ITEM[i]['wmax'], hatch='panel')
 vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] < CUT], width=.25)
 vf.draw(['exhaust_duct'], sect=([2.5, -0.1, 2.0], [3.6, 2.4, 3.6]), width=.2, stroke='#555', dash='2 1 .5 1')
-vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] >= CUT] + ['return_duct', 'recirc_to_sock', 'fog_hp_line', 'supply_duct'], width=.16, stroke='#555', dash='2 1 .5 1')
+vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] >= CUT] + ['recirc_to_sock', 'fog_hp_line', 'supply_duct'], width=.16, stroke='#555', dash='2 1 .5 1')
 vf.arc([2.0, 0, 3.1], .8, 180, 90)
 vf.dim([0, 0, 0], [3, 0, 0], 8, axis='h'); vf.dim([3, 0, 0], [3, 0, 3], 26, axis='v')
 vf.dim([0, 0, 3.1], [1.2, 0, 3.1], -22, axis='h'); vf.dim([1.2, 0, 3.1], [2.0, 0, 3.1], -22, axis='h')
@@ -470,8 +470,7 @@ vf.dim([0.05, 0, 0.1], [0.05, 0, 1.9], -12, axis='v', text='1800 racks')
 vf.dim([0.9, 0, 1.0], [2.1, 0, 1.0], -1, axis='h', text='1200 aisle*')
 vf.label([1.5, 0, 2.0], 'Air sock above aisle (dia 200)*', dy=0, size=2.1)
 vf.label([2.98, 0, 2.75], 'Exhaust grille, low (riser in corner)*', dx=10, dy=6, size=2.1, leader=True, anchor='start')
-vf.label([2.98, 0, 2.3], 'Return grille, 1000 up*', dx=10, dy=-1, size=2.1, leader=True, anchor='start')
-vf.label([2.83, 0, .5], 'Mixing box + recirc. fan*', dx=10, dy=-8, size=2.1, leader=True, anchor='start')
+vf.label([2.83, 0, .5], 'Y-junction, room-air grille + recirc. fan*', dx=10, dy=-8, size=2.1, leader=True, anchor='start')
 vf.label([1.3, 0, 1.5], 'Floor drain', dx=-14, dy=10, size=2.1, leader=True, anchor='end')
 vf.label([.45, 0, 2.3], '2 racks*', size=2.2); vf.label([2.5, 0, 2.3], '2 racks*', size=2.2)
 vf.label([1.6, 0, 3.1], 'Door 800*', dy=9, size=2.1)
@@ -482,19 +481,18 @@ sectB = ([1.95, -0.01, -0.2], [3.2, 2.3, 3.2])
 vb.rect([3.0, 0, -0.1], [3.1, 2.05, 3.1], fill='none', stroke='#999', width=.15)
 vb.rect([1.95, 1.95, -0.1], [3.1, 2.05, 3.1], hatch='panel'); vb.rect([1.95, 0, -0.1], [3.1, 2.05, 0], hatch='panel'); vb.rect([1.95, 0, 3.0], [3.1, 2.05, 3.1], hatch='panel')
 vb.draw([i for i in FR_IDS if i not in ('fruiting_drain',)] + ['fruit_wall_2'], sect=sectB, width=.25)
-vb.draw(['exhaust_duct', 'return_duct', 'supply_duct', 'recirc_to_sock', 'fog_hp_line'], sect=sectB, width=.2, stroke='#1d4f91')
+vb.draw(['exhaust_duct', 'supply_duct', 'recirc_to_sock', 'fog_hp_line'], sect=sectB, width=.2, stroke='#1d4f91')
 vb.draw(['sock'], width=.2, stroke='#777', dash='2 1')
 vb.dim([3, 0, 3.0], [3, 1.95, 3.0], 10, axis='v'); vb.dim([3, 0, 0], [3, 0, 3], -10, axis='h')
 vb.dim([3, 0, 2.75], [3, .2, 2.75], 22, axis='v', text='200*'); vb.dim([3, 1.6, 0.1], [3, 1.6, 1.9], 6, axis='h', text='1800')
 vb.dim([3, 0, .1], [3, 1.7, .1], -12, axis='v', text='1650 rack')
 vb.label([2.9, 1.0, 2.75], 'Exhaust riser inside the room*', dx=8, dy=-14, size=2.0, leader=True, anchor='start')
 vb.label([2.98, .2, 2.75], 'Exhaust grille near floor', dx=10, dy=6, size=2.0, leader=True, anchor='start')
-vb.label([2.98, 1.0, 2.3], 'Return grille*', dx=-8, dy=8, size=2.0, leader=True, anchor='end')
 vb.label([3.1, 1.75, 2.75], 'Out through the wall at 1750, then up to 2200 and to the front wall', dx=0, dy=-26, size=2.0)
-vb.label([2.83, 1.75, .5], 'Supply in, mixing box', dx=6, dy=-18, size=2.0, leader=True, anchor='start')
+vb.label([2.83, 1.75, .5], 'Supply in, insulated Y-junction', dx=6, dy=-18, size=2.0, leader=True, anchor='start')
 vb.title((-0.1, 2.75), 'SECTION B-B', 'looking at the right-hand wall (shared with the pre-con room)')
 nts = ['Air: sock at the ceiling blows gently (0.1-0.3 m/s) across the racks;', 'the exhaust takes air from near the floor (CO2 is heavier), so air',
-       'moves top to bottom. Return grille feeds the recirculation fan.', 'Fog nozzles above the inner edge of each rack pair (4 nozzles*).',
+       'moves top to bottom. Room-air grille on the Y-junction feeds the recirculation fan.', 'Fog nozzles above the inner edge of each rack pair (4 nozzles*).',
        'Room sensor (CO2/temp/RH) hung in the aisle at bag height.', 'Racks on wheels: the wall-side rack rolls out for access.']
 for i, n_ in enumerate(nts): s3.text(232, 222 + i * 4.3, n_, 2.4)
 

@@ -22,9 +22,11 @@ Manufacturer page: https://innotech.com/Products/Digital/Omni-BEMS-Platform.aspx
 
 ### Why the C20 is enough
 
-The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. What is left fits a C20 with one spare point:
+The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. Two later simplifications (Dec 2026) freed two more points:
 
-- **19 of 20 points used**: 11 inputs and 8 outputs (see I/O Configuration).
+- **17 of 20 points used**: 11 inputs and 6 outputs (see I/O Configuration). 3 spare.
+- **No motorised fresh-air damper (old UO03).** A gravity backdraft flap on the intake does the job: the supply fan's airflow pushes it open and it falls shut when the fan stops. The supply fan runs all the time anyway (CO₂ needs constant fresh air), so there is nothing for a motor to do.
+- **No cooling on/off relay (old UO06).** The cooling unit runs on its own thermostat at a fixed setpoint (14 °C oyster, 12 °C lion's mane), so the C20 never needs to switch it. The C20 only watches it: fault contact (UI09) and pre-con temperature (UI04). A lockable isolator switch next to the unit is for servicing.
 - **The three fan fault relays share one input (UI11)**, wired in series: any fan failing raises the alarm, and you look to see which one.
 - **Lights are on/off only (UO07).** Dimming (the old UO04) is not needed for mushrooms.
 - **The pre-con temperature probe (UI04) does the work of the old supply-duct probe (UI05).**
@@ -78,7 +80,7 @@ For a completely separate room (e.g. a second fruiting room), connected by BACne
 - Stairs to the mezzanine start beside the fruiting room's right wall near the front and climb towards the brick wall with the cooling unit.
 - Cooling outdoor unit: on a bracket **2 m off the ground** (shorter pipe run, since the pipes travel at about 2.2 m).
 - Brick walls: at the back of the lab/incubation room and in front of it (opposite each other); lab split AC on the lab brick wall, right-hand side.
-- Fresh-air intake: draws from **inside the shed** (clean, low dust; owner getting an EV) through a low grille, damper and filter on the pre-con room's far end wall. No outside hood or long duct.
+- Fresh-air intake: draws from **inside the shed** (clean, low dust; owner getting an EV) through a low grille, filter and gravity backdraft flap on the pre-con room's far end wall. No outside hood or long duct.
 - The pre-con room goes in the car bay where the grey cabinets are now (they must be moved). Keep its door swing clear of the steel mezzanine prop and the parked car.
 - About **20 cm** between the room tops and the mezzanine joists: enough for the copper pipes, cables and the uninsulated 150 mm fresh-air duct. An insulated 150 mm duct (~200 mm outside) will not fit, so keep insulated ducts short and inside.
 - Behind the rooms: a ~30 cm gap, then the neighbour. Nothing vents or drains to the back.
@@ -207,22 +209,21 @@ UI05 (supply duct temperature) is no longer used: the pre-con probe UI04 reads t
 |-------|------|-------------|--------|------|
 | UO01 | AO | Exhaust fan speed | 0-10V | EC fan |
 | UO02 | AO | Supply fan speed | 0-10V | EC fan |
-| UO03 | AO | Fresh air damper position | 0-10V | Belimo actuator |
 | UO05 | DO | Humidifier control | 12VDC → RL12 relay → 240V | Mistify M-100 fog pump |
-| UO06 | DO | Cooling unit enable/disable | 12VDC → RL12 relay → 240V | Cooling unit controller power |
 | UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | LED lights |
 | UO08 | DO | Alarm output | 12VDC → RL12 relay → 24V | Beacon/buzzer + 4G dialler |
 | UO09 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
-| | | **Total Outputs: 8** | | |
+| | | **Total Outputs: 6** | | |
 
-**Note:** The Omni digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. UO06 switches the cooling unit controller's 240V power feed — de-energising UO06 cleanly shuts down the refrigeration system.
+**Note:** The Omni digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. The cooling unit is not switched by the C20: it has its own 240V circuit with a lockable isolator switch beside it.
 
 ### Point Utilization
 
 ```
-Used:      19 of 20 on the C20 (11 inputs + 8 outputs)
-Spare:      1 (add a U10 module for 10 more)
-Not used:  UI05 (duct temp), UO04 (light dimming)
+Used:      17 of 20 on the C20 (11 inputs + 6 outputs)
+Spare:      3 (add a U10 module for 10 more)
+Not used:  UI05 (duct temp), UO03 (was fresh-air damper), UO04 (light dimming),
+           UO06 (was cooling on/off)
 ```
 
 ---
@@ -269,7 +270,7 @@ Supply fan always runs slower than exhaust to maintain negative pressure:
 
 ### 2. Temperature Control
 
-**Dual-controller architecture:** The coolroom's dedicated controller (Carel IR33 or Dixell XR06CX) manages the compressor directly with proper refrigeration safety logic. The Omni C20 supervises, monitors, and can enable/disable the coolroom system.
+**Dual-controller architecture:** The coolroom's dedicated controller (Carel IR33 or Dixell XR06CX) manages the compressor directly with proper refrigeration safety logic. The Omni C20 only watches it (temperature and fault contact) and raises alarms; it does not switch it on or off. The unit holds a fixed setpoint that you change by hand when you change variety.
 
 ```
 COOLROOM CONTROLLER (independent):
@@ -281,7 +282,6 @@ COOLROOM CONTROLLER (independent):
 OMNI C20 (supervisor):
   SENSOR: Temperature UI04 (pre-con room) → MONITOR + ALARM
   SENSOR: Temperature UI02 (fruiting room) → MONITOR + ALARM
-  OUTPUT: UO06 (relay) → Coolroom controller power (enable/disable)
   INPUT:  UI09 → Coolroom alarm relay (fault detection)
 ```
 
@@ -316,16 +316,14 @@ OMNI C20 (supervisor):
 
 ```
 DEFAULT STATE:
-  - UO06 = ENABLED (coolroom controller manages itself)
-  - Coolroom runs independently
+  - Coolroom runs independently on its own thermostat (the C20 has no output to it)
 
 IF pre-con temp (UI04) > 20°C for > 10 minutes:
   - ALARM (coolroom not keeping up or has faulted)
   - Check UI09 (coolroom alarm input)
 
-IF pre-con temp (UI04) < 10°C:
-  - DISABLE coolroom via UO06 (freeze protection)
-  - ALARM
+IF pre-con temp (UI04) < 8°C:
+  - ALARM (unit controller faulty or setpoint wrong: check it; switch off at the isolator if needed)
 
 IF fruiting room temp (UI02) > Emergency High:
   - ALARM
@@ -336,8 +334,7 @@ IF coolroom alarm (UI09) triggered:
   - Log event
 
 IF pre-con door (UI07) OPEN > 5 minutes:
-  - DISABLE coolroom via UO06 (prevent compressor running with door open)
-  - ALARM
+  - ALARM (warm shed air is getting in; close the door)
 ```
 
 **Key advantage:** If the Omni C20 crashes or loses power, the coolroom controller keeps running independently — refrigeration continues without building automation. This eliminates a single point of failure for temperature control.
@@ -485,6 +482,10 @@ FANS OFF (Problem):
 2. **Backdraft dampers** - Physical barriers that close when airflow stops
 
 ```
+                   INTAKE (shed → pre-con room)
+[Shed] → [Grille + G4/F7 filter] → [Backdraft flap] → [Pre-con Room]
+          (no motor: pushed open by the supply fan's suction, falls shut if it stops)
+
                    SUPPLY PATH
 [Pre-con Room] → [Backdraft Damper] → [In-duct EC Fan] → [Fruiting Room]
      Coolroom       Spring-loaded        min 12%
@@ -548,14 +549,14 @@ Recirculation **does not remove CO2**. It only stirs the room so there are no st
  PRE-CON ROOM                FRUITING ROOM
  (15-17°C)
              supply EC fan
-   ═════════[backdraft]══►┐  (insulated duct, through shared wall)
+   ═════════[backdraft]══►┐  (insulated 150 mm duct, through shared wall)
                           ▼
-              ┌────────────────┐    ┌──────────────────────────────────────────────┐
- room air ───►│  MIXING BOX    │───►│ RECIRC EC FAN ├─► FABRIC SOCK (ceiling) ● ● ● ●│
- (return      │ cold fresh air │    └──────────────────────────────────────────────┘
-  grille,     │ + room air     │                     ↓ ↓ ↓ ↓  holes along one side,
-  far wall,   └────────────────┘                     ↓ ↓ ↓ ↓  angled toward the racks
-  mid-height)                                   [RACKS + BAGS]  0.1-0.3 m/s
+                    ┌───────────┐    ┌──────────────────────────────────────────────┐
+ room air ──►grille►│ Y-JUNCTION│───►│ RECIRC EC FAN ├─► FABRIC SOCK (ceiling) ● ● ● ●│
+ (open branch       │ 200 mm,   │    └──────────────────────────────────────────────┘
+  of the Y)         │ insulated │                    ↓ ↓ ↓ ↓  holes along one side,
+                    └───────────┘                    ↓ ↓ ↓ ↓  angled toward the racks
+                                                [RACKS + BAGS]  0.1-0.3 m/s
                                                      CO2 sensor at bag height, mid-room
                                        exhaust grille ──► exhaust EC fan ──► outside
 ```
@@ -564,8 +565,9 @@ Recirculation **does not remove CO2**. It only stirs the room so there are no st
 - Cold supply air (15-17°C) mixes with a larger stream of room air (~20°C) before it leaves the sock. Example: 50 m³/hr at 16°C + 150 m³/hr at 20°C → ~19°C. No cold jet onto the bags, and no cold spot where condensation forms.
 - One set of holes distributes both the fresh air and the breeze evenly.
 
-**Why join on the fan's suction side (mixing box before the recirc fan):**
-- The mixing box is always slightly below room pressure, so the supply duct always flows *toward* the fruiting room. Air can never be pushed back into the pre-con room, even when the supply fan is at minimum speed.
+**Why a Y-junction, and why on the fan's suction side:**
+- An off-the-shelf 200 mm Y-piece with a 150 mm branch does the mixing: cold supply on the 150 mm branch, room air through a grille on the open branch, recirculation fan on the outlet. No custom box to build. Insulate the cold supply duct and the Y with closed-cell foam: at 12-14 °C they would otherwise sweat in the 90% RH room.
+- The Y-junction is always slightly below room pressure, so the supply duct always flows *toward* the fruiting room. Air can never be pushed back into the pre-con room, even when the supply fan is at minimum speed.
 - Joining after the fan (into the pressurised sock) would risk recirculated, spore-laden air backing into the pre-con room when the supply fan runs slowly.
 - Side effect: the recirc fan's suction draws a little extra fresh air. The fruiting room is sealed, so fresh air in ≈ air out through the exhaust; the exhaust fan still sets the overall exchange rate. Tune at commissioning by watching CO2 response.
 
@@ -701,7 +703,9 @@ Recirc fan   = constant (e.g. 40-60%), never off
 - [Fantech Australia](https://www.fantech.com.au/) - PowerLine EC series
 - [Airvent](https://airvent.com.au/) - EC inline fans
 
-#### Damper Actuator
+#### Damper Actuator (not used)
+
+> **Dropped Dec 2026.** The fresh-air intake now uses a gravity backdraft flap (~$50): the supply fan runs all the time, so a motorised damper has nothing to do. Kept below for reference only.
 
 | Specification | Requirement |
 |---------------|-------------|
@@ -834,6 +838,8 @@ Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump P
 
 #### Backdraft Dampers
 
+Three needed: fresh-air intake, supply and exhaust (the intake one replaced the motorised damper in Dec 2026).
+
 | Specification | Requirement |
 |---------------|-------------|
 | Size | 150mm (6") |
@@ -878,7 +884,7 @@ Dedicated coolroom split system for temperature control in the pre-conditioning 
 | Max ambient rating | 45°C minimum (critical for Darwin) |
 | Refrigerant | R134a |
 | Designed for | 24/7 continuous operation |
-| Control | Standalone coolroom controller + Omni enable/disable |
+| Control | Standalone coolroom controller at a fixed setpoint; Omni monitors only (UI04, UI09) |
 | Compressor type | Hermetic reciprocating (fixed speed) |
 
 **Recommended System: Kirby BA9MHYB1 Condensing Unit + Matched Evaporator**
@@ -969,10 +975,9 @@ COOLROOM CONTROLLER (independent):
 OMNI C20 (supervisor):
   UI04 (pre-con temp) → Monitor + Alarm
   UI09 (coolroom alarm relay) → Fault detection → Alarm beacon (UO08)
-  UO06 (relay) → Coolroom controller power feed (enable/disable)
-
-  Default: UO06 ENABLED (coolroom runs independently)
-  Disable if: pre-con temp < 10°C, pre-con door open > 5 min, emergency
+  No output to the unit: it runs on its own thermostat.
+  Alarm if: pre-con temp out of range, unit fault, pre-con door open > 5 min.
+  Isolator switch beside the unit for servicing.
 ```
 
 #### Fog Pump Location (Inside the Pre-Con Room)
@@ -1305,9 +1310,9 @@ Optimized for stainless steel racks on castors.
                     │                                         │     └─────────────┘
                     │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────┐
-│ Pre-con     │────►│ UI04 (4-20mA)     UO03 (0-10V) │────►│ Damper      │
-│ Temp        │     │                                         │     │ Actuator    │
-└─────────────┘     │                                         │     └─────────────┘
+│ Pre-con     │────►│ UI04 (4-20mA)                           │
+│ Temp        │     │                                         │
+└─────────────┘     │                                         │
                     │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────┐
 │ Leak Float  │────►│ UI12 (DI)                               │
@@ -1317,11 +1322,11 @@ Optimized for stainless steel racks on castors.
 │ Door Switch │────►│ UI06 (DI)         UO05 (12V) │──►[RL12]──►│ Fog Pump (240V)  │
 │ NC Contact  │     │                                         │     └─────────────────────┘
 └─────────────┘     │                                         │
-                    │                                         │     ┌─────────────────────┐
-┌─────────────┐     │                                         │     │ Coolroom Controller  │
-│ Pre-con     │────►│ UI07 (DI)         UO06 (12V) │──►[RL12]──►│ Power (240V)     │
-│ Door Switch │     │                                         │     │ (enable/disable)     │
-└─────────────┘     │                                         │     └─────────────────────┘
+                    │                                         │
+┌─────────────┐     │                                         │
+│ Pre-con     │────►│ UI07 (DI)                               │
+│ Door Switch │     │                                         │
+└─────────────┘     │                                         │
                     │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────────────┐
 │ Humidifier  │────►│ UI08 (DI)         UO07 (12V) │──►[RL12]──►│ Lights (240V)    │
@@ -1345,7 +1350,7 @@ Optimized for stainless steel racks on castors.
 
 COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
   ┌───────────────────────────────────────────────────┐
-  │  Power: 240V via Omni UO06 relay (enable/disable) │
+  │  Power: own 240V circuit + lockable isolator      │
   │  Temp probe: NTC in pre-con room                   │
   │  Output 1: Compressor contactor (240V)             │
   │  Output 2: Evaporator fan                          │
@@ -1377,7 +1382,6 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 │                   ├──► Omni C20 Controller                       │
 │                   ├──► CO2 Sensor                                │
 │                   ├──► Temp/RH Sensors                           │
-│                   ├──► Damper Actuator                           │
 │                   └──► Door Switches                             │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -1414,13 +1418,12 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 |------|-----|------------------|-------------|
 | EC Fan 150mm (Exhaust) | 1 | $350 | $350 |
 | EC Fan 150mm (Supply) | 1 | $350 | $350 |
-| Backdraft Damper 150mm | 2 | $50 | $100 |
-| Damper 150mm + Actuator | 1 | $300 | $300 |
+| Backdraft flap 150mm (intake, supply, exhaust) | 3 | $50 | $150 |
 | LED Grow Light | 1 | $300 | $300 |
 | EC Fan 150mm (Recirculation, IP55/H2) | 1 | $350 | $350 |
 | Fabric air sock 150-200mm (ceiling length) | 1 | $250 | $250 |
-| Mixing box + return grille + duct insulation | 1 | $80 | $80 |
-| **Subtotal** | | | **$2,080** |
+| 200mm Y-junction (150mm branch) + room-air grille + closed-cell insulation | 1 | $120 | $120 |
+| **Subtotal** | | | **$1,870** |
 
 ### Humidification System
 
@@ -1520,7 +1523,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 |----------|------------|
 | Controller & Infrastructure | $3,730 |
 | Sensors | $1,240 |
-| Actuators (fans, dampers, lights, recirculation) | $2,080 |
+| Actuators (fans, backdraft flaps, lights, recirculation) | $1,870 |
 | Humidification System | $2,225 |
 | Wiring & Accessories | $470 |
 | Ducting | $182 |
@@ -1529,9 +1532,9 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
 | Alerts & Power Backup | $1,450 |
-| **TOTAL** | **$16,407** |
-| Contingency (15%) | $2,461 |
-| **GRAND TOTAL** | **$18,868** |
+| **TOTAL** | **$16,197** |
+| Contingency (15%) | $2,430 |
+| **GRAND TOTAL** | **$18,627** |
 
 *Cooling line still shows the Kirby BA9 — to be updated once the coolroom quote vs split AC decision is made.*
 
@@ -1558,10 +1561,10 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 2. Run cables to sensor locations
 3. Mount sensors (CO2, Temp/RH)
 4. Install EC fans with 0-10V control cables
-5. Install damper and actuator
+5. Install the backdraft flaps (intake, supply, exhaust)
 6. Install door switches
 7. Connect humidifier relay
-8. Connect coolroom enable/disable relay (UO06) and alarm input (UI09)
+8. Connect the coolroom alarm input (UI09); fit a lockable isolator beside the unit
 
 ### Phase 4: Programming (1 week)
 

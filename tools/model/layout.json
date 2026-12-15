@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 15,
+  "version": 16,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -759,11 +759,10 @@
       ],
       "room": "precon",
       "io": [
-        "UI09",
-        "UO06"
+        "UI09"
       ],
       "assumed": false,
-      "notes": "Cooling unit holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). Wall split with a CoolBot, or a coolroom evaporator. It only ever sees fresh shed air. On the pre-con far end wall, blowing towards the shared wall."
+      "notes": "Cooling unit holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). Wall split with a CoolBot, or a coolroom evaporator. It only ever sees fresh shed air. On the pre-con far end wall, blowing towards the shared wall. Runs on its own thermostat; the C20 only reads its fault contact (UI09) and the pre-con temperature (UI04). Isolator switch at the unit for maintenance."
     },
     {
       "id": "intake_grille",
@@ -785,7 +784,7 @@
     },
     {
       "id": "fresh_air_damper",
-      "label": "Fresh-air damper (Belimo)",
+      "label": "Backdraft flap (intake, gravity)",
       "type": "damper",
       "center": [
         5.17,
@@ -794,12 +793,9 @@
       ],
       "diameter": 0.15,
       "room": "duct",
-      "io": [
-        "UO03"
-      ],
       "assumed": true,
       "axis": "x",
-      "notes": "Behind the intake grille"
+      "notes": "Behind the intake grille. No motor: the supply fan pushes it open, it falls shut when the fans stop, so shed air cannot drift in."
     },
     {
       "id": "intake_filter",
@@ -867,7 +863,7 @@
     },
     {
       "id": "mixing_box",
-      "label": "Mixing box",
+      "label": "Y-junction: cold supply + room air (insulated)",
       "type": "box",
       "center": [
         2.83,
@@ -875,30 +871,31 @@
         0.5
       ],
       "size": [
-        0.3,
-        0.28,
-        0.35
-      ],
-      "room": "fruiting",
-      "assumed": true
-    },
-    {
-      "id": "return_grille",
-      "label": "Return grille (room air)",
-      "type": "grille",
-      "center": [
-        2.98,
-        1.0,
-        2.3
-      ],
-      "size": [
-        0.04,
         0.25,
+        0.22,
         0.25
       ],
       "room": "fruiting",
       "assumed": true,
-      "notes": "On the right wall, front half, mid-height"
+      "notes": "Off-the-shelf 200 mm Y-junction (or tee) with a 150 mm branch for the cold supply duct; the open branch takes room air through a grille. Wrap it and the supply duct in closed-cell insulation: the cold air would make them sweat in the 90% RH room."
+    },
+    {
+      "id": "return_grille",
+      "label": "Room-air grille on the Y-junction",
+      "type": "grille",
+      "center": [
+        2.83,
+        1.57,
+        0.5
+      ],
+      "size": [
+        0.2,
+        0.03,
+        0.2
+      ],
+      "room": "fruiting",
+      "assumed": true,
+      "notes": "On the open branch of the Y-junction, facing down. Replaces the low return grille and its duct."
     },
     {
       "id": "recirc_fan",
@@ -1188,7 +1185,7 @@
       "io": [
         "UO08"
       ],
-      "notes": "On the pre-con room's front wall, right of its door (recommended) Omni C20: 19 of 20 points used.",
+      "notes": "On the pre-con room's front wall, right of its door (recommended) Omni C20: 17 of 20 points used.",
       "assumed": true
     },
     {
@@ -1389,28 +1386,6 @@
           2.98,
           1.75,
           0.5
-        ]
-      ]
-    },
-    {
-      "id": "return_duct",
-      "kind": "air",
-      "diameter": 0.15,
-      "points": [
-        [
-          2.93,
-          1.02,
-          2.3
-        ],
-        [
-          2.93,
-          1.75,
-          2.3
-        ],
-        [
-          2.93,
-          1.75,
-          0.68
         ]
       ]
     },
@@ -1663,7 +1638,6 @@
     "recirculation": [
       "fruiting_room",
       "return_grille",
-      "return_duct",
       "mixing_box",
       "recirc_fan",
       "recirc_to_sock",
@@ -1748,17 +1722,9 @@
       "signal": "Supply fan speed 0-10 V",
       "device": "supply_fan"
     },
-    "UO03": {
-      "signal": "Fresh-air damper 0-10 V",
-      "device": "fresh_air_damper"
-    },
     "UO05": {
       "signal": "Fog pump relay",
       "device": "fog_pump"
-    },
-    "UO06": {
-      "signal": "Cooling unit enable relay",
-      "device": "evaporator"
     },
     "UO07": {
       "signal": "Lights on/off relay",

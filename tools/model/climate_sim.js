@@ -40,7 +40,7 @@
     season: 'wet', bags: 40, variety: 'oyster', setp: 14, unit: 'split',
     door: false, pdoor: false, fault: false, speed: 10, paused: false,
     Tr: 20, wr: wSat(20) * 0.9, RH: 90, C: 700, Tp: 14, wp: wSat(14), fog: false,
-    tI: 0, tcs: 14, t: 0, doorMin: 0, pdoorMin: 0, hotMin: 0, enable: true,
+    tI: 0, tcs: 14, t: 0, doorMin: 0, pdoorMin: 0, hotMin: 0,
     unitShort: false, ex: 12, su: 10, rec: 50, dmp: 12, co2d: 12, tmpd: 12, Qf: 28,
     cool: 0, comp: 0, cond: 0, load_kW: 0, heatIn: 0, heatAir: 0, heatFog: 0, heatOut: 0, fogAvg: 0
   });
@@ -62,7 +62,7 @@
     S.ex = Math.max(S.co2d, S.tmpd);
     if (S.door) { S.ex = 5; }
     S.su = S.door ? 5 : S.ex * (0.83 - clamp((S.ex - 12) / 88, 0, 1) * 0.18);
-    S.rec = 50; S.dmp = S.ex;
+    S.rec = 50; S.dmp = S.su;                       // intake backdraft flap: pushed open by the airflow
     const Qf = flow(S.ex), Qc = Qf;
     const Qd = S.door ? 250 : 0, Qpd = S.pdoor ? 120 : 0;
     S.Qf = Qf;
@@ -70,8 +70,7 @@
     const mc = Qc * RHO / 3600, mpd = Qpd * RHO / 3600;
     const Tin = sh.T, win = sh.w;
     const sens = mc * CP * (Tin - S.Tp) + mpd * CP * (sh.T - S.Tp) + UA_PRE * (sh.T - S.Tp) + 20 + (S.fog ? 180 : 0);
-    S.enable = !(S.pdoorMin > 5) && S.Tp >= 6;
-    const cap = (S.fault || !S.enable) ? 0 : UNITS[S.unit];
+    const cap = S.fault ? 0 : UNITS[S.unit];   // the unit runs on its own thermostat; the C20 only watches it
     const wcoil = Math.min(win, wSat(S.Tp));
     const lat = (mc * (win - wcoil) + mpd * Math.max(0, sh.w - wcoil)) * LV;
     const cool = clamp(sens + lat + 400 * (S.Tp - S.tcs), 0, cap);
@@ -112,14 +111,14 @@
     if (S.RH < 75) a.push('Humidity below 75%.');
     if (S.C > 1500) a.push('CO₂ above 1500 ppm.');
     if (S.doorMin > 5) a.push('Fruiting room door open for more than 5 minutes.');
-    if (S.pdoorMin > 5) a.push('Pre-con door open for more than 5 minutes: cooling switched off (UO06).');
+    if (S.pdoorMin > 5) a.push('Pre-con door open for more than 5 minutes.');
     return a;
   }
 
   function status(S) {
     const target = targetOf(S), cap = UNITS[S.unit];
     if (S.fault) return ['The cooling unit has failed, so the pre-con room warms towards the shed temperature. The C20 cannot cool by itself; it raises the alarm.', 1];
-    if (S.pdoor) return [S.pdoorMin > 5 ? 'Pre-con door open for over 5 minutes: the C20 has switched the cooling unit off (UO06) and raised the alarm. Close the door to restart it.' : `Pre-con door open: warm shed air comes in and the cooling unit works harder. The C20 switches the cooling off after 5 minutes (${f1(Math.max(0, 5 - S.pdoorMin))} min left).`, S.pdoorMin > 5 ? 1 : 0];
+    if (S.pdoor) return [`Pre-con door open: warm shed air comes in and the cooling unit works harder.${S.pdoorMin > 5 ? ' The C20 has raised the alarm: close the door.' : ' The C20 raises the alarm after 5 minutes.'}`, S.pdoorMin > 5 ? 1 : 0];
     if (S.door) return ['Fruiting room door open: fresh-air fans drop to 5% to limit humidity loss. The recirculation fan keeps running.', 0];
     if (S.comp > 0.99 && S.Tp > S.tcs + 0.7) return [`The cooling unit is at full capacity (${(cap / 1000).toFixed(1)} kW) and cannot hold ${f1(S.tcs)} °C: it needs about ${S.load_kW.toFixed(1)} kW.`, 1];
     const over = S.Tr - target;

@@ -8,7 +8,7 @@ A small insulated **pre-conditioning room** (2.0 × 1.0 × 2.0 m inside, 100 mm 
 
 ```
 shed air (28-250 m³/h, 31 °C, dew point 25 °C)
-   → intake grille + G4/F7 filter + damper
+   → intake grille + G4/F7 filter + gravity backdraft flap (no motor)
    → PRE-CON ROOM held at 12-14 °C by the cooling unit (evaporator inside, condensing unit outside)
    → supply fan → fruiting room → exhaust fan → outside
 ```
@@ -52,18 +52,17 @@ There is no duct into the coil, no AHU kit and no coil setpoint signal. The earl
 
 | C20 point | Signal | Purpose |
 |---|---|---|
-| UO06 | Relay switching the unit's 240 V supply (or its enable input) | Cooling on/off; also shuts it down if the pre-con door is left open more than 5 minutes |
 | UI09 | Volt-free fault contact | Unit fault / alarm |
 | UI04 | Our own temperature probe in the pre-con room | Alarm if the room is more than 4 °C above setpoint for 30 minutes |
 | UI12 | Our own float switch | Drain pan overflow / leak |
 
-The setpoint itself is set on the unit (coolroom controller or CoolBot), not by the C20.
+The C20 does **not** switch the unit on or off and does not set its temperature. The unit runs all the time on its own controller at a fixed setpoint (14 °C oyster, 12 °C lion's mane), which we change by hand when we change variety. The C20 only watches it and raises alarms.
 
 ## 5. What the pre-con room builder needs to know
 
 - **Evaporator.** High on the far end wall: see drawing sheet 2. Leave a clear 0.6 m in front so the coil, drain pan and filters can be cleaned.
 - **Penetrations** (sheet 2 schedule):
-  - P4: fresh-air intake grille + damper, 300 × 300, low
+  - P4: fresh-air intake grille + filter + gravity backdraft flap, 300 × 300, low
   - P5: refrigerant pipes, 2 × 20 mm at 1.8 m
   - P6: condensate drain, 20 mm at 1.55 m, falling at least 1:100 to outside
   - P1: supply duct into the fruiting room at 1.75 m
@@ -71,8 +70,7 @@ The setpoint itself is set on the unit (coolroom controller or CoolBot), not by 
 - **No penetration or duct for return air.** The shared wall has only the supply duct, the fog line and cables.
 - **Floor and door.** The room runs at 12-14 °C in humid air, so treat it like a coolroom: sealed panel joints, a coolroom-style door seal, a door switch (UI07), and a leak float on the floor near the drain (UI12).
 - **Electrical:**
-  - a 240 V supply for the outdoor unit (circuit size per the chosen unit), with an isolator at the unit
-  - the C20 enable relay in that circuit
+  - a 240 V supply for the outdoor unit (circuit size per the chosen unit), with a lockable isolator at the unit; no relay from our controller in that circuit
   - control cable to the C20 enclosure through P8
 - **Mounting the outdoor unit.** It goes 2 m up on the brick wall. Leave service access and airflow clearance, and use a coastal-grade (anti-corrosion) coil.
 
