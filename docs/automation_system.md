@@ -179,7 +179,8 @@ Contact for training and purchase:
 | UI07 | DI | Door switch - pre-con room | Dry contact | NC |
 | UI08 | DI | Humidifier low water alarm | Dry contact | NO |
 | UI09 | DI | Coolroom alarm (high/low pressure, sensor fault) | Dry contact | NO |
-| | | **Total Inputs: 9** | | |
+| UI10 | DI | UPS on battery (mains power fail) | Dry contact | NO |
+| | | **Total Inputs: 10** | | |
 
 ### Output Summary
 
@@ -201,9 +202,9 @@ Contact for training and purchase:
 ### Point Utilization
 
 ```
-Used:     18 points (9 inputs + 9 outputs)
+Used:     19 points (10 inputs + 9 outputs)
 Available: 20 points
-Spare:     2 points (10% reserve for future)
+Spare:     1 point (add a U10 expansion module if more are needed)
 ```
 
 ---
@@ -1170,6 +1171,49 @@ Requirements for high-humidity environment (AS/NZS 3000 compliance).
 - [NHP](https://www.nhp.com.au/) - Industrial enclosures
 - [RS Components](https://au.rs-online.com/) - IP68 cable glands
 
+#### Remote Alerts and Power Backup
+
+A flashing beacon only helps if someone is standing next to it. As a solo operator, alarms must reach the phone, and the system must survive Darwin storm and cyclone-season power cuts.
+
+**1. Independent 4G alarm dialler (recommended)**
+
+A small battery-backed 4G alarm unit that sends SMS or calls, working even if the C20, the internet or mains power fails.
+
+| Input to the dialler | Purpose |
+|----------------------|---------|
+| C20 alarm output (UO08, wired in parallel with the beacon) | Every C20 alarm reaches the phone |
+| Mains power-fail (built into most units) | Power cut alert |
+| Its own temperature probe in the fruiting room | Backup alarm if the C20 itself has failed |
+
+- Cost: ~$300-600 AUD plus a prepaid SIM.
+- Test monthly by tripping one alarm.
+
+**2. C20 network alerts (confirm with Innotech)**
+
+The Omni C20 has Ethernet and a web interface. Ask at the Innotech training whether it can send email or push alerts directly, and how to view it remotely (VPN-capable router or vendor remote access). Treat this as a second channel, not a replacement for the independent dialler.
+
+**3. UPS for the controls**
+
+| Item | Detail |
+|------|--------|
+| What it powers | C20, 24V supply, sensors, router/modem, 4G dialler |
+| Load | ~30-60W → several hours on a 1000VA line-interactive UPS |
+| Not on the UPS | Fans, cooling unit, fog pump (too much power) |
+| Power-fail signal | UPS "on battery" dry contact → **UI10** on the C20 → alarm and logged outage times |
+
+**4. Generator inlet for long outages**
+
+- Electrician fits a generator inlet and changeover switch for the farm circuits.
+- A 2-3 kVA inverter generator runs the cooling unit (~1 kW), fans and fog pump.
+
+**What happens in a power cut**
+
+| Time without power | What happens | Action |
+|--------------------|--------------|--------|
+| 0-30 min | Fans stop; CO2 rises ~1,000-2,000 ppm/hr at medium load | Nothing: the UPS keeps monitoring and alerts arrive |
+| 30-60 min | CO2 passes 1,500-2,000 ppm; caps start to deform | Open the fruiting room and pre-con doors for passive air, or start the generator |
+| Several hours | Room warms slowly towards outside temperature (high thermal mass of bags) | Generator. Pink and grey oyster tolerate warmth; lion's mane may abort |
+
 #### Spore Management
 
 Oyster mushroom spores are respiratory irritants and colonize damp surfaces aggressively.
@@ -1424,6 +1468,17 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 
 *Note: Fog pump, tank, filter and UV sterilizer are inside the 4 m³ pre-con room. Tank overflow joins the condensate line through the brick wall.*
 
+### Alerts & Power Backup
+
+| Item | Qty | Unit Price (AUD) | Total (AUD) |
+|------|-----|------------------|-------------|
+| 4G alarm dialler with battery + own temp probe | 1 | $400 | $400 |
+| UPS 1000VA line-interactive (with dry-contact output) | 1 | $350 | $350 |
+| Generator inlet + changeover switch (installed by electrician) | 1 | $700 | $700 |
+| **Subtotal** | | | **$1,450** |
+
+*Generator itself (2-3 kVA inverter) not included.*
+
 ### Backup Sensors & Spares
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
@@ -1450,9 +1505,10 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Coolroom Refrigeration System | $3,080 |
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
-| **TOTAL** | **$14,857** |
-| Contingency (15%) | $2,229 |
-| **GRAND TOTAL** | **$17,086** |
+| Alerts & Power Backup | $1,450 |
+| **TOTAL** | **$16,307** |
+| Contingency (15%) | $2,446 |
+| **GRAND TOTAL** | **$18,753** |
 
 *Cooling line still shows the Kirby BA9 — to be updated once the coolroom quote vs split AC decision is made.*
 
@@ -1524,6 +1580,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Clean CO2 sensor | Monthly |
 | Check door switch operation | Monthly |
 | Backup controller configuration | Monthly |
+| Test 4G alarm dialler (trip one alarm) and UPS battery | Monthly |
 | Wipe walls/ceiling (spore management) | Monthly |
 | Clean recirculation fan blades + return grille | Monthly |
 | Wash or replace fabric air sock | Every 1-3 months (or between crops) |
