@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 9,
+  "version": 10,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -320,12 +320,12 @@
       {
         "id": "bathroom_side_wall",
         "min": [
-          -2.7,
+          -1.5,
           0,
           4.45
         ],
         "max": [
-          -2.6,
+          -1.4,
           2.25,
           6.1
         ],
@@ -336,7 +336,7 @@
         ],
         "material": "plaster",
         "label": "Bathroom wall",
-        "notes": "Sink on the other side of this wall",
+        "notes": "In line with the lab door; sink on the other side of this wall",
         "assumed": true
       },
       {
@@ -523,7 +523,7 @@
           4.35
         ],
         "max": [
-          -2.83,
+          -1.5,
           2.25,
           4.45
         ],
@@ -601,16 +601,16 @@
         "id": "sink",
         "label": "Sink",
         "min": [
-          -2.3,
+          -1.2,
           0.8,
           5.75
         ],
         "max": [
-          -1.7,
+          -0.6,
           0.9,
           6.1
         ],
-        "notes": "Against the front brick wall, next to the bathroom wall (where the model first had the pasteurisation)",
+        "notes": "Between the bathroom wall and the roller door, against the front brick wall",
         "assumed": true
       },
       {
@@ -633,12 +633,12 @@
         "id": "shower",
         "label": "Shower",
         "min": [
-          -3.6,
+          -3.5,
           0,
-          5.15
+          5.1
         ],
         "max": [
-          -2.7,
+          -2.6,
           0.05,
           6.1
         ],
@@ -653,11 +653,11 @@
         4.45
       ],
       "max": [
-        -2.7,
+        -1.5,
         2.4,
         6.1
       ],
-      "notes": "Small bathroom with toilet and shower, opposite the lab across the corridor. Size assumed.",
+      "notes": "Rectangle from the end brick wall to the lab door line, about 3.1 × 1.65 m. Toilet on the right against the end wall, shower on the left. Size assumed.",
       "assumed": true
     }
   },
