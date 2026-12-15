@@ -35,15 +35,14 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 ## 3. What the pre-con room builder needs to know
 
 - **Indoor unit.** High on the far end wall: see drawing sheet 2. Leave a clear 0.6 m in front so the filters and coil can be cleaned.
-- **Penetrations** (sheet 2 schedule):
-  - P4: fresh-air intake grille + filter + gravity backdraft flap, 300 × 300, low
-  - P5: refrigerant pipes and split cable, 2 × 20 mm at 1.8 m
-  - P6: condensate drain, 20 mm at 1.55 m, falling at least 1:100 to outside
-  - P1: supply duct into the fruiting room at 1.75 m
-  - Seal every one airtight, with vapour-sealed insulation on cold pipes. The wet-season dew point is 25 °C, so any gap drips.
+- **Holes:** all 13 are listed, wall by wall, in [wall_holes_for_builder.md](./wall_holes_for_builder.md). For the split:
+  - P5: one 70 mm hole in the far end wall for the copper pipes, interconnect cable and condensate drain, about 1500 mm high below the indoor unit. **The split installer marks it** once the model is chosen.
+  - B2: 70 mm core through the brick wall at the outdoor unit, about 2.2 m high.
+  - The condensate drain falls at least 1:100 all the way to outside.
+  - Seal every hole airtight, with vapour-sealed insulation on cold pipes. The wet-season dew point is 25 °C, so any gap drips.
 - **No penetration or duct for return air.** The shared wall has only the supply duct, the fog line and cables.
 - **Floor and door.** The room runs at 12-14 °C in humid air, so treat it like a coolroom: sealed panel joints, a coolroom-style door seal, a door switch (UI07), and a leak float on the floor near the drain (UI12).
-- **Electrical:** a circuit for the split from the battery-backed board, with a lockable isolator at the outdoor unit; control cables to the C20 enclosure through P8.
+- **Electrical:** a circuit for the split from the battery-backed board, with a lockable isolator at the outdoor unit; control cables to the C20 enclosure through P8a/P8b.
 
 ## 4. Questions to ask every installer
 
