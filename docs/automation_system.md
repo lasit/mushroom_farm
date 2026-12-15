@@ -22,11 +22,14 @@ Manufacturer page: https://innotech.com/Products/Digital/Omni-BEMS-Platform.aspx
 
 ### Why the C20 is enough
 
-The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. Two later simplifications (Dec 2026) freed two more points:
+The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. Later simplifications (Dec 2026) freed more points:
 
-- **17 of 20 points used**: 11 inputs and 6 outputs (see I/O Configuration). 3 spare.
+- **15 of 20 points used**: 9 inputs and 6 outputs (see I/O Configuration). 5 spare.
+- **Split + CoolBot for cooling (old UI09 fault contact gone).** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it.
+- **No UPS input (old UI10).** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
+- **Alarms go to Home Assistant.** UO08 closes a relay that a Wi-Fi input reads; no beacon or 4G dialler.
 - **No motorised fresh-air damper (old UO03).** A gravity backdraft flap on the intake does the job: the supply fan's airflow pushes it open and it falls shut when the fan stops. The supply fan runs all the time anyway (CO₂ needs constant fresh air), so there is nothing for a motor to do.
-- **No cooling on/off relay (old UO06).** The cooling unit runs on its own thermostat at a fixed setpoint (14 °C oyster, 12 °C lion's mane), so the C20 never needs to switch it. The C20 only watches it: fault contact (UI09) and pre-con temperature (UI04). A lockable isolator switch next to the unit is for servicing.
+- **No cooling on/off relay (old UO06).** The split runs on its own thermostat (the CoolBot) at a fixed setpoint (14 °C oyster, 12 °C lion's mane), so the C20 never needs to switch it. The C20 only watches the pre-con temperature (UI04). A lockable isolator at the outdoor unit is for servicing.
 - **The three fan fault relays share one input (UI11)**, wired in series: any fan failing raises the alarm, and you look to see which one.
 - **Lights are on/off only (UO07).** Dimming (the old UO04) is not needed for mushrooms.
 - **The pre-con temperature probe (UI04) does the work of the old supply-duct probe (UI05).**
@@ -114,7 +117,7 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 
 **Supply Fan (in-duct, pushing):**
 - 150mm in-duct EC fan sits in the supply duct between pre-con room and fruiting room
-- Lives in cool, dry air from coolroom evaporator
+- Lives in cool, dry air from the split
 - Pushes conditioned air through 150mm insulated duct into fruiting room
 - Moved to in-duct position because pre-con room is a compact 4 m³ plenum
 
@@ -128,9 +131,9 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 [OUTSIDE]          [PRE-CON ROOM]              [FRUITING ROOM]
                    2.0m × 2.0m × 1.0m
                    ┌──────────────────┐        ┌──────────────────────────┐
-  Condensing       │                  │        │                          │
-  unit      ○──────┤  EVAPORATOR      │ 150mm  │  Fog nozzles (ceiling)   │
-  (Kirby BA9)copper│  (brick wall)    │ insul. │                          │
+  Split            │                  │        │                          │
+  outdoor   ○──────┤  SPLIT INDOOR    │ 150mm  │  Fog nozzles (ceiling)   │
+  unit      copper │  UNIT + COOLBOT  │ insul. │                          │
              pipe  │  blows ═══►      ├─duct──►│  Racks + bags            │
                    │                  │in-duct │                          │
   Fresh air ═══►   │    ═══► ═══►     │EC fan  │                       ┌──────────┐
@@ -195,11 +198,9 @@ Contact for training and purchase:
 | UI06 | DI | Door switch - fruiting room | Dry contact | NC |
 | UI07 | DI | Door switch - pre-con room | Dry contact | NC |
 | UI08 | DI | Humidifier low water alarm | Dry contact | NO |
-| UI09 | DI | Cooling unit alarm (high/low pressure, sensor fault) | Dry contact | NO |
-| UI10 | DI | UPS on battery (mains power fail) | Dry contact | NO |
 | UI11 | DI | Fan failure: exhaust, supply or recirculation (EC fan fault relays wired in series) | Dry contact | NC |
 | UI12 | DI | Water leak / condensate drain overflow (float on the pre-con floor) | Dry contact | NO |
-| | | **Total Inputs: 11** | | |
+| | | **Total Inputs: 9** | | |
 
 UI05 (supply duct temperature) is no longer used: the pre-con probe UI04 reads the same air. Fan failure uses the fault relay built into most EC fans (check the chosen models have one); otherwise fit an air pressure switch across the fan.
 
@@ -211,19 +212,19 @@ UI05 (supply duct temperature) is no longer used: the pre-con probe UI04 reads t
 | UO02 | AO | Supply fan speed | 0-10V | EC fan |
 | UO05 | DO | Humidifier control | 12VDC → RL12 relay → 240V | Mistify M-100 fog pump |
 | UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | LED lights |
-| UO08 | DO | Alarm output | 12VDC → RL12 relay → 24V | Beacon/buzzer + 4G dialler |
+| UO08 | DO | Alarm output | 12VDC → RL12 relay (dry contact) | Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant |
 | UO09 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
 | | | **Total Outputs: 6** | | |
 
-**Note:** The Omni digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. The cooling unit is not switched by the C20: it has its own 240V circuit with a lockable isolator switch beside it.
+**Note:** The Omni digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. The split is not switched by the C20: it has its own 240V circuit with a lockable isolator at the outdoor unit.
 
 ### Point Utilization
 
 ```
-Used:      17 of 20 on the C20 (11 inputs + 6 outputs)
-Spare:      3 (add a U10 module for 10 more)
-Not used:  UI05 (duct temp), UO03 (was fresh-air damper), UO04 (light dimming),
-           UO06 (was cooling on/off)
+Used:      15 of 20 on the C20 (9 inputs + 6 outputs)
+Spare:      5 (add a U10 module for 10 more)
+Not used:  UI05 (duct temp), UI09 (was cooling fault contact), UI10 (was UPS),
+           UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was cooling on/off)
 ```
 
 ---
@@ -270,43 +271,37 @@ Supply fan always runs slower than exhaust to maintain negative pressure:
 
 ### 2. Temperature Control
 
-**Dual-controller architecture:** The coolroom's dedicated controller (Carel IR33 or Dixell XR06CX) manages the compressor directly with proper refrigeration safety logic. The Omni C20 only watches it (temperature and fault contact) and raises alarms; it does not switch it on or off. The unit holds a fixed setpoint that you change by hand when you change variety.
+**Two controllers, no link between them.** The pre-con room is cooled by a **3.5 kW inverter wall split with a CoolBot** (decision, Dec 2026). The CoolBot is the split's thermostat: it holds the pre-con room at a fixed setpoint, protects the coil from icing and restarts the split by itself after a power cut. The Omni C20 does not switch or set the split. It only watches the pre-con temperature and alarms.
 
 ```
-COOLROOM CONTROLLER (independent):
-  Own temp probe → Compressor on/off (with min on/off times, anti-short-cycle)
-                → Defrost cycles
-                → High/low pressure safety cutouts
-                → Evaporator fan delay
+SPLIT + COOLBOT (independent):
+  CoolBot room probe → tells the split to keep cooling down to the setpoint
+  CoolBot fin probe  → pauses cooling to defrost the coil if ice starts to form
+  Split's own controls → compressor protection, restart delay, inverter speed
+  CoolBot Pro Wi-Fi  → its own alerts and temperature log (app)
 
-OMNI C20 (supervisor):
-  SENSOR: Temperature UI04 (pre-con room) → MONITOR + ALARM
-  SENSOR: Temperature UI02 (fruiting room) → MONITOR + ALARM
-  INPUT:  UI09 → Coolroom alarm relay (fault detection)
+OMNI C20 (watches only):
+  UI04 pre-con temperature  → alarm if the room runs warm (split short or failed)
+  UI02 fruiting room temp   → fans + alarm
 ```
 
-**Why two controllers:** The Omni C20 is a building automation controller, not a refrigeration controller. It does not manage compressor minimum on/off times, defrost scheduling, or pressure safety — the coolroom controller handles all of this natively. This prevents compressor damage from improper cycling and provides an independent safety layer.
+**Why two controllers:** the C20 is a building controller, not a refrigeration controller. The split and CoolBot handle compressor timing and defrost themselves. If the C20 stops, the cooling keeps going.
 
-#### Coolroom Controller Settings (set by refrigeration technician)
+#### Split + CoolBot Settings (set by the owner)
 
-| Parameter | Value |
-|-----------|-------|
-| Setpoint | 14°C oyster / 12°C lion's mane |
-| Differential | 1.5°C (e.g. compressor ON at 15.5°C, OFF at 14°C) |
-| Minimum off time | 5 minutes |
-| Minimum on time | 3 minutes |
-| Defrost interval | 6-8 hours |
-| Defrost type | Electric or hot gas |
-| Fan delay after stop | 2-3 minutes |
-| High pressure cutout | Auto-reset |
-| Low pressure cutout | Manual-reset (requires investigation) |
+| Setting | Value |
+|---------|-------|
+| CoolBot setpoint | 14 °C oyster, 12 °C lion's mane (adjust ±1 °C by season) |
+| Split mode | Cool, fan on auto or high, as the CoolBot installation guide says |
+| Split auto-restart after power loss | **On** (check this at install: most splits have it, some need it enabled) |
+| Lowest setpoint | Don't go below about 10 °C: the coil gets close to icing |
 
 #### Omni C20 Monitoring Setpoints
 
 | Parameter | Oyster | Lion's Mane |
 |-----------|--------|-------------|
 | Target fruiting room temp | 20°C | 18°C |
-| Pre-con room target | 14°C | 12°C |
+| Pre-con room target (set on the CoolBot) | 14°C | 12°C |
 | Deadband | ±1°C | ±1°C |
 | Emergency high (fruiting) | > 26°C | > 24°C |
 | Emergency low (fruiting) | < 15°C | < 14°C |
@@ -315,29 +310,21 @@ OMNI C20 (supervisor):
 #### Omni C20 Logic
 
 ```
-DEFAULT STATE:
-  - Coolroom runs independently on its own thermostat (the C20 has no output to it)
-
-IF pre-con temp (UI04) > 20°C for > 10 minutes:
-  - ALARM (coolroom not keeping up or has faulted)
-  - Check UI09 (coolroom alarm input)
+IF pre-con temp (UI04) > setpoint + 4°C for > 30 minutes:
+  - ALARM (split short of capacity or failed)
 
 IF pre-con temp (UI04) < 8°C:
-  - ALARM (unit controller faulty or setpoint wrong: check it; switch off at the isolator if needed)
+  - ALARM (CoolBot setpoint wrong or faulty)
 
 IF fruiting room temp (UI02) > Emergency High:
   - ALARM
   - Max ventilation (fans to 100%)
 
-IF coolroom alarm (UI09) triggered:
-  - ALARM beacon ON (UO08)
-  - Log event
-
 IF pre-con door (UI07) OPEN > 5 minutes:
   - ALARM (warm shed air is getting in; close the door)
 ```
 
-**Key advantage:** If the Omni C20 crashes or loses power, the coolroom controller keeps running independently — refrigeration continues without building automation. This eliminates a single point of failure for temperature control.
+Every alarm closes the alarm relay (UO08), which Home Assistant turns into a phone alert (see [Remote Alerts](#remote-alerts-home-assistant)).
 
 ### 3. Humidity Control
 
@@ -421,7 +408,7 @@ IF Door Switch OPEN:
   - Supply fan → 5% (NOT OFF - prevents backflow)
   - Humidifier → OFF
   - Lights → unchanged (for visibility)
-  - Coolroom → unchanged (prevent temp spike; disable if door open > 5 min)
+  - Split → unchanged (runs on its own CoolBot; C20 alarms if the door stays open > 5 min)
   - Start 30-second timer
   - Backdraft dampers provide additional protection
 
@@ -436,9 +423,9 @@ IF Door OPEN > 5 minutes:
 
 | Condition | Priority | Action |
 |-----------|----------|--------|
-| CO2 > 2000 ppm | HIGH | Max ventilation, alarm beacon |
+| CO2 > 2000 ppm | HIGH | Max ventilation, alarm |
 | Temp > 26°C | HIGH | Max cooling, alarm |
-| Temp < 14°C | HIGH | Heating, alarm |
+| Temp < 14°C | HIGH | Alarm (no heating: raise the CoolBot setpoint) |
 | RH > 98% | MEDIUM | Stop humidifier, increase exhaust |
 | RH < 75% | MEDIUM | Check humidifier, alarm |
 | Door open > 5 min | LOW | Alarm only |
@@ -446,7 +433,9 @@ IF Door OPEN > 5 minutes:
 | Sensor fault | HIGH | Alarm, safe mode |
 | Any fan failed (UI11) | HIGH | Alarm; check which fan |
 | Water leak / drain overflow (UI12) | HIGH | Stop fog pump, alarm |
-| Pre-con room > setpoint + 4°C for 30 min (UI04) | MEDIUM | Alarm: cooling unit short of capacity or faulty |
+| Pre-con room > setpoint + 4°C for 30 min (UI04) | MEDIUM | Alarm: split short of capacity or failed |
+
+Every alarm closes UO08 → Home Assistant → phone.
 
 ### 7. Backflow Prevention
 
@@ -469,9 +458,9 @@ FANS OFF (Problem):
 ```
 
 **Consequences of backflow:**
-- Condensation on coolroom evaporator coils
+- Condensation on the split's indoor coil
 - Spore buildup in pre-con room (oyster spores are aggressive)
-- Coolroom efficiency drops
+- Cooling efficiency drops
 - Mold risk in ductwork
 
 #### Solution: Continuous Operation + Backdraft Dampers
@@ -488,7 +477,7 @@ FANS OFF (Problem):
 
                    SUPPLY PATH
 [Pre-con Room] → [Backdraft Damper] → [In-duct EC Fan] → [Fruiting Room]
-     Coolroom       Spring-loaded        min 12%
+     Split +        Spring-loaded        min 12%
      evaporator     closes when          always on
      creates        fan stops
      cold dry air
@@ -871,114 +860,29 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 - Ensure airtight seal with foil tape or mastic
 - Position after fan (exhaust) or before fan (supply) for best effect
 
-#### Coolroom Refrigeration System
+#### Cooling: Inverter Wall Split + CoolBot
 
-> **Updated Dec 2026 (one-mode design):** the cooling unit holds the pre-con room at about 14 °C (oyster) or 12 °C (lion's mane). In the wet season that takes about 1.1-2.0 kW for oyster and 1.3-2.4 kW for a full room of lion's mane, mostly drying the incoming air. The Kirby BA9 (~0.7-1.0 kW) below is too small: size for **about 2.5 kW (oyster) to 3.5 kW (margin for lion's mane)**, either a coolroom unit or a wall split with a CoolBot. See [cooling_unit_contractor_brief.md](./cooling_unit_contractor_brief.md).
-
-Dedicated coolroom split system for temperature control in the pre-conditioning room. The condensing unit mounts on an outside brick wall about 3 m from the pre-con room; the evaporator mounts inside the pre-con room. A standalone coolroom controller (Carel/Dixell) manages the refrigeration cycle independently.
+**Decision (Dec 2026):** a standard **3.5 kW inverter wall split with a CoolBot**, in place of a coolroom unit. It is cheaper, any air-conditioning installer can fit it, parts are easy to get in Darwin, and the simulation shows it holds 12-14 °C in the pre-con room through the wet season.
 
 | Specification | Requirement |
 |---------------|-------------|
-| Type | Split coolroom system (condensing unit + evaporator) |
-| Capacity | 0.5-1.0 kW cooling at 15°C room / 35°C ambient |
-| Max ambient rating | 45°C minimum (critical for Darwin) |
-| Refrigerant | R134a |
-| Designed for | 24/7 continuous operation |
-| Control | Standalone coolroom controller at a fixed setpoint; Omni monitors only (UI04, UI09) |
-| Compressor type | Hermetic reciprocating (fixed speed) |
+| Type | Inverter reverse-cycle or cool-only wall split (indoor + outdoor unit) |
+| Size | **3.5 kW nominal.** 2.5 kW is just enough for oyster; 3.5 kW leaves margin for a full room of lion's mane and heavy bags. At a 12-14 °C room a split delivers less than its nameplate, roughly 80%. |
+| Load (simulated, wet season) | 1.1-2.0 kW oyster, 1.3-2.4 kW lion's mane, mostly drying the incoming shed air |
+| Electrical draw | About 0.4-0.8 kW on average, up to ~1.2 kW flat out |
+| Controller | CoolBot (Pro recommended: Wi-Fi alerts and logging) |
+| Brand | One that CoolBot lists as compatible. Check Store It Cold's current list before buying: some brands' sensor layouts don't work with it. |
+| Outdoor unit | On a bracket 2 m up on the brick wall, ~3 m pipe run. Coastal (anti-corrosion) coil treatment for Darwin. |
+| Auto-restart | Must restart by itself after a power cut (solar battery takes over after ~30 s) |
+| Isolator | Lockable isolator at the outdoor unit (standard for any split) |
 
-**Recommended System: Kirby BA9MHYB1 Condensing Unit + Matched Evaporator**
+**How the CoolBot works:** a split normally stops cooling at 16-18 °C. The CoolBot puts a tiny heater on the split's own room sensor, so the split thinks the room is warmer and keeps cooling down to the CoolBot's setpoint. A second probe on the coil fins watches for ice and pauses cooling to defrost it.
 
-| Specification | Value |
-|---------------|-------|
-| Model | Kirby BA9MHYB1 (condensing unit) |
-| Compressor | 1/4 HP hermetic reciprocating |
-| Refrigerant | R134a |
-| Max ambient | 45°C |
-| Cooling capacity | ~700-1,000W at 15°C room / 35°C ambient |
-| Power draw | 410W |
-| Current | 2.6A (standard 10A circuit) |
-| Outdoor noise | 38.5 dB LpA (quieter than a household fridge) |
-| Condensing unit dimensions | 330W × 470D × 276H mm |
-| Condensing unit weight | 18 kg |
-| Connections | 3/8" suction, 1/4" liquid |
-| Matched evaporator | Kirby KMA021 or KMT021 (selected by refrigeration tech) |
-| Coolroom controller | Carel IR33 or Dixell XR06CX (~$80-150 AUD) |
-| Price (condensing unit) | ~$940 AUD |
-| Price (evaporator) | ~$400-600 AUD |
-| Installation (by licensed tech) | ~$800-1,500 AUD |
-| **Total installed** | **~$2,400-3,400 AUD** |
+**What it costs (estimate, check quotes):** a 3.5 kW inverter split supplied and installed in Darwin about $2,500-3,000; a CoolBot Pro imported from the US about $700-800 delivered. See the [contractor brief](./cooling_unit_contractor_brief.md) for what to ask installers.
 
-**Why Coolroom Refrigeration (Not Residential Split AC)?**
-- Designed for 24/7 continuous operation (residential ACs are not)
-- 15°C is trivially easy for a unit designed for 0-4°C
-- Low temperature differential (TD) evaporator strips less humidity from air
-- Built-in defrost cycles and compressor protection
-- 10-15+ year lifespan at this light duty cycle
-- Residential split ACs struggle below 16°C and risk evaporator icing
-- 38.5 dB outdoor noise is quieter than a residential split (46-48 dB)
+**No fault contact.** Splits don't have a volt-free fault output. That's fine: the C20's pre-con probe (UI04) alarms if the room warms up, and the CoolBot Pro sends its own Wi-Fi alert.
 
-**Why Kirby?**
-- Australian-made (Heatcraft Australia, part of Lennox International)
-- Every refrigeration tech in Australia knows Kirby
-- Parts stocked at Actrol Darwin (108 Reichardt Road, Winnellie)
-- 45°C ambient rated — designed for Australian tropics
-- Proven reliability — thousands running in Darwin right now
-
-**Alternative Option: Zanotti MSP121T Split System**
-
-| Specification | Value |
-|---------------|-------|
-| Type | Pre-packaged split coolroom system |
-| Compressor | L'Unite Hermetique, 5/8 HP |
-| Capacity | ~1,230W at 32°C ambient / +5°C room |
-| Max ambient | 45°C |
-| Pre-charged piping | 2.5m quick-connect (included) |
-| Price (installed) | ~$3,100-4,500 AUD |
-| Distributor | Bromic Refrigeration (Australia) |
-
-The Zanotti is a higher-quality pre-packaged system but less common in Darwin. Parts come from Bromic (Melbourne/Sydney), not local Actrol stock.
-
-**Noise Reference:**
-- 38.5 dB = quiet whisper / rural background
-- 46-48 dB = quiet library / light rain (residential split AC)
-- 55-65 dB = normal conversation / standard coolroom unit
-
-**Installation Notes:**
-- Outdoor (condensing) unit mounts on the outside of a brick wall about 3 m from the pre-con room, on anti-vibration pads
-- Evaporator mounts inside the pre-con room on its outer wall (opposite the shared wall)
-- Copper pipes run ~3 m from the evaporator to the outdoor unit, through the pre-con panel and a core-drilled hole in the brick wall
-- Seal penetrations to prevent insect/humidity ingress
-- Condensate drain from evaporator to outside — the water forms on the evaporator coil **inside** the pre-con room (up to ~1.6 L/hr at peak ventilation, ~13 L/day typical in the wet season). The outdoor unit stays dry in cooling mode.
-  - **Decision (Dec 2026):** no floor drain in the pre-con room, and the fruiting room floor drain is **not** used. The condensate line runs ~3 m alongside the copper pipes and out through the brick wall, with a continuous fall of at least 1:100 and access for flushing. If that fall isn't possible, fit a mini condensate pump.
-- Coolroom controller mounts inside pre-con room or in controller enclosure
-- Installation requires licensed refrigeration technician (ARCtick RHL for R134a)
-
-**Darwin Refrigeration Technicians:**
-- [CTM Refrigeration](https://www.ctmdarwin.com.au/) - Coolroom specialists since 1980
-- [SJS Refrigeration](https://www.sjsrefrigeration.com) - 15 years commercial experience
-- [Pro Cool NT](https://www.procoolnt.com.au/) - Commercial refrigeration
-- [Baldwin Group NT](https://www.baldwingroupnt.com.au/) - Full refrigeration services
-
-**Parts Supply:**
-- [Actrol Darwin](https://www.actrol.com.au/) - 108 Reichardt Road, Winnellie NT — (08) 8935 2110
-- Stocks Kirby condensing units, evaporators, Carel/Dixell controllers, copper, R134a
-
-**Integration with Omni C20:**
-```
-COOLROOM CONTROLLER (independent):
-  Own temp probe (pre-con room) → Compressor on/off
-                                → Defrost management
-                                → Safety cutouts (high/low pressure)
-  Setpoint: 15°C, Differential: 2°C
-
-OMNI C20 (supervisor):
-  UI04 (pre-con temp) → Monitor + Alarm
-  UI09 (coolroom alarm relay) → Fault detection → Alarm beacon (UO08)
-  No output to the unit: it runs on its own thermostat.
-  Alarm if: pre-con temp out of range, unit fault, pre-con door open > 5 min.
-  Isolator switch beside the unit for servicing.
-```
+**Why not a coolroom unit any more:** a coolroom condensing unit and evaporator (e.g. Kirby, Zanotti) needs a refrigeration contractor, costs more at 3.5 kW, and the earlier small Kirby BA9 (~0.9 kW) was far too small for the fresh-air load. The split + CoolBot does the same job for this room size.
 
 #### Fog Pump Location (Inside the Pre-Con Room)
 
@@ -1161,7 +1065,6 @@ Backup controls if the Omni controller fails.
 |----------|------|----------|
 | Fan override | 3-position switch (OFF/AUTO/ON) | Force ventilation |
 | Fog override | 3-position switch (OFF/AUTO/ON) | Emergency humidity |
-| Coolroom override | 3-position switch (OFF/AUTO/ON) | Prevent overheating |
 | Main isolator | Emergency stop (red mushroom) | Kill all systems |
 
 **Wiring Concept:**
@@ -1196,48 +1099,34 @@ Requirements for high-humidity environment (AS/NZS 3000 compliance).
 - [NHP](https://www.nhp.com.au/) - Industrial enclosures
 - [RS Components](https://au.rs-online.com/) - IP68 cable glands
 
-#### Remote Alerts and Power Backup
+#### Remote Alerts (Home Assistant)
 
-A flashing beacon only helps if someone is standing next to it. As a solo operator, alarms must reach the phone, and the system must survive Darwin storm and cyclone-season power cuts.
+**Decision (Dec 2026):** no beacon, no 4G dialler, no UPS, no generator inlet. The owner already has:
+- **a solar system with battery backup** that takes over about 30 seconds after a power cut, and
+- **Home Assistant**, which sends phone alerts.
 
-**1. Independent 4G alarm dialler (recommended)**
+**How alarms reach the phone:**
 
-A small battery-backed 4G alarm unit that sends SMS or calls, working even if the C20, the internet or mains power fails.
+| Source | Path to Home Assistant | Covers |
+|--------|------------------------|--------|
+| C20 alarm relay (UO08) | Relay contact → Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant | Every C20 alarm: CO₂, temperature, humidity, doors, fans, low water, leak, pre-con warm |
+| Wi-Fi/Zigbee temp/RH sensors in the fruiting room and pre-con room | Direct to Home Assistant | Backup if the C20 itself stops or loses power |
+| CoolBot Pro | Its own Wi-Fi app alerts | Split or CoolBot problems |
+| Solar inverter / battery | Usually already in Home Assistant | Power cut, battery low |
+| Home Assistant watchdog | Automation: alert if the Shelly input or the room sensors stop reporting | A dead link doesn't stay silent |
 
-| Input to the dialler | Purpose |
-|----------------------|---------|
-| C20 alarm output (UO08, wired in parallel with the beacon) | Every C20 alarm reaches the phone |
-| Mains power-fail (built into most units) | Power cut alert |
-| Its own temperature probe in the fruiting room | Backup alarm if the C20 itself has failed |
-
-- Cost: ~$300-600 AUD plus a prepaid SIM.
-- Test monthly by tripping one alarm.
-
-**2. C20 network alerts (confirm with Innotech)**
-
-The Omni C20 has Ethernet and a web interface. Ask at the Innotech training whether it can send email or push alerts directly, and how to view it remotely (VPN-capable router or vendor remote access). Treat this as a second channel, not a replacement for the independent dialler.
-
-**3. UPS for the controls**
-
-| Item | Detail |
-|------|--------|
-| What it powers | C20, 24V supply, sensors, router/modem, 4G dialler |
-| Load | ~30-60W → several hours on a 1000VA line-interactive UPS |
-| Not on the UPS | Fans, cooling unit, fog pump (too much power) |
-| Power-fail signal | UPS "on battery" dry contact → **UI10** on the C20 → alarm and logged outage times |
-
-**4. Generator inlet for long outages**
-
-- Electrician fits a generator inlet and changeover switch for the farm circuits.
-- A 2-3 kVA inverter generator runs the cooling unit (~1 kW), fans and fog pump.
+Later, if you want all the C20 readings in Home Assistant (not just the alarm), the C20 speaks BACnet/IP over Ethernet. Home Assistant has no built-in BACnet integration, so it would need a community add-on or a small bridge. Ask about it at the Innotech training. It is not needed to get alarms.
 
 **What happens in a power cut**
 
-| Time without power | What happens | Action |
-|--------------------|--------------|--------|
-| 0-30 min | Fans stop; CO2 rises ~1,000-2,000 ppm/hr at medium load | Nothing: the UPS keeps monitoring and alerts arrive |
-| 30-60 min | CO2 passes 1,500-2,000 ppm; caps start to deform | Open the fruiting room and pre-con doors for passive air, or start the generator |
-| Several hours | Room warms slowly towards outside temperature (high thermal mass of bags) | Generator. Pink and grey oyster tolerate warmth; lion's mane may abort |
+| Time | What happens |
+|------|--------------|
+| 0-30 s | Everything stops: fans, split, fog, C20. Harmless: CO₂ and temperature barely move in 30 s. |
+| ~30 s | Solar battery takes over. The C20 restarts with its stored program; fans and fog resume. |
+| ~3-5 min | The split's restart delay ends and it starts cooling again (auto-restart must be on). |
+| Hours | Runs on the battery. Farm draw is about 0.6-1.2 kW, so a 10 kWh battery lasts roughly 8-15 hours at night with no sun (estimate). |
+
+**Check with your electrician/solar installer:** the farm circuits (split, fans, fog pump, C20, lights) must be on the battery-backed (essential loads) side of the inverter, along with the router and the Home Assistant server. The inverter must be able to supply about 1.5 kW continuous plus the fans' start-up.
 
 #### Spore Management
 
@@ -1333,12 +1222,11 @@ Optimized for stainless steel racks on castors.
 │ Low Water   │     │                                         │     └─────────────────────┘
 └─────────────┘     │                                         │
                     │                                         │     ┌─────────────────────┐
-┌─────────────┐     │                                         │     │ Alarm Beacon         │
-│ Coolroom    │────►│ UI09 (DI)         UO08 (12V) │──►[RL12]──►│ (24V)            │
-│ Alarm Relay │     │                                         │     └─────────────────────┘
-└─────────────┘     │                                         │
+                    │                   UO08 (12V) │──►[RL12]──►│ Wi-Fi input      │
+                    │                                         │     │ → Home Assistant     │
+                    │                                         │     └─────────────────────┘
                     │                                         │
-                    │  Not shown: UI10 UPS, UI11 fan faults,  │
+                    │  Not shown: UI11 fan faults,            │
                     │  UO07 lights, UO09 recirculation fan    │
                     │  [RL12] = Innotech Omni RL12 relay      │
                     │          (DIN rail, 3A @ 230VAC)         │
@@ -1348,15 +1236,13 @@ Optimized for stainless steel racks on castors.
                     │  POWER: 24VAC/DC                        │
                     └─────────────────────────────────────────┘
 
-COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
+SPLIT + COOLBOT — independent system, no wires to the C20:
   ┌───────────────────────────────────────────────────┐
   │  Power: own 240V circuit + lockable isolator      │
-  │  Temp probe: NTC in pre-con room                   │
-  │  Output 1: Compressor contactor (240V)             │
-  │  Output 2: Evaporator fan                          │
-  │  Output 3: Defrost heater (if electric defrost)    │
-  │  Alarm relay: → Omni UI09 (fault notification)     │
-  │  Inputs: High pressure switch, Low pressure switch │
+  │  CoolBot room probe + fin (frost) probe            │
+  │  CoolBot heater on the split's own room sensor     │
+  │  CoolBot Pro: Wi-Fi alerts and log (own app)       │
+  │  Split: auto-restart after power loss ON           │
   └───────────────────────────────────────────────────┘
 ```
 
@@ -1364,11 +1250,11 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    MAIN DISTRIBUTION BOARD                       │
+│     BATTERY-BACKED (ESSENTIAL LOADS) BOARD, SOLAR INVERTER       │
 │                                                                  │
 │  240V 10A ──► Exhaust Fan (EC)                                  │
 │  240V 10A ──► Supply Fan (EC)                                   │
-│  240V 10A ──► Coolroom Controller → Compressor + Evap Fan        │
+│  240V 16A ──► Split outdoor unit (+ isolator) → indoor unit      │
 │  240V 10A ──► Humidifier                                        │
 │  240V 10A ──► LED Lights                                        │
 │  240V 10A ──► 24V Power Supply (for controller & sensors)       │
@@ -1409,21 +1295,24 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Temp/RH Sensor (BAPI) | 2 | $300 | $600 |
 | Door Switch (NC) | 2 | $20 | $40 |
 | Leak / drain overflow float switch (UI12) | 1 | $40 | $40 |
-| Wi-Fi temp/RH sensors (shed, incubation room; standalone) | 2 | $80 | $160 |
+| Wi-Fi/Zigbee temp/RH sensors for Home Assistant (fruiting room, pre-con room, shed, incubation) | 4 | $40 | $160 |
 | **Subtotal** | | | **$1,240** |
 
 ### Actuators
 
+Fan prices are realistic retail for quality EC inline fans with 0-10 V control (e.g. Fantech Jetline EcoWatt 150 for exhaust and supply; an IP55 EC fan such as Systemair KD EC or Blauberg Centro EC for the humid recirculation duty). Each fan has a Siemens QBM81-3 air-pressure switch; the three are wired in series to UI11 so any failed fan raises the alarm.
+
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| EC Fan 150mm (Exhaust) | 1 | $350 | $350 |
-| EC Fan 150mm (Supply) | 1 | $350 | $350 |
+| EC Fan 150mm 0-10V (Exhaust) | 1 | $800 | $800 |
+| EC Fan 150mm 0-10V (Supply) | 1 | $800 | $800 |
+| EC Fan 200mm 0-10V, IP55 (Recirculation) | 1 | $900 | $900 |
+| Air-pressure switch (Siemens QBM81-3) for fan failure | 3 | $80 | $240 |
 | Backdraft flap 150mm (intake, supply, exhaust) | 3 | $50 | $150 |
 | LED Grow Light | 1 | $300 | $300 |
-| EC Fan 150mm (Recirculation, IP55/H2) | 1 | $350 | $350 |
 | Fabric air sock 150-200mm (ceiling length) | 1 | $250 | $250 |
 | 200mm Y-junction (150mm branch) + room-air grille + closed-cell insulation | 1 | $120 | $120 |
-| **Subtotal** | | | **$1,870** |
+| **Subtotal** | | | **$3,560** |
 
 ### Humidification System
 
@@ -1441,9 +1330,9 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 |------|-----|------------------|-------------|
 | Shielded cable (4-20mA) | 50m | $3/m | $150 |
 | Control cable (0-10V) | 30m | $2/m | $60 |
-| Innotech Omni RL12 relay (DIN rail, 250VAC/3A) | 4 | $40 | $160 |
+| Innotech Omni RL12 relay (DIN rail, 250VAC/3A): fog, lights, alarm | 3 | $40 | $120 |
 | Cable glands, terminals | 1 lot | $100 | $100 |
-| **Subtotal** | | | **$470** |
+| **Subtotal** | | | **$430** |
 
 ### Ducting
 
@@ -1469,18 +1358,15 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | IP68 cable glands (pack) | 1 | $50 | $50 |
 | **Subtotal** | | | **$870** |
 
-### Coolroom Refrigeration System
+### Cooling: Split + CoolBot
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Kirby BA9MHYB1 condensing unit (1/4 HP, R134a) | 1 | $940 | $940 |
-| Kirby matched evaporator (KMA021 or KMT021) | 1 | $500 | $500 |
-| Coolroom controller (Carel IR33 or Dixell XR06CX) | 1 | $120 | $120 |
-| NTC temperature probe (for coolroom controller) | 1 | $30 | $30 |
-| Copper piping, fittings, refrigerant (R134a) | 1 lot | $250 | $250 |
-| Installation by licensed refrigeration tech | 1 | $1,200 | $1,200 |
-| Anti-vibration pads (condensing unit) | 1 | $40 | $40 |
-| **Subtotal** | | | **$3,080** |
+| 3.5 kW inverter wall split (CoolBot-compatible brand), supplied and installed, bracket 2 m up, ~3 m pipe run, isolator | 1 | $2,800 | $2,800 |
+| CoolBot Pro (imported, delivered) | 1 | $750 | $750 |
+| **Subtotal** | | | **$3,550** |
+
+*Estimates: get 2-3 installer quotes with the [brief](./cooling_unit_contractor_brief.md).*
 
 ### Fog Pump Installation (Pre-Con Room)
 
@@ -1494,16 +1380,14 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 
 *Note: Fog pump, tank, filter and UV sterilizer are inside the 4 m³ pre-con room. Tank overflow needs its own low-level line out, or a condensate pump.*
 
-### Alerts & Power Backup
+### Alerts (Home Assistant)
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| 4G alarm dialler with battery + own temp probe | 1 | $400 | $400 |
-| UPS 1000VA line-interactive (with dry-contact output) | 1 | $350 | $350 |
-| Generator inlet + changeover switch (installed by electrician) | 1 | $700 | $700 |
-| **Subtotal** | | | **$1,450** |
+| Wi-Fi dry-contact input for the C20 alarm relay (e.g. Shelly) | 1 | $60 | $60 |
+| **Subtotal** | | | **$60** |
 
-*Generator itself (2-3 kVA inverter) not included.*
+*No UPS, 4G dialler or generator inlet: the owner's solar battery covers power cuts and Home Assistant sends the alerts. The room sensors for Home Assistant are under Sensors.*
 
 ### Backup Sensors & Spares
 
@@ -1523,20 +1407,20 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 |----------|------------|
 | Controller & Infrastructure | $3,730 |
 | Sensors | $1,240 |
-| Actuators (fans, backdraft flaps, lights, recirculation) | $1,870 |
+| Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $3,560 |
 | Humidification System | $2,225 |
-| Wiring & Accessories | $470 |
+| Wiring & Accessories | $430 |
 | Ducting | $182 |
 | Infrastructure & Safety | $870 |
-| Coolroom Refrigeration System | $3,080 |
+| Cooling: split + CoolBot | $3,550 |
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
-| Alerts & Power Backup | $1,450 |
-| **TOTAL** | **$16,197** |
-| Contingency (15%) | $2,430 |
-| **GRAND TOTAL** | **$18,627** |
+| Alerts (Home Assistant) | $60 |
+| **TOTAL** | **$16,927** |
+| Contingency (15%) | $2,539 |
+| **GRAND TOTAL** | **$19,466** |
 
-*Cooling line still shows the Kirby BA9 — to be updated once the coolroom quote vs split AC decision is made.*
+*Not included: building the pre-con and fruiting rooms (panels, doors, seals, floor, drain), general electrical work, racks, bags and lab equipment.*
 
 ---
 
@@ -1560,11 +1444,11 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 1. Install DIN rail enclosure and controller
 2. Run cables to sensor locations
 3. Mount sensors (CO2, Temp/RH)
-4. Install EC fans with 0-10V control cables
+4. Install EC fans with 0-10V control cables and their pressure switches (UI11)
 5. Install the backdraft flaps (intake, supply, exhaust)
 6. Install door switches
 7. Connect humidifier relay
-8. Connect the coolroom alarm input (UI09); fit a lockable isolator beside the unit
+8. Wire the alarm relay (UO08) to a Wi-Fi dry-contact input and set up the Home Assistant alerts
 
 ### Phase 4: Programming (1 week)
 
@@ -1606,15 +1490,15 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Clean CO2 sensor | Monthly |
 | Check door switch operation | Monthly |
 | Backup controller configuration | Monthly |
-| Test 4G alarm dialler (trip one alarm) and UPS battery | Monthly |
+| Test the alarm path: trip one alarm, check the phone alert from Home Assistant | Monthly |
 | Wipe walls/ceiling (spore management) | Monthly |
-| Clean recirculation fan blades + return grille | Monthly |
+| Clean recirculation fan blades + room-air grille | Monthly |
 | Wash or replace fabric air sock | Every 1-3 months (or between crops) |
 | Inspect exhaust duct interior (spores) | Monthly |
-| Clean coolroom evaporator coils | Monthly |
+| Clean the split's indoor filters and coil | Monthly |
 | Replace G4 pre-filter | 3-6 months |
 | Check fan bearings/clean | 6 months |
-| Coolroom professional service (condenser clean, refrigerant check) | 6-12 months |
+| Split professional service (coil clean, refrigerant check) | 12 months |
 | Replace F7 fine filter | 6-12 months |
 | Replace UV lamp | 12 months |
 | Calibrate CO2 sensor | Annually |
@@ -1630,7 +1514,7 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | CO2 reading stuck at 0 | Sensor fault, wiring | Check 4-20mA loop, power |
 | Fans not responding | 0-10V cable, EC board | Check voltage at fan, wiring |
 | Humidity won't reach setpoint | Humidifier fault, airflow too high | Check water level, reduce exhaust |
-| Temperature swings | Coolroom controller differential too wide, defrost cycle | Adjust coolroom controller differential, check defrost settings |
+| Temperature swings | CoolBot defrost cycles, split fan on low | Check the CoolBot fin probe position, set the split fan to high |
 | Door interlock not working | Switch gap, wiring | Adjust magnet distance, check NC contact |
 
 ---

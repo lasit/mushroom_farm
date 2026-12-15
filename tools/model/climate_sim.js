@@ -37,7 +37,7 @@
   const defaultSetp = v => v === 'oyster' ? 14 : 12;
 
   const init = () => ({
-    season: 'wet', bags: 40, variety: 'oyster', setp: 14, unit: 'split',
+    season: 'wet', bags: 40, variety: 'oyster', setp: 14, unit: 'cool35',
     door: false, pdoor: false, fault: false, speed: 10, paused: false,
     Tr: 20, wr: wSat(20) * 0.9, RH: 90, C: 700, Tp: 14, wp: wSat(14), fog: false,
     tI: 0, tcs: 14, t: 0, doorMin: 0, pdoorMin: 0, hotMin: 0,
@@ -105,7 +105,6 @@
 
   function alarms(S) {
     const a = [], target = targetOf(S);
-    if (S.fault) a.push('Cooling unit alarm input (UI09) is active.');
     if (S.hotMin > 10) a.push('Pre-con room above 20 °C for more than 10 minutes.');
     if (S.Tr > target + 6) a.push('Fruiting room over the emergency high temperature.');
     if (S.RH < 75) a.push('Humidity below 75%.');
@@ -117,7 +116,7 @@
 
   function status(S) {
     const target = targetOf(S), cap = UNITS[S.unit];
-    if (S.fault) return ['The cooling unit has failed, so the pre-con room warms towards the shed temperature. The C20 cannot cool by itself; it raises the alarm.', 1];
+    if (S.fault) return ['The cooling unit has failed, so the pre-con room warms towards the shed temperature. The C20 cannot cool by itself: it alarms on the pre-con probe (UI04), and the CoolBot sends its own Wi-Fi alert.', 1];
     if (S.pdoor) return [`Pre-con door open: warm shed air comes in and the cooling unit works harder.${S.pdoorMin > 5 ? ' The C20 has raised the alarm: close the door.' : ' The C20 raises the alarm after 5 minutes.'}`, S.pdoorMin > 5 ? 1 : 0];
     if (S.door) return ['Fruiting room door open: fresh-air fans drop to 5% to limit humidity loss. The recirculation fan keeps running.', 0];
     if (S.comp > 0.99 && S.Tp > S.tcs + 0.7) return [`The cooling unit is at full capacity (${(cap / 1000).toFixed(1)} kW) and cannot hold ${f1(S.tcs)} °C: it needs about ${S.load_kW.toFixed(1)} kW.`, 1];

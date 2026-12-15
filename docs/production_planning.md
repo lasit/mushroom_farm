@@ -190,6 +190,8 @@ Space check: 75 bags in fruiting ÷ 108 capacity = **69% utilization** ✓
 
 ## Climate Control & Pre-Conditioning Room
 
+> **Current design (Dec 2026):** this section is the earlier planning. Where it differs, follow [cooling_ventilation_design.md](./cooling_ventilation_design.md) and [automation_system.md](./automation_system.md): one mode (fresh air only, no return to the pre-con room), a **3.5 kW inverter wall split with a CoolBot** holding the pre-con room at 14 °C (oyster) or 12 °C (lion's mane), gravity backdraft flaps instead of motorised dampers, an insulated Y-junction feeding the recirculation fan and sock, and alarms through Home Assistant.
+
 ### Fruiting Room Specifications
 
 | Parameter | Value |
@@ -277,15 +279,15 @@ Pre-conditioning space is sized based on airflow. With demand-based ventilation,
 | Volume | 4.0 m³ |
 | Insulation | 100mm panels (minimum) |
 | Layout | Freestanding inside a building; shares one wall with the fruiting room. Outdoor unit on a brick wall ~3 m away |
-| Cooling | Under review — coolroom split system (quote pending) vs inverter split AC. Both: evaporator inside, condenser outside |
+| Cooling | **3.5 kW inverter wall split + CoolBot** (decided Dec 2026). Indoor unit inside, outdoor unit on the brick wall |
 
-This room functions as a pure air conditioning plenum. The smaller volume is possible because the dedicated coolroom unit (low temperature differential evaporator) conditions air more effectively than a residential split AC, requiring less mixing volume.
+This room functions as a pure air conditioning plenum. 
 
 **Equipment inside pre-con room:**
 - Evaporator (wall-mounted on the outer wall, opposite the shared wall)
 - G4/F7 intake filter
 - Fog system: 100L tank, 5μm filter, UV sterilizer, fog pump (along the walls, clear of the air path)
-- Temperature probe (coolroom controller)
+- CoolBot room and fin probes
 - Temperature probe (Omni C20 monitoring)
 
 **Equipment relocated outside pre-con room:**
@@ -375,13 +377,13 @@ Recirculated air is already at target temperature and humidity, reducing energy 
 
 | Component | Specification | Purpose |
 |-----------|---------------|---------|
-| Coolroom evaporator | Kirby matched evaporator (inside pre-con room, on its outer wall) | Cool air from 30-35°C → 15°C |
-| Coolroom condensing unit | Kirby BA9MHYB1, 1/4 HP, R134a, 45°C ambient rated (outside brick wall) | Reject heat to outside (on a brick wall ~3 m away) |
-| Coolroom controller | Carel IR33 or Dixell XR06CX (manages compressor, defrost, safety) | Refrigeration management |
+| Split indoor unit | 3.5 kW inverter wall split (inside pre-con room, high on its far end wall) | Cool and dry shed air to 12-14°C |
+| Split outdoor unit | On a bracket 2 m up on the brick wall, ~3 m pipe run, coastal coil | Reject heat outside |
+| CoolBot Pro | On the split's room sensor + coil fins | Lets the split hold 12-14°C; defrost; Wi-Fi alerts |
 | Pre-filter | G4 + F7 (3-stage with insect mesh) | Remove dust, mold spores from intake |
 | Supply fan | 150mm in-duct EC fan, 0-10V control | Deliver air to fruiting room |
 | Supply duct | 150mm insulated flex | Prevent condensation |
-| Damper | Motorized (Belimo, 0-10V) | Control fresh air rate |
+| Backdraft flap | Gravity, 150mm, at the intake | Shuts when the fans stop (the supply fan sets the fresh-air rate) |
 
 #### Fruiting Room
 
@@ -393,6 +395,8 @@ Recirculated air is already at target temperature and humidity, reducing energy 
 | Circulation fans | Low velocity | Even air distribution |
 
 ### Coolroom Sizing for Darwin Climate
+
+> **Superseded (Dec 2026):** the Kirby BA9 below is far too small for the fresh-air load (1.1-2.4 kW in the wet season). The chosen unit is a 3.5 kW inverter split with a CoolBot; see [automation_system.md](./automation_system.md#cooling-inverter-wall-split--coolbot).
 
 **Unit: Kirby BA9MHYB1 condensing unit + matched evaporator**
 

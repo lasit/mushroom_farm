@@ -393,12 +393,10 @@ const IO = [
   { k: 'UI06', n: 'Fruiting room door switch', pos: doorPos(S0.fruiting_door), io: 'in', v: S => S.door ? 'open' : 'closed', a: S => S.door ? 2 : 1 },
   { k: 'UI07', n: 'Pre-con door switch', pos: doorPos(S0.precon_door), io: 'in', v: S => S.pdoor ? 'open' : 'closed', a: S => S.pdoor ? 2 : 1 },
   { k: 'UI08', n: 'Tank low-water switch', dev: 'fog_tank', io: 'in', v: () => 'water OK', a: () => 1 },
-  { k: 'UI09', n: 'Cooling unit alarm contact', dev: 'evaporator', io: 'in', v: S => S.fault ? 'FAULT' : 'normal', a: S => S.fault ? 2 : 1 },
-  { k: 'UI10', n: 'UPS on battery (power fail)', dev: 'ups_dialler', io: 'in', v: () => 'mains OK', a: () => 1 },
   { k: 'UO01', n: 'Exhaust fan speed (0-10 V)', dev: 'exhaust_fan', io: 'out', v: S => Math.round(S.ex) + '%', a: S => S.ex / 100 },
   { k: 'UO02', n: 'Supply fan speed (0-10 V)', dev: 'supply_fan', io: 'out', v: S => Math.round(S.su) + '%', a: S => S.su / 100 },
   { k: 'UO05', n: 'Fog pump (relay)', dev: 'fog_pump', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
-  { k: 'UO08', n: 'Alarm beacon + 4G dialler', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
+  { k: 'UO08', n: 'Alarm → Home Assistant (Wi-Fi input)', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
   { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 },
   { k: 'UI11', n: 'Fan failure: exhaust, supply or recirculation (fault relays in series)', dev: 'exhaust_fan', io: 'in', v: () => 'all running', a: () => 1 },
   { k: 'UI12', n: 'Water leak / drain overflow float', dev: 'leak_float', io: 'in', v: () => 'dry', a: () => 1 }
