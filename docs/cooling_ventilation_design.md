@@ -1,14 +1,26 @@
-# Cooling and Ventilation Design: Stage 1 and Stage 2
+# Cooling and Ventilation Design: One Build, Two Modes
 
-*December 2026. This note replaces the fan and temperature logic in [automation_system.md](./automation_system.md) where they differ. The simulation in `tools/model/climate_sim.js` (used by the [2D animation](../tools/climate_system_animation.html) and the [3D model](../tools/model/index.html)) follows this note.*
+*December 2026. This note replaces the fan and temperature logic in [automation_system.md](./automation_system.md) where they differ. The simulation in `tools/model/climate_sim.js` (used by the [2D animation](../tools/climate_system_animation.html) and the [3D model](../tools/model/index.html)) follows this note. Both pages have a **Cooling mode** switch.*
 
 ## Summary
 
-- **The fresh air is the fruiting room's only cooling** in the design as first built (stage 1). Heat and CO₂ come from the same bags, so when the fans follow CO₂ the fresh air grows with the bag heat. With a pre-con room at about **14 °C for oyster** and **12 °C for lion's mane**, the room holds its target across the realistic range of bag loads.
-- **The fans still run all the time**, at a low baseline, and CO₂ speeds them up. But a reasonably full room needs **50-150 m³/h most of the time**, not the 25-30 m³/h baseline. Size the fans for **250 m³/h**.
-- **The cooling unit**: a full room at a typical bag heat needs about 2.0-2.2 kW, and a heavy room about 2.6 kW. A 2.5 kW unit is enough for the first year (40-75 bags). For a full room, choose about **3.5 kW**.
-- **Stage 2** is how commercial growing rooms run. Filtered room air goes back through the coil, mixed with the fresh air. Then **CO₂ sets the fresh air and the room temperature sets the coil**. The coil stays at 15-18 °C (no icing), and the controls stop fighting each other. It costs about the same energy.
-- **Do now, while the pre-con room is not built**: leave a sealed, capped 150 mm hole high in the shared wall (above the pre-con door height), and room for a filter box and fan along the pre-con ceiling. That keeps stage 2 a one-day job later.
+**Decision (owner, Dec 2026):** build the return-air hardware from the start, and run the room in either of two modes. Switching between them is a setting in the C20, not a building job. The other way round, adding a return duct to a finished, running cold room, would mean cutting panels, downtime and mould risk.
+
+| | Mode 1: fresh-air cooling | Mode 2: return-air cooling |
+|---|---|---|
+| Return damper / fan | Closed / off | Open / about 200 m³/h |
+| What cools the room | Cooled fresh air only | Cooled room air + cooled fresh air |
+| Fresh air follows | CO₂, plus a temperature loop | CO₂ only |
+| Coil setpoint | Fixed: 14 °C oyster, 12 °C lion's mane | Set by the C20 from room temperature, 11-22 °C (usually 15-18 °C) |
+| Holds target across seasons | Only with manual setpoint changes | Yes, by itself |
+| Coil icing risk | Close at 12 °C and below | None |
+| Spore filter | Not in use | In use (change about monthly) |
+| Energy | Baseline | About the same (+5-12%) |
+
+- **Heat and CO₂ come from the same bags.** In mode 1 the fresh air grows with the bag heat, so the room holds its target across the realistic range of loads.
+- **The fans run all the time**, at a low baseline, and CO₂ speeds them up. A reasonably full room needs **50-150 m³/h most of the time**. Size the fans for **250 m³/h**.
+- **Cooling unit**: about 2.0-2.2 kW at a full room with typical bag heat, about 2.6 kW with heavy bags. 2.5 kW is enough for 40-75 bags; choose about **3.5 kW** for a full room.
+- **Mode 2 is how commercial rooms run** (fresh and return air mixed before the coil). Small farms usually do the same thing with a split AC inside the room, which gets fouled by spores. Here the coil sits outside the room, behind a spore filter.
 - **Measure the real bag heat** before buying the bigger unit (see [Measuring the bags](#measuring-the-bags)).
 
 ## Why the old simulation showed 21-22 °C
@@ -57,10 +69,11 @@ Unchanged in principle: **the exhaust and supply fans run all the time**. There 
 - **Door open**: both fans drop to 5%. Unchanged.
 - **The recirculation fan** (fabric sock) runs at a constant speed and only stirs the room. Unchanged.
 
-## Stage 1: fresh air is the only cooling
+## Mode 1: fresh-air cooling
 
 ```
 Shed air → G4/F7 filter → pre-con coil (fixed setpoint) → supply fan → mixing box → sock → room → exhaust (low)
+Coil return damper closed (spring), coil return fan off
 
 Fresh-air fans  = MAX(CO₂ demand, temperature demand)
 CO₂ demand      = 12% at 600 ppm → 100% at 1,100 ppm
@@ -77,24 +90,24 @@ Pre-con setpoint = 14 °C oyster, 12 °C lion's mane (set on the coolroom contro
 | Oyster, pre-con 14 °C: room / fresh air / unit | 19.9 °C / 47 m³/h / 0.8 kW | 19.2 °C / 73 / 1.1 kW | 19.0 °C / 107 / 1.6 kW | 19.0 °C / 132 / 2.0 kW |
 | Lion's mane, pre-con 12 °C | 18.0 °C / 53 / 1.0 kW | 17.6 °C / 73 / 1.3 kW | 17.3 °C / 107 / 1.8 kW | 17.3 °C / 132 / 2.2 kW |
 
-What stage 1 means in practice:
+What mode 1 means in practice:
 
-- **It holds the target**, but with a fixed pre-con setpoint the room runs a little below target at most loads, and 1-2 °C below at night and in the dry season. There is no heating. You would adjust the setpoint by season, or let the C20 shift it (see stage 2, coil setpoint).
-- **Lower pre-con temperatures bring you close to coil icing.** The page warns below 10 °C. Lion's mane at 12 °C is fine for the coil; colder is not recommended.
+- **It holds the target**, but with a fixed pre-con setpoint the room runs a little below target at most loads, and 1-2 °C below at night and in the dry season. There is no heating. You would adjust the setpoint by season, or let the C20 shift it (see mode 2, coil setpoint).
+- **Lower pre-con temperatures bring you close to coil icing.** The page warns below 10 °C. Lion's mane at 12 °C is fine for the coil; colder is not recommended. Mode 2 avoids this.
 - **If the pre-con setpoint is too warm** (16-17 °C) with a full room, the temperature loop pushes the fans to full. The unit then runs out of capacity (about 2.9 kW needed at 250 m³/h), and the room sits at about 21 °C. That is the situation the old page showed. It is the reason for the guard above, and the reason not to cool with fresh air.
 - **Heavy bags (1.6 W/kg) at a full room**: the 2.5 kW unit runs at 100% and only just holds the target. A 3.5 kW unit has margin.
 
-## Stage 2: room air through the coil
+## Mode 2: return-air cooling
 
 ```
 Shed air (fresh, CO₂-driven) ─┐
                               ├─→ pre-con coil (setpoint from room temperature) → supply fan → sock → room
 Room air (200 m³/h, constant) ┘        ↑
-   high grille on the shared wall → G4 + F7 spore filter → return EC fan
+   high grille on the shared wall → spring-closed damper → G4 + F7 spore filter → coil return EC fan
 
 Fresh-air fans  = CO₂ demand only
 Coil setpoint   = 17 °C − (2 × room error + integral), limited to 11-22 °C
-Return-air fan  = constant, about 200 m³/h (UO10)
+Return damper   = open (UO11); coil return fan = constant, about 200 m³/h (UO10)
 ```
 
 **Simulated results** (wet-season afternoon, 2.5 kW unit): the room holds exactly 20.0 °C (oyster) or 18.0 °C (lion's mane) at every load from 20 to 108 bags.
@@ -109,35 +122,56 @@ Why it is better:
 - **Two separate jobs, two separate controls**: CO₂ sets the fresh air, and the room temperature sets the coil. This is standard in commercial (Agaricus) growing rooms: the fresh/return mix is set by CO₂, and the coil valve by room temperature.
 - **The coil runs at 15-18 °C**, with no icing and a gentler supply air.
 - **It holds the target in every season**, because the coil setpoint follows the room.
-- **Energy is about the same as stage 1**, within 5-12%. The heat to remove is the same; the coil also strips some moisture from the room air.
+- **Energy is about the same as mode 1**, within 5-12%. The heat to remove is the same; the coil also strips some moisture from the room air.
 
-Your concerns:
+Spores and humidity:
 
 - **Spores.** The return air passes a G4 pre-filter and an F7 filter (ISO ePM1 50-65%) before the coil. That catches most spores (a few µm) and protects the coil. HEPA is not needed for the coil. Expect frequent filter changes with oyster; check them weekly at first.
-- **Humidity going back to the pre-con room.** It is ducted straight to the back of the evaporator, so it never wets the pre-con room. The coil condenses the extra moisture and drains it: about 0.1-0.15 L/h more condensate. The fog does not have to work noticeably harder, because stage 1's very cold supply air needs re-humidifying just as much.
+- **Humidity going back to the pre-con room.** It is ducted straight to the back of the evaporator, so it never wets the pre-con room. The coil condenses the extra moisture and drains it: about 0.1-0.15 L/h more condensate. The fog does not have to work noticeably harder, because mode 1's very cold supply air needs re-humidifying just as much.
 - **Cleaning.** Coil, drain pan and trap grow biofilm. Clean them monthly, the same routine as the fog system.
 
 ### How the C20 sets the coil temperature
 
 The coolroom controller (Carel / Dixell) keeps control of the compressor, the defrost and the safety cut-outs. Ways for the C20 to move its setpoint, to agree with the refrigeration tech:
 
-1. **Two-step setpoint**: most Dixell / Carel controllers have a digital input that shifts to a second setpoint. Normal is 17 °C; the C20 shifts it to 13 °C when the room is warm. Simple, and needs one more relay output.
+1. **Two-step setpoint**: most Dixell / Carel controllers have a digital input that shifts to a second setpoint. Normal is 17 °C; the C20 shifts it to 13 °C when the room is warm. Simple, coarse.
 2. **C20 cycles the unit**: the coolroom controller's own setpoint is set to the lowest allowed (about 11 °C, protecting the coil). The C20 switches the unit on and off through UO06 from the room temperature, respecting the minimum on/off times. No new output, but the control is coarser.
-3. **A controller with a 0-10 V setpoint input**: smoothest, needs one more analogue output.
+3. **A controller with a 0-10 V setpoint input**: smoothest. **Preferred**: choose the coolroom controller with this in mind.
 
-**I/O.** The C20 has 1 spare point today (19 of 20 used). The return-air fan (UO10) uses it. Options 1 and 3 need one more output, which means a U10 expansion module.
+In mode 1 the same output simply holds the fixed setpoint.
 
-### What to do now, while the pre-con room is being built
+### What to build from the start
 
-- A **150 mm hole high in the shared wall**, above the pre-con door height (the door is 1.7 m; the hole is at about 1.85 m), above the right-hand racks. Seal and cap both sides.
-- **Space along the pre-con ceiling** (about 0.3 m × 0.25 m × 1.6 m) for the filter box and return fan, running towards the back of the evaporator.
-- A **power point and a spare cable** in the tray for the return fan.
-- Choose a **coolroom controller with a second-setpoint input**, or a 0-10 V setpoint input.
+| Item | Notes |
+|---|---|
+| **Coolroom evaporator with a ducted or plenum inlet** | The return air must go straight into the back of the coil. An ordinary wall split head would dump it into the pre-con room. Choose this before ordering the cooling unit. |
+| Penetration **P10**: 150 mm, high in the shared wall | At about 1.85 m, above the pre-con door (1.7 m) and above the right-hand racks. Sealed airtight like the others. |
+| Coil return grille | Fruiting room side of P10. |
+| **Coil return damper, spring-return closed** (UO11) | Closes the duct in mode 1 and on power failure. Without it, the pressure difference between the rooms moves air and spores through the duct even with the fan off. |
+| G4 + F7 filter box with a **pressure switch** (UI11) | Along the pre-con ceiling. The switch warns when the filter is clogged. |
+| Coil return EC fan, about 200 m³/h (UO10) | Inline, after the filter. |
+| 150 mm duct, about 1.6 m, insulated | From P10 along the pre-con ceiling to the evaporator inlet. Room for it: about 0.3 × 0.25 × 1.6 m. |
+| Coil setpoint signal (UO12) | 0-10 V (preferred) or a second-setpoint relay to the coolroom controller. |
+| **Omni U10 expansion module** | The C20 has 20 points; this design needs 23 (11 inputs, 12 outputs). |
+| Fresh-air fans sized for 250 m³/h | Exhaust and supply, EC, quiet at the 12% baseline. |
+
+### Controller points added
+
+| Point | Type | Description |
+|---|---|---|
+| UI11 | DI | Spore filter clogged (differential pressure switch) |
+| UO10 | AO 0-10 V | Coil return fan speed |
+| UO11 | DO → relay | Coil return damper (spring-return actuator: powered = open) |
+| UO12 | AO 0-10 V (or DO) | Coil setpoint to the coolroom controller |
+
+### Switching modes
+
+The C20 has a mode setting. Going to mode 2: open the damper, start the return fan, and hand the coil setpoint to the room-temperature loop. Going to mode 1: stop the fan, close the damper, and return to the fixed setpoint. A sensible start: commission in mode 1, do the bag measurement, then switch to mode 2 and compare a week of each.
 
 ## Options not taken (for now)
 
-- **Cooling with more fresh air** (old "temperature demand" to full speed): the most energy-hungry way to cool in Darwin, because about 60% of the coil work is condensing water out of the shed air. It fights the CO₂ control. It is kept only as a backup in stage 1.
-- **A split head inside the fruiting room**: direct, but spores coat the coil inside the room and the head dries the air locally.
+- **Cooling with more fresh air**: the most energy-hungry way to cool in Darwin, because about 60% of the coil work is condensing water out of the shed air. It fights the CO₂ control. It is kept only as a backup in mode 1.
+- **A split head inside the fruiting room** (common on small farms): direct, but spores coat the filter, coil and drain pan. That leads to biofilm, blockages and earlier failure, and the electronics sit in 90% humidity. Growers manage it with young harvests, weekly filter washing and monthly coil cleaning, and accept a shorter unit life.
 - **Heat recovery** (a water loop from the exhaust to the intake, or a plate/ERV unit): it recovers only temperature, not humidity. At our airflows that is about 50-180 W, roughly 15% of the fresh-air load. An enthalpy ERV would recover more, but its core fouls with spores and condenses at 90% RH. Poor payback; revisit only if the fresh air grows a lot.
 
 ## Measuring the bags
@@ -156,7 +190,7 @@ Repeat for each variety, and early and late in fruiting. Peak respiration around
 
 ## How these numbers were checked
 
-- **An independent calculation**, done from first principles without seeing this work. It confirmed the 5.4 W per L/h figure and the fog-cooling effect. It gave slightly higher wall gains (9-14 W/K), which are used here. It also showed that stage 2 uses about the same energy as stage 1, not less.
+- **An independent calculation**, done from first principles without seeing this work. It confirmed the 5.4 W per L/h figure and the fog-cooling effect. It gave slightly higher wall gains (9-14 W/K), which are used here. It also showed that mode 2 uses about the same energy as mode 1, not less.
 - **A literature search on bag respiration**: the 0.3-1.6 W/kg range and the CO₂ setpoints. Full texts were blocked, so the figures come from abstracts and tables quoted in reviews.
 - **A search on commercial practice**: mixed fresh and return air before the coil, the fresh/return mix by CO₂ and the coil by temperature, spore filtration, heat recovery and coil icing.
 - **The simulation** reproduces the hand calculations to within about 1 °C.
@@ -178,5 +212,5 @@ None of it has been checked against measurements yet. The bag measurement above 
 
 - The real bag heat in W/kg for each variety (measure).
 - Cooling unit: 2.5 kW inverter split vs 3.5 kW coolroom unit. The quote comparison is still open.
-- How the C20 moves the coil setpoint in stage 2 (options 1-3 above), with the refrigeration tech.
+- How the C20 moves the coil setpoint in mode 2 (options 1-3 above), with the refrigeration tech; and an evaporator model with a ducted inlet.
 - Fan models for 250 m³/h at the duct pressure, with a quiet baseline at 12%.

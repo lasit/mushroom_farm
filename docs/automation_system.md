@@ -163,7 +163,7 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 
 ### Demand-Based Ventilation
 
-> **Updated Dec 2026:** see [cooling_ventilation_design.md](./cooling_ventilation_design.md). A reasonably full room needs 50-150 m³/h most of the time (CO₂ from the bags), so the fans are sized for 250 m³/h. The temperature control is a PI loop with a guard. Stage 2 (filtered room air through the coil) is planned for later; leave the capped wall penetration now.
+> **Updated Dec 2026:** see [cooling_ventilation_design.md](./cooling_ventilation_design.md). A reasonably full room needs 50-150 m³/h most of the time (CO₂ from the bags), so the fans are sized for 250 m³/h. The temperature control is a PI loop with a guard. The room is built with a filtered return duct to the coil and runs in mode 1 (fresh-air cooling) or mode 2 (return-air cooling).
 
 **Key insight:** Fans don't run at full speed continuously. CO2-based demand ventilation operates as follows:
 
@@ -211,7 +211,8 @@ Contact for training and purchase:
 | UI08 | DI | Humidifier low water alarm | Dry contact | NO |
 | UI09 | DI | Coolroom alarm (high/low pressure, sensor fault) | Dry contact | NO |
 | UI10 | DI | UPS on battery (mains power fail) | Dry contact | NO |
-| | | **Total Inputs: 10** | | |
+| UI11 | DI | Spore filter clogged, coil return (differential pressure switch) | Dry contact | NO |
+| | | **Total Inputs: 11** | | |
 
 ### Output Summary
 
@@ -226,16 +227,19 @@ Contact for training and purchase:
 | UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | Main switch |
 | UO08 | DO | Alarm output | 12VDC → RL12 relay → 24V | Beacon/buzzer |
 | UO09 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
+| UO10 | AO | Coil return fan speed (mode 2) | 0-10V | EC fan (pre-con ceiling) |
+| UO11 | DO | Coil return damper (open in mode 2) | 12VDC → RL12 relay → 24V | Spring-return actuator, closes on power loss |
+| UO12 | AO | Coil setpoint to coolroom controller | 0-10V (or DO for a second setpoint) | Coolroom controller setpoint input |
 
 **Note:** The Omni C20 digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. UO06 switches the coolroom controller's 240V power feed — de-energising UO06 cuts power to the coolroom controller, cleanly shutting down the entire refrigeration system.
-| | | **Total Outputs: 8** | | |
+| | | **Total Outputs: 12** | | |
 
 ### Point Utilization
 
 ```
-Used:     19 points (10 inputs + 9 outputs)
-Available: 20 points
-Spare:     1 point (add a U10 expansion module if more are needed)
+Used:     23 points (11 inputs + 12 outputs)
+Available: 20 points on the C20
+Needed:   Omni U10 expansion module (see cooling_ventilation_design.md)
 ```
 
 ---
@@ -583,7 +587,7 @@ Recirculation **does not remove CO2**. It only stirs the room so there are no st
 
 #### Fresh-Air Control (CO2 + Temperature)
 
-> **Updated Dec 2026:** the temperature demand is now a PI loop that backs off if the cooling unit can't keep up. Stage 2 separates the jobs: CO₂ sets the fresh air, room temperature sets the coil. See [cooling_ventilation_design.md](./cooling_ventilation_design.md).
+> **Updated Dec 2026:** the temperature demand is now a PI loop that backs off if the cooling unit can't keep up. In mode 2 the jobs are separate: CO₂ sets the fresh air, room temperature sets the coil. See [cooling_ventilation_design.md](./cooling_ventilation_design.md).
 
 The fruiting room's only cooling is the cool fresh air. When CO2 is low (e.g. early pinning, light load), fresh-air flow drops, and on a hot day the room can drift warm. So the fan speed is set by **whichever demand is higher**:
 
