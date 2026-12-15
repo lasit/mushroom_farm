@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 8,
+  "version": 9,
   "updated": "2026-12-15",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -86,12 +86,12 @@
         "min": [
           -1.5,
           0,
-          3.45
+          3.05
         ],
         "max": [
           -0.7,
           2.05,
-          3.45
+          3.05
         ],
         "notes": "Lab/incubation entrance, close to the fruiting room",
         "assumed": true
@@ -125,14 +125,14 @@
     "lab": {
       "interior": {
         "min": [
-          -4.5,
+          -4.6,
           0,
-          -0.2
+          -0.27
         ],
         "max": [
           -2.6,
-          2.4,
-          3.4
+          2.25,
+          3.0
         ]
       },
       "notes": "Lab and incubation are one room separated by a curtain. Split AC on the lab side. Not climate-modelled.",
@@ -143,12 +143,12 @@
         "min": [
           -2.6,
           0,
-          -0.2
+          -0.27
         ],
         "max": [
-          -0.6,
-          2.4,
-          3.4
+          -0.65,
+          2.25,
+          3.0
         ]
       },
       "notes": "Same room as the lab, separated by a curtain. No climate control needed (owner, Dec 2026).",
@@ -432,12 +432,12 @@
         "min": [
           -4.6,
           0,
-          3.4
+          3.0
         ],
         "max": [
           -1.5,
           2.25,
-          3.5
+          3.1
         ],
         "normal": [
           0,
@@ -446,7 +446,7 @@
         ],
         "material": "plaster",
         "label": "Lab/incubation wall to the corridor",
-        "notes": "",
+        "notes": "Aligned with the front of the fruiting room",
         "assumed": true
       },
       {
@@ -454,12 +454,12 @@
         "min": [
           -0.7,
           0,
-          3.4
+          3.0
         ],
         "max": [
           -0.55,
           2.25,
-          3.5
+          3.1
         ],
         "normal": [
           0,
@@ -468,7 +468,7 @@
         ],
         "material": "plaster",
         "label": "Lab/incubation wall to the corridor",
-        "notes": "",
+        "notes": "Aligned with the front of the fruiting room",
         "assumed": true
       },
       {
@@ -476,12 +476,12 @@
         "min": [
           -1.5,
           2.05,
-          3.4
+          3.0
         ],
         "max": [
           -0.7,
           2.25,
-          3.5
+          3.1
         ],
         "normal": [
           0,
@@ -503,7 +503,7 @@
         "max": [
           -0.55,
           2.25,
-          3.4
+          3.0
         ],
         "normal": [
           1,
@@ -586,14 +586,14 @@
       "min": [
         -4.6,
         0,
-        3.5
+        3.1
       ],
       "max": [
         3.1,
         2.3,
         6.1
       ],
-      "notes": "Narrow (about 0.85 m) between the lab and the bathroom, then opens out in front of the fruiting room up to the front brick wall and roller door. Widths assumed.",
+      "notes": "Lab/incubation front aligned with the fruiting room front (owner, Dec 2026). Opens out in front of the fruiting room to the front brick wall and roller door. Widths assumed.",
       "assumed": true
     },
     "fixtures": [
@@ -1208,6 +1208,101 @@
       ],
       "room": "lab",
       "notes": "On the end brick wall of the lab (the other brick wall, not the back one). Lab side only; incubation needs no climate control. Exact position assumed.",
+      "assumed": true
+    },
+    {
+      "id": "garage_bench",
+      "label": "Workbench",
+      "type": "table",
+      "center": [
+        6.85,
+        0,
+        0.32
+      ],
+      "size": [
+        2.4,
+        0.9,
+        0.65
+      ],
+      "room": "garage",
+      "color": "#8a6a4a",
+      "notes": "Between the pre-con room and the brick wall with the cooling unit, along the back. Starts 0.4 m from the pre-con room so the intake grille stays clear.",
+      "assumed": true
+    },
+    {
+      "id": "lab_table",
+      "label": "Lab table",
+      "type": "table",
+      "center": [
+        -3.55,
+        0,
+        0.1
+      ],
+      "size": [
+        1.4,
+        0.85,
+        0.7
+      ],
+      "room": "lab",
+      "color": "#d9dee5",
+      "notes": "Against the lab back brick wall",
+      "assumed": true
+    },
+    {
+      "id": "flow_hood",
+      "label": "Laminar flow hood",
+      "type": "flow_hood",
+      "center": [
+        -3.55,
+        1.17,
+        0.0
+      ],
+      "size": [
+        1.2,
+        0.64,
+        0.55
+      ],
+      "room": "lab",
+      "notes": "On the lab table. You sit facing the back brick wall; the filter blows towards you.",
+      "assumed": true
+    },
+    {
+      "id": "incubation_racks",
+      "label": "Incubation racks",
+      "type": "rack_set",
+      "colonising": true,
+      "racks": [
+        {
+          "center": [
+            -0.95,
+            0.8,
+            1.0
+          ],
+          "size": [
+            0.4,
+            1.6,
+            1.8
+          ],
+          "shelves": 4,
+          "wheels": true
+        },
+        {
+          "center": [
+            -2.35,
+            0.8,
+            1.0
+          ],
+          "size": [
+            0.4,
+            1.6,
+            1.8
+          ],
+          "shelves": 4,
+          "wheels": true
+        }
+      ],
+      "room": "incubation",
+      "notes": "Two racks of colonising bags, either side of an aisle; door zone kept clear. Number and position assumed.",
       "assumed": true
     }
   ],
