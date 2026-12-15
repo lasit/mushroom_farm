@@ -954,30 +954,37 @@ OMNI C20 (supervisor):
   Disable if: pre-con temp < 10°C, pre-con door open > 5 min, emergency
 ```
 
-#### Fog Pump Location (Under House, Outside Pre-Con Room)
+#### Fog Pump Location (Inside the Pre-Con Room)
 
-The Mistify fog pump, 100L tank, and UV sterilizer are located outside the pre-conditioning room (under the house), to keep the pre-con room (4.0 m³) a pure air plenum. A high-pressure water line runs from the pump to fog nozzles in the fruiting room.
+**Decision (Dec 2026):** the Mistify fog pump, 100L tank, sediment filter and UV sterilizer sit **inside the pre-conditioning room**. The 4.0 m³ room has space for them (the earlier 2.0 m³ design did not). A high-pressure line runs from the pump through the shared wall to the fog nozzles in the fruiting room ceiling.
 
-**Why outside the pre-con room?**
+**Why inside the pre-con room?**
 
 | Factor | Rationale |
 |--------|-----------|
-| Room size | 4.0 m³ pre-con room is kept as a pure air plenum — tank + pump stay out |
-| Pump heat (180W) | No longer adding heat load to pre-con room |
-| Maintenance access | Easier access to pump, tank, filters outside the sealed room |
-| Plumbing | Water line routes directly to fruiting room nozzles |
-| Protection | Under the house — sheltered from weather |
+| Room size | 4.0 m³ leaves floor space beside the air path for the tank, filter, UV and pump |
+| Short HP line | Pump is one wall away from the fruiting room: short high-pressure run, easy to inspect |
+| Clean, cool water | Tank sits in a 15-17°C filtered room: cooler water, less biofilm growth than a warm under-house tank |
+| Protection | Inside an insulated, filtered room: no dust, insects or weather |
+| Noise | 55 dB pump is enclosed by 100mm insulated panels |
+
+**Trade-offs to manage:**
+- **Pump heat:** 180W while running, at ~10-20% duty ≈ 20-40W average added to the pre-con cooling load (small next to the ~0.4-2 kW fresh-air load).
+- **Keep the air path clear:** tank and pump go against the walls, away from the intake filter → evaporator → supply duct path.
+- **Water and electrics together:** IP65 outlet mounted high, drip loop on the pump cable, RCD-protected circuit.
+- **Overflow:** tank overflow joins the condensate line out through the brick wall (no floor drain in the pre-con room).
+- **Access:** opening the pre-con door for tank and filter checks lets warm air in briefly; the door interlock alarm (> 5 min) covers longer visits.
 
 **Fog System Layout:**
 
 ```
-  UNDER THE HOUSE (sheltered area)
+  PRE-CONDITIONING ROOM (4 m³, 15-17°C)                      FRUITING ROOM
 
-  Mains water in
+  Mains water in (through brick wall)
        │
   [Isolation Valve]
        │
-  [Float Valve] ──► [100L Tank]
+  [Float Valve] ──► [100L Tank] ── overflow ──► condensate line ──► outside
                           │
                      [5μm Filter]
                           │
@@ -985,28 +992,18 @@ The Mistify fog pump, 100L tank, and UV sterilizer are located outside the pre-c
                           │
                      [Fog Pump] (wall-mounted, 180W)
                           │
-                     HP line ──────────────────► Through wall to fruiting room nozzles
-                                                 (4-6 anti-drip stainless nozzles)
+                     HP line ── up the wall ── through shared wall ──► ceiling nozzles
+                                                                       (4-6 anti-drip stainless)
 ```
 
-**Noise Considerations:**
-
-| Factor | Impact |
-|--------|--------|
-| Pump noise rating | 55 dB |
-| Operation | Intermittent (only when RH < 87%) |
-| Duty cycle | ~10-20% typical |
-| Location | Under house, not in sealed room |
-| Distance to upstairs | Significant attenuation through floor structure |
-| **Result** | Inaudible upstairs during normal operation |
+**Control:** Humidity sensor (UI03, fruiting room) → Omni C20 → UO05 → RL12 relay → 240V to fog pump. On below 87% RH, off above 93% RH.
 
 **Installation Notes:**
 - Wall-mount pump above tank for gravity drain-back
 - Vibration pads under pump recommended (~$20)
-- HP line runs through wall to fruiting room nozzles
-- Keep pump and tank accessible for maintenance
+- HP line runs up the pre-con wall and through the shared wall at ceiling height
+- Keep pump, filter and UV lamp reachable from the pre-con door
 - Connect pump power to Omni relay output (UO05) via RL12 relay
-- Run 240V power cable from controller enclosure to pump location
 
 #### Ducting Materials
 
@@ -1415,17 +1412,17 @@ COOLROOM CONTROLLER (Carel IR33 / Dixell XR06CX) — independent system:
 | Anti-vibration pads (condensing unit) | 1 | $40 | $40 |
 | **Subtotal** | | | **$3,080** |
 
-### Fog Pump Installation (Under House)
+### Fog Pump Installation (Pre-Con Room)
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
 | Vibration isolation pads | 1 | $20 | $20 |
 | Wall mounting bracket | 1 | $30 | $30 |
 | HP line extension (pump to fruiting room nozzles) | 1 lot | $80 | $80 |
-| 240V power run (controller enclosure to pump) | 1 | $50 | $50 |
+| 240V power run + IP65 outlet (pre-con room) | 1 | $50 | $50 |
 | **Subtotal** | | | **$180** |
 
-*Note: Fog pump relocated outside pre-con room to keep the 4 m³ pre-con room a pure air plenum. Water line runs from pump location under the house to fruiting room nozzles.*
+*Note: Fog pump, tank, filter and UV sterilizer are inside the 4 m³ pre-con room. Tank overflow joins the condensate line through the brick wall.*
 
 ### Backup Sensors & Spares
 

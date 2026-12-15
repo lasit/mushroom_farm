@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Climate system animation</title>
-<meta name="claude:search" content="An animated cut-through of a mushroom farm's pre-conditioning room and fruiting room, showing fresh air being filtered, cooled and mixed, a recirculation breeze through a ceiling fabric duct, fog humidification, CO2-driven exhaust and condensate draining. Controls change the season, bag load, cooling unit and setpoint, and open the door or trigger a cooling fault while live readings update. Like an HVAC schematic or building-automation screen that moves.">
+<meta name="claude:search" content="An animated cut-through of a mushroom farm's pre-conditioning room and fruiting room, showing fresh air being filtered, cooled and mixed, a recirculation breeze through a ceiling fabric duct, fog humidification from a pump and tank in the pre-con room, CO2-driven exhaust and condensate draining. Controls change the season, bag load, cooling unit and setpoint, and open the door or trigger a cooling fault while live readings update. Like an HVAC schematic or building-automation screen that moves.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
@@ -93,9 +93,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <rect x="396" y="92" width="630" height="428" fill="var(--wall)"/>
 <rect x="416" y="108" width="590" height="402" fill="var(--room)"/>
 <rect x="214" y="106" width="182" height="404" fill="var(--pre)"/>
-<text x="350" y="236" text-anchor="middle">Pre-con room</text>
-<text x="350" y="254" text-anchor="middle" style="font-size:12px">4 m³</text>
-<text x="350" y="284" text-anchor="middle" class="big" id="sTp">16.0 °C</text>
+<text x="336" y="236" text-anchor="middle">Pre-con room</text>
+<text x="336" y="254" text-anchor="middle" style="font-size:12px">4 m³</text>
+<text x="336" y="284" text-anchor="middle" class="big" id="sTp">16.0 °C</text>
 <text x="770" y="208" text-anchor="middle">Fruiting room · 18 m³</text>
 <text x="905" y="208" class="big" id="sTr">20.0 °C</text>
 
@@ -111,7 +111,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <path d="M152 396V448M160 395V449M168 394V450M176 393V451" stroke="currentColor" stroke-opacity=".3"/>
 <rect x="214" y="392" width="14" height="56" fill="#e9e2c8" stroke="currentColor" stroke-opacity=".3"/>
 <path d="M219 392V448M224 392V448" stroke="#b9ae86"/>
-<text x="234" y="424" style="font-size:12px">G4/F7 filter</text>
+<text x="232" y="386" style="font-size:12px">G4/F7 filter</text>
 <text x="108" y="378" text-anchor="middle">Fresh air in</text>
 
 <!-- evaporator -->
@@ -135,12 +135,19 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <g id="holes" fill="currentColor" fill-opacity=".35"></g>
 
 <!-- fog line, pump, tank -->
-<path d="M1095 470V118H600" fill="none" stroke="#7a8796" stroke-width="2.5"/>
+<path d="M0 515H372V446" fill="none" stroke="#7a8796" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M348 496H308V436M340 423H390V118H960" fill="none" stroke="#7a8796" stroke-width="2.5"/>
 <path d="M650 118V178M800 118V178M950 118V178" stroke="#7a8796" stroke-width="2"/>
 <path d="M645 178H655L650 186ZM795 178H805L800 186ZM945 178H955L950 186Z" fill="#7a8796"/>
-<rect x="1036" y="420" width="48" height="92" rx="6" fill="var(--cold)" fill-opacity=".25" stroke="var(--cold)" stroke-opacity=".6"/>
-<rect x="1088" y="470" width="50" height="42" rx="4" fill="var(--metal)" stroke="currentColor" stroke-opacity=".3"/>
-<text id="fogLbl" x="1113" y="496" text-anchor="middle" style="font-size:11px">off</text>
+<rect x="348" y="440" width="44" height="68" rx="5" fill="var(--bg)" stroke="var(--cold)" stroke-opacity=".7"/>
+<rect id="tankW" x="351" y="452" width="38" height="53" rx="3" fill="var(--cold)" fill-opacity=".3"/>
+<circle cx="372" cy="447" r="3" fill="#7a8796"/>
+<text x="370" y="484" text-anchor="middle" style="font-size:11px">tank</text>
+<rect x="322" y="476" width="12" height="30" rx="4" fill="#e9e2c8" stroke="currentColor" stroke-opacity=".35"/>
+<rect id="uv" x="302" y="476" width="12" height="30" rx="4" fill="var(--metal)" stroke="currentColor" stroke-opacity=".35"/>
+<rect x="290" y="410" width="50" height="26" rx="4" fill="var(--metal)" stroke="currentColor" stroke-opacity=".4"/>
+<circle id="pumpLed" cx="298" cy="418" r="3" fill="#7a8796"/>
+<text id="fogLbl" x="318" y="427" text-anchor="middle" style="font-size:11px">pump</text>
 
 <!-- racks + bags -->
 <g id="racks"></g>
@@ -163,11 +170,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <rect x="1106" y="300" width="78" height="80" rx="5" fill="var(--bg)" stroke="currentColor" stroke-opacity=".6"/>
 <text x="1145" y="330" text-anchor="middle" style="font-size:12px">Omni C20</text>
 <text x="1145" y="350" text-anchor="middle" style="font-size:11px" id="ctlTxt">running</text>
+<text x="1145" y="368" text-anchor="middle" style="font-size:11px" id="ctlFog">fog off</text>
 <circle id="beacon" cx="1145" cy="290" r="8" fill="var(--metal)"/>
 
 <g id="fans"></g>
 <g id="drops"></g>
 <g id="mist"></g>
+<g id="water"></g>
 <g id="pts"></g>
 
 <!-- callouts -->
@@ -182,7 +191,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <text x="100" y="546" text-anchor="middle">Outdoor unit</text>
 <text x="196" y="546">Condensate out</text>
 <text x="698" y="546" text-anchor="middle">CO₂ · temp · RH sensor</text><line class="lead" x1="698" y1="352" x2="698" y2="532"/>
-<text x="1086" y="546" text-anchor="middle">Fog pump + tank</text>
+<text x="300" y="546">Fog: tank → filter → UV → pump</text><line class="lead" x1="340" y1="532" x2="340" y2="508"/>
 <text x="1196" y="200" text-anchor="end" style="font-size:12px">to outside</text>
 </g>
 </svg>
@@ -262,6 +271,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cold)}
 <li><b>Fresh air does two jobs:</b> it removes CO₂ and it is the fruiting room's only cooling. Fan speed follows whichever needs more air: the CO₂ reading or the room temperature.</li>
 <li><b>The recirculation fan never changes CO₂.</b> It stirs the room so the breeze is even and the sensor reads the room average. Only the exhaust removes CO₂.</li>
 <li><b>Bag heat is the open question.</b> The bags' CO₂ and heat come from the same respiration, so the heat is estimated from the CO₂ output (about 5.4 W per litre of CO₂ per hour). At heavier loads, 16 °C fresh air at up to 150 m³/h cannot carry that heat away and the room drifts above target. Try a lower pre-con setpoint to see the effect. Measure the real room before deciding.</li>
+<li><b>The fog system lives in the pre-con room:</b> mains water fills the tank through a float valve, then passes a 5 μm filter and UV sterilizer to the pump. The humidity sensor in the fruiting room switches the pump through the C20 (on below 87%, off above 93%), and the high-pressure line runs through the shared wall to the ceiling nozzles. The pump adds 180 W to the pre-con load while it runs.</li>
 <li><b>Condensate forms in the pre-con room</b> on the evaporator and drains out through the brick wall. In the wet season it is mostly moisture removal, not cooling.</li>
 <li><b>The Kirby BA9</b> falls behind at high fresh-air flow in the wet season. The inverter split keeps up.</li>
 </ul>
@@ -325,7 +335,7 @@ S.rec=50;
 const Qex=flow(S.ex),Qd=S.door?250:0;
 // pre-con: all intake air passes through it
 const Qs=Qex;
-const sens=Qs*RCP*(Tout-S.Tp)+3.5*(Tout-S.Tp)+20;
+const sens=Qs*RCP*(Tout-S.Tp)+3.5*(Tout-S.Tp)+20+(S.fog?180:0);
 const wsat=wOf(es(S.Tp));
 const lat=Qs*1.2*Math.max(0,wout-wsat)*2450000/3600;
 const cap=S.fault?0:UNITS[S.unit];
@@ -394,7 +404,8 @@ for(let i=1;i<STOPS.length;i++){if(T<=STOPS[i][0]){const [a,ca]=STOPS[i-1],[b,cb
 return `rgb(${STOPS[3][1]})`;
 }
 
-let acc={fresh:0,hot:0,door:0,drop:0,mist:0};
+let acc={fresh:0,hot:0,door:0,drop:0,mist:0,water:0};
+const waters=[],waterG=$('water');let tank=1;
 const drops=[],mists=[];
 const dropG=$('drops'),mistG=$('mist');
 const DRAIN=[[244,178],[228,180],[188,186],[184,200],[184,508],[184,520]];
@@ -439,6 +450,10 @@ for(let i=live.length-1;i>=0;i--){const p=live[i];if(p.dead){p.el.style.display=
 acc.drop+=dt*Math.min(10,S.cond*4);
 while(acc.drop>=1){acc.drop--;if(drops.length<40){const el=document.createElementNS(NS,'circle');el.setAttribute('r','2.6');el.setAttribute('fill','var(--cold)');dropG.appendChild(el);drops.push({el,pts:DRAIN,i:0,s:0});}}
 for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(advance(d,70*dt)){d.el.remove();drops.splice(i,1);}else{d.el.setAttribute('cx',d.x.toFixed(1));d.el.setAttribute('cy',d.y.toFixed(1));}}
+// fog water: tank -> filter -> UV -> pump -> HP line -> nozzles
+if(S.fog){acc.water+=dt*14;while(acc.water>=1){acc.water--;if(waters.length<60){const el=document.createElementNS(NS,'circle');el.setAttribute('r','2.2');el.setAttribute('fill','var(--cold)');waterG.appendChild(el);const nx=[650,800,950][Math.floor(Math.random()*3)];waters.push({el,pts:[[348,496],[308,496],[308,436],[340,423],[390,423],[390,118],[nx,118],[nx,184]],i:0,s:0});}}}
+for(let i=waters.length-1;i>=0;i--){const d=waters[i];if(advance(d,320*dt)){d.el.remove();waters.splice(i,1);}else{d.el.setAttribute('cx',d.x.toFixed(1));d.el.setAttribute('cy',d.y.toFixed(1));}}
+tank=clamp(tank+(S.fog?-0.05:0.04)*dt,0.75,1);$('tankW').setAttribute('height',(53*tank).toFixed(1));$('tankW').setAttribute('y',(505-53*tank).toFixed(1));
 // fog mist
 if(S.fog){acc.mist+=dt*15;while(acc.mist>=1){acc.mist--;if(mists.length<60){const el=document.createElementNS(NS,'circle');el.setAttribute('fill','var(--mist)');mistG.appendChild(el);const nx=[650,800,950][Math.floor(Math.random()*3)];mists.push({el,x:nx+rnd(-4,4),y:188,age:0,vx:rnd(-14,14)});}}}
 for(let i=mists.length-1;i>=0;i--){const m=mists[i];m.age+=dt;m.x+=m.vx*dt;m.y+=24*dt;if(m.age>1.6){m.el.remove();mists.splice(i,1);continue;}m.el.setAttribute('cx',m.x.toFixed(1));m.el.setAttribute('cy',m.y.toFixed(1));m.el.setAttribute('r',(3+m.age*9).toFixed(1));m.el.setAttribute('opacity',(1-m.age/1.6).toFixed(2));}
@@ -483,7 +498,7 @@ $('fanBars').innerHTML=bars([['Exhaust fan',S.ex,Math.round(S.ex)+'%'],['Supply 
 $('fQ').textContent=Math.round(flow(S.ex))+' m³/h';
 $('fLoad').textContent=S.load_kW.toFixed(2)+' kW';
 $('fCond').textContent=S.cond.toFixed(2)+' L/h';
-$('fFog').textContent=S.fog?'on':'off';$('fogLbl').textContent=S.fog?'on':'off';
+$('fFog').textContent=S.fog?'on':'off';$('ctlFog').textContent=S.fog?'fog on':'fog off';$('pumpLed').setAttribute('fill',S.fog?'#2fae4f':'#7a8796');$('uv').setAttribute('fill',S.fog?'#8b5cf6':'var(--metal)');
 const hh=Math.floor(S.t),mm=Math.floor((S.t-hh)*60);$('fTime').textContent=`${hh} h ${String(mm).padStart(2,'0')} min`;
 const mx=Math.max(S.heatIn,S.heatOut,100);
 $('heatBars').innerHTML=bars([['Heat coming in',S.heatIn/mx*100,Math.round(S.heatIn)+' W','w'],['Removed by cool air',S.heatOut/mx*100,Math.round(Math.max(0,S.heatOut))+' W','c']]);
