@@ -60,9 +60,8 @@ A model you can orbit around, zoom into and cut open, showing every component in
 
 ## Still to confirm
 
-1. Fresh-air intake: with no outside wall behind the pre-con room, assumed ducted about 3 m beside the copper pipes to a hood on the right-hand brick wall, at least 1 m from the outdoor unit's hot-air outlet.
-2. Clearance between the room tops and the mezzanine joists (decides whether ducts and cables can run over the rooms or must run along the walls).
-3. Exact positions of the steel prop beside the fruiting room's right wall and of the parked car, so the pre-con door can swing clear.
-4. What is behind the fruiting room's back wall.
+1. Exact position of the steel prop (the adjustable pole holding up the mezzanine beam) beside the fruiting room's right wall.
+
+Also confirmed: fresh-air intake on the right-hand brick wall; about 20 cm between the room tops and the mezzanine joists; about 30 cm gap behind the rooms, then the neighbour.
 
 Anything not confirmed stays flagged `"assumed": true` in `layout.json` and can be shown highlighted in the model.
