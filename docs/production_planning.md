@@ -649,7 +649,7 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 | Point | Position | Reasoning |
 |-------|----------|-----------|
 | Supply inlet | High on wall | Cold air falls, distribute from top |
-| Exhaust outlet | High on opposite wall | CO2 doesn't accumulate at floor level |
+| Exhaust outlet | **Low, near the floor**, on the right wall by the door (decided Dec 2026) | CO2 is heavier than air; with the sock pushing air down from the ceiling, a low exhaust pulls it down through the racks and out |
 | Distance apart | 2.95-3.15m (room dimensions) | Cross-flow pattern |
 
 **Room arrangement:**
