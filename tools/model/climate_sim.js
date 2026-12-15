@@ -49,7 +49,7 @@
 
   function step(S, h) {
     const dt = h * 3600, sh = shedOf(S), target = targetOf(S), err = S.Tr - target;
-    // ---- controller (Omni C20) ----
+    // ---- controller (Omni C40) ----
     S.co2d = clamp(12 + 88 * (S.C - 600) / 500, 12, 100);                 // CO2 600 -> 1100 ppm = 12 -> 100%
     if (S.mode === 1) {
       // temperature PI: only adds fresh air when the room is over target
@@ -131,13 +131,13 @@
 
   function status(S) {
     const target = targetOf(S), cap = UNITS[S.unit];
-    if (S.fault) return ['The cooling unit has failed, so the pre-con room warms towards the shed temperature. The C20 cannot cool by itself; it raises the alarm.', 1];
-    if (S.pdoor) return [S.pdoorMin > 5 ? 'Pre-con door open for over 5 minutes: the C20 has switched the cooling unit off (UO06) and raised the alarm. Close the door to restart it.' : `Pre-con door open: warm shed air comes in and the cooling unit works harder. The C20 switches the cooling off after 5 minutes (${f1(Math.max(0, 5 - S.pdoorMin))} min left).`, S.pdoorMin > 5 ? 1 : 0];
+    if (S.fault) return ['The cooling unit has failed, so the pre-con room warms towards the shed temperature. The C40 cannot cool by itself; it raises the alarm.', 1];
+    if (S.pdoor) return [S.pdoorMin > 5 ? 'Pre-con door open for over 5 minutes: the C40 has switched the cooling unit off (UO06) and raised the alarm. Close the door to restart it.' : `Pre-con door open: warm shed air comes in and the cooling unit works harder. The C40 switches the cooling off after 5 minutes (${f1(Math.max(0, 5 - S.pdoorMin))} min left).`, S.pdoorMin > 5 ? 1 : 0];
     if (S.door) return ['Fruiting room door open: fresh-air fans drop to 5% to limit humidity loss. The recirculation fan keeps running.', 0];
     if (S.comp > 0.99 && S.Tp > S.tcs + 0.7) return [`The cooling unit is at full capacity (${(cap / 1000).toFixed(1)} kW) and cannot hold ${f1(S.tcs)} °C: it needs about ${S.load_kW.toFixed(1)} kW.`, 1];
     const over = S.Tr - target;
     if (S.mode === 1) {
-      if (S.unitShort) return [`The cooling unit cannot hold ${f1(S.tcs)} °C with this much fresh air, so the C20 has stopped using extra air for cooling. The room runs warm until the load drops.`, 1];
+      if (S.unitShort) return [`The cooling unit cannot hold ${f1(S.tcs)} °C with this much fresh air, so the C40 has stopped using extra air for cooling. The room runs warm until the load drops.`, 1];
       if (S.setp < 10) return [`Pre-con setpoint ${S.setp} °C: the coil runs close to freezing and may ice up. Mode 2 avoids this.`, 1];
       if (S.ex > 99 && over > 0.3) return [`The room is ${f1(S.Tr)} °C, ${f1(over)} °C over target, with the fans already at full speed. Lower the pre-con setpoint, use fewer bags, or switch to mode 2.`, 1];
       if (S.tmpd > S.co2d + 2) return [`The room is warm, so the temperature loop is pushing the fans to ${Math.round(S.ex)}% (CO₂ alone would need ${Math.round(S.co2d)}%). Fresh air is doing the cooling.`, 0];
