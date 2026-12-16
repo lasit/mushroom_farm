@@ -177,17 +177,18 @@ const doors = {};
   const dr = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .01, 16), M.dark); dr.position.set(1.3, .005, 1.5); scene.add(dr);
   info(dr, { label: 'Floor drain', notes: 'Not used for condensate' });
 
-  const pr = S.precon_room.interior, pi = { label: 'Pre-con room (to be built)', notes: `2.0 × 1.0 m, 2.0 m high, 4 m³. ${S.precon_room.notes}` };
+  const pr = S.precon_room.interior, D = pr.max[2];
+  const pi = { label: 'Pre-con room (to be built)', notes: `${(pr.max[0] - pr.min[0]).toFixed(1)} × ${D.toFixed(1)} m, ${pr.max[1].toFixed(1)} m high, ${S.precon_room.volume_m3} m³. ${S.precon_room.notes}` };
   const PH = pr.max[1] + t;
   wall([pr.min[0], 0, -t], [pr.max[0] + t, PH, 0], [0, 0, -1], M.panel(), pi);
-  wall([pr.max[0], 0, -t], [pr.max[0] + t, PH, 1 + t], [1, 0, 0], M.panel(), pi);
-  wall([pr.min[0], pr.max[1], -t], [pr.max[0] + t, PH, 1 + t], [0, 1, 0], M.panel(), pi);
+  wall([pr.max[0], 0, -t], [pr.max[0] + t, PH, D + t], [1, 0, 0], M.panel(), pi);
+  wall([pr.min[0], pr.max[1], -t], [pr.max[0] + t, PH, D + t], [0, 1, 0], M.panel(), pi);
   const pd = S.doors.precon_door;
-  wall([pr.min[0], 0, 1], [pd.min[0], PH, 1 + t], [0, 0, 1], M.panel(), pi);
-  wall([pd.max[0], 0, 1], [pr.max[0] + t, PH, 1 + t], [0, 0, 1], M.panel(), pi);
-  wall([pd.min[0], pd.max[1], 1], [pd.max[0], pr.max[1], 1 + t], [0, 0, 1], M.panel(), pi);
+  wall([pr.min[0], 0, D], [pd.min[0], PH, D + t], [0, 0, 1], M.panel(), pi);
+  wall([pd.max[0], 0, D], [pr.max[0] + t, PH, D + t], [0, 0, 1], M.panel(), pi);
+  wall([pd.min[0], pd.max[1], D], [pd.max[0], pr.max[1], D + t], [0, 0, 1], M.panel(), pi);
   // the fruiting room wall extends to 2.05; top up the shared section to 2.1
-  labels.push({ pos: new THREE.Vector3(1.5, 2.15, 1.5), text: 'Fruiting room' }, { pos: new THREE.Vector3(4.1, 2.2, .5), text: 'Pre-con room' });
+  labels.push({ pos: new THREE.Vector3(1.5, 2.15, 1.5), text: 'Fruiting room' }, { pos: new THREE.Vector3(4.1, 2.2, .6), text: 'Pre-con room' });
 
   // door leaves, hinged
   function leaf(d, hingeX, sign, z, label, data) {
@@ -201,7 +202,7 @@ const doors = {};
     return { g, sign, open: 0 };
   }
   doors.fruit = leaf(fd, fd.max[0], 1, 3, 'fruit', { label: 'Fruiting room door', io: 'UI06', notes: 'Swings out to the right. Door switch on UI06; fans drop to 5% while it is open.' });
-  doors.pre = leaf(pd, pd.min[0], -1, 1, 'pre', { label: 'Pre-con room door', io: 'UI07', notes: 'Smaller door, rarely opened. Swings out towards the fruiting room, clear of the controller and the steel prop. Open over 5 minutes: cooling off and alarm.', assumed: true });
+  doors.pre = leaf(pd, pd.min[0], -1, pd.min[2], 'pre', { label: 'Pre-con room door', io: 'UI07', notes: 'Smaller door, rarely opened. Swings out towards the fruiting room, clear of the controller and the steel prop. Open over 5 minutes: cooling off and alarm.', assumed: true });
 }
 
 /* ---------- component builders ---------- */
@@ -372,7 +373,7 @@ function polyline(pts, d, material, data) {
   scene.add(g); if (data) info(g, data);
   return g;
 }
-const lineNames = { supply_duct: 'Supply duct (insulated, through the shared wall)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:100)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
+const lineNames = { intake_duct: 'Intake duct (shed side): filter → supply fan → flap → P4', supply_fan_cable: 'Supply fan cables (outside the pre-con walls)', supply_duct: 'Supply duct (insulated, through the shared wall)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:50, trap, own brick hole B3)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
 for (const l of L.lines) {
   const pts = l.points.map(V3); linePts[l.id] = pts;
   const d = l.diameter || lineDia[l.kind] || .03;
@@ -434,8 +435,8 @@ function tcol(T, out) {
 // paths (from layout)
 const C = compPos;
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
-const FRESH = [C.intake_grille.clone().add(v(.5, 0, 0)), C.intake_grille.clone(), C.intake_filter.clone(), v(4.85, .9, .5), v(4.95, 1.45, .5), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .5), C.supply_fan.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
-const COIL_I = 5;
+const FRESH = [C.intake_grille.clone().add(v(0, 0, .45)), C.intake_grille.clone(), C.intake_filter.clone(), C.supply_fan.clone(), C.fresh_air_damper.clone(), ...linePts.intake_duct.slice(1), C.intake_outlet.clone().add(v(-.15, 0, 0)), v(4.85, .9, .5), v(4.95, 1.45, .55), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .4), C.supply_inlet.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
+const COIL_I = 10;
 const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
 const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };
 const RETURN = [C.return_grille.clone().add(v(0, -.15, 0)), C.return_grille.clone(), C.mixing_box.clone()];

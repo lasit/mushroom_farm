@@ -7,14 +7,16 @@
 **Decision (owner, Dec 2026):** one mode. The pre-con room only ever sees fresh shed air, and no room air goes back to it. That keeps it dry and free of spores, and keeps the build simple. This replaces the earlier "one build, two modes" design: the return duct, return fan, return damper, spore filter and coil setpoint signal are gone, and the controller is back to an **Omni C20 (15 of 20 points)**. Later the same month the motorised fresh-air damper, the cooling on/off relay and the custom mixing box were dropped, the cooling was chosen as a **3.5 kW inverter wall split with a CoolBot**, and alarms moved to Home Assistant (see [Simplifications](#simplifications-dec-2026)).
 
 ```
-Shed air → G4/F7 filter → backdraft flap → split + CoolBot (pre-con room held at a fixed setpoint) → supply fan
-        → Y-junction (+ room air through a grille) → recirculation fan → sock → room → exhaust (low) → outside
+Shed air → G4/F7 filter → supply fan (pushes) → backdraft flap → split + CoolBot (pre-con room held at a fixed setpoint)
+        → flap in the shared wall → Y-junction (+ room air through a grille) → recirculation fan → sock → room → exhaust (low) → outside
 ```
 
 - **CO₂ sets the airflow, and fresh air flows all the time.** With the fans off, the bags would push the room from 600 to 1,000 ppm in 8-20 minutes (see the table below). Running the fans on and off doesn't reduce the daily air volume, which is fixed by the bags and the CO₂ target. It would only add swings in CO₂, temperature and humidity. So the fans run continuously at a gentle, varying speed: about **4-8 room air changes per hour** for a reasonably full room, as growers recommend.
 - **The same cold air does the cooling.** Bag heat and CO₂ both come from respiration, so they rise and fall together. The fresh air needed to hold about 800 ppm also carries the bag heat away, as long as it arrives about 5-6 °C below the room.
 - **Temperature is set by the pre-con setpoint, not by more air.** Hold the pre-con room at **about 14 °C for oyster** and **12 °C for lion's mane**, and adjust a degree by season. A temperature loop can still add air if the room runs warm, as a backup. If that happens often, lower the setpoint.
 - **Cooling unit**: about 1.1-2.0 kW for oyster and 1.3-2.4 kW for a full room of lion's mane in the wet season, mostly to dry the incoming shed air. **Chosen: a 3.5 kW inverter wall split with a CoolBot** (2.5 kW would only just cover oyster).
+- **Pressures: shed 0, pre-con room slightly positive, fruiting room slightly negative.** The supply fan sits on the shed side and pushes, so leaks always run from clean to dirty. When the room needs no more cool air, the fans sit at the 12% minimum and the split just holds the pre-con room's own air at its setpoint. Details: [automation_system.md](./automation_system.md#pressure-ratio-and-the-pressure-cascade).
+- **Electricity:** about 19 kWh/day in the wet season and 8-9 kWh/day in the dry season for a full room of oyster, roughly 5,000-5,500 kWh a year. See [Electricity Use](./automation_system.md#electricity-use).
 - **Measure the real bag heat** before buying the unit (see [Measuring the bags](#measuring-the-bags)).
 
 ## Numbers and where they come from
@@ -22,7 +24,7 @@ Shed air → G4/F7 filter → backdraft flap → split + CoolBot (pre-con room h
 | Item | Value used | Source and confidence |
 |---|---|---|
 | Wall heat gain, fruiting room | 9 W/K (about 100 W in the wet season) | 150 mm PIR panels (k ≈ 0.023 W/m·K), about 46 m² including ceiling and floor, plus 30% for joints, door and floor. EPS panels would be about 14 W/K. The walls are a small load. |
-| Wall heat gain, pre-con room | 4 W/K | 100 mm panels, about 16 m². |
+| Wall heat gain, pre-con room | 4.4 W/K | 100 mm panels on the 2.0 × 1.2 × 2.0 m room, about 18 m². Volume and wall area hardly matter: an independent check found walls and door are 3-7% of the load at any size from 2 to 8 m³. |
 | Fans, lights and sensors in the room | 50 W | Estimate. |
 | Bag heat while fruiting | **1 W per kg of substrate** (published range 0.3-1.6) | Measured CO₂ output of oyster-type and shiitake substrate during fruiting: Jung & Son 2021, tabulated in Meilleur et al. 2023, *Sustainability* 15:16740. No published data for pink oyster or lion's mane. **This is the biggest unknown.** |
 | Heat per CO₂ | 5.4 W per L/h of CO₂ | Glucose respiration, about 467 kJ per mol of CO₂. Checked independently, and it matches USDA Handbook 66. |
@@ -100,8 +102,8 @@ The earlier 2D and 3D pages held the pre-con room at 16 °C and the fruiting roo
 | Item | Notes |
 |---|---|
 | **3.5 kW inverter wall split + CoolBot Pro** | Indoor unit high in the pre-con room, outdoor unit 2 m up on the brick wall. CoolBot-compatible model, coastal coil, auto-restart on. It cools the pre-con room's own air, so no ducting to the coil. See the brief. |
-| Fresh-air intake: grille, G4/F7 filter, gravity backdraft flap | Low on the pre-con far end wall (P4). No motor: the supply fan's suction opens the flap, and it falls shut if the fans stop. |
-| Supply EC fan + backdraft damper (UO02) | Through the shared wall into the Y-junction. |
+| Fresh-air intake + supply EC fan (UO02): grille, G4/F7 filter box, fan, light backdraft flap | All on the **shed side** of the pre-con far end wall, low, into a 160 mm hole (P4). The fan pushes, so the pre-con room is slightly positive; the filter stays warm and dry. |
+| Supply outlet: insulated sleeve + light backdraft flap (P1) | Through the shared wall into the Y-junction, 350 mm from the back (off the split's centreline). |
 | 200 mm Y-junction (150 mm branch) + room-air grille + recirculation EC fan (UO09) + sock | Off the shelf. Cold supply on the 150 mm branch, room air through a grille on the open branch, fan on the outlet into the sock. The mix is warmer, so cold air never blasts the mushrooms. Insulate the cold supply duct and the Y with closed-cell foam, or they sweat in the 90% RH room. |
 | Exhaust EC fan + backdraft damper (UO01) | From low in the fruiting room to the front wall. |
 | Fans: 2 × Fantech Jetline EcoWatt 150 (exhaust, supply), 1 × Blauberg Centro EC 200 IP55 (recirculation) | Sized for 250 m³/h and the supply filter's pressure; quiet at the 12% baseline (about 28 m³/h). About $2,500 for the three. See [automation_system.md](./automation_system.md#ec-inline-fans). |
@@ -117,11 +119,14 @@ No return duct, P10 penetration, return fan, return damper, return spore filter 
 | Dropped | Replaced by | Why |
 |---|---|---|
 | Motorised fresh-air damper (UO03) | Gravity backdraft flap | The supply fan runs all the time, so the damper would always be open. A flap does the one job left: shut when the fans stop, so shed air can't drift into the cold room. |
+| Supply fan at the shared wall, pulling (16 Dec) | Supply fan on the shed side, pushing | Pulling through the filter left the pre-con room below fruiting-room pressure at higher flows, so spore air could leak back onto the coil. Pushing reverses that, keeps the filter dry and the fan out of the cold. |
 | Cooling on/off relay (UO06) | Unit's own thermostat + isolator switch | The setpoint is fixed by variety, so the unit never needs switching by the C20. A pre-con door left open now only raises the alarm. |
 | Custom mixing box | Off-the-shelf 200 mm Y-junction + grille | Same mixing, no box to build. Insulated against sweating. |
 
 | Coolroom unit + fault contact (UI09) | 3.5 kW inverter wall split + CoolBot | Cheaper, any AC installer can fit and service it. Splits have no fault contact; the pre-con probe (UI04) and the CoolBot's own alerts cover it. |
 | UPS (UI10), 4G dialler, beacon, generator inlet | Owner's solar battery + Home Assistant | The solar battery takes over 30 s after a power cut and everything restarts by itself. The C20 alarm relay (UO08) goes to Home Assistant through a Wi-Fi input. |
+
+**Pre-con room size (review, 16 Dec 2026).** Three independent checks and CoolBot's own guides: keep the volume (about 3.5-6 m³ is fine; the load comes from the fresh air, not the room), but make it **1.2 m deep, not 1.0 m**, so any brand's 3.5 kW indoor unit fits the end wall and the water gear clears the doorway. Now **2.0 × 1.2 × 2.0 m, 4.8 m³**. Fixes from the same review, all applied: supply outlet 250 mm off the split's centreline and louvres level; filter and UV on the back wall; condensate at 1:50 with a trap through its own brick hole (B3, 14 holes in total); filter on the shed side; light 150 mm flaps; split fan on high; probe and CoolBot sensor away from the jet and the pump; lidded tank and splash-rated gear (expect some mist when the split cycles at low load); 100 mm PIR panels (or 150 mm EPS); no floor insulation. The 3.5 kW split runs short above about 150 m³/h of fresh air in the wet season; the control already backs off then, but a full room of lion's mane is borderline.
 
 Result: 15 of 20 points on the C20, 5 spare.
 
@@ -175,5 +180,5 @@ None of it has been checked against measurements yet. The bag measurement above 
 
 - The real bag heat in W/kg for each variety (measure).
 - Split model: confirm it is on CoolBot's compatible list and has auto-restart. Get quotes using the brief.
-- Solar battery: check the farm circuits are on the backed-up side and how many hours the battery lasts at about 0.6-1.2 kW.
+- Solar battery: check the farm circuits are on the backed-up side and how many hours the battery lasts at about 0.4-0.9 kW average (wet season).
 - Fan models for 250 m³/h at the duct pressure, with a quiet baseline at 12%, and a fault relay for UI11.

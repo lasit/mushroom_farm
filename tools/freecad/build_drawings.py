@@ -65,12 +65,12 @@ FRUIT = [([-t, 0, -t], [0, H, 3 + t]), ([0, 0, -t], [3, H, 0]), ([3, 0, -t], [3 
          ([-t, fr['max'][1], -t], [3 + t, H, 3 + t]),
          ([-t, 0, 3], [fd['min'][0], H, 3 + t]), ([fd['max'][0], 0, 3], [3 + t, H, 3 + t]),
          ([fd['min'][0], fd['max'][1], 3], [fd['max'][0], fr['max'][1], 3 + t])]
-pr = S['precon_room']['interior']; PH = pr['max'][1] + t
+pr = S['precon_room']['interior']; PH = pr['max'][1] + t; D = pr['max'][2]
 pd = S['doors']['precon_door']
-PRE = [([pr['min'][0], 0, -t], [pr['max'][0] + t, PH, 0]), ([pr['max'][0], 0, -t], [pr['max'][0] + t, PH, 1 + t]),
-       ([pr['min'][0], pr['max'][1], -t], [pr['max'][0] + t, PH, 1 + t]),
-       ([pr['min'][0], 0, 1], [pd['min'][0], PH, 1 + t]), ([pd['max'][0], 0, 1], [pr['max'][0] + t, PH, 1 + t]),
-       ([pd['min'][0], pd['max'][1], 1], [pd['max'][0], pr['max'][1], 1 + t])]
+PRE = [([pr['min'][0], 0, -t], [pr['max'][0] + t, PH, 0]), ([pr['max'][0], 0, -t], [pr['max'][0] + t, PH, D + t]),
+       ([pr['min'][0], pr['max'][1], -t], [pr['max'][0] + t, PH, D + t]),
+       ([pr['min'][0], 0, D], [pd['min'][0], PH, D + t]), ([pd['max'][0], 0, D], [pr['max'][0] + t, PH, D + t]),
+       ([pd['min'][0], pd['max'][1], D], [pd['max'][0], pr['max'][1], D + t])]
 for i, (a, b) in enumerate(FRUIT): add(f'fruit_wall_{i}', 'Fruiting room panel', [box(a, b)], 'panel', room='fruit', wmin=a, wmax=b)
 for i, (a, b) in enumerate(PRE): add(f'pre_wall_{i}', 'Pre-con room panel', [box(a, b)], 'panel', room='pre', wmin=a, wmax=b)
 for w in S['walls']:
@@ -78,7 +78,7 @@ for w in S['walls']:
 # door leaves (closed) for elevations
 for k, d in S['doors'].items():
     zf = d['min'][2]
-    zz = {'fruiting_door': 3.0, 'precon_door': 1.0}.get(k, zf - .02)
+    zz = {'fruiting_door': 3.0, 'precon_door': D}.get(k, zf - .02)
     add(k, k.replace('_', ' '), [box([d['min'][0] + .01, 0, zz + .02], [d['max'][0] - .01, d['max'][1] - .01, zz + .08])], 'door', d.get('assumed', False))
 for f in S['fixtures']: add(f['id'], f['label'], [box(f['min'], f['max'])], 'fixture', f.get('assumed', False))
 st = S['stairs']; n = 12; run = (st['max'][0] - st['min'][0]) / n; rise = st['max'][1] / n
@@ -319,7 +319,7 @@ for f in S['fences']:
     s1.add(f'<path d="M{x1:.2f},{y1:.2f}L{x2:.2f},{y2:.2f}" stroke="#2f5d46" stroke-width=".6" stroke-dasharray="4 1.2 .6 1.2"/>')
 # door swings
 v.arc([2.0, 0, 3.1], .8, 180, 90)       # fruiting door, hinge right, opens out (+z = down)
-v.arc([3.7, 0, 1.1], .6, 0, 90)         # pre-con door, hinge left
+v.arc([3.7, 0, D + t], .6, 0, 90)         # pre-con door, hinge left
 v.arc([-0.7, 0, 3.1], .8, 180, 270)     # lab door (into the room, assumed)
 v.arc([-3.6, 0, 4.0], .7, 180, 90)      # bathroom door (assumed)
 # roller door openings
@@ -331,7 +331,7 @@ x1, y1 = v.L([8.31, 0, rz[0]]); _, y2 = v.L([8.31, 0, rz[1]])
 s1.add(f'<path d="M{x1:.2f},{y1:.2f}L{x1:.2f},{y2:.2f}" stroke="#111" stroke-width=".2" stroke-dasharray="3 1.5"/>')
 # room labels
 for p, s, sz in [([1.5, 0, 2.4], 'FRUITING ROOM', 3.2), ([1.5, 0, 2.4], '3000 x 3000 inside, built', 2.2),
-                 ([4.15, 0, .55], 'PRE-CON ROOM', 2.6), ([-3.6, 0, 1.7], 'LAB*', 3), ([-1.6, 0, 1.7], 'INCUBATION*', 2.6),
+                 ([4.15, 0, .65], 'PRE-CON ROOM', 2.6), ([-3.6, 0, 1.7], 'LAB*', 3), ([-1.6, 0, 1.7], 'INCUBATION*', 2.6),
                  ([-3.0, 0, 4.8], 'BATHROOM*', 2.6), ([1.5, 0, 4.25], 'CORRIDOR', 2.6), ([6.2, 0, 2.6], 'CAR BAY', 3),
                  ([1.9, 0, 7.6], 'YARD (outside)*', 3), ([4.8, 0, 5.1], 'STAIRS UP*', 2.2)]:
     dy = 4 if '3000' in s else 0
@@ -363,7 +363,7 @@ v.dim([-0.3, 0, 5.63], [2.1, 0, 5.63], -5, axis='h', text='2400*')
 nx, ny = 334, 24
 notes = ['Plan cut at 1.2 m. Solid: below the cut.', 'Chain-dotted: overhead (sock, ducts, pipes,', '  evaporator, cooling unit).',
          'Hatched red: brick. Dotted grey: insulated', '  panel rooms. Plain: internal walls.', '',
-         'Confirmed on site: fruiting room 3.0 x 3.0 m', '  inside, 1.95 m high; pre-con room 2.0 x', '  1.0 x 2.0 m (to build); 20 cm to the',
+         'Confirmed on site: fruiting room 3.0 x 3.0 m', '  inside, 1.95 m high; pre-con room 2.0 x', '  1.2 x 2.0 m (to build); 20 cm to the',
          '  mezzanine joists; 30 cm gap to the', '  neighbour; cooling unit 2 m up.', '',
          'Everything marked * is from the owner\'s', '  description, not measured. Measure:', '  - fruiting room front to roller door',
          '  - back wall to neighbour fence', '  - building inside length and width', '  - car roller door width', '',
@@ -373,68 +373,70 @@ v.title((-4.6, 1.2), 'SITE PLAN', 'Garage, lab, rooms and yard')
 
 # ================================================================ SHEET 2: pre-con room 1:20
 s2 = Sheet(2, 'Pre-con room: plan, elevations, section', '1:20'); s2.add(HATCH); sheets.append(s2)
-PRE_IDS = [i['id'] for i in items if i['kind'] == 'equip' and 3.0 <= (i['mn'][0] + i['mx'][0]) / 2 <= 5.4 and i['mn'][2] < 1.3 and i['id'] not in ('outdoor_unit',)]
+PRE_IDS = [i['id'] for i in items if i['kind'] == 'equip' and 3.0 <= (i['mn'][0] + i['mx'][0]) / 2 <= 5.4 and i['mn'][2] < 1.5 and i['id'] not in ('outdoor_unit',)]
 PRE_LINES = ['supply_duct', 'mains_water', 'fog_supply', 'condensate', 'copper_pipes']
 # --- plan
 vp = View(s2, 'top', 20, -110, 50)
-vp.rect([3.0, 0, -0.1], [3.1, 2, 1.1], hatch='panel')
+vp.rect([3.0, 0, -0.1], [3.1, 2, D + t], hatch='panel')
 for i in ('pre_wall_0', 'pre_wall_1', 'pre_wall_3', 'pre_wall_4'): vp.rect(ITEM[i]['wmin'], ITEM[i]['wmax'], hatch='panel')
-vp.rect([2.9, 0, -0.1], [3.0, 2, 1.1], hatch='panel')   # fruiting side of the shared wall (context)
-vp.draw([i for i in PRE_IDS if ITEM[i]['mn'][1] < CUT], width=.25)
+vp.rect([2.9, 0, -0.1], [3.0, 2, D + t], hatch='panel')   # fruiting side of the shared wall (context)
+vp.draw([i for i in PRE_IDS if ITEM[i]['mn'][1] < CUT] + ['intake_duct'], width=.25)
 vp.draw([i for i in PRE_IDS if ITEM[i]['mn'][1] >= CUT] + ['supply_duct', 'mixing_box'], width=.18, stroke='#555', dash='2 1 .5 1')
-vp.arc([3.7, 0, 1.1], .6, 0, 90)
+vp.arc([3.7, 0, D + t], .6, 0, 90)
 vp.dim([3.1, 0, -.1], [5.1, 0, -.1], 6, axis='h'); vp.dim([3.0, 0, -.1], [5.2, 0, -.1], 12, axis='h', text='2200 outside')
-vp.dim([5.2, 0, 0], [5.2, 0, 1.0], 6, axis='v'); vp.dim([3.1, 0, 1.1], [3.7, 0, 1.1], -14, axis='h'); vp.dim([3.7, 0, 1.1], [4.3, 0, 1.1], -14, axis='h')
-vp.label([4.95, 0, .5], 'Split indoor unit above', dx=-14, dy=-9, size=2.1, leader=True)
-vp.label([3.4, 0, .7], 'Tank*', dx=6, dy=-5, size=2.1, leader=True, anchor='start')
-vp.label([5.22, 0, .5], 'Intake grille*', dx=8, dy=2, size=2.1, leader=True, anchor='start')
-vp.label([4.7, 0, 1.12], 'C20 outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
+vp.dim([5.55, 0, 0], [5.55, 0, D], 4, axis='v'); vp.dim([3.1, 0, D + t], [3.7, 0, D + t], -14, axis='h'); vp.dim([3.7, 0, D + t], [4.3, 0, D + t], -14, axis='h')
+vp.label([4.95, 0, .6], 'Split indoor unit above', dx=-14, dy=-9, size=2.1, leader=True)
+vp.label([3.38, 0, .3], 'Tank (lidded)*', dx=6, dy=-3, size=2.1, leader=True, anchor='start')
+vp.label([5.36, 0, .95], 'Shed side: filter box + supply fan + flap*', dx=6, dy=9, size=2.1, leader=True, anchor='start')
+vp.label([4.5, 0, 1.15], 'Probe + CoolBot sensor*', dx=-2, dy=-12, size=2.0, leader=True, anchor='end')
+vp.label([3.82, 0, .1], 'Filter + UV on back wall*', dx=4, dy=-6, size=2.0, leader=True, anchor='start')
+vp.label([4.7, 0, 1.375], 'C20 outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
 vp.label([2.95, 0, .5], 'Fruiting room', dx=-4, dy=0, size=2.1, anchor='end')
 vp.title((2.9, 0.55), 'PLAN', 'cut at 1.2 m')
 # --- front elevation (from the car bay side)
 ve = View(s2, 'front', 20, 25, 135)
-ve.draw(['pre_wall_3', 'pre_wall_4', 'pre_wall_5', 'pre_wall_2', 'pre_wall_1', 'precon_door', 'controller', 'beacon'], width=.25)
-ve.draw(['copper_pipes', 'condensate'], sect=([5.0, 0, -0.5], [5.45, 2.4, 1.3]), width=.2)
+ve.draw(['pre_wall_3', 'pre_wall_4', 'pre_wall_5', 'pre_wall_2', 'pre_wall_1', 'precon_door', 'controller', 'beacon', 'intake_grille', 'intake_filter', 'supply_fan', 'fresh_air_damper', 'intake_duct'], width=.25)
+ve.draw(['copper_pipes', 'condensate'], sect=([5.0, 0, -0.5], [5.45, 2.4, 1.5]), width=.2)
 ve.draw(['fruit_wall_2'], width=.15, stroke='#777')
-ve.dim([3.1, 0, 1.1], [5.2, 0, 1.1], -8, axis='h', text='2100'); ve.dim([5.2, 0, 1.1], [5.2, 2.1, 1.1], 8, axis='v')
-ve.dim([3.7, 0, 1.1], [3.7, 1.7, 1.1], -6, axis='v'); ve.dim([3.7, 1.7, 1.1], [4.3, 1.7, 1.1], 5, axis='h')
-ve.dim([4.9, 0, 1.1], [4.9, 1.2, 1.1], 14, axis='v', text='1200 to C20 base*')
-ve.label([4.7, 1.4, 1.12], 'Omni C20 (IP65)*', dx=14, dy=-4, size=2.1, leader=True, anchor='start')
-ve.label([4.7, 1.75, 1.12], 'Alarm relay / Wi-Fi input*', dx=14, dy=-6, size=2.1, leader=True, anchor='start')
-ve.label([4.0, .9, 1.12], 'Door*', size=2.2)
+ve.dim([3.1, 0, D + t], [5.2, 0, D + t], -8, axis='h', text='2100'); ve.dim([5.2, 0, D + t], [5.2, 2.1, D + t], 12, axis='v')
+ve.dim([3.7, 0, D + t], [3.7, 1.7, D + t], -6, axis='v'); ve.dim([3.7, 1.7, D + t], [4.3, 1.7, D + t], 5, axis='h')
+ve.dim([4.9, 0, D + t], [4.9, 1.2, D + t], 8, axis='v', text='1200 to C20 base*')
+ve.label([4.7, 1.4, 1.375], 'Omni C20 (IP65)*', dx=22, dy=-4, size=2.1, leader=True, anchor='start')
+ve.label([4.7, 1.75, 1.375], 'Alarm relay / Wi-Fi input*', dx=22, dy=-6, size=2.1, leader=True, anchor='start')
+ve.label([4.0, .9, 1.375], 'Door*', size=2.2)
+ve.label([5.36, .45, 1.27], 'Intake grille + filter box*', dx=14, dy=8, size=2.0, leader=True, anchor='start')
 ve.title((3.0, 2.4), 'FRONT ELEVATION', 'from the car bay')
 # --- section A-A along the length, through the middle, looking back
 vs = View(s2, 'front', 20, -85, 262)
-sect = ([2.3, -0.01, -0.2], [5.3, 2.3, 0.5])
-for i in ('pre_wall_2',): vs.rect([3.1, 2.0, -0.1], [5.2, 2.1, 0.5], hatch='panel')
-vs.rect([5.1, 0, -0.1], [5.2, 2.1, .5], hatch='panel'); vs.rect([3.0, 0, -0.1], [3.1, 2.05, .5], hatch='panel')
-vs.rect([2.3, 1.95, -0.1], [3.0, 2.05, .5], hatch='panel')
+sect = ([2.3, -0.01, -0.2], [5.6, 2.3, 0.6])
+for i in ('pre_wall_2',): vs.rect([3.1, 2.0, -0.1], [5.2, 2.1, 0.6], hatch='panel')
+vs.rect([5.1, 0, -0.1], [5.2, 2.1, .6], hatch='panel'); vs.rect([3.0, 0, -0.1], [3.1, 2.05, .6], hatch='panel')
+vs.rect([2.3, 1.95, -0.1], [3.0, 2.05, .6], hatch='panel')
 vs.draw(PRE_IDS + ['mixing_box', 'recirc_fan', 'pre_wall_0'], sect=sect, width=.25)
-vs.draw(['supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate'], sect=sect, width=.18, stroke='#1d4f91')
+vs.draw(['intake_duct', 'supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate'], sect=sect, width=.18, stroke='#1d4f91')
 vs.dim([3.1, 0, .5], [3.1, 2.0, .5], -18, axis='v')
 vs.dim([5.1, 1.56, .5], [5.1, 1.88, .5], 10, axis='v', text='evap.*')
-for p, s_, dx, dy in [([4.95, 1.72, .5], 'Split indoor unit + CoolBot*', -2, -14), ([3.2, 1.75, .5], 'Supply EC fan + backdraft flap', -8, -18),
-                      ([2.78, 1.75, .5], 'Y-junction (fruiting room)', -6, -10), ([3.4, .35, .7], '100 L tank + float*', 6, 8),
-                      ([3.25, .95, .3], 'Fog pump*', 10, -6), ([4.98, .45, .5], 'Filter + backdraft flap + grille*', -4, 12),
-                      ([5.08, 1.55, .3], 'Condensate + copper out*', 10, -14)]:
+for p, s_, dx, dy in [([4.95, 1.72, .6], 'Split indoor unit + CoolBot (fan on high)*', -2, -14), ([3.15, 1.75, .35], 'Supply inlet + backdraft flap (P1)', -8, -18),
+                      ([2.78, 1.75, .35], 'Y-junction (fruiting room)', -6, -10), ([3.38, .35, .3], '100 L tank, lidded*', 6, 8),
+                      ([3.25, .95, .3], 'Fog pump*', 10, -6), ([5.08, .45, .3], 'Fresh air in (P4); fan + filter outside*', -4, 12),
+                      ([5.36, .45, .5], 'Flap*', 6, 10), ([5.08, 1.55, .3], 'Copper + condensate out (P5)*', 12, 8)]:
     vs.label(p, s_, dx=dx, dy=dy, size=2.0, leader=True, anchor='start' if dx >= 0 else 'end')
 x0, y0 = vs.L([3.1, 1.75, .5]); s2.text(x0 - 2, y0 + 5, 'Duct through shared wall: 150 mm, at 1750', 2.0, 'end', fill='#1d4f91')
 vs.title((2.3, 2.38), 'SECTION A-A', 'along the length, looking back')
 # --- end elevation (far end, from the cooling-unit side)
 vr = View(s2, 'right', 20, 378, 135)
-vr.draw(['pre_wall_1', 'pre_wall_0', 'pre_wall_3', 'pre_wall_2', 'intake_grille', 'copper_pipes', 'condensate'], sect=([5.05, -0.1, -0.25], [6.0, 2.3, 1.3]), width=.25)
-vr.dim([5.2, 0, -0.1], [5.2, 0, 1.1], -8, axis='h', text='1200')
-vr.dim([5.2, .3, .5], [5.2, .6, .5], -12, axis='v', text='300')
-vr.dim([5.2, 0, .5], [5.2, .3, .5], -12, axis='v', text='300*')
-vr.label([5.22, .45, .5], 'Intake grille 300x300*', dx=-6, dy=10, size=2.0, leader=True, anchor='end')
+vr.draw(['pre_wall_1', 'pre_wall_0', 'pre_wall_3', 'pre_wall_2', 'intake_grille', 'intake_filter', 'supply_fan', 'fresh_air_damper', 'intake_duct', 'copper_pipes', 'condensate'], sect=([5.05, -0.1, -0.25], [6.0, 2.3, 1.5]), width=.25)
+vr.dim([5.2, 0, -0.1], [5.2, 0, D + t], -8, axis='h', text='1400 outside')
+vr.dim([5.2, 0, .3], [5.2, .45, .3], 14, axis='v', text='450*')
+vr.label([5.36, .45, .78], 'Supply fan, filter box, flap: shed side*', dx=-6, dy=12, size=2.0, leader=True, anchor='end')
 vr.title((-1.15, 2.4), 'END ELEVATION', 'far end, from the bench side')
 # --- penetration schedule
 rows = [('No.', 'Wall', 'Purpose (horizontal position)', 'Size', 'Height (centre)'),
-        ('P1', 'Shared wall', 'Supply duct, 150 sleeve (500 from back)', '160 dia', '1750'),
+        ('P1', 'Shared wall', 'Supply outlet, 150 sleeve + flap (350 from back)', '160 dia', '1750'),
         ('P2', 'Shared wall', 'Fog high-pressure line (300 from back)', '20 dia', '950*'),
         ('P3a', 'Shared wall', 'Control cables, low voltage (700 from back)', '25 conduit', '1900*'),
         ('P3b', 'Shared wall', '240 V to fruiting room (850 from back)', '25 conduit', '1900*'),
-        ('P4', 'Far end', 'Intake grille + filter + flap (centred)', '300x300', '450*'),
+        ('P4', 'Far end', 'Fresh air in from fan (300 from back)', '160 dia', '450*'),
         ('P5', 'Far end', 'Split pipes, cable, drain (installer marks)', '70 dia', '~1500*'),
         ('P7', 'Back wall', 'Mains water to tank (300 from shared wall)', '25 dia', '100*'),
         ('P8a', 'Front wall', 'Control cables to C20 (1550 from shared wall)', '25 conduit', '1400*'),
@@ -442,7 +444,8 @@ rows = [('No.', 'Wall', 'Purpose (horizontal position)', 'Size', 'Height (centre
         ('P9', 'Far end', 'Tank overflow (150 from front)', '25 dia', '100*'),
         ('F1', 'Fruiting R wall', 'Exhaust duct (250 from front, inside)', '160 dia', '1750*'),
         ('B1', 'Front brick', 'Exhaust outlet, core drill', '160 dia', '~2200*'),
-        ('B2', 'Brick at unit', 'Split pipes + cable (installer)', '70 dia', '~2200*')]
+        ('B2', 'Brick at unit', 'Split pipes + cable (installer)', '70 dia', '~2200*'),
+        ('B3', 'Brick at unit', 'Split condensate drain, trap (installer)', '32 dia', '~1350*')]
 tx, ty = 200, 158
 s2.text(tx, ty - 4, 'HOLE SCHEDULE (all walls)', 3.2, weight='bold')
 cw = [10, 24, 72, 20, 22]
@@ -453,10 +456,10 @@ for r_, row in enumerate(rows):
     s2.add(f'<line x1="{tx}" y1="{ty + 4.6 + r_ * 4.4:.1f}" x2="{tx + sum(cw)}" y2="{ty + 4.6 + r_ * 4.4:.1f}" stroke="#999" stroke-width=".15"/>')
 s2.text(tx, ty + 3.4 + len(rows) * 4.4 + 2, 'Seal every hole airtight (cold room in humid air). Heights from finished floor. Wall diagrams: wall_holes.svg.', 2.2, fill='#444')
 ny2 = ty + 3.4 + len(rows) * 4.4 + 8
-s2.text(tx, ny2, 'Internal: 2000 L x 1000 D x 2000 H = 4 m3. Panels assumed 100 mm.', 2.3)
+s2.text(tx, ny2, 'Internal: 2000 L x 1200 D x 2000 H = 4.8 m3. 100 mm PIR (or 150 EPS) panels.', 2.3)
 s2.text(tx, ny2 + 4.5, 'Door: about 600 x 1700, opens out, hinged on the left (towards', 2.3)
 s2.text(tx, ny2 + 9, 'the fruiting room) so it clears the C20. Door switch on UI07.', 2.3)
-s2.text(tx, ny2 + 13.5, 'No floor drain: condensate falls >= 1:100 to outside, or pump.', 2.3)
+s2.text(tx, ny2 + 13.5, 'No floor drain. Condensate: falls >= 1:50, trap, own brick hole B3.', 2.3)
 
 # ================================================================ SHEET 3: fruiting room 1:20
 s3 = Sheet(3, 'Fruiting room: plan and section', '1:20'); s3.add(HATCH); sheets.append(s3)
@@ -492,7 +495,7 @@ vb.dim([3, 0, .1], [3, 1.7, .1], -12, axis='v', text='1650 rack')
 vb.label([2.9, 1.0, 2.75], 'Exhaust riser inside the room*', dx=8, dy=-14, size=2.0, leader=True, anchor='start')
 vb.label([2.98, .2, 2.75], 'Exhaust grille near floor', dx=10, dy=6, size=2.0, leader=True, anchor='start')
 vb.label([3.1, 1.75, 2.75], 'Out through the wall at 1750, then up to 2200 and to the front wall', dx=0, dy=-26, size=2.0)
-vb.label([2.83, 1.75, .5], 'Supply in, insulated Y-junction', dx=6, dy=-18, size=2.0, leader=True, anchor='start')
+vb.label([2.83, 1.75, .35], 'Supply in, insulated Y-junction', dx=6, dy=-18, size=2.0, leader=True, anchor='start')
 vb.title((-0.1, 2.75), 'SECTION B-B', 'looking at the right-hand wall (shared with the pre-con room)')
 nts = ['Air: sock at the ceiling blows gently (0.1-0.3 m/s) across the racks;', 'the exhaust takes air from near the floor (CO2 is heavier), so air',
        'moves top to bottom. Room-air grille on the Y-junction feeds the recirculation fan.', 'Fog nozzles above the inner edge of each rack pair (4 nozzles*).',
@@ -508,7 +511,7 @@ vw.dim([8.43, 0, -.5], [8.43, 2.0, -.5], 14, axis='v', text='2000 to base')
 vw.dim([8.43, 0, .865], [8.43, 0, 4.265], -8, axis='h', text='3400*')
 vw.dim([8.43, 0, -0.5], [8.43, 0, 5.63], -16, axis='h', text='~6130*')
 vw.label([8.65, 2.3, .1], 'Cooling outdoor unit on bracket', dx=14, dy=-12, size=2.2, leader=True, anchor='start')
-vw.label([8.55, 1.0, -0.18], 'Condensate down to drain/garden*', dx=-6, dy=14, size=2.2, leader=True, anchor='end')
+vw.label([8.55, 1.0, -0.18], 'Condensate out through B3 (trap) to drain*', dx=-6, dy=14, size=2.2, leader=True, anchor='end')
 vw.label([8.43, 1.2, 2.565], 'Car roller door*', size=2.6)
 vw.title((-5.63, 3.4), 'COOLING-UNIT WALL', 'outside elevation (from the driveway)')
 # long section of services along the back, looking back
@@ -522,7 +525,7 @@ vl.label([1.5, 1.0, 0], 'Fruiting room', size=2.4)
 vl.label([4.15, .6, 0], 'Pre-con', size=2.4)
 vl.dim([5.2, 0, 0], [8.2, 0, 0], -8, axis='h', text='3000 pipe run')
 vl.dim([5.2, 0, 0], [5.2, 2.2, 0], -4, axis='v'); vl.dim([3.1, 2.1, 0], [3.1, 2.3, 0], -10, axis='v', text='200 to joists')
-vl.label([6.6, 2.2, -0.18], 'Copper pair + condensate at ~2200, behind the bench', dx=0, dy=-8, size=2.2)
+vl.label([6.6, 2.2, -0.18], 'Copper at ~2200; condensate falls from ~1500 to B3', dx=0, dy=-8, size=2.2)
 vl.label([6.85, .9, .3], 'Bench*', size=2.2, dy=3)
 vl.title((-4.6, 3.3), 'BACK ELEVATION, SERVICES', 'looking at the back (neighbour side)')
 # run lengths
@@ -530,11 +533,11 @@ def run_len(pts): return sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pt
 LN = {l['id']: l for l in L['lines']}
 tab = [('Run', 'Approx. length', 'Notes'),
        ('Copper pair, evaporator to outdoor unit', f"{run_len(LN['copper_pipes']['points']):.1f} m", 'check unit min/max line length'),
-       ('Condensate, evaporator to outside', f"{run_len(LN['condensate']['points']):.1f} m", 'fall >= 1:100, no sags, or a pump'),
+       ('Condensate, evaporator to outside', f"{run_len(LN['condensate']['points']):.1f} m", 'fall >= 1:50, trap, own hole B3'),
        ('Exhaust duct, grille to front wall', f"{run_len(LN['exhaust_duct']['points']):.1f} m", '150 dia; fan + backdraft damper near wall'),
        ('Supply duct through shared wall', f"{run_len(LN['supply_duct']['points']):.1f} m", '150 dia insulated'),
        ('Fog HP line, pump to nozzles', f"{run_len(L['lines'][[l['id'] for l in L['lines']].index('fog_hp_line')]['points']) + 1.2:.1f} m", 'incl. branch'),
-       ('Fresh air', '0 m', 'drawn from the shed through a grille')]
+       ('Fresh air intake (shed side)', f"{run_len(LN['intake_duct']['points']):.1f} m", 'filter box + supply fan + flap, into P4')]
 tx, ty = 250, 40
 s4.text(tx, ty - 4, 'SERVICE RUNS', 3.2, weight='bold')
 for r_, row in enumerate(tab):

@@ -35,7 +35,7 @@ Staying intentionally small until systems are dialed in. Not chasing growth for 
 | Sterilization equipment | Ready |
 | Pasteurization equipment | Ready |
 | Fruiting room (3m x 3m) | Built |
-| Pre-conditioning room (4 m³) | Design final, getting quotes (Dec 2026) |
+| Pre-conditioning room (2.0 × 1.2 × 2.0 m, 4.8 m³) | Design final, getting quotes (Dec 2026) |
 
 ### Fruiting Room Specifications
 

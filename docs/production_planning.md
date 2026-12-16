@@ -271,12 +271,12 @@ Pre-conditioning space is sized based on airflow. With demand-based ventilation,
 
 #### Pre-Conditioning Room Specification
 
-**Planned dimensions: 2.0m × 2.0m × 1.0m = 4.0 m³** (not yet built; revised Dec 2026 from 2.0 m³)
+**Planned dimensions: 2.0m long × 1.2m deep × 2.0m high = 4.8 m³** (not yet built; revised Dec 2026 from 2.0 m³, then from 1.0 m to 1.2 m deep so any 3.5 kW split indoor unit fits the end wall)
 
 | Parameter | Value |
 |-----------|-------|
-| Dimensions | 2.0m × 2.0m × 1.0m (orientation to confirm) |
-| Volume | 4.0 m³ |
+| Dimensions | 2.0m long × 1.2m deep × 2.0m high |
+| Volume | 4.8 m³ |
 | Insulation | 100mm panels (minimum) |
 | Layout | Freestanding inside a building; shares one wall with the fruiting room. Outdoor unit on a brick wall ~3 m away |
 | Cooling | **3.5 kW inverter wall split + CoolBot** (decided Dec 2026). Indoor unit inside, outdoor unit on the brick wall |
@@ -319,8 +319,8 @@ This room functions as a pure air conditioning plenum.
 [G4/F7 Filter] ─── Removes dust, mold spores
        ↓
 ┌─────────────────────────────────────┐
-│  PRE-CONDITIONING ROOM (4.0 m³)     │
-│  2.0m × 2.0m × 1.0m                 │
+│  PRE-CONDITIONING ROOM (4.8 m³)     │
+│  2.0m × 1.2m × 2.0m                 │
 │                                     │
 │  ┌──────────────┐                   │
 │  │  EVAPORATOR  │ ← Kirby BA9      │
@@ -411,7 +411,7 @@ Recirculated air is already at target temperature and humidity, reducing energy 
 | Outdoor noise | 38.5 dB (quieter than a fridge) |
 | Condensing unit dimensions | 330W × 470D × 276H mm |
 
-Heat load for the 4 m³ pre-con room (100mm insulation), wet season design (outside ~33°C, dew point ~25°C, air leaving at 15°C saturated):
+Heat load for the 4.8 m³ pre-con room (100mm insulation), wet season design (outside ~33°C, dew point ~25°C, air leaving at 15°C saturated):
 
 ```
 Transmission (walls/ceiling, ~16 m², ΔT 18°C):  ~60-100W
@@ -610,7 +610,7 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 ### Complete Ventilation Layout
 
 ```
-[OUTSIDE]                [PRE-CON ROOM 4.0 m³]        [FRUITING ROOM 17.6 m³]
+[OUTSIDE]                [PRE-CON ROOM 4.8 m³]        [FRUITING ROOM 17.6 m³]
 
   Condensing unit         ┌──────────────────┐        ┌──────────────────────────┐
   (Kirby BA9)             │                  │        │                          │
@@ -646,7 +646,7 @@ Exhaust duct doesn't need insulation - hot humid air won't condense going outsid
 - Fruiting room is 85-95% RH with heavy spore load
 - Fans in this environment fail quickly (moisture in bearings, spores clog motor)
 - Placing fans outside the fruiting room extends lifespan significantly
-- Supply fan moved to in-duct position because the pre-con room is a compact 4 m³ plenum
+- Supply fan now on the shed side of the intake, pushing into the pre-con room so it stays slightly positive (Dec 2026)
 
 **Air entry/exit points (inside fruiting room):**
 

@@ -4,13 +4,13 @@
 
 ## 1. What we are building, in one paragraph
 
-A small insulated **pre-conditioning room** (2.0 × 1.0 × 2.0 m inside, 100 mm panels) sits next to a 3 × 3 m mushroom **fruiting room** (18-20 °C, 90% RH, 24/7, Darwin). Fresh air from the shed comes into the pre-con room through a filter. An **ordinary inverter wall split, with a CoolBot, holds the pre-con room at a fixed temperature (12-14 °C)**, which cools and dries that air. Our supply fan then pushes it into the fruiting room. **No air comes back from the fruiting room**, so the pre-con room stays clean and spore-free. It is in effect a small coolroom with fresh air flowing through it.
+A small insulated **pre-conditioning room** (2.0 m long × 1.2 m deep × 2.0 m high inside, 100 mm PIR panels) sits next to a 3 × 3 m mushroom **fruiting room** (18-20 °C, 90% RH, 24/7, Darwin). Our supply fan pushes filtered shed air into the pre-con room, low, under the indoor unit. An **ordinary inverter wall split, with a CoolBot, holds the pre-con room at a fixed temperature (12-14 °C)**, which cools and dries that air. The same fan's pressure pushes it on into the fruiting room through a short duct in the shared wall. **No air comes back from the fruiting room**, so the pre-con room stays clean and spore-free. It is in effect a small coolroom with fresh air flowing through it.
 
 ```
 shed air (28-250 m³/h, 31 °C, dew point 25 °C)
-   → intake grille + G4/F7 filter + gravity backdraft flap (no motor)
+   → intake grille + G4/F7 filter box + supply fan + light backdraft flap (all on the shed side)
    → PRE-CON ROOM held at 12-14 °C by the split + CoolBot (indoor unit inside, outdoor unit on the brick wall)
-   → supply fan → fruiting room → exhaust fan → outside
+   → short duct + flap through the shared wall → fruiting room → exhaust fan → outside
 ```
 
 ## 2. What to supply and install
@@ -18,12 +18,12 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 | Item | Value |
 |---|---|
 | Unit | **Inverter wall split, about 3.5 kW nominal**, single phase 240 V. Cool-only or reverse cycle. |
-| Brand / model | **Must work with a CoolBot.** We will check the model against Store It Cold's compatible list before ordering: please suggest 2-3 models you can supply. |
+| Brand / model | **Must work with a CoolBot.** We will check the exact model against Store It Cold's compatible list before ordering: please suggest 2-3 models you can supply. The end wall is 1.2 m wide inside, so any brand's 3.5 kW indoor unit fits. |
 | Room temperature it will hold | 14 °C (oyster) or 12 °C (lion's mane) with the CoolBot; never below 10 °C |
 | What the load is | Mostly drying air: 28-250 m³/h of shed air at 31 °C with a 25 °C dew point (usually 50-150 m³/h). Our estimate: 1.1-2.4 kW in the wet season, about 55-60% latent. Expect about 1 L/h of condensate. |
-| Indoor unit | High on the pre-con far end wall, blowing towards the shared wall (drawing sheet 2) |
+| Indoor unit | High on the pre-con far end wall (1.2 m wide), centred, blowing down the room's 2 m length (drawing sheet 2). **Fan speed: high** (not auto or low). Louvres set level. |
 | Outdoor unit | On a bracket 2 m up on the brick wall, about 3 m pipe run. Darwin: 38-40 °C in shade, very humid, coastal. **Coastal / anti-corrosion coil treatment please.** |
-| Condensate | Gravity drain at ≥1:100 through the wall to outside (P6). Runs all year, about 1 L/h. |
+| Condensate | Leaves the room with the pipes (P5, about 1.5 m high), then falls **at least 1:50** along the back of the rooms (about 3 m) and goes out through **its own lower brick hole (B3, about 1350 mm, 32 mm core)** beside the pipe hole, with a **trap**. It can't rise to the pipe hole at 2.2 m. Runs all year, about 1 L/h. |
 | Electrical | Its own circuit with a lockable isolator at the outdoor unit. The circuit is on the **battery-backed (essential loads) board** of our solar system. No relay from our controller. |
 | Restart after power loss | **Auto-restart must be on.** Our solar battery takes over about 30 s after a power cut; the split must start again by itself. |
 | Duty | 24/7, all year. A crop is lost in hours if cooling stops. |
@@ -34,14 +34,16 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 
 ## 3. What the pre-con room builder needs to know
 
-- **Indoor unit.** High on the far end wall: see drawing sheet 2. Leave a clear 0.6 m in front so the filters and coil can be cleaned.
-- **Holes:** all 13 are listed, wall by wall, in [wall_holes_for_builder.md](./wall_holes_for_builder.md). For the split:
-  - P5: one 70 mm hole in the far end wall for the copper pipes, interconnect cable and condensate drain, about 1500 mm high below the indoor unit. **The split installer marks it** once the model is chosen.
-  - B2: 70 mm core through the brick wall at the outdoor unit, about 2.2 m high.
-  - The condensate drain falls at least 1:100 all the way to outside.
+- **Indoor unit.** High on the far end wall: see drawing sheet 2. Leave a clear 0.6 m in front so the filters and coil can be cleaned. The CoolBot sits beside it; its room sensor and our probe go on the front wall, out of the cold air stream.
+- **Holes:** all 14 are listed, wall by wall, in [wall_holes_for_builder.md](./wall_holes_for_builder.md). For the split:
+  - P5: one 70 mm hole in the far end wall for the copper pipes, interconnect cable and condensate drain, about 1500 mm high below the indoor unit, near the back. **The split installer marks it** once the model is chosen.
+  - B2: 70 mm core through the brick wall at the outdoor unit, about 2.2 m high, for the pipes and cable.
+  - B3: 32 mm core beside B2, lower (about 1350 mm), for the condensate drain, with a trap.
+  - The condensate drain falls at least 1:50 all the way to outside.
+- **Shed side of the far end wall:** our filter box, supply fan and flap sit low along this wall (about 250-600 mm high). Keep the pipes and drain above them.
   - Seal every hole airtight, with vapour-sealed insulation on cold pipes. The wet-season dew point is 25 °C, so any gap drips.
 - **No penetration or duct for return air.** The shared wall has only the supply duct, the fog line and cables.
-- **Floor and door.** The room runs at 12-14 °C in humid air, so treat it like a coolroom: sealed panel joints, a coolroom-style door seal, a door switch (UI07), and a leak float on the floor near the drain (UI12).
+- **Floor and door.** The room runs at 12-14 °C in humid air, so treat it like a coolroom: sealed panel joints, a coolroom-style door seal, a door switch (UI07), and a leak float on the floor under the indoor unit (UI12). No floor drain and no floor insulation needed at 12-14 °C.
 - **Electrical:** a circuit for the split from the battery-backed board, with a lockable isolator at the outdoor unit; control cables to the C20 enclosure through P8a/P8b.
 
 ## 4. Questions to ask every installer
@@ -56,5 +58,5 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 
 ## 5. References
 
-- CoolBot (Store It Cold): check the current compatible air-conditioner list and installation guide on the maker's site before buying the split.
+- CoolBot (Store It Cold): check the current compatible air-conditioner list and installation guide on the maker's site before buying the split. Their walk-in cooler guides (small farm, brewery, cheese cave) advise: mount the A/C high on a short wall so it blows down the room's length; fan on high; seal around the unit with closed-cell pipe insulation; every drain airtight with a trap or cover.
 - Mushroom-room practice (pre-con plenum outside the fruiting room, negative pressure, CO₂-driven fresh air): Mercy For Animals, [Critical Elements of a Mushroom Fruiting Room](https://file-cdn.mercyforanimals.org/mercy4animals.wpengine.com/sites/604/2025/03/Critical-Elements-of-a-Mushroom-Fruiting-Room.pdf) and [16×16 building conversion plans](https://file-cdn.mercyforanimals.org/mercy4animals.wpengine.com/sites/450/2023/06/16x16-Building-Conversion-Plans.pdf)

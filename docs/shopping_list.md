@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $17,507** before contingency. With 15% contingency: **$20,133**.
+**Total: $17,537** before contingency. With 15% contingency: **$20,168**.
 
 Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
 
@@ -26,20 +26,21 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
 
-## 3. Fans, ducts and air ($4,092)
+## 3. Fans, ducts and air ($4,132)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | Fantech Jetline EcoWatt 150 (JETLINE-150ECO) | 2 | Exhaust and supply fans, EC, 0-10 V | [SCHNAP](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) or [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008); compare prices, they vary | $1,900 |
+| ☐ | Fantech Jetline EcoWatt 150 (JETLINE-150ECO) | 2 | Exhaust fan, and supply fan (in the shed, pushing into the pre-con room), EC, 0-10 V | [SCHNAP](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) or [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008); compare prices, they vary | $1,900 |
 | ☐ | Blauberg Centro EC 200, IP55 | 1 | Recirculation fan | [Blauberg Australia](https://blaubergventilation.com.au/): ask for the nearest stockist | $600 |
 | ☐ | Siemens QBM81-3 air pressure switch, 20-300 Pa | 3 | Fan-failure detection (UI11) | [RS Australia](https://au.rs-online.com/web/p/pressure-calibrator-accessories/2825194), or a controls wholesaler ([Control Store](https://www.controlstore.com.au/)) | $690 |
-| ☐ | Backdraft flap 150 mm (Fantech RSK150 or SJK150) | 3 | Intake, supply, exhaust | [Rexel](https://www.rexel.com.au/), [CNW](https://shop.cnw.com.au/) or [iSupply](https://www.isupplyelectrical.com.au/) | $150 |
+| ☐ | Backdraft flap 150 mm (Fantech RSK150 or SJK150) | 3 | Intake (after the supply fan), supply (at P1), exhaust. Choose the light, low-resistance type (SJK150) | [Rexel](https://www.rexel.com.au/), [CNW](https://shop.cnw.com.au/) or [iSupply](https://www.isupplyelectrical.com.au/) | $150 |
 | ☐ | 200 mm Y-junction with 150 mm branch, room-air grille, closed-cell insulation (Armaflex sheet + tape) | 1 set | Mixing point before the recirculation fan | Y and grille: ventilation shop (Pure Ventilation, Universal Fans) or Bunnings. Armaflex: refrigeration wholesaler (e.g. Actrol) | $120 |
 | ☐ | Fabric air sock, 150-200 mm, ceiling length (~2.5 m) | 1 | Washable fabric duct, or a DIY perforated lay-flat poly tube | Fabric-duct supplier (ask for a small "fabric duct" or "air sock"), or hydroponics shops | $250 |
 | ☐ | Insulated flex duct R0.6, 150 mm, 6 m | 1 | Supply side | Pure Ventilation or Universal Fans | $59 |
 | ☐ | Semi-rigid aluminium duct, 150 mm, 3 m | 1 | Exhaust run | Bunnings or Mitre 10 (Deflecto) | $48 |
+| ☐ | 150 mm elbows (2) and 1.5 m semi-rigid duct | 1 lot | Intake run on the shed side: filter box → fan → flap → P4 | Bunnings or Mitre 10 | $40 |
 | ☐ | Duct clamps 150 mm, aluminium tape, wall flanges/grilles | 1 lot |  | Bunnings | $75 |
-| ☐ | Intake filter housing with G4 + F7 filters | 1 | Fits the 300 × 300 intake (P4) | [FilterFab](https://www.filterfab.com.au/), [Air Filter Factory](https://www.airfilterfactory.com.au/) or [Camfil](https://www.camfil.com/en-au/) | $200 |
+| ☐ | Intake filter box with G4 + F7 filters, about 300 × 300 face, 150 mm spigot outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. Ask for a box with a round outlet. | [FilterFab](https://www.filterfab.com.au/), [Air Filter Factory](https://www.airfilterfactory.com.au/) or [Camfil](https://www.camfil.com/en-au/) | $200 |
 
 ## 4. Fog and water ($2,485)
 
@@ -82,19 +83,18 @@ Most of this the electrician supplies; listed so you can check the quote.
 | ☐ | LED grow light, ~150 W, on/off | 1 | e.g. LUMii Switch Blade or Mars Hydro SP | [Hydro Experts](https://www.hydroexperts.com.au/) or [Mars Hydro AU](https://marshydroau.com/) | $300 |
 | ☐ | Shelly Wi-Fi dry-contact input (e.g. Shelly Plus Uni or i4) | 1 | Reads the C20 alarm relay for Home Assistant | Shelly online store or electrical wholesalers | $60 |
 
-## 8. Hole fittings and sealants ($280)
+## 8. Hole fittings and sealants ($270)
 
 See [the hole method](./sop_wall_holes_method.md). The builder may supply some of these.
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | 150 mm galvanised flanged collar (spigot) | 3 | P1 (one each side) and F1 | Ventilation shop or Bunnings | $60 |
+| ☐ | 150 mm galvanised flanged collar (spigot) | 4 | P1 and P4 (one each side), F1 | Ventilation shop or Bunnings | $80 |
 | ☐ | Neutral-cure silicone or MS-polymer sealant | 3 tubes | Under every flange, around pipes. Not solvent-based (it melts polystyrene foam). | Bunnings | $45 |
 | ☐ | Low-expansion polyurethane gap foam | 2 cans | Fills the gap between sleeve and panel foam | Bunnings | $30 |
 | ☐ | Air-conditioning duct-seal putty | 1 | Seals the inside of conduits and the split hole | Refrigeration wholesaler (e.g. Actrol) or Bunnings | $15 |
 | ☐ | Rubber grommets, assorted | 1 pack | Fog line, water pipe, overflow | Bunnings or Jaycar | $20 |
-| ☐ | Small P-traps or waterless trap valves (20-25 mm) | 2 | On the split condensate drain and the tank overflow, so shed air can't blow in | Bunnings or Reece | $40 |
-| ☐ | Aluminium angle / flashing for the intake frame | 1 lot | Covers the cut foam edge of P4 | Bunnings | $30 |
+| ☐ | Small P-traps or waterless trap valves (20-25 mm) | 2 | On the split condensate drain (at B3) and the tank overflow (P9), so air can't blow through | Bunnings or Reece | $40 |
 | ☐ | Exterior cowl or louvre for the 150 mm exhaust | 1 | On the brick wall (B1) | Bunnings or ventilation shop | $40 |
 
 ## 9. Spares ($900)
@@ -120,7 +120,7 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | **Control Store / ESIS / Regulator Automation** (online) | CO₂ and temp/RH sensors |
 | **Mistify** (online) | Fog system, line, spare nozzles |
 | **Water filter supplier** | Sediment filter, UV sterilizer, spare lamp |
-| **Bunnings** | Tank, fittings, semi-rigid duct, clamps, tape, flanges, sealant, gap foam, grommets, traps, aluminium angle, cowl |
+| **Bunnings** | Tank, fittings, semi-rigid duct, clamps, tape, flanges, sealant, gap foam, grommets, traps, cowl, elbows |
 | **Ventilation shop** (Pure Ventilation, Universal Fans) | Insulated flex duct, Y-junction, grille, collars |
 | **Refrigeration wholesaler** (e.g. Actrol) | Armaflex insulation and tape, duct-seal putty |
 | **Filter supplier** (FilterFab, Air Filter Factory, Camfil) | Intake filter housing, G4 + F7 filters |

@@ -73,23 +73,23 @@ For a completely separate room (e.g. a second fruiting room), connected by BACne
 | Room | Dimensions | Volume | Insulation |
 |------|------------|--------|------------|
 | **Fruiting Room** (built) | ~3.0m × 3.0m × 1.95m | ~17.6 m³ | 150mm |
-| **Pre-Conditioning Room** | 2.0m × 2.0m × 1.0m | 4.0 m³ | 100mm |
+| **Pre-Conditioning Room** | 2.0m long × 1.2m deep × 2.0m high | 4.8 m³ | 100mm PIR (or 150mm EPS) |
 
 **Site Layout (confirmed Dec 2026):**
 - Both rooms are **freestanding insulated panel rooms inside a building**. Neither touches a brick (outside) wall. The pre-con room shares one wall with the fruiting room.
-- Pre-con room: 2.0 m high, 4 m³. Its door is smaller than the fruiting room door; both doors swing outwards.
+- Pre-con room: 2.0 m long × 1.2 m deep × 2.0 m high, 4.8 m³. Deepened from 1.0 m (Dec 2026, after an independent review): the 1.2 m end wall fits any brand's 3.5 kW indoor unit (780-840 mm wide plus side clearance), and the water filter and UV unit clear the doorway. The volume itself doesn't matter much: the load comes from the fresh air, not the room size. No floor insulation needed at 12-14 °C. Its door is smaller than the fruiting room door; both doors swing outwards.
 - Cooling outdoor unit: on a brick wall about **3 m** from the pre-con room. Copper pipes, condensate line and cooling controller cable run ~3 m between them.
 - Exhaust: captured **low, near the floor**, inside the fruiting room on its right wall near the front. The duct **rises inside the room**, leaves it high and runs at about 2.2 m to the front brick wall, so nothing is at floor level where you walk. Air goes top to bottom: sock at the ceiling, exhaust at the floor.
 - Stairs to the mezzanine start beside the fruiting room's right wall near the front and climb towards the brick wall with the cooling unit.
 - Cooling outdoor unit: on a bracket **2 m off the ground** (shorter pipe run, since the pipes travel at about 2.2 m).
 - Brick walls: at the back of the lab/incubation room and in front of it (opposite each other); lab split AC on the lab brick wall, right-hand side.
-- Fresh-air intake: draws from **inside the shed** (clean, low dust; owner getting an EV) through a low grille, filter and gravity backdraft flap on the pre-con room's far end wall. No outside hood or long duct.
+- Fresh-air intake: draws from **inside the shed** (clean, low dust; owner getting an EV) through a grille and G4/F7 filter box, the supply fan and a light backdraft flap, **all on the shed side** of the pre-con room's far end wall; the air then enters the room low through a 160 mm hole (P4), under the split. No outside hood or long duct.
 - The pre-con room goes in the car bay where the grey cabinets are now (they must be moved). Keep its door swing clear of the steel mezzanine prop and the parked car.
 - About **20 cm** between the room tops and the mezzanine joists: enough for the copper pipes, cables and the uninsulated 150 mm fresh-air duct. An insulated 150 mm duct (~200 mm outside) will not fit, so keep insulated ducts short and inside.
 - Behind the rooms: a ~30 cm gap, then the neighbour. Nothing vents or drains to the back.
 - Lab and incubation are one room, split by a curtain, with a split AC on the lab side. Incubation needs no climate control.
 - Photos: `media/site_photos_2026-12/`.
-- Plan sketch: `media/site_plan_sketch_2026-12.jpg`. Lab and incubation room on the left, fruiting room in the middle, pre-con room to its right along the back, with its 1 m end as the shared wall and its 2 m length running towards the AC wall. Both doors face the front roller door.
+- Plan sketch: `media/site_plan_sketch_2026-12.jpg`. Lab and incubation room on the left, fruiting room in the middle, pre-con room to its right along the back, with its 1.2 m end as the shared wall and its 2 m length running towards the AC wall. Both doors face the front roller door.
 - Fruiting room: start with 4 racks on wheels (2 left, 2 right, running front to back, centre aisle), 4 shelves each, ~1.6 m high × 1.8 m long × 0.4 m deep. The air sock and fog nozzles run above the centre aisle.
 - Controller: on the pre-con room's outside wall (recommended), or inside the pre-con room.
 - Coordinates for every component: `tools/model/layout.json`. The ASCII diagrams in this document are schematic.
@@ -99,9 +99,9 @@ For a completely separate room (e.g. a second fruiting room), connected by BACne
 | Item | Change |
 |------|--------|
 | Copper pipes | ~3 m run instead of through one wall; check the cooling unit's minimum and maximum pipe lengths with the installer |
-| Condensate | ~3 m run to the brick wall: needs a continuous fall of at least 1:100 (≥30 mm over 3 m) without sags, or a mini condensate pump |
+| Condensate | Leaves the pre-con room at about 1.5 m with the pipes (P5), then a ~3 m run to the brick wall at a fall of **at least 1:50** (about 65 mm), no sags, with a **trap**. It goes out through **its own low brick hole (B3, about 1350 mm)**: it can't rise to the pipe hole at 2.2 m. |
 | Tank overflow | Tank sits on the floor, so its overflow cannot reach a high condensate line by gravity: separate low-level line out, or into the condensate pump |
-| Fresh air | Drawn from inside the shed through a grille on the pre-con room: no intake duct |
+| Fresh air | Drawn from inside the shed: filter box and supply fan on the shed side of the pre-con wall, under 1 m of duct |
 | Exhaust | ~2 m duct; exhaust fan inline near the brick wall end, backdraft damper at the outlet |
 | Air leaking in | Air leaking into the fruiting room comes from the building, not straight from outside, so it is somewhat cooler and cleaner |
 
@@ -112,14 +112,14 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 
 | Fan | Location | Action | Environment | Why |
 |-----|----------|--------|-------------|-----|
-| **Supply** | In-duct (150mm supply duct, shared wall) | Pushing | Cool, dry (15°C) | Out of fruiting room, compact design |
+| **Supply** | On the shed side of the pre-con far end wall, after the filter box | Pushing into the pre-con room | Warm shed air, filtered | Keeps the pre-con room slightly above shed and fruiting room pressure; no condensation on the fan; quieter |
 | **Exhaust** | Outside fruiting room (in exhaust duct) | Pulling | Ambient | Avoids 90% RH + spores |
 
-**Supply Fan (in-duct, pushing):**
-- 150mm in-duct EC fan sits in the supply duct between pre-con room and fruiting room
-- Lives in cool, dry air from the split
-- Pushes conditioned air through 150mm insulated duct into fruiting room
-- Moved to in-duct position because pre-con room is a compact 4 m³ plenum
+**Supply Fan (shed side, pushing into the pre-con room):**
+- Moved here from the shared wall (Dec 2026). Shed air → grille → G4/F7 filter box → supply fan → light backdraft flap → 160 mm hole (P4) → pre-con room, low, under the split.
+- Because it **pushes**, the pre-con room sits slightly **above** shed pressure and above the fruiting room. Any leak in the shared wall or around the hole sleeves goes from the clean, cold pre-con room into the fruiting room, never the other way. With the fan at the shared wall pulling, the filter's resistance put the pre-con room *below* the fruiting room at higher flows, so spore-laden air could leak back into it and onto the split's coil.
+- It sits in warm shed air, so it never runs cold and wet. The filter is on the warm side too, so it stays dry.
+- The cold air leaves the pre-con room through a short insulated sleeve and a light flap in the shared wall (P1) into the Y-junction.
 
 **Exhaust Fan (outside fruiting room, pulling):**
 - Mounted in exhaust duct after it exits fruiting room wall
@@ -128,27 +128,26 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 - Spores pass through but don't accumulate on motor (exhaust direction)
 
 ```
-[OUTSIDE]          [PRE-CON ROOM]              [FRUITING ROOM]
-                   2.0m × 2.0m × 1.0m
-                   ┌──────────────────┐        ┌──────────────────────────┐
-  Split            │                  │        │                          │
-  outdoor   ○──────┤  SPLIT INDOOR    │ 150mm  │  Fog nozzles (ceiling)   │
-  unit      copper │  UNIT + COOLBOT  │ insul. │                          │
-             pipe  │  blows ═══►      ├─duct──►│  Racks + bags            │
-                   │                  │in-duct │                          │
-  Fresh air ═══►   │    ═══► ═══►     │EC fan  │                       ┌──────────┐
-  (G4/F7 filter)   │                  │(push)  │                       │ EXHAUST  │
-                   └──────────────────┘        │                  ───►│   FAN    │──► Out
-                                               │  Air exits high      │  (pull)  │
-                   BRICK WALL    SHARED WALL    │  (opposite wall)     └──────────┘
-                                               └──────────────────────────┘
+[SHED]                 [PRE-CON ROOM]              [FRUITING ROOM]
+                       2.0m × 1.2m × 2.0m
+                       ┌──────────────────┐        ┌──────────────────────────┐
+  Split outdoor unit   │ SPLIT INDOOR     │  P1    │  Fog nozzles (ceiling)   │
+  (brick wall, 3 m) ○──┤ UNIT + COOLBOT   │ sleeve │                          │
+             copper    │ ◄═══ blows down  ├─+flap─►│  Y-junction → recirc fan │
+                       │      the length  │        │  → sock → racks + bags   │
+  Grille → G4/F7 box   │                  │        │                       ┌──────────┐
+  → SUPPLY FAN (push)  │                  │        │                  ───►│ EXHAUST  │──► Out
+  → flap ═══ P4 ═══════► low, under split │        │  exhaust low         │ FAN(pull)│
+                       └──────────────────┘        └──────────────────────────┘
+  Pressure:  shed 0       pre-con slightly +          fruiting room slightly −
 ```
 
 **Duct Lengths (adjacent rooms):**
 
 | Duct | Length | Type | Notes |
 |------|--------|------|-------|
-| Supply | 0.5-1m | 150mm insulated flex | Through shared wall |
+| Intake (shed side) | ~1m | 150mm semi-rigid, not insulated (warm side) | Filter box → fan → flap → P4 |
+| Supply | ~0.3m | 150mm insulated sleeve | Through the shared wall (P1) |
 | Exhaust | 1-2m | 150mm standard | To external wall + fan |
 
 ### Demand-Based Ventilation
@@ -258,9 +257,9 @@ SENSOR: CO2 (4-20mA) → Universal Curve (4mA=0ppm, 20mA=2000ppm)
 | 1200-1500 ppm | 70-90% | 50-65% | High - aggressive venting |
 | > 1500 ppm | 100% | 70% | Emergency - max exhaust |
 
-#### Negative Pressure Ratio
+#### Pressure Ratio and the Pressure Cascade
 
-Supply fan always runs slower than exhaust to maintain negative pressure:
+Supply fan always runs slower than exhaust, so the fruiting room stays slightly negative:
 
 | Exhaust % | Supply % | Ratio |
 |-----------|----------|-------|
@@ -268,6 +267,20 @@ Supply fan always runs slower than exhaust to maintain negative pressure:
 | 50% | 38% | 0.76 |
 | 75% | 52% | 0.69 |
 | 100% | 65% | 0.65 |
+
+**Pressures, from clean to dirty (Dec 2026):**
+
+| Space | Pressure vs shed | Why |
+|---|---|---|
+| Shed | 0 | Reference |
+| Pre-con room | Slightly **positive** (roughly +5 to +40 Pa, depending on fan speed) | The supply fan pushes air in; it can only leave through P1 and small leaks |
+| Fruiting room | Slightly **negative** (a few Pa) | The exhaust removes more air than the supply brings in |
+
+- **Fruiting room negative:** spores stay in. Every leak (door gaps, panel joints) pulls shed air *in* rather than pushing spore-laden air out into the shed and towards the lab. This is standard practice for fruiting rooms.
+- **Pre-con room positive:** it is the clean room in the chain. Any leak through the shared wall goes from pre-con to fruiting room, so spores never reach the split's coil. Shed air can't seep in through its joints either, which would bring in heat and humidity and cause condensation in the panel joints.
+- **Lab and incubation:** keep their door closed; their own split runs separately. The fruiting room being negative helps keep spores away from them.
+- **What happens when the fruiting room needs no more cool air** (CO₂ and temperature both fine): the fans drop to their 12% minimum (about 28 m³/h exhaust, 23 m³/h supply) and never stop. The pre-con room just sits at its setpoint; the split recirculates the pre-con room's own air and its inverter (and the CoolBot) throttles back or cycles. No air "goes" anywhere else, and no cold air is dumped. The flaps stay lightly open with the minimum flow and close if the fans stop.
+- **Check at commissioning:** tissue at the fruiting room door gap is drawn *in*; tissue at the pre-con door gap is pushed *out*. A cheap differential pressure gauge (0-60 Pa) across each door is a nice-to-have.
 
 ### 2. Temperature Control
 
@@ -471,16 +484,15 @@ FANS OFF (Problem):
 2. **Backdraft dampers** - Physical barriers that close when airflow stops
 
 ```
-                   INTAKE (shed → pre-con room)
-[Shed] → [Grille + G4/F7 filter] → [Backdraft flap] → [Pre-con Room]
-          (no motor: pushed open by the supply fan's suction, falls shut if it stops)
+                   INTAKE + SUPPLY FAN (shed side of the pre-con wall)
+[Shed] → [Grille + G4/F7 filter] → [Supply EC Fan] → [Backdraft flap] → P4 → [Pre-con Room]
+                                     min 12%, pushes   light flap, falls shut if the fan stops
 
-                   SUPPLY PATH
-[Pre-con Room] → [Backdraft Damper] → [In-duct EC Fan] → [Fruiting Room]
-     Split +        Spring-loaded        min 12%
-     evaporator     closes when          always on
-     creates        fan stops
-     cold dry air
+                   SUPPLY PATH (pre-con room slightly positive)
+[Pre-con Room] → [Backdraft flap at P1] → [Y-junction] → [Recirc fan] → [Fruiting Room]
+     Split +        light gravity flap,
+     CoolBot        closes if flow stops
+     cold air
 
                    EXHAUST PATH
 [Fruiting Room] → [Exhaust EC Fan] → [Backdraft Damper] → [Outside]
@@ -879,9 +891,13 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 | Type | Inverter reverse-cycle or cool-only wall split (indoor + outdoor unit) |
 | Size | **3.5 kW nominal.** 2.5 kW is just enough for oyster; 3.5 kW leaves margin for a full room of lion's mane and heavy bags. At a 12-14 °C room a split delivers less than its nameplate, roughly 80%. |
 | Load (simulated, wet season) | 1.1-2.0 kW oyster, 1.3-2.4 kW lion's mane, mostly drying the incoming shed air |
-| Electrical draw | About 0.4-0.8 kW on average, up to ~1.2 kW flat out |
+| Electrical draw | Wet season about 0.4-0.8 kW on average, dry season about 0.1-0.25 kW; up to ~1.2 kW flat out. See [Electricity Use](#electricity-use). |
 | Controller | CoolBot (Pro recommended: Wi-Fi alerts and logging) |
-| Brand | One that CoolBot lists as compatible. Check Store It Cold's current list before buying: some brands' sensor layouts don't work with it. |
+| Brand | One that CoolBot lists as compatible. Check the exact model on Store It Cold's current list (or with their support) before buying: CoolBot says a mini-split "will work" but some brands' sensor layouts don't. |
+| Fan setting | **High**, not auto or low. CoolBot's own advice; a low fan makes the coil too cold, so it ices and the room gets misty. |
+| Louvres | Set level, so the cold jet blows down the room's length and not straight into the supply outlet (P1 is 250 mm off the split's centreline). |
+| Mounting | High on the 1.2 m far end wall, blowing down the 2 m length (CoolBot: mount on a short wall, base at about eye level). |
+| Sensors | CoolBot room sensor and the C20 probe (UI04) side by side on the front wall, away from the cold jet, not touching metal, away from the fog pump's heat. |
 | Outdoor unit | On a bracket 2 m up on the brick wall, ~3 m pipe run. Coastal (anti-corrosion) coil treatment for Darwin. |
 | Auto-restart | Must restart by itself after a power cut (solar battery takes over after ~30 s) |
 | Isolator | Lockable isolator at the outdoor unit (standard for any split) |
@@ -894,15 +910,58 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 
 **Why not a coolroom unit any more:** a coolroom condensing unit and evaporator (e.g. Kirby, Zanotti) needs a refrigeration contractor, costs more at 3.5 kW, and the earlier small Kirby BA9 (~0.9 kW) was far too small for the fresh-air load. The split + CoolBot does the same job for this room size.
 
+#### Electricity Use
+
+Estimates from the simulation (`tools/model/climate_sim.js`) over a 24-hour day: 8 hours each of afternoon, evening and night conditions. Split efficiency (COP) from a simple refrigeration estimate (45% of ideal, less 15% for cycling under the CoolBot): about 2.4-2.8 in the wet season afternoon, 3-3.8 at night. Treat these as ±30%.
+
+**The split (pre-con cooling):**
+
+| Season | Bags | Oyster, 14 °C | Lion's mane, 12 °C |
+|---|---|---|---|
+| Wet season (Oct-Apr) | 40 | 8.7 kWh/day | 10.4 kWh/day |
+| | 75 | 12.4 kWh/day | 14.8 kWh/day |
+| | 108 (full) | **15.2 kWh/day** | **18.2 kWh/day** |
+| Dry season (May-Sep) | 40 | 2.6 kWh/day | 3.3 kWh/day |
+| | 108 (full) | 4.4 kWh/day | 5.4 kWh/day |
+
+Most of it goes into drying the humid wet-season shed air, not cooling it. The dry season is cheap because the shed air is dry.
+
+**Everything else, about 4 kWh/day all year:**
+
+| Load | Estimate |
+|---|---|
+| LED light, 150 W, 12 h/day | 1.8 kWh (a 20-40 W LED batten is enough for mushrooms and would save ~1.4 kWh/day) |
+| Fans: exhaust, supply, recirculation (EC, mostly at low speed) | about 1.0 kWh |
+| Fog pump, 180 W at ~10% duty | about 0.45 kWh |
+| UV sterilizer, on all the time | about 0.4 kWh |
+| C20, sensors, CoolBot, Shelly | about 0.3 kWh |
+
+**Totals:**
+
+| | kWh/day | Average draw |
+|---|---|---|
+| Wet season, full room of oyster | about 19 | 0.8 kW |
+| Wet season, full room of lion's mane | about 22 | 0.9 kW |
+| Dry season, full room | about 8-9 | 0.35 kW |
+| **Year, full room of oyster** | **about 5,000-5,500 kWh** | |
+
+At about 30 c/kWh that is roughly **$1,500-1,650 a year**, less whatever the solar covers (the load is highest on hot wet-season afternoons, when the panels produce most). Check against your own tariff. Not included: the lab's split.
+
+**Ways to cut it:**
+- **Raise the pre-con setpoint in the dry season** (e.g. 16-18 °C): the fruiting room runs 17-18 °C there anyway, below the oyster target. The CoolBot Pro's app lets you change it remotely.
+- Smaller light (above).
+- Keep the bag count and fresh air no higher than needed: fresh air is the load.
+- Keep the split's filters and coil clean, and the outdoor unit in shade.
+
 #### Fog Pump Location (Inside the Pre-Con Room)
 
-**Decision (Dec 2026):** the Mistify fog pump, 100L tank, sediment filter and UV sterilizer sit **inside the pre-conditioning room**. The 4.0 m³ room has space for them (the earlier 2.0 m³ design did not). A high-pressure line runs from the pump through the shared wall to the fog nozzles in the fruiting room ceiling.
+**Decision (Dec 2026):** the Mistify fog pump, 100L tank, sediment filter and UV sterilizer sit **inside the pre-conditioning room**. The 4.8 m³ room has space for them, out of the doorway (the earlier 2.0 m³ design did not). A high-pressure line runs from the pump through the shared wall to the fog nozzles in the fruiting room ceiling.
 
 **Why inside the pre-con room?**
 
 | Factor | Rationale |
 |--------|-----------|
-| Room size | 4.0 m³ leaves floor space beside the air path for the tank, filter, UV and pump |
+| Room size | 4.8 m³ (1.2 m deep) leaves floor space beside the air path: tank in the back corner by the shared wall, filter and UV on the back wall, pump on a bracket above the tank |
 | Short HP line | Pump is one wall away from the fruiting room: short high-pressure run, easy to inspect |
 | Clean, cool water | Tank sits in a 15-17°C filtered room: cooler water, less biofilm growth than a warm under-house tank |
 | Protection | Inside an insulated, filtered room: no dust, insects or weather |
@@ -910,7 +969,8 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 
 **Trade-offs to manage:**
 - **Pump heat:** 180W while running, at ~10-20% duty ≈ 20-40W average added to the pre-con cooling load (small next to the ~0.4-2 kW fresh-air load).
-- **Keep the air path clear:** tank and pump go against the walls, away from the intake filter → evaporator → supply duct path.
+- **Keep the air path and the doorway clear:** tank and pump go in the back corner by the shared wall, filter and UV on the back wall, away from the fresh-air inlet → split → supply outlet path and out of the doorway.
+- **Mist:** at low load the split cycles and the pre-con room can get misty. Use a **lidded tank** and splash-rated (IP65) gear; keep the pump away from the temperature probe.
 - **Water and electrics together:** IP65 outlet mounted high, drip loop on the pump cable, RCD-protected circuit.
 - **Overflow:** the tank is on the floor, so its overflow can't reach the high condensate line by gravity. Run a separate low-level overflow line outside, or into a condensate pump (no floor drain in the pre-con room).
 - **Access:** opening the pre-con door for tank and filter checks lets warm air in briefly; the door interlock alarm (> 5 min) covers longer visits.
@@ -918,13 +978,13 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 **Fog System Layout:**
 
 ```
-  PRE-CONDITIONING ROOM (4 m³, 15-17°C)                      FRUITING ROOM
+  PRE-CONDITIONING ROOM (4.8 m³, 12-14°C)                      FRUITING ROOM
 
   Mains water in (piped from the building supply)
        │
   [Isolation Valve]
        │
-  [Float Valve] ──► [100L Tank] ── overflow ──► condensate line ──► outside
+  [Float Valve] ──► [100L Tank, lidded] ── overflow (P9, low, trap) ──► outside
                           │
                      [5μm Filter]
                           │
@@ -1008,7 +1068,7 @@ Why aluminium:
 
 #### Fresh Air Intake Filtration
 
-Prevents contamination from outside air entering the pre-conditioning room.
+Prevents contamination from the shed air entering the pre-conditioning room. **Location (Dec 2026): a large-face filter box on the shed side of the pre-con far end wall, before the supply fan.** On the warm side the filter never meets cold air, so humid air can't condense in it and grow mould; and it can be changed without opening the pre-con room.
 
 | Specification | Requirement |
 |---------------|-------------|
@@ -1016,11 +1076,11 @@ Prevents contamination from outside air entering the pre-conditioning room.
 | Insect mesh | Stainless steel, removable |
 | Pre-filter | G4 pleated panel (>10um) |
 | Fine filter | F7 pocket/bag (>1um, 80-90% mold spores) |
-| Housing | Galvanized or plastic, accessible for changes |
+| Housing | Galvanized or plastic box, about 300 × 300 face (large face = low resistance), 150 mm spigot outlet to the supply fan; accessible for changes from the shed |
 
 **Filter Path:**
 ```
-Outside Air -> [Insect Mesh] -> [G4 Pre-filter] -> [F7 Fine Filter] -> Pre-con Room
+Shed Air -> [Insect Mesh] -> [G4 Pre-filter] -> [F7 Fine Filter] -> Supply fan -> Flap -> Pre-con Room
                   Clean            Replace            Replace
                   monthly          3-6 months         6-12 months
 ```
@@ -1205,7 +1265,7 @@ Optimized for stainless steel racks on castors.
 ┌─────────────┐     │                                         │     ┌─────────────┐
 │ Temp/RH     │────►│ UI02 (4-20mA)     UO02 (0-10V) │────►│ Supply Fan  │
 │ Sensor      │────►│ UI03 (4-20mA)                           │     │ EC 0-10V    │
-└─────────────┘     │                                         │     │ (in-duct)   │
+└─────────────┘     │                                         │     │ (shed side) │
                     │                                         │     └─────────────┘
                     │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────┐
@@ -1354,7 +1414,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Metal clamps 150mm | 4 | $5 | $20 |
 | Aluminium tape | 1 | $15 | $15 |
 | Wall flanges/grilles | 2 | $20 | $40 |
-| **Subtotal** | | | **$182** |
+| Intake run, shed side: 150mm elbows (2) + 1.5m semi-rigid | 1 lot | $40 | $40 |
+| **Subtotal** | | | **$222** |
 
 ### Infrastructure & Safety
 
@@ -1367,8 +1428,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | IP65 controller enclosure | 1 | $180 | $180 |
 | IP65 outlets (x4) | 4 | $40 | $160 |
 | IP68 cable glands (pack) | 1 | $50 | $50 |
-| Hole fittings and sealants (duct collars, sealant, low-expansion foam, grommets, putty, traps, intake frame, exhaust cowl) | 1 lot | $280 | $280 |
-| **Subtotal** | | | **$1,150** |
+| Hole fittings and sealants (4 duct collars, sealant, low-expansion foam, grommets, putty, traps, exhaust cowl) | 1 lot | $270 | $270 |
+| **Subtotal** | | | **$1,140** |
 
 ### Cooling: Split + CoolBot
 
@@ -1390,7 +1451,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | 240V power run + IP65 outlet (pre-con room) | 1 | $50 | $50 |
 | **Subtotal** | | | **$180** |
 
-*Note: Fog pump, tank, filter and UV sterilizer are inside the 4 m³ pre-con room. Tank overflow needs its own low-level line out, or a condensate pump.*
+*Note: Fog pump, tank, filter and UV sterilizer are inside the 4.8 m³ pre-con room. Tank overflow has its own low-level line out (P9, with a trap).*
 
 ### Alerts (Home Assistant)
 
@@ -1422,15 +1483,15 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,010 |
 | Humidification System | $2,225 |
 | Wiring & Accessories | $430 |
-| Ducting | $182 |
-| Infrastructure & Safety | $1,150 |
+| Ducting | $222 |
+| Infrastructure & Safety | $1,140 |
 | Cooling: split + CoolBot | $3,550 |
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,507** |
-| Contingency (15%) | $2,626 |
-| **GRAND TOTAL** | **$20,133** |
+| **TOTAL** | **$17,537** |
+| Contingency (15%) | $2,631 |
+| **GRAND TOTAL** | **$20,168** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
@@ -1500,7 +1561,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Check fog nozzles for clogs | Weekly |
 | Check water tank level and float valve | Weekly |
 | Check fog pump operation | Weekly |
-| Clean insect mesh on intake | Monthly |
+| Clean insect mesh on the intake filter box (shed side) | Monthly |
 | Clean CO2 sensor | Monthly |
 | Check door switch operation | Monthly |
 | Backup controller configuration | Monthly |
