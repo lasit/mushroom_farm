@@ -1,6 +1,6 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 18,
+  "version": 19,
   "updated": "2026-12-16",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
@@ -722,7 +722,8 @@
         9.41
       ],
       "notes": "Outside, between the front brick wall and the front fence; pasteurisation here"
-    }
+    },
+    "notes_precon_floor": "Sealed, coved floor (epoxy or welded vinyl, about 100 mm up the walls, 15-20 mm lip at the door). No floor drain."
   },
   "components": [
     {
@@ -814,21 +815,21 @@
     },
     {
       "id": "intake_outlet",
-      "label": "Fresh-air outlet grille (P4, inside)",
+      "label": "Fresh-air outlet grille (top of the insulated riser)",
       "type": "grille",
       "center": [
-        5.08,
-        0.45,
+        4.99,
+        1.12,
         0.3
       ],
       "size": [
-        0.03,
         0.2,
+        0.03,
         0.2
       ],
       "room": "precon",
       "assumed": true,
-      "notes": "Where the fresh shed air enters the pre-con room, low and below the split, which draws it up through its coil."
+      "notes": "The shed air is released high, just below the split, which draws it straight into its coil. Released low, the humid shed air met the cold walls and floor and dripped."
     },
     {
       "id": "precon_temp",
@@ -1087,12 +1088,66 @@
       "notes": "Above the inner edge of each rack pair"
     },
     {
+      "id": "tank_stand",
+      "label": "Tank stand, 200 mm",
+      "type": "box",
+      "center": [
+        3.55,
+        0.1,
+        0.33
+      ],
+      "size": [
+        0.85,
+        0.2,
+        0.6
+      ],
+      "room": "precon",
+      "assumed": true,
+      "notes": "Raises the tank and tray so the tray can drain by gravity to P9 (100 mm high)."
+    },
+    {
+      "id": "drip_tray",
+      "label": "Drip tray under tank, filter and UV (drains to P9)",
+      "type": "box",
+      "center": [
+        3.55,
+        0.22,
+        0.33
+      ],
+      "size": [
+        0.85,
+        0.04,
+        0.6
+      ],
+      "room": "precon",
+      "assumed": true,
+      "notes": "Catches the tank overflow, filter-change spills and drips. One 25 mm drain, low along the back and far end walls, to P9 with a trap."
+    },
+    {
+      "id": "leak_tray",
+      "label": "Catch tray for the leak float",
+      "type": "box",
+      "center": [
+        4.85,
+        0.015,
+        0.6
+      ],
+      "size": [
+        0.3,
+        0.03,
+        0.25
+      ],
+      "room": "precon",
+      "assumed": true,
+      "notes": "Shallow tray under the split; the leak float (UI12) sits in it."
+    },
+    {
       "id": "fog_tank",
       "label": "100 L water tank + float valve (lidded)",
       "type": "cylinder",
       "center": [
         3.38,
-        0.35,
+        0.59,
         0.3
       ],
       "diameter": 0.45,
@@ -1102,7 +1157,7 @@
         "UI08"
       ],
       "assumed": true,
-      "notes": "Back corner by the shared wall. Lidded: the pre-con room is cold and misty at times."
+      "notes": "Back corner by the shared wall, on a 200 mm stand in a drip tray. Lidded: the pre-con room is cold and misty at times. Its overflow empties into the tray."
     },
     {
       "id": "fog_filter",
@@ -1110,7 +1165,7 @@
       "type": "cylinder",
       "center": [
         3.75,
-        0.6,
+        0.75,
         0.1
       ],
       "diameter": 0.12,
@@ -1125,7 +1180,7 @@
       "type": "cylinder",
       "center": [
         3.9,
-        0.6,
+        0.75,
         0.1
       ],
       "diameter": 0.08,
@@ -1140,7 +1195,7 @@
       "type": "box",
       "center": [
         3.25,
-        0.95,
+        1.1,
         0.3
       ],
       "size": [
@@ -1387,7 +1442,7 @@
         "UI12"
       ],
       "assumed": true,
-      "notes": "Under the split, to catch a blocked condensate drain."
+      "notes": "In a small shallow tray under the split, tripping at about 10 mm: a blocked condensate drain trips it, a few drops of condensation don't."
     }
   ],
   "lines": [
@@ -1407,12 +1462,17 @@
           0.3
         ],
         [
-          5.08,
+          4.99,
           0.45,
+          0.3
+        ],
+        [
+          4.99,
+          1.08,
           0.3
         ]
       ],
-      "notes": "Shed side: filter box → supply fan → flap → elbow → through P4 (160 mm) into the pre-con room."
+      "notes": "Shed side: filter box → supply fan → flap → elbow → through P4 (160 mm). Inside: elbow up into a 0.6 m insulated riser on the far end wall, released at about 1.1 m just below the split (condensation fix, Dec 2026)."
     },
     {
       "id": "supply_duct",
@@ -1565,15 +1625,42 @@
         ],
         [
           3.4,
-          0.75,
+          0.9,
           0.02
         ],
         [
           3.4,
-          0.75,
+          0.9,
           0.2
         ]
       ]
+    },
+    {
+      "id": "tray_drain",
+      "kind": "water_drain",
+      "points": [
+        [
+          3.95,
+          0.2,
+          0.08
+        ],
+        [
+          5.04,
+          0.15,
+          0.08
+        ],
+        [
+          5.04,
+          0.12,
+          1.05
+        ],
+        [
+          5.1,
+          0.1,
+          1.05
+        ]
+      ],
+      "notes": "Drip-tray drain (takes the tank overflow too): 25 mm, low along the back wall and the far end wall, falling all the way, out through P9 (100 mm high) with a trap."
     },
     {
       "id": "fog_supply",
@@ -1581,27 +1668,27 @@
       "points": [
         [
           3.58,
-          0.2,
+          0.35,
           0.3
         ],
         [
           3.75,
-          0.45,
+          0.6,
           0.1
         ],
         [
           3.9,
-          0.45,
+          0.6,
           0.1
         ],
         [
           3.9,
-          0.95,
+          1.1,
           0.12
         ],
         [
           3.45,
-          0.95,
+          1.1,
           0.3
         ]
       ]

@@ -20,7 +20,7 @@ The pre-con room has no wall of its own against the fruiting room. It uses the f
 - **Height** is to the **centre** of the hole, from the finished floor.
 - **Horizontal position** is from the corner named in the table, measured on the inside face of the wall unless it says "outside".
 - **Back** = the side of the rooms facing the neighbour (the 30 cm gap). **Front** = the car bay side. **Far end** = the pre-con wall furthest from the fruiting room (bench side).
-- Pre-con room inside: **2000 long × 1200 deep × 2000 high** (4.8 m³). Panels: 100 mm PIR, or 150 mm EPS at least. No floor insulation needed.
+- Pre-con room inside: **2000 long × 1200 deep × 2000 high** (4.8 m³). Panels: 100 mm PIR, or 150 mm EPS at least. No floor insulation needed, but **seal the floor** (epoxy or welded vinyl, coved about 100 mm up the walls, 15-20 mm lip at the door).
 
 ## The holes
 
@@ -50,7 +50,7 @@ Seen from inside the fruiting room, the same holes are mirrored: the back wall i
 |---|---|---|---|---|
 | P4 | Fresh air in. The grille, G4/F7 filter box, supply fan and flap all sit on the **shed side** of this wall; only a duct goes through. | 160 mm hole for a 150 mm sleeve/spigot | 300 mm from the back wall | 450* |
 | P5 | Split: copper pipes, interconnect cable and condensate drain, all in one hole | 70 mm | About 150 mm from the back wall, below the indoor unit; **the split installer marks it** once the model is chosen | About 1500* |
-| P9 | Water tank overflow (with a trap) | 25 mm | 150 mm from the front wall | 100* |
+| P9 | Drip-tray drain, which also takes the tank overflow (one 25 mm line, with a trap) | 25 mm | 150 mm from the front wall | 100* |
 
 The split's indoor unit goes high on this wall (about 1560-1880 mm, centred on the 1200 mm width, so about 200 mm clear each side for an 800 mm unit). Leave the area clear for its mounting plate. On the **shed side**, leave about 1000 × 350 mm clear along the bottom of the wall (front to back, 250-600 mm high) for the filter box, supply fan and flap. The pipes leave towards the back gap and run at about 2.2 m to the outdoor unit. The condensate drain leaves through P5 too, then falls at least 1:50 to its own brick hole (B3).
 

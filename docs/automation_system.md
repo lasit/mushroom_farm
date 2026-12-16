@@ -100,7 +100,7 @@ For a completely separate room (e.g. a second fruiting room), connected by BACne
 |------|--------|
 | Copper pipes | ~3 m run instead of through one wall; check the cooling unit's minimum and maximum pipe lengths with the installer |
 | Condensate | Leaves the pre-con room at about 1.5 m with the pipes (P5), then a ~3 m run to the brick wall at a fall of **at least 1:50** (about 65 mm), no sags, with a **trap**. It goes out through **its own low brick hole (B3, about 1350 mm)**: it can't rise to the pipe hole at 2.2 m. |
-| Tank overflow | Tank sits on the floor, so its overflow cannot reach a high condensate line by gravity: separate low-level line out, or into the condensate pump |
+| Tank overflow | Tank on a 200 mm stand in a drip tray; the overflow empties into the tray, and the tray drains through a low line to P9 (trap). It can't reach the high condensate line by gravity |
 | Fresh air | Drawn from inside the shed: filter box and supply fan on the shed side of the pre-con wall, under 1 m of duct |
 | Exhaust | ~2 m duct; exhaust fan inline near the brick wall end, backdraft damper at the outlet |
 | Air leaking in | Air leaking into the fruiting room comes from the building, not straight from outside, so it is somewhat cooler and cleaner |
@@ -116,7 +116,7 @@ Fans are positioned to keep them out of the high-humidity, spore-laden fruiting 
 | **Exhaust** | Outside fruiting room (in exhaust duct) | Pulling | Ambient | Avoids 90% RH + spores |
 
 **Supply Fan (shed side, pushing into the pre-con room):**
-- Moved here from the shared wall (Dec 2026). Shed air → grille → G4/F7 filter box → supply fan → light backdraft flap → 160 mm hole (P4) → pre-con room, low, under the split.
+- Moved here from the shared wall (Dec 2026). Shed air → grille → G4/F7 filter box → supply fan → light backdraft flap → 160 mm hole (P4) → elbow up an insulated riser inside the pre-con room → released at about 1.1 m, just below the split, which draws it straight into its coil.
 - Because it **pushes**, the pre-con room sits slightly **above** shed pressure and above the fruiting room. Any leak in the shared wall or around the hole sleeves goes from the clean, cold pre-con room into the fruiting room, never the other way. With the fan at the shared wall pulling, the filter's resistance put the pre-con room *below* the fruiting room at higher flows, so spore-laden air could leak back into it and onto the split's coil.
 - It sits in warm shed air, so it never runs cold and wet. The filter is on the warm side too, so it stays dry.
 - The cold air leaves the pre-con room through a short insulated sleeve and a light flap in the shared wall (P1) into the Y-junction.
@@ -980,7 +980,14 @@ At about 30 c/kWh that is roughly **$1,400-1,500 a year**, less whatever the sol
 - **Keep the air path and the doorway clear:** tank and pump go in the back corner by the shared wall, filter and UV on the back wall, away from the fresh-air inlet → split → supply outlet path and out of the doorway.
 - **Mist:** at low load the split cycles and the pre-con room can get misty. Use a **lidded tank** and splash-rated (IP65) gear; keep the pump away from the temperature probe.
 - **Water and electrics together:** IP65 outlet mounted high, drip loop on the pump cable, RCD-protected circuit.
-- **Overflow:** the tank is on the floor, so its overflow can't reach the high condensate line by gravity. Run a separate low-level overflow line outside, or into a condensate pump (no floor drain in the pre-con room).
+- **Overflow:** the tank stands in a drip tray on a 200 mm stand. Its overflow empties into the tray, and the tray drains through one low line to P9 (with a trap). It can't reach the high condensate line by gravity, and there is no floor drain.
+- **Condensation control (Dec 2026).** There is no floor drain, so stray water must be kept off the floor and easy to see:
+  - **Sealed, coved floor:** epoxy or welded vinyl over the slab, coved about 100 mm up the walls, with a 15-20 mm lip at the door. Water can't creep under the panels and wipes up in seconds.
+  - **Fresh air released high, not low:** inside P4, a 150 mm elbow turns up into a 0.6 m **insulated** riser on the far end wall, releasing the shed air at about 1.1 m, just below the split. The split draws it straight into its coil, so the humid air is dried before it can touch a cold wall. The insulation keeps the riser's inner wall warm, so it doesn't sweat inside.
+  - **Tank on a 200 mm stand, in a drip tray.** The tank overflow empties into the tray; the tray drains through one 25 mm pipe along the back and far end walls, low and falling, to P9 (trap at the wall). Filter changes and drips land in the tray, not on the floor.
+  - **Leak float in a small catch tray under the split**, set to trip at about 10 mm: a blocked split drain trips it, a few drops of condensation don't.
+  - **Pump and outlet at least 300 mm off the floor** (IP65, RCD).
+  - **Weekly look and wipe** at first, until you know how much forms.
 - **Access:** opening the pre-con door for tank and filter checks lets warm air in briefly; the door alarm (> 20 min) covers longer visits.
 
 **Fog System Layout:**
@@ -1121,7 +1128,7 @@ Mains -> [Isolation Valve] -> [Float Valve] -> [100L Tank] -> [5um Filter] -> [U
 | Tank | 100L food-grade polyethylene |
 | Float valve | 1/2" brass, adjustable |
 | Isolation valve | 1/2" ball valve |
-| Overflow | 25mm fitting to floor drain |
+| Overflow | 25mm fitting, emptying into the drip tray under the tank (tray drains to P9) |
 | Level indicator | Visual sight tube or clear tank |
 
 **Why a tank (not direct from mains)?**
@@ -1434,7 +1441,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Aluminium tape | 1 | $15 | $15 |
 | Wall flanges/grilles | 2 | $20 | $40 |
 | Intake run, shed side: 150mm elbows (2) + 1.5m semi-rigid | 1 lot | $40 | $40 |
-| **Subtotal** | | | **$222** |
+| Intake riser, pre-con side: 150mm elbow + 0.6m insulated flex + grille (releases fresh air high, under the split) | 1 lot | $45 | $45 |
+| **Subtotal** | | | **$267** |
 
 ### Infrastructure & Safety
 
@@ -1468,9 +1476,12 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Wall mounting bracket | 1 | $30 | $30 |
 | HP line extension (pump to fruiting room nozzles) | 1 lot | $80 | $80 |
 | 240V power run + IP65 outlet (pre-con room) | 1 | $50 | $50 |
-| **Subtotal** | | | **$180** |
+| Tank stand (200 mm) + drip tray (~850 × 600, with drain spigot) | 1 | $100 | $100 |
+| Tray drain to P9: 25 mm PVC ~3.5 m + fittings | 1 lot | $40 | $40 |
+| Small catch tray for the leak float (under the split) | 1 | $10 | $10 |
+| **Subtotal** | | | **$330** |
 
-*Note: Fog pump, tank, filter and UV sterilizer are inside the 4.8 m³ pre-con room. Tank overflow has its own low-level line out (P9, with a trap).*
+*Note: Fog pump, tank, filter and UV sterilizer are inside the 4.8 m³ pre-con room. The tank stands in a drip tray; overflow and tray drain share one low line out (P9, with a trap). The sealed, coved floor is part of the builder's room price.*
 
 ### Alerts (Home Assistant)
 
@@ -1502,15 +1513,15 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
 | Humidification System | $2,225 |
 | Wiring & Accessories | $490 |
-| Ducting | $222 |
+| Ducting | $267 |
 | Infrastructure & Safety | $1,140 |
 | Cooling: split + CoolBot | $3,550 |
-| Fog Pump Installation | $180 |
+| Fog Pump Installation | $330 |
 | Backup Sensors & Spares | $900 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,647** |
-| Contingency (15%) | $2,647 |
-| **GRAND TOTAL** | **$20,294** |
+| **TOTAL** | **$17,842** |
+| Contingency (15%) | $2,676 |
+| **GRAND TOTAL** | **$20,518** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
@@ -1580,6 +1591,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Check fog nozzles for clogs | Weekly |
 | Check water tank level and float valve | Weekly |
 | Check fog pump operation | Weekly |
+| Look for water in the pre-con room (floor, drip tray, leak-float tray, around the fresh-air riser); wipe and sanitise | Weekly at first, then monthly |
 | Clean insect mesh on the intake filter box (shed side) | Monthly |
 | Clean CO2 sensor | Monthly |
 | Check door switch operation | Monthly |

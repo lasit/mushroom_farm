@@ -438,7 +438,7 @@ function tcol(T, out) {
 // paths (from layout)
 const C = compPos;
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
-const FRESH = [C.intake_grille.clone().add(v(0, 0, .45)), C.intake_grille.clone(), C.intake_filter.clone(), C.supply_fan.clone(), C.fresh_air_damper.clone(), ...linePts.intake_duct.slice(1), C.intake_outlet.clone().add(v(-.15, 0, 0)), v(4.85, .9, .5), v(4.95, 1.45, .55), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .4), C.supply_inlet.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
+const FRESH = [C.intake_grille.clone().add(v(0, 0, .45)), C.intake_grille.clone(), C.intake_filter.clone(), C.supply_fan.clone(), C.fresh_air_damper.clone(), ...linePts.intake_duct.slice(1), C.intake_outlet.clone().add(v(0, .12, 0)), v(4.95, 1.45, .4), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .4), C.supply_inlet.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
 const COIL_I = 10;
 const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
 const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };

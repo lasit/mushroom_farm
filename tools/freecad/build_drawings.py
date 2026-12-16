@@ -173,10 +173,12 @@ def section(shapes, name, keep_min, keep_max):
     """Keep only the part of each shape inside the layout box keep_min..keep_max (for sections)."""
     k = box(keep_min, keep_max); out = []
     for s in shapes:
-        try:
-            c = s.common(k)
-            if not c.isNull() and c.Edges: out.append(c)
-        except Exception: pass
+        # cut each solid on its own: a compound of overlapping tubes and spheres can lose pieces in one boolean
+        for p in (s.Solids if len(s.Solids) > 1 else [s]):
+            try:
+                c = p.common(k)
+                if not c.isNull() and c.Edges: out.append(c)
+            except Exception: pass
     return out
 
 # ---------------------------------------------------------------- SVG sheet helpers
@@ -374,7 +376,7 @@ v.title((-4.6, 1.2), 'SITE PLAN', 'Garage, lab, rooms and yard')
 # ================================================================ SHEET 2: pre-con room 1:20
 s2 = Sheet(2, 'Pre-con room: plan, elevations, section', '1:20'); s2.add(HATCH); sheets.append(s2)
 PRE_IDS = [i['id'] for i in items if i['kind'] == 'equip' and 3.0 <= (i['mn'][0] + i['mx'][0]) / 2 <= 5.4 and i['mn'][2] < 1.5 and i['id'] not in ('outdoor_unit',)]
-PRE_LINES = ['supply_duct', 'mains_water', 'fog_supply', 'condensate', 'copper_pipes']
+PRE_LINES = ['supply_duct', 'mains_water', 'fog_supply', 'condensate', 'copper_pipes', 'tray_drain']
 # --- plan
 vp = View(s2, 'top', 20, -110, 50)
 vp.rect([3.0, 0, -0.1], [3.1, 2, D + t], hatch='panel')
@@ -413,12 +415,12 @@ for i in ('pre_wall_2',): vs.rect([3.1, 2.0, -0.1], [5.2, 2.1, 0.6], hatch='pane
 vs.rect([5.1, 0, -0.1], [5.2, 2.1, .6], hatch='panel'); vs.rect([3.0, 0, -0.1], [3.1, 2.05, .6], hatch='panel')
 vs.rect([2.3, 1.95, -0.1], [3.0, 2.05, .6], hatch='panel')
 vs.draw(PRE_IDS + ['mixing_box', 'recirc_fan', 'pre_wall_0'], sect=sect, width=.25)
-vs.draw(['intake_duct', 'supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate'], sect=sect, width=.18, stroke='#1d4f91')
+vs.draw(['intake_duct', 'supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate', 'tray_drain'], sect=sect, width=.18, stroke='#1d4f91')
 vs.dim([3.1, 0, .5], [3.1, 2.0, .5], -18, axis='v')
 vs.dim([5.1, 1.56, .5], [5.1, 1.88, .5], 10, axis='v', text='evap.*')
 for p, s_, dx, dy in [([4.95, 1.72, .6], 'Split indoor unit + CoolBot (fan on high)*', -2, -14), ([3.15, 1.75, .35], 'Supply inlet + backdraft flap (P1)', -8, -18),
-                      ([2.78, 1.75, .35], 'Y-junction (fruiting room)', -6, -10), ([3.38, .35, .3], '100 L tank, lidded*', 6, 8),
-                      ([3.25, .95, .3], 'Fog pump*', 10, -6), ([5.08, .45, .3], 'Fresh air in (P4); fan + filter outside*', -4, 12),
+                      ([2.78, 1.75, .35], 'Y-junction (fruiting room)', -6, -10), ([3.38, .6, .3], '100 L tank, lidded*', 6, 8), ([3.2, .22, .3], 'Drip tray on 200 stand; drains to P9*', 4, 14),
+                      ([3.25, 1.1, .3], 'Fog pump*', 10, -6), ([4.99, .45, .3], 'Fresh air in (P4); fan + filter outside*', -4, 12), ([4.99, 1.0, .3], 'Insulated riser, released high under split*', -4, 6),
                       ([5.36, .45, .5], 'Flap*', 6, 10), ([5.08, 1.55, .3], 'Copper + condensate out (P5)*', 12, 8)]:
     vs.label(p, s_, dx=dx, dy=dy, size=2.0, leader=True, anchor='start' if dx >= 0 else 'end')
 x0, y0 = vs.L([3.1, 1.75, .5]); s2.text(x0 - 2, y0 + 5, 'Duct through shared wall: 150 mm, at 1750', 2.0, 'end', fill='#1d4f91')
@@ -441,7 +443,7 @@ rows = [('No.', 'Wall', 'Purpose (horizontal position)', 'Size', 'Height (centre
         ('P7', 'Back wall', 'Mains water to tank (300 from shared wall)', '25 dia', '100*'),
         ('P8a', 'Front wall', 'Control cables to C20 (1550 from shared wall)', '25 conduit', '1400*'),
         ('P8b', 'Front wall', '240 V from C20 box (1700 from shared wall)', '25 conduit', '1400*'),
-        ('P9', 'Far end', 'Tank overflow (150 from front)', '25 dia', '100*'),
+        ('P9', 'Far end', 'Drip-tray drain + tank overflow (150 from front)', '25 dia', '100*'),
         ('F1', 'Fruiting R wall', 'Exhaust duct (250 from front, inside)', '160 dia', '1750*'),
         ('B1', 'Front brick', 'Exhaust outlet, core drill', '160 dia', '~2200*'),
         ('B2', 'Brick at unit', 'Split pipes + cable (installer)', '70 dia', '~2200*'),
@@ -457,9 +459,9 @@ for r_, row in enumerate(rows):
 s2.text(tx, ty + 3.4 + len(rows) * 4.4 + 2, 'Seal every hole airtight (cold room in humid air). Heights from finished floor. Wall diagrams: wall_holes.svg.', 2.2, fill='#444')
 ny2 = ty + 3.4 + len(rows) * 4.4 + 8
 s2.text(tx, ny2, 'Internal: 2000 L x 1200 D x 2000 H = 4.8 m3. 100 mm PIR (or 150 EPS) panels.', 2.3)
-s2.text(tx, ny2 + 4.5, 'Door: about 600 x 1700, opens out, hinged on the left (towards', 2.3)
-s2.text(tx, ny2 + 9, 'the fruiting room) so it clears the C20. Door switch on UI07.', 2.3)
-s2.text(tx, ny2 + 13.5, 'No floor drain. Condensate: falls >= 1:50, trap, own brick hole B3.', 2.3)
+s2.text(tx, ny2 + 4.5, 'Door ~600 x 1700, opens out, hinged left (clears the C20). Switch UI07.', 2.3)
+s2.text(tx, ny2 + 9, 'No floor drain. Condensate: falls >= 1:50, trap, own brick hole B3.', 2.3)
+s2.text(tx, ny2 + 13.5, 'Floor sealed + coved ~100 up the walls, lip at door. Leak float in tray.', 2.3)
 
 # ================================================================ SHEET 3: fruiting room 1:20
 s3 = Sheet(3, 'Fruiting room: plan and section', '1:20'); s3.add(HATCH); sheets.append(s3)
@@ -537,7 +539,7 @@ tab = [('Run', 'Approx. length', 'Notes'),
        ('Exhaust duct, grille to front wall', f"{run_len(LN['exhaust_duct']['points']):.1f} m", '150 dia; fan + backdraft damper near wall'),
        ('Supply duct through shared wall', f"{run_len(LN['supply_duct']['points']):.1f} m", '150 dia insulated'),
        ('Fog HP line, pump to nozzles', f"{run_len(L['lines'][[l['id'] for l in L['lines']].index('fog_hp_line')]['points']) + 1.2:.1f} m", 'incl. branch'),
-       ('Fresh air intake (shed side)', f"{run_len(LN['intake_duct']['points']):.1f} m", 'filter box + supply fan + flap, into P4')]
+       ('Fresh air intake (shed side)', f"{run_len(LN['intake_duct']['points']):.1f} m", 'filter box + supply fan + flap, P4, riser inside')]
 tx, ty = 250, 40
 s4.text(tx, ty - 4, 'SERVICE RUNS', 3.2, weight='bold')
 for r_, row in enumerate(tab):
