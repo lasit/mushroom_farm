@@ -44,7 +44,7 @@
 
 - The budget is tight. A good ultrasonic setup with an RO unit costs about half as much.
 - You want silence and accept a weekly reservoir clean.
-- A hybrid is also possible: keep the high-pressure fog, plus a **small ultrasonic unit as a spare**. If the pump fails, plug it in on a timer so the crop survives until the part arrives. That's worth having in Darwin, where parts take a week.
+- **Backup: the owner already has an ultrasonic humidifier.** Keep it with the spares. If the fog pump fails, plug it in on a timer (or a smart plug from Home Assistant) so the crop survives until the part arrives. Clean its reservoir before use, and keep it dry in storage.
 
 **Decision: keep high-pressure fog.** When asking for quotes, ask for:
 - anti-drip stainless nozzles, about 0.2 mm;
