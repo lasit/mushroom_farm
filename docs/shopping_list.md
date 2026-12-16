@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $17,647** before contingency. With 15% contingency: **$20,294**.
+**Total: $17,842** before contingency. With 15% contingency: **$20,518**.
 
 Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
 
@@ -26,7 +26,7 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
 
-## 3. Fans, ducts and air ($4,362)
+## 3. Fans, ducts and air ($4,407)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
@@ -39,10 +39,11 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | Insulated flex duct R0.6, 150 mm, 6 m | 1 | Supply side | Pure Ventilation or Universal Fans | $59 |
 | ☐ | Semi-rigid aluminium duct, 150 mm, 3 m | 1 | Exhaust run | Bunnings or Mitre 10 (Deflecto) | $48 |
 | ☐ | 150 mm elbows (2) and 1.5 m semi-rigid duct | 1 lot | Intake run on the shed side: filter box → fan → flap → P4 | Bunnings or Mitre 10 | $40 |
+| ☐ | 150 mm elbow, 0.6 m insulated flex, small grille | 1 lot | Pre-con side of P4: turns the fresh air up a short insulated riser so it is released high, under the split (condensation fix) | Pure Ventilation, Universal Fans or Bunnings | $45 |
 | ☐ | Duct clamps 150 mm, aluminium tape, wall flanges/grilles | 1 lot |  | Bunnings | $75 |
 | ☐ | Intake filter box with G4 + F7 filters, about 300 × 300 face, 150 mm spigot outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. Ask for a box with a round outlet. | [FilterFab](https://www.filterfab.com.au/), [Air Filter Factory](https://www.airfilterfactory.com.au/) or [Camfil](https://www.camfil.com/en-au/) | $200 |
 
-## 4. Fog and water ($2,485)
+## 4. Fog and water ($2,635)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
@@ -53,6 +54,9 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | Water tank 100 L + float valve | 1 | In the pre-con room | Bunnings or [Irrigation Warehouse](https://www.irrigationwarehouse.com.au/) | $100 |
 | ☐ | Tank fittings, float valve parts, overflow fitting and drain line | 1 lot |  | Bunnings or Reece | $80 |
 | ☐ | Pump mounting bracket + vibration pads | 1 |  | Bunnings | $50 |
+| ☐ | Tank stand, 200 mm high, + drip tray about 850 × 600 with a drain spigot | 1 | Tank overflow empties into the tray; filter changes and drips land in it | Bunnings, or a plumbing supplier ("safe tray") | $100 |
+| ☐ | 25 mm PVC pipe (~3.5 m) + fittings | 1 lot | Tray drain, low along the back and far end walls to P9 | Bunnings or Reece | $40 |
+| ☐ | Small shallow tray for the leak float | 1 | Under the split: trips on a blocked drain, not on a few drops | Bunnings or a kitchen shop | $10 |
 
 ## 5. Cooling ($3,550)
 

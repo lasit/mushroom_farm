@@ -108,7 +108,7 @@ F1 (exhaust) is not cold inside the room. Outside the room the exhaust duct carr
 
 1. Fit and seal the collars as above.
 2. Shed side: the filter box, supply fan and light backdraft flap connect to the collar with a short 150 mm duct and an elbow. Seal every joint with aluminium tape: any leak after the filter lets unfiltered air in.
-3. Inside: a small grille on the collar. Leave it uninsulated (the air through it is warm shed air), but seal it to the panel all round.
+3. Inside: a 150 mm elbow on the collar, turning **up**, then a 0.6 m riser up the far end wall to a small grille at about 1.1 m, just below the split. **Insulate the riser** with closed-cell foam: the warm, humid shed air inside it would otherwise condense on its cold inner wall. Seal the collar to the panel all round. Why: released low, the shed air dripped on the cold walls and floor; released high, the split draws it straight into its coil.
 4. Support the fan and filter box on their own brackets, not on the collar.
 
 #### Split holes: P5 (and B2, B3 through the brick)
@@ -120,11 +120,11 @@ The split installer does this. What a good job looks like:
 - The condensate drain falling **at least 1:50** all the way to outside, through **its own lower brick hole (B3)**, with a **trap** near the end, so air can't blow back up the drain. CoolBot's advice: every drain airtight, with a cover or trap.
 - Outside: the bundle wrapped in UV-resistant tape or in a duct cover.
 
-#### Small pipes: P2 (fog line), P7 (water in), P9 (overflow)
+#### Small pipes: P2 (fog line), P7 (water in), P9 (tray drain and overflow)
 
 1. Fit a rubber grommet sized for the pipe, or a short sleeve, and seal it to the panel with sealant on both faces.
 2. Push the pipe through and seal around it.
-3. P9 (overflow): add a **trap or a waterless trap valve** on the outside, so shed air can't come in through the open overflow pipe.
+3. P9 (drip-tray drain, which also takes the tank overflow): add a **trap or a waterless trap valve** on the outside, so shed air can't come in through the open pipe. Inside, the pipe runs low along the back and far end walls from the tray, falling all the way.
 4. Clip the pipes to the wall close to the hole on both sides, so they don't pull on the seal.
 
 The fog water and mains water aren't cold, so they need no insulation.

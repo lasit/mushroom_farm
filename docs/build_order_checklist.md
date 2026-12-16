@@ -48,6 +48,7 @@ Why this order:
 ## Phase 2: Pre-con room and holes (builder, 2-5 days)
 
 - [ ] **B** Build the pre-con room against the fruiting room's right wall: panels, sealed joints, coolroom-style door and seal.
+- [ ] **B** Seal the pre-con floor: epoxy or welded vinyl, coved about 100 mm up the walls, with a 15-20 mm lip at the door. There is no floor drain, so stray water must stay on top where you can see and wipe it.
 - [ ] **O + B** **Mark all holes on site together** ([schedule](./wall_holes_for_builder.md)). Adjust the * heights.
 - [ ] **B** Cut the pre-con holes, following the [method](./sop_wall_holes_method.md): P4 fresh air in (160 mm), P7 water, P8a/P8b conduits, P9 overflow.
 - [ ] **B** Cut the shared-wall holes through the existing fruiting room wall: P1 supply outlet (350 mm from the back), P2 fog line, P3a/P3b conduits. Check the wall for cables first.
@@ -85,7 +86,7 @@ Shed side of the pre-con far end wall:
 - [ ] Run the supply fan's 240 V and 0-10 V cables along the outside of the pre-con walls from the C20 box.
 
 Pre-con room:
-- [ ] Small grille on the P4 collar inside (fresh air comes in low, under the split).
+- [ ] Inside P4: a 150 mm elbow turning **up**, a 0.6 m **insulated** riser on the far end wall, and a small grille at the top (about 1.1 m high, just below the split). The shed air is released where the split draws it straight into its coil, so it can't drip on the cold walls.
 - [ ] Supply outlet: grille + light backdraft flap on the P1 collar, insulated sleeve through the wall.
 
 Fruiting room:
@@ -104,10 +105,10 @@ Fan-failure switches:
 ## Phase 6: Fog and water (owner or plumber, 1-2 days)
 
 - [ ] **P** Mains water through P7 to the tank's float valve.
-- [ ] **O** 100 L tank (lidded) in the back corner by the shared wall; 5 µm sediment filter and UV sterilizer on the back wall, out of the doorway; fog pump on its bracket and pads above the tank; outlet mounted high.
+- [ ] **O** Tank stand (200 mm) with the drip tray on it, in the back corner by the shared wall. 100 L tank (lidded) in the tray; 5 µm sediment filter and UV sterilizer on the back wall, out of the doorway; fog pump on its bracket and pads above the tank; outlet mounted high.
 - [ ] **O** High-pressure line through P2 to the nozzles above the inner edge of each rack pair.
-- [ ] **P** Overflow through P9 with a trap, to outside.
-- [ ] **O** Low-water switch in the tank (UI08), leak float on the pre-con floor under the split (UI12).
+- [ ] **P** Tank overflow empties into the drip tray. Tray drain: 25 mm pipe, low along the back wall and the far end wall, falling all the way, to P9 with a trap, to outside.
+- [ ] **O** Low-water switch in the tank (UI08), leak float in a small shallow tray on the floor under the split (UI12), tripping at about 10 mm.
 - [ ] **O** Pressure-test the fog line: run the pump, check every joint and nozzle.
 
 ## Phase 7: Controls (owner + electrician, after the Innotech training)
@@ -159,7 +160,8 @@ Run everything for several days with no bags.
 
 ## Phase 10: Clean, then the first crop
 
-- [ ] **O** Clean and sanitise the fruiting room, sock, ducts and Y-junction.
+- [ ] **O** Clean and sanitise the fruiting room, sock, ducts and Y-junction, and the pre-con room.
+- [ ] **O** For the first month, look in the pre-con room weekly: floor, drip tray, leak-float tray and around the fresh-air riser. Wipe and sanitise any water. Then monthly.
 - [ ] **O** Start with a **small batch** (about 20-40 bags).
 - [ ] **O** **Measure the real bag heat** ([how](./cooling_ventilation_design.md#measuring-the-bags)) and compare with the design.
 - [ ] **O** Adjust the CoolBot setpoint by a degree if the room runs warm or cold.

@@ -30,7 +30,7 @@ WALLS = [
         ('ghost', 'fan + filter box (shed side)', 220, 300, (980, 300), ''),
         ('hole', 'P4', 300, 450, 160, 'fresh air in (from the fan)'),
         ('hole', 'P5', 150, 1500, 70, 'split (installer marks)'),
-        ('hole', 'P9', 1050, 100, 25, 'overflow'),
+        ('hole', 'P9', 1050, 100, 25, 'tray drain'),
     ]),
     ('D. Pre-con back wall', 'seen from inside the pre-con room', 2000, 2000, 'shared wall', 'far end', [
         ('hole', 'P7', 300, 100, 25, 'mains water'),
