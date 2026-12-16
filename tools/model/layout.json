@@ -892,7 +892,7 @@
       "room": "outside",
       "io": [
         "UO02",
-        "UI11"
+        "UI09"
       ],
       "assumed": true,
       "notes": "Moved from the shared wall to the intake (Dec 2026). It pushes shed air through the filter into the pre-con room, so the pre-con room sits slightly ABOVE shed pressure and above the fruiting room: leaks go out of it, never in. In the warm shed, so no condensation on the fan."
@@ -947,7 +947,7 @@
       "room": "fruiting",
       "io": [
         "UO09",
-        "UI11"
+        "UI10"
       ],
       "assumed": true
     },
@@ -1241,7 +1241,7 @@
         "UO08"
       ],
       "assumed": true,
-      "notes": "UO08 closes a relay; a Wi-Fi dry-contact input (e.g. Shelly) passes it to Home Assistant, which sends the phone alert. No beacon, dialler or UPS: the solar battery covers power cuts."
+      "notes": "UO08 drives a fail-safe relay (closed = healthy, open = alarm); a Wi-Fi dry-contact input (e.g. Shelly) passes it to Home Assistant, which sends the phone alert. No beacon, dialler or UPS: the solar battery covers power cuts."
     },
     {
       "id": "fruiting_drain",
@@ -1775,6 +1775,10 @@
       "signal": "Pre-con temperature",
       "device": "precon_temp"
     },
+    "UI05": {
+      "signal": "Intake filter dirty (pressure switch across the G4/F7 filter box, set ~150 Pa)",
+      "device": "intake_filter"
+    },
     "UI06": {
       "signal": "Fruiting room door switch",
       "device": "fruiting_door"
@@ -1787,8 +1791,16 @@
       "signal": "Tank low water",
       "device": "fog_tank"
     },
+    "UI09": {
+      "signal": "Fan failure: supply (air-pressure switch)",
+      "device": "supply_fan"
+    },
+    "UI10": {
+      "signal": "Fan failure: recirculation (air-pressure switch)",
+      "device": "recirc_fan"
+    },
     "UI11": {
-      "signal": "Fan failure (exhaust, supply, recirculation fault relays in series)",
+      "signal": "Fan failure: exhaust (air-pressure switch)",
       "device": "exhaust_fan"
     },
     "UI12": {
@@ -1824,12 +1836,12 @@
     "source": "tools/model/climate_sim.js (shared simulation; the 2D page still has its own copy)",
     "fruiting_volume_m3": 18,
     "air_heat_W_per_m3h_K": 0.335,
-    "fan_flow_m3h": "12% → 28, 100% → 150 (linear)",
+    "fan_flow_m3h": "12% → 28, 100% → 250 (linear above 12%)",
     "supply_to_exhaust_ratio": "0.83 at 12% → 0.65 at 100%",
     "door_open_fan_pct": 5,
-    "co2_demand": "500 → 1500 ppm maps to 12 → 100%",
-    "temp_demand": "target → target + 3 °C maps to 12 → 100%",
-    "fog": "on < 87% RH, off > 93% RH",
+    "co2_demand": "600 → 1100 ppm maps to 12 → 100%; sensor fault 40%; over range (≥ 2000 ppm) 100%",
+    "temp_demand": "PI on the room temperature: +1.5 °C over target adds 88% (plus integral); off while a fan has failed or the split is short",
+    "fog": "on < 87% RH, off > 93% RH; off with a door open and for 2 min after; RH sensor fault: 1 on / 9 off (wet), 2 on / 8 off (dry)",
     "bag_heat_W_per_LhCO2": 5.4,
     "cooling_capacity_W": {
       "split_coolbot_3_5kW": 3500,
@@ -1849,7 +1861,19 @@
         "T": 32,
         "dew_point": 12
       }
-    }
+    },
+    "rh_high": "96 → 99% RH adds 12 → 40% fan speed (fog already off)",
+    "precon_setpoint_C": {
+      "oyster": {
+        "wet": 14,
+        "dry": 18
+      },
+      "lions_mane": {
+        "wet": 12,
+        "dry": 14
+      }
+    },
+    "rules": "docs/control_sequences.md"
   },
   "palette": {
     "cold_air": "#1d63b8",

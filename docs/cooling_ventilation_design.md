@@ -16,7 +16,7 @@ Shed air → G4/F7 filter → supply fan (pushes) → backdraft flap → split +
 - **Temperature is set by the pre-con setpoint, not by more air.** Hold the pre-con room at **about 14 °C for oyster** and **12 °C for lion's mane**, and adjust a degree by season. A temperature loop can still add air if the room runs warm, as a backup. If that happens often, lower the setpoint.
 - **Cooling unit**: about 1.1-2.0 kW for oyster and 1.3-2.4 kW for a full room of lion's mane in the wet season, mostly to dry the incoming shed air. **Chosen: a 3.5 kW inverter wall split with a CoolBot** (2.5 kW would only just cover oyster).
 - **Pressures: shed 0, pre-con room slightly positive, fruiting room slightly negative.** The supply fan sits on the shed side and pushes, so leaks always run from clean to dirty. When the room needs no more cool air, the fans sit at the 12% minimum and the split just holds the pre-con room's own air at its setpoint. Details: [automation_system.md](./automation_system.md#pressure-ratio-and-the-pressure-cascade).
-- **Electricity:** about 19 kWh/day in the wet season and 8-9 kWh/day in the dry season for a full room of oyster, roughly 5,000-5,500 kWh a year. See [Electricity Use](./automation_system.md#electricity-use).
+- **Electricity:** about 18 kWh/day in the wet season and 7-8 kWh/day in the dry season for a full room of oyster, roughly 4,600-5,000 kWh a year. See [Electricity Use](./automation_system.md#electricity-use).
 - **Measure the real bag heat** before buying the unit (see [Measuring the bags](#measuring-the-bags)).
 
 ## Numbers and where they come from
@@ -107,10 +107,10 @@ The earlier 2D and 3D pages held the pre-con room at 16 °C and the fruiting roo
 | 200 mm Y-junction (150 mm branch) + room-air grille + recirculation EC fan (UO09) + sock | Off the shelf. Cold supply on the 150 mm branch, room air through a grille on the open branch, fan on the outlet into the sock. The mix is warmer, so cold air never blasts the mushrooms. Insulate the cold supply duct and the Y with closed-cell foam, or they sweat in the 90% RH room. |
 | Exhaust EC fan + backdraft damper (UO01) | From low in the fruiting room to the front wall. |
 | Fans: 2 × Fantech Jetline EcoWatt 150 (exhaust, supply), 1 × Blauberg Centro EC 200 IP55 (recirculation) | Sized for 250 m³/h and the supply filter's pressure; quiet at the 12% baseline (about 28 m³/h). About $2,500 for the three. See [automation_system.md](./automation_system.md#ec-inline-fans). |
-| 3 air-pressure switches (Siemens QBM81-3) in series to UI11, leak float to UI12 | A failed fan, blocked filter or fallen duct raises the alarm. |
+| 4 air-pressure switches (Siemens QBM81-3): one per fan (UI09, UI10, UI11), one across the intake filter (UI05); leak float to UI12 | A failed fan, fallen duct or dirty filter raises the alarm. |
 | Split isolator switch | Lockable, at the outdoor unit. The C20 does not switch the split. |
 | Alarm path | C20 alarm relay (UO08) → Wi-Fi dry-contact input → Home Assistant → phone. Plus Wi-Fi/Zigbee room sensors straight to Home Assistant as a backup. |
-| **Omni C20** | 15 of 20 points. See [automation_system.md](./automation_system.md). |
+| **Omni C20** | 18 of 20 points. Rules for every scenario: [control_sequences.md](./control_sequences.md). See [automation_system.md](./automation_system.md). |
 
 No return duct, P10 penetration, return fan, return damper, return spore filter or coil setpoint signal.
 
@@ -123,12 +123,12 @@ No return duct, P10 penetration, return fan, return damper, return spore filter 
 | Cooling on/off relay (UO06) | Unit's own thermostat + isolator switch | The setpoint is fixed by variety, so the unit never needs switching by the C20. A pre-con door left open now only raises the alarm. |
 | Custom mixing box | Off-the-shelf 200 mm Y-junction + grille | Same mixing, no box to build. Insulated against sweating. |
 
-| Coolroom unit + fault contact (UI09) | 3.5 kW inverter wall split + CoolBot | Cheaper, any AC installer can fit and service it. Splits have no fault contact; the pre-con probe (UI04) and the CoolBot's own alerts cover it. |
-| UPS (UI10), 4G dialler, beacon, generator inlet | Owner's solar battery + Home Assistant | The solar battery takes over 30 s after a power cut and everything restarts by itself. The C20 alarm relay (UO08) goes to Home Assistant through a Wi-Fi input. |
+| Coolroom unit + fault contact | 3.5 kW inverter wall split + CoolBot | Cheaper, any AC installer can fit and service it. Splits have no fault contact; the pre-con probe (UI04) and the CoolBot's own alerts cover it. |
+| UPS, 4G dialler, beacon, generator inlet | Owner's solar battery + Home Assistant | The solar battery takes over 30 s after a power cut and everything restarts by itself. The C20 alarm relay (UO08) goes to Home Assistant through a Wi-Fi input. |
 
 **Pre-con room size (review, 16 Dec 2026).** Three independent checks and CoolBot's own guides: keep the volume (about 3.5-6 m³ is fine; the load comes from the fresh air, not the room), but make it **1.2 m deep, not 1.0 m**, so any brand's 3.5 kW indoor unit fits the end wall and the water gear clears the doorway. Now **2.0 × 1.2 × 2.0 m, 4.8 m³**. Fixes from the same review, all applied: supply outlet 250 mm off the split's centreline and louvres level; filter and UV on the back wall; condensate at 1:50 with a trap through its own brick hole (B3, 14 holes in total); filter on the shed side; light 150 mm flaps; split fan on high; probe and CoolBot sensor away from the jet and the pump; lidded tank and splash-rated gear (expect some mist when the split cycles at low load); 100 mm PIR panels (or 150 mm EPS); no floor insulation. The 3.5 kW split runs short above about 150 m³/h of fresh air in the wet season; the control already backs off then, but a full room of lion's mane is borderline.
 
-Result: 15 of 20 points on the C20, 5 spare.
+Result: 18 of 20 points on the C20, 2 spare (the filter switch on UI05 and one fan-failure input per fan were added after the scenario simulations and their independent review).
 
 ## Options not taken
 
@@ -181,4 +181,4 @@ None of it has been checked against measurements yet. The bag measurement above 
 - The real bag heat in W/kg for each variety (measure).
 - Split model: confirm it is on CoolBot's compatible list and has auto-restart. Get quotes using the brief.
 - Solar battery: check the farm circuits are on the backed-up side and how many hours the battery lasts at about 0.4-0.9 kW average (wet season).
-- Fan models for 250 m³/h at the duct pressure, with a quiet baseline at 12%, and a fault relay for UI11.
+- Fan models for 250 m³/h at the duct pressure, with a quiet baseline at 12%, and an air-pressure switch on each fan for the fan-failure inputs.

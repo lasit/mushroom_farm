@@ -202,7 +202,7 @@ const doors = {};
     return { g, sign, open: 0 };
   }
   doors.fruit = leaf(fd, fd.max[0], 1, 3, 'fruit', { label: 'Fruiting room door', io: 'UI06', notes: 'Swings out to the right. Door switch on UI06; fans drop to 5% while it is open.' });
-  doors.pre = leaf(pd, pd.min[0], -1, pd.min[2], 'pre', { label: 'Pre-con room door', io: 'UI07', notes: 'Smaller door, rarely opened. Swings out towards the fruiting room, clear of the controller and the steel prop. Open over 5 minutes: cooling off and alarm.', assumed: true });
+  doors.pre = leaf(pd, pd.min[0], -1, pd.min[2], 'pre', { label: 'Pre-con room door', io: 'UI07', notes: 'Smaller door, rarely opened. Swings out towards the fruiting room, clear of the controller and the steel prop. Open over 20 minutes: alarm.', assumed: true });
 }
 
 /* ---------- component builders ---------- */
@@ -391,6 +391,7 @@ const doorPos = d => new THREE.Vector3((d.min[0] + d.max[0]) / 2, d.max[1] + .05
 const IO = [
   { k: 'UI01–03', n: 'CO₂, temperature and humidity sensor', dev: 'room_sensor', io: 'in', v: S => `${Math.round(S.C)} ppm · ${f1(S.Tr)} °C · ${Math.round(S.RH)}%`, a: () => 1 },
   { k: 'UI04', n: 'Pre-con temperature probe', dev: 'precon_temp', io: 'in', v: S => f1(S.Tp) + ' °C', a: () => 1 },
+  { k: 'UI05', n: 'Intake filter pressure switch (dirty filter)', dev: 'intake_filter', io: 'in', v: S => S.filterClog >= 0.3 ? 'dirty' : 'clean', a: S => S.filterClog >= 0.3 ? 2 : 1 },
   { k: 'UI06', n: 'Fruiting room door switch', pos: doorPos(S0.fruiting_door), io: 'in', v: S => S.door ? 'open' : 'closed', a: S => S.door ? 2 : 1 },
   { k: 'UI07', n: 'Pre-con door switch', pos: doorPos(S0.precon_door), io: 'in', v: S => S.pdoor ? 'open' : 'closed', a: S => S.pdoor ? 2 : 1 },
   { k: 'UI08', n: 'Tank low-water switch', dev: 'fog_tank', io: 'in', v: () => 'water OK', a: () => 1 },
@@ -399,7 +400,9 @@ const IO = [
   { k: 'UO05', n: 'Fog pump (relay)', dev: 'fog_pump', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
   { k: 'UO08', n: 'Alarm → Home Assistant (Wi-Fi input)', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
   { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 },
-  { k: 'UI11', n: 'Fan failure: exhaust, supply or recirculation (fault relays in series)', dev: 'exhaust_fan', io: 'in', v: () => 'all running', a: () => 1 },
+  { k: 'UI09', n: 'Supply fan pressure switch (fan failure)', dev: 'supply_fan', io: 'in', v: S => S.supplyFail ? 'FAILED' : 'running', a: S => S.supplyFail ? 2 : 1 },
+  { k: 'UI10', n: 'Recirculation fan pressure switch (fan failure)', dev: 'recirc_fan', io: 'in', v: S => S.recircFail ? 'FAILED' : 'running', a: S => S.recircFail ? 2 : 1 },
+  { k: 'UI11', n: 'Exhaust fan pressure switch (fan failure)', dev: 'exhaust_fan', io: 'in', v: S => S.exhaustFail ? 'FAILED' : 'running', a: S => S.exhaustFail ? 2 : 1 },
   { k: 'UI12', n: 'Water leak / drain overflow float', dev: 'leak_float', io: 'in', v: () => 'dry', a: () => 1 }
 ];
 const wires = new THREE.Group(); wires.visible = false; scene.add(wires);
@@ -684,10 +687,10 @@ function syncButtons() {
   $('bBeams').setAttribute('aria-pressed', String(beams.visible));
   $('bAssumed').setAttribute('aria-pressed', String(assumedBoxes[0]?.visible || false));
   $('bagsTxt').textContent = `${S.bags} bags fruiting give off about ${Math.round(Sim.bagCO2(S))} L of CO₂ and ${Math.round(Sim.bagHeat(S))} W of heat (at a typical 1 W per kg of substrate).`;
-  $('setpTxt').textContent = `Air leaves the pre-con room at about ${S.setp} °C. Suggested: 14 °C for oyster, 12 °C for lion's mane.` + (S.setp < 10 ? ' Coil icing risk.' : '');
+  $('setpTxt').textContent = `Air leaves the pre-con room at about ${S.setp} °C. Suggested: 14 °C oyster, 12 °C lion's mane (wet season); 18 °C and 14 °C (dry season).` + (S.setp < 10 ? ' Coil icing risk.' : '');
   $('bags').value = S.bags; $('setp').value = S.setp;
 }
-for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = k === 'speed' ? Number(b.dataset.v) : b.dataset.v; if (k === 'variety') S.setp = Sim.defaultSetp(S.variety); syncButtons(); hud(); });
+for (const [g, k] of [['cSeason', 'season'], ['cVar', 'variety'], ['cUnit', 'unit'], ['cSpeed', 'speed']]) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = k === 'speed' ? Number(b.dataset.v) : b.dataset.v; if (k === 'variety' || k === 'season') S.setp = Sim.defaultSetp(S.variety, S.season); syncButtons(); hud(); });
 $('bags').addEventListener('input', e => { S.bags = Number(e.target.value); syncButtons(); });
 $('setp').addEventListener('input', e => { S.setp = Number(e.target.value); syncButtons(); });
 $('bDoor').addEventListener('click', () => { S.door = !S.door; syncButtons(); hud(); });

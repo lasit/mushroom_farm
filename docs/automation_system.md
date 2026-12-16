@@ -24,15 +24,15 @@ Manufacturer page: https://innotech.com/Products/Digital/Omni-BEMS-Platform.aspx
 
 The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. Later simplifications (Dec 2026) freed more points:
 
-- **15 of 20 points used**: 9 inputs and 6 outputs (see I/O Configuration). 5 spare.
-- **Split + CoolBot for cooling (old UI09 fault contact gone).** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it.
-- **No UPS input (old UI10).** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
-- **Alarms go to Home Assistant.** UO08 closes a relay that a Wi-Fi input reads; no beacon or 4G dialler.
+- **18 of 20 points used**: 12 inputs and 6 outputs (see I/O Configuration). 2 spare.
+- **Split + CoolBot for cooling (the old cooling fault contact is gone).** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it.
+- **No UPS input.** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
+- **Alarms go to Home Assistant.** UO08 drives a relay that a Wi-Fi input reads (held closed when healthy, so a dead C20 also alarms); no beacon or 4G dialler.
 - **No motorised fresh-air damper (old UO03).** A gravity backdraft flap on the intake does the job: the supply fan's airflow pushes it open and it falls shut when the fan stops. The supply fan runs all the time anyway (CO₂ needs constant fresh air), so there is nothing for a motor to do.
 - **No cooling on/off relay (old UO06).** The split runs on its own thermostat (the CoolBot) at a fixed setpoint (14 °C oyster, 12 °C lion's mane), so the C20 never needs to switch it. The C20 only watches the pre-con temperature (UI04). A lockable isolator at the outdoor unit is for servicing.
-- **The three fan fault relays share one input (UI11)**, wired in series: any fan failing raises the alarm, and you look to see which one.
+- **One fan-failure input per fan** (UI09 supply, UI10 recirculation, UI11 exhaust; changed Dec 2026 after the independent review). The alarm says which fan, and only a supply or exhaust failure changes the control.
 - **Lights are on/off only (UO07).** Dimming (the old UO04) is not needed for mushrooms.
-- **The pre-con temperature probe (UI04) does the work of the old supply-duct probe (UI05).**
+- **The pre-con temperature probe (UI04) does the work of the old supply-duct probe.** UI05 now takes a **filter pressure switch** across the intake filter box (added Dec 2026 after the scenario simulations: a half-blocked filter warmed the room 1-3 °C for hours with no other alarm).
 - **Nice-to-have monitoring stays off the controller**: shed temperature, incubation room, energy use and filter checks use cheap standalone Wi-Fi sensors, a plug-in energy meter and a weekly look. They are not needed to run the room.
 
 If you later want those on the controller, or a second room, add a U10 module (10 more points).
@@ -194,14 +194,17 @@ Contact for training and purchase:
 | UI02 | AI | Temperature - fruiting room | 4-20mA | 0-50°C |
 | UI03 | AI | Humidity - fruiting room | 4-20mA | 0-100% RH |
 | UI04 | AI | Temperature - pre-con room (air leaving the cooling unit) | 4-20mA | 0-50°C |
+| UI05 | DI | Intake filter dirty: air-pressure switch across the G4/F7 filter box (set ~150 Pa) | Dry contact | NO |
 | UI06 | DI | Door switch - fruiting room | Dry contact | NC |
 | UI07 | DI | Door switch - pre-con room | Dry contact | NC |
 | UI08 | DI | Humidifier low water alarm | Dry contact | NO |
-| UI11 | DI | Fan failure: exhaust, supply or recirculation (EC fan fault relays wired in series) | Dry contact | NC |
+| UI09 | DI | Fan failure: supply (air-pressure switch) | Dry contact | NC |
+| UI10 | DI | Fan failure: recirculation (air-pressure switch) | Dry contact | NC |
+| UI11 | DI | Fan failure: exhaust (air-pressure switch) | Dry contact | NC |
 | UI12 | DI | Water leak / condensate drain overflow (float on the pre-con floor) | Dry contact | NO |
-| | | **Total Inputs: 9** | | |
+| | | **Total Inputs: 12** | | |
 
-UI05 (supply duct temperature) is no longer used: the pre-con probe UI04 reads the same air. Fan failure uses the fault relay built into most EC fans (check the chosen models have one); otherwise fit an air pressure switch across the fan.
+The old supply-duct temperature probe is not needed: the pre-con probe UI04 reads the same air. Fan failure uses an air-pressure switch on each fan (the Jetline has no fault contact). The filter switch on UI05 is the same model, with its tubes either side of the filter.
 
 ### Output Summary
 
@@ -220,15 +223,17 @@ UI05 (supply duct temperature) is no longer used: the pre-con probe UI04 reads t
 ### Point Utilization
 
 ```
-Used:      15 of 20 on the C20 (9 inputs + 6 outputs)
-Spare:      5 (add a U10 module for 10 more)
-Not used:  UI05 (duct temp), UI09 (was cooling fault contact), UI10 (was UPS),
+Used:      18 of 20 on the C20 (12 inputs + 6 outputs)
+Spare:      2 (add a U10 module for 10 more)
+Not used:
            UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was cooling on/off)
 ```
 
 ---
 
 ## Control Logic
+
+> **The full rules, every scenario and the simulation results are in [control_sequences.md](./control_sequences.md) (Dec 2026).** That document is the one to program the C20 from. The sections below explain the reasoning; where they differ, control_sequences.md wins.
 
 ### 1. CO2-Based Ventilation
 
@@ -249,13 +254,15 @@ SENSOR: CO2 (4-20mA) → Universal Curve (4mA=0ppm, 20mA=2000ppm)
 
 #### Setpoints
 
-| CO2 Level | Exhaust Fan | Supply Fan | Notes |
+Straight line from 600 ppm (12%) to 1100 ppm (100%). Supply follows at the ratio below.
+
+| CO2 (measured) | Exhaust Fan | Supply Fan | Notes |
 |-----------|-------------|------------|-------|
-| < 500 ppm | 12% | 10% | Minimum (fans need airflow) |
-| 500-800 ppm | 12-40% | 10-30% | Normal operation |
-| 800-1200 ppm | 40-70% | 30-50% | Elevated - ramp up |
-| 1200-1500 ppm | 70-90% | 50-65% | High - aggressive venting |
-| > 1500 ppm | 100% | 70% | Emergency - max exhaust |
+| < 600 ppm | 12% | 10% | Minimum (fans never stop) |
+| 850 ppm | 56% | 41% | Halfway |
+| ≥ 1100 ppm | 100% | 65% | Full |
+| ≥ 2000 ppm (sensor over range) | 100% | 65% | Treated as full demand, alarm |
+| < 300 ppm (sensor dead or wire broken) | 40% | 30% | Safe fixed speed, alarm |
 
 #### Pressure Ratio and the Pressure Cascade
 
@@ -304,7 +311,7 @@ OMNI C20 (watches only):
 
 | Setting | Value |
 |---------|-------|
-| CoolBot setpoint | 14 °C oyster, 12 °C lion's mane (adjust ±1 °C by season) |
+| CoolBot setpoint | Wet season: 14 °C oyster, 12 °C lion's mane. Dry season: 18 °C oyster, 14 °C lion's mane (the shed is cooler; at 14 °C the oyster room ran 2-4 °C under target in the simulation) |
 | Split mode | Cool, fan on auto or high, as the CoolBot installation guide says |
 | Split auto-restart after power loss | **On** (check this at install: most splits have it, some need it enabled) |
 | Lowest setpoint | Don't go below about 10 °C: the coil gets close to icing |
@@ -314,11 +321,12 @@ OMNI C20 (watches only):
 | Parameter | Oyster | Lion's Mane |
 |-----------|--------|-------------|
 | Target fruiting room temp | 20°C | 18°C |
-| Pre-con room target (set on the CoolBot) | 14°C | 12°C |
+| Pre-con room target (set on the CoolBot) | 14°C wet / 18°C dry | 12°C wet / 14°C dry |
 | Deadband | ±1°C | ±1°C |
-| Emergency high (fruiting) | > 26°C | > 24°C |
-| Emergency low (fruiting) | < 15°C | < 14°C |
-| Emergency low (pre-con) | < 8°C | < 8°C |
+| Warm (alarm after 2 h) | > 22°C | > 20°C |
+| Hot (alarm after 30 min) | > 24°C | > 22°C |
+| Cold (alarm after 60 min) | < 14°C | < 12°C |
+| Emergency low (pre-con) | < setpoint − 3°C | < setpoint − 3°C |
 
 #### Omni C20 Logic
 
@@ -326,18 +334,24 @@ OMNI C20 (watches only):
 IF pre-con temp (UI04) > setpoint + 4°C for > 30 minutes:
   - ALARM (split short of capacity or failed)
 
-IF pre-con temp (UI04) < 8°C:
-  - ALARM (CoolBot setpoint wrong or faulty)
+IF pre-con temp (UI04) < setpoint − 3°C for 10 minutes:
+  - ALARM (CoolBot setpoint wrong, or icing)
 
-IF fruiting room temp (UI02) > Emergency High:
-  - ALARM
+IF fruiting room temp (UI02) > target + 6°C AND pre-con air at least 2°C cooler than the room
+   AND both probes healthy AND supply and exhaust fans running:
   - Max ventilation (fans to 100%)
 
-IF pre-con door (UI07) OPEN > 5 minutes:
+IF fruiting room temp > target + 4°C for 30 min (or > target + 2°C for 2 h):
+  - ALARM
+
+IF the supply or exhaust fan has failed (UI09/UI11) or the pre-con room is > 1°C over its setpoint:
+  - Temperature loop stops adding air (it would only bring in warm air); CO2 sets the fans
+
+IF pre-con door (UI07) OPEN > 20 minutes:
   - ALARM (warm shed air is getting in; close the door)
 ```
 
-Every alarm closes the alarm relay (UO08), which Home Assistant turns into a phone alert (see [Remote Alerts](#remote-alerts-home-assistant)).
+Every alarm opens the fail-safe alarm relay (UO08), which Home Assistant turns into a phone alert (see [Remote Alerts](#remote-alerts-home-assistant)).
 
 ### 3. Humidity Control
 
@@ -364,20 +378,24 @@ SENSOR: Humidity (4-20mA) → PID Controller → Humidifier (Relay)
 
 ```
 IF RH < 87%:
-  - Humidifier ON
-  - Reduce exhaust fan slightly (retain moisture)
+  - Humidifier ON (humidity never slows the fans: CO2 and temperature come first)
 
 IF RH > 93%:
   - Humidifier OFF
 
-IF RH > 98%:
-  - Humidifier OFF
-  - Increase exhaust (remove excess moisture)
-  - ALARM (check for water leak)
+IF RH > 96%:
+  - Fans may rise a little: 96 → 99% adds 12 → 40% (the supply air is drier)
 
-IF RH < 75%:
-  - ALARM (humidifier fault?)
-  - Check humidifier water level
+IF RH > 98% for 30 minutes:
+  - ALARM (fog stuck on, or the split has failed)
+
+IF RH < 75% for 15 minutes:
+  - ALARM (tank empty, pump fault, door open)
+
+IF RH sensor fault (reads < 20%):
+  - Fog on a timer: 1 min on / 9 off (wet season), 2 on / 8 off (dry season); ALARM
+
+Fog is also OFF while a door is open, for 2 minutes after it closes, on tank low (UI08) and on a leak (UI12).
 ```
 
 ### 4. Lighting Control
@@ -390,14 +408,12 @@ SCHEDULE → Light Relay (on/off, UO07)
 
 #### Schedule
 
-| Time | Lights | Intensity | Notes |
-|------|--------|-----------|-------|
-| 06:00 | ON | 50% | Dawn ramp |
-| 07:00 | ON | 100% | Full light |
-| 18:00 | ON | 50% | Dusk ramp |
-| 19:00 | OFF | 0% | Night |
+| Time | Lights | Notes |
+|------|--------|-------|
+| 06:00 | ON | On/off only (no dimming) |
+| 18:00 | OFF | Night |
 
-Total photoperiod: 12-13 hours (typical for fruiting)
+Total photoperiod: 12 hours (typical for fruiting). Opening the door doesn't change the lights.
 
 ### 5. Door Interlock
 
@@ -416,19 +432,19 @@ SENSOR: Door Switch (NC) → Logic Block
 #### Logic
 
 ```
-IF Door Switch OPEN:
+IF Door Switch OPEN (for the first 20 minutes, and only while CO2 < 1500 ppm):
   - Exhaust fan → 5% (NOT OFF - prevents backflow)
   - Supply fan → 5% (NOT OFF - prevents backflow)
   - Humidifier → OFF
   - Lights → unchanged (for visibility)
-  - Split → unchanged (runs on its own CoolBot; C20 alarms if the door stays open > 5 min)
-  - Start 30-second timer
+  - Split → unchanged (runs on its own CoolBot)
   - Backdraft dampers provide additional protection
 
 IF Door CLOSED:
-  - Resume normal operation (fans return to CO2-based control)
+  - Resume normal operation (fans return to CO2-based control); fog waits 2 more minutes
 
-IF Door OPEN > 5 minutes:
+IF Door OPEN > 20 minutes (a normal harvest takes 10-15), or a broken switch wire:
+  - Fans and fog go back to normal control
   - ALARM (door left open)
 ```
 
@@ -436,19 +452,21 @@ IF Door OPEN > 5 minutes:
 
 | Condition | Priority | Action |
 |-----------|----------|--------|
-| CO2 > 2000 ppm | HIGH | Max ventilation, alarm |
-| Temp > 26°C | HIGH | Max cooling, alarm |
-| Temp < 14°C | HIGH | Alarm (no heating: raise the CoolBot setpoint) |
-| RH > 98% | MEDIUM | Stop humidifier, increase exhaust |
-| RH < 75% | MEDIUM | Check humidifier, alarm |
-| Door open > 5 min | LOW | Alarm only |
+| CO2 > 1500 ppm for 10 min, or sensor over range | HIGH | Max ventilation, alarm |
+| Temp > target + 4°C for 30 min, or + 2°C for 2 h | HIGH | Alarm |
+| Temp < target - 6°C for 60 min | HIGH | Alarm (no heating: raise the CoolBot setpoint) |
+| RH > 98% for 30 min | MEDIUM | Alarm |
+| RH < 75% for 15 min | MEDIUM | Check humidifier, alarm |
+| Fruiting door open > 20 min (or switch wire broken) | HIGH | Alarm; normal control resumes |
+| Pre-con door open > 20 min | LOW | Alarm only |
+| Intake filter dirty (UI05) | LOW | Alarm: change the F7 |
 | Humidifier low water | LOW | Alarm, stop humidifier |
-| Sensor fault | HIGH | Alarm, safe mode |
-| Any fan failed (UI11) | HIGH | Alarm; check which fan |
+| Sensor fault | HIGH | Alarm, safe mode (CO2: fans 40%; RH: fog on a timer) |
+| A fan failed (UI09 supply, UI10 recirculation, UI11 exhaust) | HIGH | Alarm names the fan |
 | Water leak / drain overflow (UI12) | HIGH | Stop fog pump, alarm |
 | Pre-con room > setpoint + 4°C for 30 min (UI04) | MEDIUM | Alarm: split short of capacity or failed |
 
-Every alarm closes UO08 → Home Assistant → phone.
+Every alarm opens UO08 (held closed when healthy) → Home Assistant → phone. Full list: [control_sequences.md](./control_sequences.md#7-alarms).
 
 ### 7. Backflow Prevention
 
@@ -506,7 +524,7 @@ FANS OFF (Problem):
 In the Omni Focus software Linear Scale block:
 
 ```
-CO2 Input:     500 ppm (minimum) → 2000 ppm (maximum)
+CO2 Input:     600 ppm (minimum) → 1100 ppm (maximum)
 Fan Output:    12% (minimum)     → 100% (maximum)
                 ↑
          NEVER goes to 0%
@@ -579,9 +597,10 @@ Recirculation **does not remove CO2**. It only stirs the room so there are no st
 The fruiting room's only cooling is the cool fresh air. When CO2 is low (e.g. early pinning, light load), fresh-air flow drops, and on a hot day the room can drift warm. So the fan speed is set by **whichever demand is higher**:
 
 ```
-CO2 demand   = scale(CO2 500→1500 ppm  →  12%→100%)
-Temp demand  = scale(Fruiting temp target→target+3°C  →  12%→100%)
-Exhaust fan  = MAX(CO2 demand, Temp demand)
+CO2 demand   = scale(CO2 600→1100 ppm  →  12%→100%)
+Temp demand  = PI: 12% + 88% × (room - target)/1.5°C + integral (only above target)
+RH demand    = scale(RH 96→99%  →  12%→40%)
+Exhaust fan  = MAX(CO2, Temp, RH demand)
 Supply fan   = Exhaust × ratio (keeps negative pressure, see section 1)
 Recirc fan   = constant (e.g. 40-60%), never off
 ```
@@ -704,7 +723,7 @@ Three fans, all run by the C20 with a 0-10 V speed signal. The split's own two f
 - **Systemair KD EC** (recirculation): IP55 terminal box, 0-10 V; some sizes have an alarm relay. Usually dearer; get a quote.
 - **Sodeca CA/LINE/EC:** 0-10 V, Modbus and an alarm relay on some sizes; 150 mm size and Australian supply not confirmed.
 
-**Fan failure detection (UI11):** small EC fans like the Jetline have no simple fault contact. Fit an **air pressure switch on each fan**: **Siemens QBM81-3** (20-300 Pa). RS Australia lists it at about $227 (indicative, probably ex GST); US sellers list it around US$62. A generic HVAC air pressure switch with a 20-300 Pa range does the same job and may be cheaper. Wire the three switches **in series** to UI11: any fan stopping, or a blocked filter or fallen duct, opens the circuit and raises the alarm.
+**Fan failure detection (UI09, UI10, UI11):** small EC fans like the Jetline have no simple fault contact. Fit an **air pressure switch on each fan**: **Siemens QBM81-3** (20-300 Pa). RS Australia lists it at about $227 (indicative, probably ex GST); US sellers list it around US$62. A generic HVAC air pressure switch with a 20-300 Pa range does the same job and may be cheaper. Each switch has its own input (UI09 supply, UI10 recirculation, UI11 exhaust), so the alarm names the fan. Set each one low enough to stay closed at the fan's 12% speed (check at commissioning). A fourth switch across the intake filter box goes to UI05 (dirty filter).
 
 **Ask every supplier:** 0-10 V input; airflow at our pressure; the **airflow at the lowest speed** (our baseline is ~28 m³/h, and many EC fans don't turn down below 10% of full flow); IP rating; fault relay or not. Use a large filter face on the intake so the F7 doesn't choke the supply fan as it loads up.
 
@@ -822,30 +841,20 @@ Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump P
                          On < 87%, Off > 93%
 ```
 
-#### LED Grow Lights
+#### Lights: LED Battens
+
+**Decision (Dec 2026):** two plain **IP65 LED battens**, not a grow light. Mushrooms only need light to orient and colour up: about 200-1,000 lux of white light for 12 hours a day. A 150 W plant grow light was overkill and used about 1.4 kWh a day more.
 
 | Specification | Requirement |
 |---------------|-------------|
-| Type | Full spectrum LED |
-| Dimming | 0-10V input |
-| Coverage | 9 m² room |
-| Power | 150-300W total |
-| Spectrum | 380-780nm (ePAR) |
+| Type | IP65 (or IP66) vapour-proof / "tri-proof" LED batten, 1.2 m |
+| Number and power | 2 × about 20 W (40 W total) |
+| Colour | Daylight, 5,000-6,500 K |
+| Light level | About 500 lux at the shelves (two battens over the racks in a 3 × 3 m room) |
+| Control | On/off by the C20 (UO07, RL12 relay). No dimming. |
+| Mounting | On the ceiling over each rack pair, clear of the sock and the fog nozzles; cable glands sealed (90% RH) |
 
-**Recommended Products (Australia):**
-
-| Product | Supplier | Power | Price (est) |
-|---------|----------|-------|-------------|
-| LUMii Switch Blade 150W | Hydro Experts | 150W | ~$200-300 |
-| Mars Hydro SP Series | Mars Hydro AU | 150W | ~$200-250 |
-| HLG 300L | Quick Bloom Lights | 300W | ~$500-700 |
-
-**Note:** Not all LED grow lights have 0-10V dimming. Check specifications or use relay for on/off only.
-
-**Australian Suppliers:**
-- [Quick Bloom Lights](https://www.quickbloomlights.com.au/) - HLG lights
-- [Mars Hydro AU](https://marshydroau.com/) - Mars Hydro lights
-- [Hydro Experts](https://www.hydroexperts.com.au/) - Various brands
+**Where to buy:** any electrical wholesaler (Rexel, L&H) or Bunnings: look for "IP65 LED batten" or "weatherproof LED batten". About $40-60 each.
 
 #### Backdraft Dampers
 
@@ -926,11 +935,11 @@ Estimates from the simulation (`tools/model/climate_sim.js`) over a 24-hour day:
 
 Most of it goes into drying the humid wet-season shed air, not cooling it. The dry season is cheap because the shed air is dry.
 
-**Everything else, about 4 kWh/day all year:**
+**Everything else, about 2.7 kWh/day all year:**
 
 | Load | Estimate |
 |---|---|
-| LED light, 150 W, 12 h/day | 1.8 kWh (a 20-40 W LED batten is enough for mushrooms and would save ~1.4 kWh/day) |
+| LED battens, 2 × 20 W, 12 h/day | about 0.5 kWh |
 | Fans: exhaust, supply, recirculation (EC, mostly at low speed) | about 1.0 kWh |
 | Fog pump, 180 W at ~10% duty | about 0.45 kWh |
 | UV sterilizer, on all the time | about 0.4 kWh |
@@ -940,16 +949,15 @@ Most of it goes into drying the humid wet-season shed air, not cooling it. The d
 
 | | kWh/day | Average draw |
 |---|---|---|
-| Wet season, full room of oyster | about 19 | 0.8 kW |
-| Wet season, full room of lion's mane | about 22 | 0.9 kW |
-| Dry season, full room | about 8-9 | 0.35 kW |
-| **Year, full room of oyster** | **about 5,000-5,500 kWh** | |
+| Wet season, full room of oyster | about 18 | 0.75 kW |
+| Wet season, full room of lion's mane | about 21 | 0.85 kW |
+| Dry season, full room | about 7-8 | 0.3 kW |
+| **Year, full room of oyster** | **about 4,600-5,000 kWh** | |
 
-At about 30 c/kWh that is roughly **$1,500-1,650 a year**, less whatever the solar covers (the load is highest on hot wet-season afternoons, when the panels produce most). Check against your own tariff. Not included: the lab's split.
+At about 30 c/kWh that is roughly **$1,400-1,500 a year**, less whatever the solar covers (the load is highest on hot wet-season afternoons, when the panels produce most). Check against your own tariff. Not included: the lab's split.
 
 **Ways to cut it:**
 - **Raise the pre-con setpoint in the dry season** (e.g. 16-18 °C): the fruiting room runs 17-18 °C there anyway, below the oyster target. The CoolBot Pro's app lets you change it remotely.
-- Smaller light (above).
 - Keep the bag count and fresh air no higher than needed: fresh air is the load.
 - Keep the split's filters and coil clean, and the outdoor unit in shade.
 
@@ -973,7 +981,7 @@ At about 30 c/kWh that is roughly **$1,500-1,650 a year**, less whatever the sol
 - **Mist:** at low load the split cycles and the pre-con room can get misty. Use a **lidded tank** and splash-rated (IP65) gear; keep the pump away from the temperature probe.
 - **Water and electrics together:** IP65 outlet mounted high, drip loop on the pump cable, RCD-protected circuit.
 - **Overflow:** the tank is on the floor, so its overflow can't reach the high condensate line by gravity. Run a separate low-level overflow line outside, or into a condensate pump (no floor drain in the pre-con room).
-- **Access:** opening the pre-con door for tank and filter checks lets warm air in briefly; the door interlock alarm (> 5 min) covers longer visits.
+- **Access:** opening the pre-con door for tank and filter checks lets warm air in briefly; the door alarm (> 20 min) covers longer visits.
 
 **Fog System Layout:**
 
@@ -1184,6 +1192,7 @@ Requirements for high-humidity environment (AS/NZS 3000 compliance).
 | CoolBot Pro | Its own Wi-Fi app alerts | Split or CoolBot problems |
 | Solar inverter / battery | Usually already in Home Assistant | Power cut, battery low |
 | Home Assistant watchdog | Automation: alert if the Shelly input or the room sensors stop reporting | A dead link doesn't stay silent |
+| **Fail-safe alarm relay** | UO08 is held **closed while the C20 is healthy** and opens on an alarm, so a dead or unpowered C20 also reads as "alarm". The C20 also pulses UO08 open for 1 s every minute as a heartbeat; Home Assistant alerts if the pulses stop for 5 min (a hung program) | A failed C20 doesn't stay silent ([control_sequences.md](./control_sequences.md#7-alarms)) |
 
 Later, if you want all the C20 readings in Home Assistant (not just the alarm), the C20 speaks BACnet/IP over Ethernet. Home Assistant has no built-in BACnet integration, so it would need a community add-on or a small bridge. Ask about it at the Innotech training. It is not needed to get alarms.
 
@@ -1273,6 +1282,15 @@ Optimized for stainless steel racks on castors.
 │ Temp        │     │                                         │
 └─────────────┘     │                                         │
                     │                                         │
+┌─────────────┐     │                                         │
+│ Filter ΔP   │────►│ UI05 (DI)                               │
+│ switch      │     │                                         │
+└─────────────┘     │                                         │
+                    │                                         │
+┌─────────────┐     │                                         │
+│ Fan ΔP ×3   │────►│ UI09 / UI10 / UI11 (DI)                 │
+└─────────────┘     │                                         │
+                    │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────┐
 │ Leak Float  │────►│ UI12 (DI)                               │
 └─────────────┘     │                                         │     └─────────────┘
@@ -1296,7 +1314,7 @@ Optimized for stainless steel racks on castors.
                     │                                         │     │ → Home Assistant     │
                     │                                         │     └─────────────────────┘
                     │                                         │
-                    │  Not shown: UI11 fan faults,            │
+                    │  Not shown:                             │
                     │  UO07 lights, UO09 recirculation fan    │
                     │  [RL12] = Innotech Omni RL12 relay      │
                     │          (DIN rail, 3A @ 230VAC)         │
@@ -1371,19 +1389,19 @@ SPLIT + COOLBOT — independent system, no wires to the C20:
 
 ### Actuators
 
-Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an air-pressure switch; the three are wired in series to UI11 so any failed fan raises the alarm.
+Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an air-pressure switch on its own input (UI09, UI10, UI11), so the alarm names the failed fan.
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
 | Fantech Jetline EcoWatt 150 (JETLINE-150ECO), exhaust | 1 | $950 | $950 |
 | Fantech Jetline EcoWatt 150 (JETLINE-150ECO), supply | 1 | $950 | $950 |
 | Blauberg Centro EC 200, IP55, recirculation | 1 | $600 | $600 |
-| Air-pressure switch (Siemens QBM81-3, 20-300 Pa) for fan failure | 3 | $230 | $690 |
+| Air-pressure switch (Siemens QBM81-3, 20-300 Pa): 3 for fan failure, 1 across the intake filter | 4 | $230 | $920 |
 | Backdraft flap 150mm (intake, supply, exhaust) | 3 | $50 | $150 |
-| LED Grow Light | 1 | $300 | $300 |
+| LED batten, IP65, ~20 W, daylight | 2 | $60 | $120 |
 | Fabric air sock 150-200mm (ceiling length) | 1 | $250 | $250 |
 | 200mm Y-junction (150mm branch) + room-air grille + closed-cell insulation | 1 | $120 | $120 |
-| **Subtotal** | | | **$4,010** |
+| **Subtotal** | | | **$4,060** |
 
 ### Humidification System
 
@@ -1403,7 +1421,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Control cable (0-10V) | 30m | $2/m | $60 |
 | Innotech Omni RL12 relay (DIN rail, 250VAC/3A): fog, lights, alarm | 3 | $40 | $120 |
 | Cable glands, terminals | 1 lot | $100 | $100 |
-| **Subtotal** | | | **$430** |
+| Fog interlock: DIN timer relay (30-min maximum run) + changeover (SPDT) contacts on the tank and leak floats | 1 lot | $60 | $60 |
+| **Subtotal** | | | **$490** |
 
 ### Ducting
 
@@ -1480,18 +1499,18 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 |----------|------------|
 | Controller & Infrastructure | $3,580 |
 | Sensors | $1,240 |
-| Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,010 |
+| Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
 | Humidification System | $2,225 |
-| Wiring & Accessories | $430 |
+| Wiring & Accessories | $490 |
 | Ducting | $222 |
 | Infrastructure & Safety | $1,140 |
 | Cooling: split + CoolBot | $3,550 |
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,537** |
-| Contingency (15%) | $2,631 |
-| **GRAND TOTAL** | **$20,168** |
+| **TOTAL** | **$17,647** |
+| Contingency (15%) | $2,647 |
+| **GRAND TOTAL** | **$20,294** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
@@ -1519,7 +1538,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 1. Install DIN rail enclosure and controller
 2. Run cables to sensor locations
 3. Mount sensors (CO2, Temp/RH)
-4. Install EC fans with 0-10V control cables and their pressure switches (UI11)
+4. Install EC fans with 0-10V control cables and their pressure switches (UI09-UI11)
 5. Install the backdraft flaps (intake, supply, exhaust)
 6. Install door switches
 7. Connect humidifier relay
