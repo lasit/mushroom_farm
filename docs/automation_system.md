@@ -767,13 +767,13 @@ Three fans, all run by the C20 with a 0-10 V speed signal. The split's own two f
 |--------|------------|-------------------|
 | Droplet size | 1-5 microns | 5-15 microns |
 | Wets surfaces? | Slightly | No (evaporates mid-air) |
-| Mineral dust | Bad (white film on everything) | Minimal |
+| Mineral dust | Yes, unless RO water | Also yes: no atomiser removes dissolved minerals. Test the mains with a TDS meter; RO if above ~200 ppm |
 | Water quality needs | RO/distilled required | Filtered + UV |
 | Maintenance | High (weekly tank cleaning) | Low (monthly nozzle check) |
-| Bacteria risk | High (atomizes biofilm) | Low (UV sterilization) |
+| Bacteria risk | Reservoir at room temperature, cleaned weekly | Lower: cool tank in the pre-con room + UV (any atomiser spreads what is in the water) |
 | Lifespan | 1-2 years | 10+ years |
 
-High-pressure fog creates 5-15 micron droplets that evaporate before hitting surfaces - no wet walls, no contamination vectors.
+High-pressure fog creates 5-15 micron droplets that evaporate before hitting surfaces, cools the room while it runs, and keeps the water out of the fruiting room. Full comparison (ultrasonic, centrifugal, steam, evaporative) and the reasoning: [fog and filter options](./fog_and_filter_options.md).
 
 | Specification | Requirement |
 |---------------|-------------|
@@ -1095,7 +1095,7 @@ Prevents contamination from the shed air entering the pre-conditioning room. **L
 | Insect mesh | Stainless steel, removable |
 | Pre-filter | G4 pleated panel (>10um) |
 | Fine filter | F7 pocket/bag (>1um, 80-90% mold spores) |
-| Housing | Galvanized or plastic box, about 300 × 300 face (large face = low resistance), 150 mm spigot outlet to the supply fan; accessible for changes from the shed |
+| Housing | **HEPA-ready**: one 592 × 287 frame (stood upright; about 350 × 650 × 450 overall), a deep slot (~300 mm) that takes an F7 bag now and an F9 bag or compact H13 later, a separate G4 slot, gasketed clamped seal, pressure taps, 150 mm round outlet to the supply fan; changed from the shed side. See [fog and filter options](./fog_and_filter_options.md#part-2-intake-filter) |
 
 **Filter Path:**
 ```
@@ -1104,10 +1104,11 @@ Shed Air -> [Insect Mesh] -> [G4 Pre-filter] -> [F7 Fine Filter] -> Supply fan -
                   monthly          3-6 months         6-12 months
 ```
 
-**Why F7 not HEPA?**
-- HEPA creates excessive pressure drop for EC fans
-- F7 captures 80-90% of mold spores (sufficient for mushroom cultivation)
-- Lower cost, easier to source replacements
+**Why F7 now, not HEPA?**
+- F7 (about MERV 13) catches most mould spores: the usual value point for growing rooms
+- HEPA costs more and the fruiting room has its own spores anyway; it keeps out outside moulds a little better, not completely
+- The housing is HEPA-ready, so upgrading is a filter swap: F9 bag, then H13 compact if contamination ever needs it. Reset the UI05 switch after any change.
+- Seal the duct between the filter box and the supply fan carefully: it is under suction, so a leak there bypasses the filter.
 
 **Australian Suppliers:**
 - [Camfil Australia](https://www.camfil.com/en-au/) - Commercial air filters
@@ -1431,7 +1432,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | UV Sterilizer (12LPM, 240V) | 1 | $250 | $250 |
 | Float valve + tank fittings | 1 | $50 | $50 |
 | Mains feed: isolation, pressure-limiting and dual check (backflow) valves | 1 lot | $120 | $120 |
-| **Subtotal** | | | **$2,345** |
+| TDS meter (test the mains water before choosing RO or not) | 1 | $25 | $25 |
+| **Subtotal** | | | **$2,370** |
 
 ### Wiring & Accessories
 
@@ -1461,7 +1463,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Intake filter housing + G4/F7 | 1 | $200 | $200 |
+| Intake filter housing, HEPA-ready 592 × 287 face, + G4/F7 | 1 | $400 | $400 |
 | Water tank 100L + float valve | 1 | $100 | $100 |
 | Overflow fitting + drain line | 1 | $30 | $30 |
 | Manual override panel (3x switches) | 1 | $150 | $150 |
@@ -1469,7 +1471,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | IP65 outlets (x4) | 4 | $40 | $160 |
 | IP68 cable glands (pack) | 1 | $50 | $50 |
 | Hole fittings and sealants (4 duct collars, sealant, low-expansion foam, grommets, putty, traps, exhaust cowl) | 1 lot | $270 | $270 |
-| **Subtotal** | | | **$1,140** |
+| **Subtotal** | | | **$1,340** |
 
 ### Cooling: Split + CoolBot
 
@@ -1524,17 +1526,17 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Controller & Infrastructure | $3,580 |
 | Sensors | $1,390 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
-| Humidification System | $2,345 |
+| Humidification System | $2,370 |
 | Wiring & Accessories | $490 |
 | Ducting | $267 |
-| Infrastructure & Safety | $1,140 |
+| Infrastructure & Safety | $1,340 |
 | Cooling: split + CoolBot | $3,642 |
 | Fog Pump Installation | $330 |
 | Backup Sensors & Spares | $1,050 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$18,354** |
-| Contingency (15%) | $2,753 |
-| **GRAND TOTAL** | **$21,107** |
+| **TOTAL** | **$18,579** |
+| Contingency (15%) | $2,787 |
+| **GRAND TOTAL** | **$21,366** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 

@@ -31,7 +31,7 @@ Why this order:
   - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
   - [ ] 4 × QBM81-3 pressure switches (3 fans + intake filter)
   - [ ] CO₂ and temp/RH sensors
-  - [ ] Intake filter box (300 × 300 face, 150 mm outlet) + G4/F7 filters
+  - [ ] Intake filter box, HEPA-ready (592 × 287 face, deep slot, 150 mm outlet) + G4/F7 filters
   - [ ] Omni C20 + relays (after the training)
 - [ ] **O** Order everything else from the [shopping list](./shopping_list.md) so it's on site before each phase needs it.
 

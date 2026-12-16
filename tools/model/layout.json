@@ -797,21 +797,21 @@
     },
     {
       "id": "intake_filter",
-      "label": "Filter box: G4 + F7, 150 mm outlet (shed side)",
+      "label": "Filter box, HEPA-ready: 592 x 287 face, G4 + F7 bag (F9/H13 later), 150 mm outlet (shed side)",
       "type": "box",
       "center": [
-        5.36,
+        5.37,
         0.45,
-        1.13
+        1.18
       ],
       "size": [
-        0.32,
-        0.35,
-        0.22
+        0.34,
+        0.62,
+        0.45
       ],
       "room": "outside",
       "assumed": true,
-      "notes": "Large-face filter box on the warm (shed) side, so humid air never meets a cold filter and it stays dry. Easy to change without entering the pre-con room."
+      "notes": "Large-face filter box on the warm (shed) side, so humid air never meets a cold filter and it stays dry. Easy to change without entering the pre-con room. HEPA-ready housing (Dec 2026): one 592 x 287 frame (upright) with a deep slot, so F7 can be swapped for F9 or a compact H13 later without changing the box. Size assumed; check the supplier's drawing."
     },
     {
       "id": "intake_outlet",
@@ -1454,7 +1454,7 @@
         [
           5.36,
           0.45,
-          1.02
+          0.95
         ],
         [
           5.36,

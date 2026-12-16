@@ -1,0 +1,94 @@
+# Fog and Intake Filter: Options and Choice
+
+*Dec 2026. Why the design uses high-pressure fog and a G4 + F7 intake filter, what else was considered, and how to upgrade the filter later. Related: [automation and parts](./automation_system.md), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md).*
+
+## Part 1: Humidifier
+
+### What the room needs
+
+| Need | Value |
+|---|---|
+| Humidity | 85-95 % RH. The C20 switches the fog on below 87 % and off above 93 % |
+| Water to add | About 5-15 L/day on average, and up to ~2-4 L/h at peak (after watering, or a door opening, or in the dry season) |
+| Room | 9 m² × ~2.4 m. Bags on shelves, so the mist must not settle on caps as drops |
+| Climate | Darwin: the fog's evaporative cooling (~1.3 kW while running) helps, and any added heat hurts |
+| Control | On/off from one C20 relay (UO05), with the hard-wired 30-min interlock |
+
+### The five types
+
+| Type | How it works | Droplet | Good | Bad | Cost (est.) |
+|---|---|---|---|---|---|
+| **High-pressure fog** (chosen) | A 70 bar pump forces water through tiny nozzles | ~5-15 µm | No heat, and cools the room. Pump outside the fruiting room; nothing wet or stagnant in the room. 10+ year pump. Easy to add nozzles. On/off by relay. | Highest price. Nozzles can block (needs the 5 µm filter). Pump noise (it's in the pre-con room). Can drip on start or stop without anti-drip nozzles. | $1,900-2,300 with filter and UV |
+| **Ultrasonic** | A vibrating disc turns water into mist in a reservoir, and a fan blows it out | ~1-5 µm (finest) | Cheapest, quiet, very fine. The most common choice for small and hobby mushroom growers. | A reservoir of water at room temperature inside or near the room: it needs cleaning (biofilm). Discs wear out (1-2 years). Fine "white dust" from minerals unless the water is RO or demineralised. Small units give 0.3-0.5 L/h each. | $150-600 DIY or small units; $1,000-3,000 commercial (e.g. Humidifirst Mist-Pac), plus RO $300-600 |
+| **Centrifugal / spinning disc** | A spinning disc flings water against a grid | ~5-30 µm (coarser) | Cheap, simple, tolerant of water quality | Wetter mist, can wet bags and caps. Noisy. Motor wear. | $200-800 |
+| **Steam** | Boils water | Vapour | Cleanest (sterile) | **Adds heat**: the wrong direction in Darwin. High power (kW). | $2,000+ |
+| **Evaporative pad** | Fan through a wet pad | Vapour | Can't over-wet | Can't reliably reach 90 %+; the pad is a mould risk | $300-800 |
+
+### Why high-pressure fog fits this farm
+
+1. **Cooling, not heating.** In Darwin, every watt matters. Fog cools the fruiting room while it runs. Steam heats it, and ultrasonic is neutral.
+2. **No water stored in the fruiting room.** The tank sits in the cool pre-con room (below 20 °C, which slows Legionella and biofilm) with a UV lamp. Ultrasonic and centrifugal units keep a reservoir at room temperature right where you breathe.
+3. **Relay control and headroom.** One pump output covers the peak, and you can add a nozzle later if needed.
+4. **Long life and low upkeep.** The pump and stainless nozzles last years. Upkeep is a nozzle check each month and a filter and UV lamp change each year.
+
+### Corrections to the earlier comparison
+
+- **Minerals:** high-pressure fog does **not** stop mineral dust. Every atomiser leaves the water's dissolved minerals in the air. The 5 µm filter stops grit, not dissolved salts. **Test the mains water with a TDS meter (~$25).**
+  - Under ~100 ppm: no treatment needed.
+  - 100-200 ppm: expect a faint film on surfaces over time; consider an RO unit.
+  - Above ~200 ppm: fit a small RO unit before the tank.
+  - Darwin's supply is mostly from the Darwin River Dam. Power and Water publishes hardness each year in its [drinking water quality reports](https://www.powerwater.com.au/about/what-we-do/water-supply/drinking-water-quality); a TDS reading at the tap is quicker.
+- **Bacteria:** any atomiser spreads whatever is in the water. The risk depends on how the water is kept (cool, moving, UV), not on the fogger type. That's the reason for the cool tank, the UV and the float set to half.
+
+### When ultrasonic would be the better choice
+
+- The budget is tight. A good ultrasonic setup with an RO unit costs about half as much.
+- You want silence and accept a weekly reservoir clean.
+- A hybrid is also possible: keep the high-pressure fog, plus a **small ultrasonic unit as a spare**. If the pump fails, plug it in on a timer so the crop survives until the part arrives. That's worth having in Darwin, where parts take a week.
+
+**Decision: keep high-pressure fog.** When asking for quotes, ask for:
+- anti-drip stainless nozzles, about 0.2 mm;
+- 4-6 nozzles, giving about 2-4 L/h in total;
+- a pump with a bypass, so it can run short cycles;
+- a relay or volt-free start input.
+
+## Part 2: Intake filter
+
+### What it does
+
+Shed air → insect mesh → **G4 pre-filter** → **F7 fine filter** → supply fan → backdraft flap → pre-con room → fruiting room. Everything that enters the fruiting room as fresh air passes through it. The recirculated room air is the room's own air.
+
+### Filter grades
+
+| Grade | Old name (EN 779) / US | Catches | Use |
+|---|---|---|---|
+| G4 | ISO Coarse ~60-80 % / MERV 7-8 | Dust, insects, hair, large spores | Pre-filter: protects the fine filter |
+| **F7** | ISO ePM1 ~50-65 % / MERV 13 | Most mould spores (most are about 2-10 µm). Catches a large share of 1 µm particles | Common choice for growing rooms: the best value point |
+| F9 | ISO ePM1 ~80 %+ / MERV 15-16 | Nearly all spores, most fine dust | The upgrade step |
+| H13 HEPA | ISO 29463 / EN 1822: ≥99.95 % at the hardest size | Practically everything | Labs, spawn and sterile work. For a fruiting room, only if contamination becomes a problem |
+
+Industry guidance for growing rooms is a pre-filter plus a MERV 13 final filter, which is about F7, "or HEPA where possible". Above MERV 13, cost and pressure drop rise faster than the benefit ([NAFA](https://nafahq.org/assets/pdf/2023+NAFA+Indoor+Cannabis+Growing+Secured)). The fruiting room also has its own mushroom spores in the air, so HEPA on the intake doesn't make the room sterile. What it does do is keep **outside competitor moulds** (e.g. green mould) out. F7 already does most of that.
+
+### Make the upgrade easy: buy the box for HEPA from day one
+
+The filter is cheap to change. The **box** decides what you can fit later. Ask for:
+
+1. **A large face: one standard 592 × 287 mm frame** (a "half-size" frame, stood upright so it fits beside the wall). At our 28-250 m³/h, air moves through it at only 0.05-0.4 m/s. Even an F9 or an H13 then adds little resistance, and the supply fan copes. A full 592 × 592 frame is lower again, but it sticks out about 0.6 m from the wall.
+2. **A deep slot**, about 300 mm or more, that takes an F7 bag today and an F9 bag or a compact H13 box filter later. Same slot, no rebuild.
+3. **A separate front slot for the G4 panel.**
+4. **A gasketed, clamped filter seal.** A HEPA filter only works if no air sneaks round its edges.
+5. **Round 150 mm outlet, and pressure taps** before and after the filters, for the dirty-filter switch (UI05).
+
+### What changes when you upgrade
+
+| Step | Fit | Also do |
+|---|---|---|
+| Now | G4 + F7 bag | UI05 set about 100 Pa above the clean-filter reading |
+| Upgrade 1 | G4 + F9 bag | Reset UI05 (new clean reading + ~100 Pa). Check the minimum airflow at 12 % fan speed |
+| Upgrade 2 | G4 + H13 compact | As above. Check the Jetline 150 curve has the pressure; it should, with a 592 × 287 face. Seal-test the housing (smoke pencil) |
+
+**Seal the joints after the filter.** The duct between the filter box and the supply fan is under suction, so any leak there pulls unfiltered shed air past the filter. Tape and seal those joints as carefully as the filter itself. After the fan, leaks only blow out.
+
+### Cost
+
+A HEPA-ready 592 × 287 housing costs more than a small 300 × 300 box: budget **~$400 instead of $200**, by quote from Camfil, FilterFab or Air Filter Factory. Later, an F9 bag is ~$80-150 and an H13 compact ~$300-500. These are estimates: get quotes.
