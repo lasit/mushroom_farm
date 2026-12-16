@@ -1,0 +1,103 @@
+# Controller Options: Innotech Omni C-Zero vs Siemens LOGO! 8
+
+*Dec 2026. Innotech has confirmed the Omni C20 and C40 are no longer available. Their replacement is the **Omni C-Zero (OMC0)** with SKIA Local Expansion Modules (LEMs) for the I/O. Innotech also said the Focus licence for programming it is now limited to Innotech staff and partners, so the owner couldn't program it. This note compares it with a **Siemens LOGO! 8** programmed by the owner, and checks the LOGO! against every rule in [control_sequences.md](./control_sequences.md).*
+
+## 1. Side by side
+
+| | **Innotech Omni C-Zero + LEMs** | **Siemens LOGO! 8.4 + expansion modules** |
+|---|---|---|
+| Who programs it | An Innotech partner only. In the NT: Chiller Services, Howard Springs (George Van Der Meulen, 0418 894 959) | **You**, with LOGO!Soft Comfort (~$205 at DigiKey AU, one licence) |
+| Changes later (new rule, new season logic) | Call the partner, pay each time | Edit, test in the simulator, download |
+| Can you test before buying? | No | **Yes**: LOGO!Soft Comfort simulates the whole program on a PC, with no hardware |
+| I/O | SKIA LEMs with 8, 18 or 32 points, universal I/O, up to 5 LEMs | Base: 8 DI + 4 relay outputs. Add-ons: AM2 (2 analogue inputs, 0/4-20 mA or 0-10 V), AM2 AQ (2 analogue outputs, 0-10 V or 0/4-20 mA), DM8 (4 DI + 4 DO). Up to 24 DI, 20 DO, 8 AI, 8 AO in total |
+| Processor and program size | 800 MHz ARM, Focus programs: no practical limit for this job | 400 function blocks. This job needs an estimated 150-250 (see §4) |
+| Home Assistant link | Modbus TCP, BACnet/IP or **MQTT** (all built in) | **Modbus TCP** (built in; works with HA's Modbus integration). 8.4 also sends MQTT to a cloud or broker |
+| Web page | Full embedded web server: live values, trends, graphs, alarms, schedules, log export | Built-in web server, with user pages built in LOGO! Web Editor. Simpler; Home Assistant does the trends |
+| Logging | 8 GB microSD | microSD data log; 8.4 reads it from the web page |
+| Clock | Battery-backed, NTP | Backed for days without power (no battery), and NTP time sync |
+| Alarms by itself | Web alarms, protocols | 8.4: trigger-based emails. Alarm relay as designed |
+| Operating temperature | -10 to 50 °C, IP2X (needs the IP65 enclosure) | 0 to 55 °C, IP20 (needs the IP65 enclosure) |
+| Power | 24 V AC/DC, 5-10 W | 24 V DC (LOGO! Power supply) |
+| Local support | Partner in Howard Springs | Common in Australia: electricians and wholesalers know it; many tutorials |
+| Lock-in | High: only partners can change the program | Low: any LOGO! user, and the program file is yours |
+| Cost (est.) | Unknown: ask Chiller Services for hardware **plus programming**. The C20 was ~$3,500 before programming | **~$1,800-2,100** for everything (§5) |
+
+## 2. Does the LOGO! do everything we need? Rule by rule
+
+Checked against [control_sequences.md](./control_sequences.md) §1-7.
+
+| Requirement | LOGO! 8 way of doing it | OK? |
+|---|---|---|
+| **4 analogue inputs**, 4-20 mA: CO₂, room temperature, room RH, pre-con temperature | 2 × AM2 modules, set to 4-20 mA. 10-bit: CO₂ to ~2 ppm, RH to 0.1 % | ✅ |
+| **8 digital inputs**: filter, 2 doors, tank low, 3 fan switches, leak (NO and NC contacts) | The base's 8 inputs, 24 V DC. NC or NO is handled in the program | ✅ (no spare: add a DM8 for spares) |
+| **3 analogue outputs**, 0-10 V: exhaust, supply, recirculation fans | 2 × AM2 AQ (4 outputs, 1 spare) | ✅ |
+| **3 relay outputs**: fog, lights, alarm | The base's 4 relays (1 spare). Fog through an interface relay and the hard-wired interlocks, as now | ✅ |
+| Sensor fault checks (< 300 ppm, < 2 °C / > 48 °C, < 20 %) | "Analog threshold trigger" blocks | ✅ |
+| CO₂ demand: 600-1100 ppm → 12-100 %, fault → 40 %, over range → 100 % | Analog amplifier (gain and offset) + limit + analog multiplexer for the fault cases | ✅ |
+| Temperature PI demand, frozen while a fan has failed, the split is short or the probe has a fault | **PI controller block**. "Frozen and wound down" becomes: switch the PI to manual and reset it while a guard is active, so the temperature demand drops to 12 % and CO₂ takes over | ✅ with a small simplification (reset instead of a slow wind-down; the simulation's guard test still passes in principle; re-check in the LOGO! simulator) |
+| RH demand 96-99 % → 12-40 % | Analog amplifier + limit | ✅ |
+| Exhaust = MAX(CO₂, temperature, RH) | Analog comparators feeding an analog multiplexer, two stages | ✅ |
+| Emergency 100 %, power-up 40 % for 5 min, door 5 % for ≤ 20 min if CO₂ < 1500, CO₂ ≥ 1500 → 100 % | Priority chain of analog multiplexers. "Startup" flag M8 + off-delay timer for 5 min; on-delay timer for the 20-min door limit | ✅ |
+| Supply = exhaust × ratio (0.83 at 12 % → 0.65 at 100 %) | **Analog math** block (up to 4 operands): supply = E × (0.854 − 0.00205 × E) | ✅ |
+| Fog: on < 87 %, off > 93 %, blocked by door (+2 min), tank, leak | Analog threshold trigger (on/off levels = hysteresis) + logic + off-delay timer | ✅ |
+| RH fault fog timer: 1 or 2 min on in each 10 min, by season | Asynchronous pulse generator, on-time chosen by a season flag | ✅ |
+| Lights 06:00-18:00 | Weekly timer | ✅ |
+| Alarms: about 23 rules, each with its own delay | Threshold/compare + on-delay timer each, OR into the alarm relay | ✅ (the biggest user of blocks) |
+| Alarm relay closed when healthy, 1-s open pulse each minute (heartbeat) | NOT(any alarm) AND NOT(pulse generator 1 s / 60 s) → relay | ✅ |
+| Timers restart from zero after power returns | Normal LOGO! behaviour: non-retentive timers by default | ✅ |
+| Adjustable values: target temperature, pre-con setpoint, season, variety | Variables changed from the LOGO! display, its web page, or **Home Assistant over Modbus** | ✅ |
+| Home Assistant sees every value and alarm, and a "purge" button | Modbus TCP: HA reads the values and writes a purge flag (no spare input needed) | ✅ |
+| Hard-wired protection (fog 30-min timer, floats, fail-safe alarm) | Unchanged: wired outside the controller | ✅ |
+| Works after a power cut with no manual reset | Program in non-volatile memory; restarts on its own | ✅ |
+
+**Result: the LOGO! 8 can do everything in the control sequences.** There are two small differences, neither of which changes how the room behaves:
+1. The temperature loop is **reset** while a guard is active, instead of winding down slowly.
+2. Trends and graphs live in **Home Assistant**, not on the controller's web page.
+
+## 3. Things to watch with the LOGO!
+
+- **Block budget (400).** The alarms take the most blocks. Write the whole program in LOGO!Soft Comfort and check the count **before** buying hardware.
+- **Network security.** Modbus TCP has no password. Keep the LOGO! on the home LAN (or a separate VLAN) and never open its ports to the internet. Change the default web-server password.
+- **No spare digital inputs** on the base. Add a **DM8 24R** (4 inputs + 4 relays) if you want spares, or a hard-wired purge button.
+- **Analogue output module part number.** Order the LOGO! 8 version, **AM2 AQ 6ED1055-1MM00-0BA2**. The older 0BA1 is a deleted spare part.
+- **Display.** A small built-in text display only. Home Assistant is the day-to-day screen.
+
+## 4. Block estimate
+
+| Part of the program | Blocks (approx.) |
+|---|---|
+| Scaling and fault checks, 4 sensors | 15-25 |
+| CO₂, temperature (PI) and RH demands | 15-25 |
+| MAX, overrides and priority chain | 20-30 |
+| Supply ratio, fan outputs | 5-10 |
+| Fog logic and fault timer | 10-15 |
+| Lights, heartbeat, startup | 5-10 |
+| Alarms (about 23 × compare + delay + OR) | 60-90 |
+| Modbus variables for Home Assistant | 10-30 |
+| **Total** | **~150-250 of 400** |
+
+## 5. LOGO! parts list (estimates, AUD inc GST)
+
+| Item | Part | Qty | Est. |
+|---|---|---|---|
+| LOGO! 8.4 base, 24 V, relay outputs, display, Ethernet | 24RCE (6ED1052-1HB08-0BA2) | 1 | $482 (DigiKey AU) |
+| Analogue input module, 2 × 0/4-20 mA | AM2 (6ED1055-1MA00-0BA2) | 2 | ~$450 |
+| Analogue output module, 2 × 0-10 V | AM2 AQ (6ED1055-1MM00-0BA2) | 2 | ~$550 |
+| 24 V DC power supply, DIN | LOGO! Power 24 V 2.5 A, or similar | 1 | ~$150 |
+| Interface relay for the fog pump | DIN relay, 24 V coil | 1 | ~$30 |
+| Programming software | LOGO!Soft Comfort V8.4 (6ED1058-0BA08-0YA1) | 1 | $205 (DigiKey AU) |
+| Optional spares | DM8 24R (4 DI + 4 relays) | 1 | ~$200 |
+| **Total** | | | **~$1,870 (~$2,070 with the DM8)** |
+
+That replaces the controller section of the parts list (C20 $3,500 + RL12 relays $120 + power supply $80 = $3,700), so it saves about **$1,600-1,800**. Module prices are estimates: get a quote from RS Australia, element14, DigiKey or a Darwin electrical wholesaler.
+
+## 6. Suggested path
+
+1. **Call George at Chiller Services anyway.** Ask:
+   - the price of an OMC0 with LEMs for this point list;
+   - what programming would cost, given the full spec in control_sequences.md;
+   - what a later change would cost, and how quickly he can come out.
+
+   He's also a useful local contact for sensors and commissioning.
+2. **Buy LOGO!Soft Comfort first (~$205).** Build the program and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10. If it fits in 400 blocks and behaves, buy the hardware. If not, you've spent $205 and still have the OMC0 option.
+3. Then update the drawings, wiring, parts list and build checklist for the chosen controller.

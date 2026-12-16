@@ -25,6 +25,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Shopping List](./docs/shopping_list.md) | Every item with where to buy it, prices, and a by-shop summary |
 | [Ordering Plan](./docs/ordering_plan.md) | What to order from interstate, who sells it, what to ask, lead times, and the bench test on arrival |
 | [Fog and Filter Options](./docs/fog_and_filter_options.md) | Why high-pressure fog (vs ultrasonic, centrifugal, steam), and the HEPA-ready intake filter upgrade path |
+| [Controller Options](./docs/controller_options.md) | Omni C-Zero (partner-programmed) vs Siemens LOGO! 8 (self-programmed): rule-by-rule check, parts and cost |
 | [Farm Drawings (PDF)](./docs/drawings/farm_drawings.pdf) | FreeCAD drawings: site plan, pre-con room, fruiting room, services (A3). [How to regenerate](./tools/freecad/README.md) |
 
 ## Tools
