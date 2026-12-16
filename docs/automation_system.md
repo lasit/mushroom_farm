@@ -212,7 +212,7 @@ The old supply-duct temperature probe is not needed: the pre-con probe UI04 read
 |-------|------|-------------|--------|------|
 | UO01 | AO | Exhaust fan speed | 0-10V | EC fan |
 | UO02 | AO | Supply fan speed | 0-10V | EC fan |
-| UO05 | DO | Humidifier control | 12VDC → RL12 relay → 240V | Mistify M-100 fog pump |
+| UO05 | DO | Humidifier control | 12VDC → RL12 relay → 240V | High-pressure fog pump |
 | UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | LED lights |
 | UO08 | DO | Alarm output | 12VDC → RL12 relay (dry contact) | Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant |
 | UO09 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
@@ -644,12 +644,14 @@ Recirc fan   = constant (e.g. 40-60%), never off
 
 | Product | Supplier | Output | Price (est) |
 |---------|----------|--------|-------------|
-| CDT-2N40 | Regulator Automation | 0-10V | ~$300-400 |
-| Vaisala GMP251 | ESIS Australia | 4-20mA | ~$600-800 |
+| Dwyer CDT series (0-2000 ppm) | element14 Australia | 4-20mA / 0-10V | ~$450-550 |
+| Vaisala GMW90 series (0-2000 ppm) | ESIS Australia (quote) | 4-20mA | ~$900-1,200 |
 | Sensaphone CO2 | Sensaphone AU | 4-20mA | ~$400-500 |
 
 **Australian Suppliers:**
-- [Regulator Automation](https://regulatorautomation.com.au/) - CDT-2N40 CO2 sensor
+- [element14 Australia](https://au.element14.com/) - Dwyer CDT CO2 transmitters
+
+*Not the Vaisala GMP251: it measures 0-20 % CO2 (incubators), not ppm. The ppm probe is the GMP252, but a complete transmitter (GMW90) is simpler.*
 - [ESIS Australia](https://www.esis.com.au/) - Vaisala products
 
 #### Temperature & Humidity Sensor
@@ -783,7 +785,9 @@ High-pressure fog creates 5-15 micron droplets that evaporate before hitting sur
 | Power | 240V |
 | Water treatment | 5μm filter + UV sterilization |
 
-**Recommended System: Mistify M-100**
+**Recommended System: a small 70 bar kit (budgeted at the Mistify M-100 price)**
+
+*Dec 2026: the Mistify website could not be confirmed online. Get quotes from Tecpro Australia (Fog 70 range), Coolmist or Mistafog for a small kit: 4-6 fine nozzles, about 2-4 L/h total, relay input.*
 
 | Specification | Value |
 |---------------|-------|
@@ -913,7 +917,7 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 
 **How the CoolBot works:** a split normally stops cooling at 16-18 °C. The CoolBot puts a tiny heater on the split's own room sensor, so the split thinks the room is warmer and keeps cooling down to the CoolBot's setpoint. A second probe on the coil fins watches for ice and pauses cooling to defrost it.
 
-**What it costs (estimate, check quotes):** a 3.5 kW inverter split supplied and installed in Darwin about $2,500-3,000; a CoolBot Pro imported from the US about $700-800 delivered. See the [contractor brief](./cooling_unit_contractor_brief.md) for what to ask installers.
+**What it costs (estimate, check quotes):** a 3.5 kW inverter split supplied and installed in Darwin about $2,500-3,000; a CoolBot Pro about $840 from an Australian seller (ActiveVista or CoolBot Australia). See the [contractor brief](./cooling_unit_contractor_brief.md) for what to ask installers.
 
 **No fault contact.** Splits don't have a volt-free fault output. That's fine: the C20's pre-con probe (UI04) alarms if the room warms up, and the CoolBot Pro sends its own Wi-Fi alert.
 
@@ -1130,6 +1134,14 @@ Mains -> [Isolation Valve] -> [Float Valve] -> [100L Tank] -> [5um Filter] -> [U
 | Isolation valve | 1/2" ball valve |
 | Overflow | 25mm fitting, emptying into the drip tray under the tank (tray drains to P9) |
 | Level indicator | Visual sight tube or clear tank |
+
+**Auto-refill and water use (Dec 2026):**
+- The tank refills itself: mains comes in through P7 to the float valve. You don't carry water.
+- Use: the fog adds what the room loses, about **5-15 L a day** (the model gives 4-11 L/day; more in the dry season and with a full room). A full 100 L tank lasts **1-3 weeks** with no mains, so a mains outage is not urgent.
+- Set the float valve to hold about **half the tank (~50 L)**. The water then turns over every few days instead of sitting for weeks.
+- The plumber fits an isolation valve, a pressure-limiting valve (~350 kPa, protects the float valve) and a **dual check valve** (stops tank water flowing back into the drinking supply). Keep the float-valve outlet above the overflow (air gap).
+- The tank-low float (UI08) still stops the fog and alarms if the mains fails or the float valve sticks shut. The overflow into the drip tray (P9) catches a float valve that sticks open; the leak float (UI12) alarms if the tray floods.
+- If the mains water is chlorinated, that is fine: the 5 µm filter and UV handle the rest.
 
 **Why a tank (not direct from mains)?**
 - Buffers pressure fluctuations
@@ -1387,12 +1399,12 @@ SPLIT + COOLBOT — independent system, no wires to the C20:
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| CO2 Sensor (NDIR, 4-20mA) | 1 | $400 | $400 |
+| CO2 Sensor (NDIR, 0-2000 ppm, 4-20mA) | 1 | $550 | $550 |
 | Temp/RH Sensor (BAPI) | 2 | $300 | $600 |
 | Door Switch (NC) | 2 | $20 | $40 |
 | Leak / drain overflow float switch (UI12) | 1 | $40 | $40 |
 | Wi-Fi/Zigbee temp/RH sensors for Home Assistant (fruiting room, pre-con room, shed, incubation) | 4 | $40 | $160 |
-| **Subtotal** | | | **$1,240** |
+| **Subtotal** | | | **$1,390** |
 
 ### Actuators
 
@@ -1414,11 +1426,12 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Mistify M-100 Fog System | 1 | $1,875 | $1,875 |
+| High-pressure fog kit (70 bar, 4-6 nozzles) | 1 | $1,875 | $1,875 |
 | 5μm Sediment Filter | 1 | $50 | $50 |
 | UV Sterilizer (12LPM, 240V) | 1 | $250 | $250 |
 | Float valve + tank fittings | 1 | $50 | $50 |
-| **Subtotal** | | | **$2,225** |
+| Mains feed: isolation, pressure-limiting and dual check (backflow) valves | 1 lot | $120 | $120 |
+| **Subtotal** | | | **$2,345** |
 
 ### Wiring & Accessories
 
@@ -1463,8 +1476,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
 | 3.5 kW inverter wall split (CoolBot-compatible brand), supplied and installed, bracket 2 m up, ~3 m pipe run, isolator | 1 | $2,800 | $2,800 |
-| CoolBot Pro (imported, delivered) | 1 | $750 | $750 |
-| **Subtotal** | | | **$3,550** |
+| CoolBot Pro (Australian version, ActiveVista or CoolBot Australia) | 1 | $842 | $842 |
+| **Subtotal** | | | **$3,642** |
 
 *Estimates: get 2-3 installer quotes with the [brief](./cooling_unit_contractor_brief.md).*
 
@@ -1497,31 +1510,31 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
 | Temp/RH Sensor (spare) | 1 | $300 | $300 |
-| CO2 Sensor (spare) | 1 | $400 | $400 |
+| CO2 Sensor (spare) | 1 | $550 | $550 |
 | Door Switch (spare) | 2 | $20 | $40 |
 | UV Lamp (spare) | 1 | $80 | $80 |
 | Fog nozzles (spare pack) | 1 | $50 | $50 |
 | Sediment filter cartridges (3-pack) | 1 | $30 | $30 |
-| **Subtotal** | | | **$900** |
+| **Subtotal** | | | **$1,050** |
 
 ### Total Estimated Cost
 
 | Category | Cost (AUD) |
 |----------|------------|
 | Controller & Infrastructure | $3,580 |
-| Sensors | $1,240 |
+| Sensors | $1,390 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
-| Humidification System | $2,225 |
+| Humidification System | $2,345 |
 | Wiring & Accessories | $490 |
 | Ducting | $267 |
 | Infrastructure & Safety | $1,140 |
-| Cooling: split + CoolBot | $3,550 |
+| Cooling: split + CoolBot | $3,642 |
 | Fog Pump Installation | $330 |
-| Backup Sensors & Spares | $900 |
+| Backup Sensors & Spares | $1,050 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,842** |
-| Contingency (15%) | $2,676 |
-| **GRAND TOTAL** | **$20,518** |
+| **TOTAL** | **$18,354** |
+| Contingency (15%) | $2,753 |
+| **GRAND TOTAL** | **$21,107** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 

@@ -26,8 +26,8 @@ Why this order:
   - [ ] **E** electrician: circuits from the battery-backed board, conduits, IP65 outlets, C20 enclosure, override panel, cabling to sensors and fans ([automation_system.md](./automation_system.md#wiring-diagram)).
 - [ ] **O** Check the split model the installer offers is on **CoolBot's compatible list**.
 - [ ] **O** Order the long-lead items first (allow several weeks for imports and special orders):
-  - [ ] CoolBot Pro (from the US)
-  - [ ] Mistify fog system
+  - [ ] CoolBot Pro (Australian version: ActiveVista or CoolBot Australia)
+  - [ ] High-pressure fog kit (quotes: Tecpro, Coolmist, Mistafog)
   - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
   - [ ] 4 × QBM81-3 pressure switches (3 fans + intake filter)
   - [ ] CO₂ and temp/RH sensors
@@ -104,7 +104,7 @@ Fan-failure switches:
 
 ## Phase 6: Fog and water (owner or plumber, 1-2 days)
 
-- [ ] **P** Mains water through P7 to the tank's float valve.
+- [ ] **P** Mains water through P7 to the tank's float valve (auto-refill): isolation valve, pressure-limiting valve (~350 kPa) and dual check valve (backflow). Float-valve outlet above the overflow. Set the float to hold about half the tank (~50 L).
 - [ ] **O** Tank stand (200 mm) with the drip tray on it, in the back corner by the shared wall. 100 L tank (lidded) in the tray; 5 µm sediment filter and UV sterilizer on the back wall, out of the doorway; fog pump on its bracket and pads above the tank; outlet mounted high.
 - [ ] **O** High-pressure line through P2 to the nozzles above the inner edge of each rack pair.
 - [ ] **P** Tank overflow empties into the drip tray. Tray drain: 25 mm pipe, low along the back wall and the far end wall, falling all the way, to P9 with a trap, to outside.

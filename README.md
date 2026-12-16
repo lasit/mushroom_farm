@@ -23,6 +23,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Holes to Cut](./docs/wall_holes_for_builder.md) | All 14 holes in the pre-con room, fruiting room and brick walls: size, position, who cuts, sealing |
 | [Wall Holes: Method](./docs/sop_wall_holes_method.md) | How to mark, cut, fix, seal, insulate and test every hole, with a sign-off sheet |
 | [Shopping List](./docs/shopping_list.md) | Every item with where to buy it, prices, and a by-shop summary |
+| [Ordering Plan](./docs/ordering_plan.md) | What to order from interstate, who sells it, what to ask, lead times, and the bench test on arrival |
 | [Farm Drawings (PDF)](./docs/drawings/farm_drawings.pdf) | FreeCAD drawings: site plan, pre-con room, fruiting room, services (A3). [How to regenerate](./tools/freecad/README.md) |
 
 ## Tools

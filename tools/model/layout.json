@@ -1191,7 +1191,7 @@
     },
     {
       "id": "fog_pump",
-      "label": "Mistify fog pump (180 W)",
+      "label": "Fog pump (180 W)",
       "type": "box",
       "center": [
         3.25,

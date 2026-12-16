@@ -2,7 +2,9 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $17,842** before contingency. With 15% contingency: **$20,518**.
+**Total: $18,354** before contingency. With 15% contingency: **$21,107**.
+
+What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
 Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
 
@@ -16,12 +18,12 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | Innotech Omni RL12 relay module | 3 | For fog pump, lights, alarm | Innotech, with the C20 | $120 |
 | ☐ | 24 V DC power supply, 5 A, DIN rail | 1 | Powers C20 and sensors | Electrical wholesaler (Rexel, L&H, or similar in Darwin) | $80 |
 
-## 2. Sensors ($1,240)
+## 2. Sensors ($1,390)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | CO₂ sensor, NDIR, 4-20 mA or 0-10 V, 0-2000 ppm | 1 | Vaisala GMP251 (best) or CDT-2N40 (cheaper) | [ESIS Australia](https://www.esis.com.au/) (Vaisala) or [Regulator Automation](https://regulatorautomation.com.au/) (CDT-2N40) | $400 |
-| ☐ | Temperature/RH sensor, 2 × 4-20 mA | 2 | BAPI BA/H200 (one in the fruiting room, one for the pre-con temperature) | [Control Store Australia](https://www.controlstore.com.au/) | $600 |
+| ☐ | CO₂ sensor, NDIR, 4-20 mA or 0-10 V, 0-2000 ppm | 1 | Dwyer CDT series, duct or wall, 0-2000 ppm (cheaper), or Vaisala GMW90 series, 0-2000 ppm, 4-20 mA (best). **Not the GMP251**: that probe reads 0-20 %, not ppm. | [element14 Australia](https://au.element14.com/) (Dwyer CDT) or [ESIS Australia](https://www.esis.com.au/) (Vaisala, by quote) | $550 |
+| ☐ | Temperature/RH sensor, 2 × 4-20 mA | 2 | Rated for high humidity (the fruiting room sits at 85-95 %): BAPI BA/H200, Vaisala HMW90 series or E+E EE210. One in the fruiting room, one for the pre-con temperature | [Control Store Australia](https://www.controlstore.com.au/), BAPI's Australian rep, or [ESIS](https://www.esis.com.au/) (Vaisala) | $600 |
 | ☐ | Magnetic reed door switch, NC | 2 | Fruiting room door, pre-con door | [Wiltronics](https://www.wiltronics.com.au/) or Jaycar | $40 |
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
@@ -43,27 +45,28 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | Duct clamps 150 mm, aluminium tape, wall flanges/grilles | 1 lot |  | Bunnings | $75 |
 | ☐ | Intake filter box with G4 + F7 filters, about 300 × 300 face, 150 mm spigot outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. Ask for a box with a round outlet. | [FilterFab](https://www.filterfab.com.au/), [Air Filter Factory](https://www.airfilterfactory.com.au/) or [Camfil](https://www.camfil.com/en-au/) | $200 |
 
-## 4. Fog and water ($2,635)
+## 4. Fog and water ($2,755)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | Mistify M-100 high-pressure fog system | 1 | Pump, nozzles, line | [Mistify](https://mistify.com.au/) | $1,875 |
-| ☐ | High-pressure line extension (pump to nozzles) | 1 lot |  | [Mistify](https://mistify.com.au/), ordered with the system | $80 |
+| ☐ | High-pressure (70 bar) fog kit: pump with bypass, 4-6 fine nozzles, line, relay input | 1 | Small kit for a 9 m² room, about 2-4 L/h at the nozzles. Get 2-3 quotes; the Mistify M-100 price is the budget, but its supplier could not be confirmed online (Dec 2026) | [Tecpro Australia](https://www.tecpro.com.au/) (Fog 70 range), [Coolmist](https://products.coolmist.com.au/ranges/mist-pumps), [Mistafog](https://mistafog.com.au/) | $1,875 |
+| ☐ | High-pressure line extension (pump to nozzles) | 1 lot |  | Fog kit supplier, ordered with the kit | $80 |
 | ☐ | 5 µm sediment filter | 1 | Before the UV | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or Bunnings | $50 |
 | ☐ | UV sterilizer, 12 L/min, 240 V | 1 |  | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or [Shield Water Filter](https://shieldwaterfilter.com.au/) | $250 |
-| ☐ | Water tank 100 L + float valve | 1 | In the pre-con room | Bunnings or [Irrigation Warehouse](https://www.irrigationwarehouse.com.au/) | $100 |
+| ☐ | Water tank 100 L + float valve | 1 | In the pre-con room. Auto-refills from mains (P7) | Bunnings or [Irrigation Warehouse](https://www.irrigationwarehouse.com.au/) | $100 |
+| ☐ | Mains feed: isolation valve, pressure-limiting valve (~350 kPa), dual check valve (backflow) | 1 lot | The plumber connects mains to the tank; the float-valve outlet also sits above the overflow (air gap) | Reece or a Darwin plumbing supplier | $120 |
 | ☐ | Tank fittings, float valve parts, overflow fitting and drain line | 1 lot |  | Bunnings or Reece | $80 |
 | ☐ | Pump mounting bracket + vibration pads | 1 |  | Bunnings | $50 |
 | ☐ | Tank stand, 200 mm high, + drip tray about 850 × 600 with a drain spigot | 1 | Tank overflow empties into the tray; filter changes and drips land in it | Bunnings, or a plumbing supplier ("safe tray") | $100 |
 | ☐ | 25 mm PVC pipe (~3.5 m) + fittings | 1 lot | Tray drain, low along the back and far end walls to P9 | Bunnings or Reece | $40 |
 | ☐ | Small shallow tray for the leak float | 1 | Under the split: trips on a blocked drain, not on a few drops | Bunnings or a kitchen shop | $10 |
 
-## 5. Cooling ($3,550)
+## 5. Cooling ($3,642)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
 | ☐ | 3.5 kW inverter wall split, supplied and installed | 1 | CoolBot-compatible model, coastal coil, auto-restart on, isolator. See the [installer brief](./cooling_unit_contractor_brief.md). | Local Darwin air-conditioning installer (get 2-3 quotes) | $2,800 |
-| ☐ | CoolBot Pro | 1 | You fit it yourself | Store It Cold (storeitcold.com): check shipping to Australia | $750 |
+| ☐ | CoolBot Pro (Australian/NZ version) | 1 | You fit it yourself. Wi-Fi alerts outside the US are email only | [ActiveVista](https://www.activevista.com.au/product/coolbot-pro) ($841.59 inc GST) or [CoolBot Australia](https://coolbot.com.au/) | $842 |
 
 ## 6. Electrical ($960)
 
@@ -102,15 +105,15 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | ☐ | Small P-traps or waterless trap valves (20-25 mm) | 2 | On the split condensate drain (at B3) and the tank overflow (P9), so air can't blow through | Bunnings or Reece | $40 |
 | ☐ | Exterior cowl or louvre for the 150 mm exhaust | 1 | On the brick wall (B1) | Bunnings or ventilation shop | $40 |
 
-## 9. Spares ($900)
+## 9. Spares ($1,050)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
 | ☐ | Spare temp/RH sensor | 1 |  | [Control Store Australia](https://www.controlstore.com.au/) | $300 |
-| ☐ | Spare CO₂ sensor | 1 |  | As above | $400 |
+| ☐ | Spare CO₂ sensor | 1 | Same model as the main one | As above | $550 |
 | ☐ | Spare door switches | 2 |  | [Wiltronics](https://www.wiltronics.com.au/) | $40 |
 | ☐ | Spare UV lamp | 1 |  | UV sterilizer supplier | $80 |
-| ☐ | Spare fog nozzles | 1 pack |  | [Mistify](https://mistify.com.au/) | $50 |
+| ☐ | Spare fog nozzles | 1 pack |  | Fog kit supplier | $50 |
 | ☐ | Sediment filter cartridges | 3-pack |  | Bunnings or filter supplier | $30 |
 
 ## By shop: one trip each
@@ -122,13 +125,13 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
 | **Blauberg stockist** | Centro EC 200 |
 | **RS Australia** (online) | 4 × QBM81-3 pressure switches, IP68 glands, float switch |
-| **Control Store / ESIS / Regulator Automation** (online) | CO₂ and temp/RH sensors |
-| **Mistify** (online) | Fog system, line, spare nozzles |
+| **element14 / Control Store / ESIS** (online) | CO₂ and temp/RH sensors |
+| **Fog kit supplier** (Tecpro, Coolmist or Mistafog, by quote) | Fog kit, line, spare nozzles |
 | **Water filter supplier** | Sediment filter, UV sterilizer, spare lamp |
 | **Bunnings** | Tank, fittings, semi-rigid duct, clamps, tape, flanges, sealant, gap foam, grommets, traps, cowl, elbows |
 | **Ventilation shop** (Pure Ventilation, Universal Fans) | Insulated flex duct, Y-junction, grille, collars |
 | **Refrigeration wholesaler** (e.g. Actrol) | Armaflex insulation and tape, duct-seal putty |
 | **Filter supplier** (FilterFab, Air Filter Factory, Camfil) | Intake filter housing, G4 + F7 filters |
 | **JB Hi-Fi / Amazon AU, Shelly store** | Home Assistant sensors, Shelly input |
-| **Store It Cold** (online, US) | CoolBot Pro |
+| **ActiveVista or CoolBot Australia** (online) | CoolBot Pro |
 | **Local AC installer** | 3.5 kW split, supplied and installed |
