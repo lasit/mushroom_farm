@@ -1112,8 +1112,8 @@ Shed Air -> [Insect Mesh] -> [G4 Pre-filter] -> [F7 Fine Filter] -> Supply fan -
 
 **Australian Suppliers:**
 - [Camfil Australia](https://www.camfil.com/en-au/) - Commercial air filters
-- [FilterFab](https://www.filterfab.com.au/) - Filter housings and media
-- [Air Filter Factory](https://www.airfilterfactory.com.au/) - G4/F7 filters
+- [AES Environmental](https://www.aesenvironmental.com.au/product-showcase/air-filtration/) - Bag, compact and HEPA filters; makes a HEPA module in a galvanised housing
+- [Filter Makers](https://filtermakers.com.au/) (Kilsyth South, VIC) - HVAC and HEPA filters, custom sizes
 
 #### Water Supply System
 

@@ -91,4 +91,4 @@ The filter is cheap to change. The **box** decides what you can fit later. Ask f
 
 ### Cost
 
-A HEPA-ready 592 × 287 housing costs more than a small 300 × 300 box: budget **~$400 instead of $200**, by quote from Camfil, FilterFab or Air Filter Factory. Later, an F9 bag is ~$80-150 and an H13 compact ~$300-500. These are estimates: get quotes.
+A HEPA-ready 592 × 287 housing costs more than a small 300 × 300 box: budget **~$400 instead of $200**, by quote from Camfil, AES Environmental or Filter Makers. Later, an F9 bag is ~$80-150 and an H13 compact ~$300-500. These are estimates: get quotes.
