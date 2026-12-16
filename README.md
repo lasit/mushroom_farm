@@ -14,7 +14,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Project Overview](./docs/PROJECT_OVERVIEW.md) | Vision, strategy, infrastructure status, and business plan |
 | [Production Planning](./docs/production_planning.md) | Varieties, grow schedules, yields, and substrate recipes |
 | [Automation System](./docs/automation_system.md) | Omni C20 controller (18 of 20 points), sensors, wiring, humidity/climate control, and BOM |
-| [Control Sequences](./docs/control_sequences.md) | What every fan, the fog and the lights do, and when: setpoints, priorities, every scenario, alarms, simulation results and commissioning tests. The C20 programming spec |
+| [Control Sequences](./docs/control_sequences.md) | What every fan, the fog and the lights do, and when: setpoints, priorities, every scenario, alarms, simulation results and commissioning tests. The C20 programming spec ([open online](https://claude.ai/artifact/TXciDb3jCuFxeZu5H7r9va)) |
 | [3D Climate System Model](./tools/model/index.html) | Interactive 3D model of both rooms in the garage, with live simulation ([open online](https://claude.ai/artifact/4jusGtUka5Hrqz9vWXPjuf)) |
 | [3D Model Plan](./docs/3d_model_plan.md) | Plan, open questions and layout data for the interactive 3D model |
 | [Cooling & Ventilation Design](./docs/cooling_ventilation_design.md) | One mode, fresh air only: CO₂ sets the airflow, the pre-con room is held at 12-14 °C, fan plan, bag heat, sizing, and how the numbers were checked |
@@ -31,7 +31,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |------|-------------|
 | [Mushroom Calculator](./tools/mushroom_calculator.xlsx) | Production and yield calculator spreadsheet |
 | [Climate System Animation](./tools/climate_system_animation.html) | Interactive 2D animation of the pre-con and fruiting room airflow, cooling, fog and CO2 control (open in a browser) |
-| [Scenario Simulations](./tools/scenarios.html) | Dashboard: pick a scenario (door left open, split fails, blackout, sensor faults...), season and variety, and see temperature, CO₂, RH, fans and power over the day |
+| [Scenario Simulations](./tools/scenarios.html) | Dashboard: pick a scenario (door left open, split fails, blackout, sensor faults...), season and variety, and see temperature, CO₂, RH, fans and power over the day ([open online](https://claude.ai/artifact/4DWQreKqJ6vDNRfiRmhAUb)) |
 | [3D Layout Data](./tools/model/layout.json) | Room and component positions in metres, air paths and I/O mapping for the 3D model |
 | [Scripts](./tools/scripts/) | Python helper scripts for calculations and scenarios |
 
