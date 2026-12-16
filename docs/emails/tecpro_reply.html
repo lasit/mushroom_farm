@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reply to Tecpro: AKIMist quote</title>
+<meta name="claude:search" content="A copy-ready reply to Tecpro Australia asking for a quote on the AKIMist dry fog system (and high-pressure fog for comparison) for a small Darwin mushroom fruiting room, with questions on compressor, water, control and running cost.">
+<style>
+body{margin:0;background:#f4f4f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #1d4f91;background:#1d4f91;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#555}
+.wrap{max-width:760px;margin:16px auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px 24px}
+.subj{font-size:14px;color:#555;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #eee}
+</style></head><body>
+<div class="bar"><button id="cb">Copy email</button><span id="msg">Reply to Patrick's email, then paste. The formatting comes with it.</span></div>
+<div class="wrap">
+<div class="subj"><b>Reply to:</b> Patrick Cooper, Tecpro Australia (keep the existing subject)</div>
+<div id="email" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">
+<p style="margin:0 0 12px">Hi Patrick,</p>
+<p style="margin:0 0 12px">Thanks for the quick reply and the data. Yes, please quote the AKIMist dry fog system for my room. If it's not too much trouble, a quote for the high-pressure option as well would help me compare.</p>
+<p style="margin:16px 0 6px"><b>A quick recap of the room</b></p>
+<ul style="margin:0 0 12px;padding-left:22px">
+<li>Fruiting room 3 × 3 m, about 2.4 m high (22 m³), mushroom bags on shelves, 85–95 % RH at 18–24 °C.</li>
+<li>Water needed: about 2–4 L/h at peak, 5–15 L/day on average.</li>
+<li>Controlled on/off by my controller's relay: on below 87 % RH, off above 93 %, so several short runs an hour.</li>
+<li>Darwin, NT: the shed next to the room is 30–38 °C and very humid.</li>
+</ul>
+<p style="margin:16px 0 6px"><b>Questions on the AKIMist option</b></p>
+<ol style="margin:0 0 12px;padding-left:22px">
+<li style="margin-bottom:4px">Which kit, and how many nozzles, do you recommend for this room? Where would you place them so the bags and caps stay dry?</li>
+<li style="margin-bottom:4px">Compressed air: what flow (L/min) and pressure per nozzle? Which compressor would you recommend, and what are its power draw and noise? Does it need to be oil-free?</li>
+<li style="margin-bottom:4px">Air treatment: the air goes into a food-growing room and the shed air is hot and humid. What filters, water trap or dryer do you recommend? Can the compressor sit in the shed with an air line of about 5–8 m?</li>
+<li style="margin-bottom:4px">Water: what pressure and flow does it need? I currently plan a 100 L float-valve tank with a 5 µm filter and UV in a cool room next door. Can it run from that tank (with a small pump?), or does it need to be connected straight to mains? Any filtration or hardness/TDS limits?</li>
+<li style="margin-bottom:4px">Control: can it be switched on and off by an external relay (volt-free or 240 V)? Are the solenoid valves included, and is cycling several times an hour fine?</li>
+<li style="margin-bottom:4px">Running cost: roughly how many kWh a day would the compressor use if the fog runs 2–6 hours a day?</li>
+<li style="margin-bottom:4px">Maintenance: what needs cleaning or replacing, and how often? Which spare parts should I keep on hand?</li>
+<li style="margin-bottom:4px">Price including GST, freight to Darwin (postcode [your postcode]), lead time and warranty.</li>
+<li style="margin-bottom:4px">Do you have Australian mushroom customers using it, ideally small farms, whom I could talk to?</li>
+</ol>
+<p style="margin:0 0 12px">Thanks again for your help.</p>
+<p style="margin:0">Kind regards,<br>[Your name]<br>[Phone]</p>
+</div></div>
+<script>
+const msg=document.getElementById('msg');
+function sel(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}
+document.getElementById('cb').onclick=async()=>{const el=document.getElementById('email');let ok=false;
+try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);ok=true;}
+catch(e){sel(el);try{ok=document.execCommand('copy');}catch(_){}}
+msg.textContent=ok?'Copied. Paste into your reply.':'Copy blocked: select the text and copy it by hand.';};
+</script>
+</body></html>

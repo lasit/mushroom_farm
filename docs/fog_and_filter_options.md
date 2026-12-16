@@ -23,6 +23,9 @@
 | **Centrifugal / spinning disc** | A spinning disc flings water against a grid | ~5-30 µm (coarser) | Cheap, simple, tolerant of water quality | Wetter mist, can wet bags and caps. Noisy. Motor wear. | $200-800 |
 | **Steam** | Boils water | Vapour | Cleanest (sterile) | **Adds heat**: the wrong direction in Darwin. High power (kW). | $2,000+ |
 | **Evaporative pad** | Fan through a wet pad | Vapour | Can't over-wet | Can't reliably reach 90 %+; the pad is a mould risk | $300-800 |
+| **Dry fog (two-fluid, e.g. AKIMist)** | Compressed air and mains-pressure water meet in a nozzle | ~7.5 µm mean | Non-wetting, as fine as high-pressure fog. No high-pressure pump; wider nozzle passages clog less. Modular: 2.4-9.6 L/h per kit. Recommended for mushrooms by Tecpro, the Australian distributor. | Needs an air compressor: power, noise, upkeep, and the air must be clean and dry (it goes into the room). Running cost depends on the compressor | Quote requested (Dec 2026) |
+
+*Dec 2026: Tecpro replied that for mushrooms they usually offer the AKIMist dry fog system. A quote for it and for high-pressure fog was requested, to compare before deciding.*
 
 ### Why high-pressure fog fits this farm
 
