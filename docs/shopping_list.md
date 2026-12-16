@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $18,354** before contingency. With 15% contingency: **$21,107**.
+**Total: $18,579** before contingency. With 15% contingency: **$21,366**.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
@@ -28,7 +28,7 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
 
-## 3. Fans, ducts and air ($4,407)
+## 3. Fans, ducts and air ($4,607)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
@@ -43,14 +43,15 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | 150 mm elbows (2) and 1.5 m semi-rigid duct | 1 lot | Intake run on the shed side: filter box → fan → flap → P4 | Bunnings or Mitre 10 | $40 |
 | ☐ | 150 mm elbow, 0.6 m insulated flex, small grille | 1 lot | Pre-con side of P4: turns the fresh air up a short insulated riser so it is released high, under the split (condensation fix) | Pure Ventilation, Universal Fans or Bunnings | $45 |
 | ☐ | Duct clamps 150 mm, aluminium tape, wall flanges/grilles | 1 lot |  | Bunnings | $75 |
-| ☐ | Intake filter box with G4 + F7 filters, about 300 × 300 face, 150 mm spigot outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. Ask for a box with a round outlet. | [FilterFab](https://www.filterfab.com.au/), [Air Filter Factory](https://www.airfilterfactory.com.au/) or [Camfil](https://www.camfil.com/en-au/) | $200 |
+| ☐ | Intake filter box, **HEPA-ready**: one 592 × 287 frame (stood upright), deep slot (~300 mm) for an F7 bag now (F9 or H13 later), separate G4 slot, gasketed seal, pressure taps, 150 mm round outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. See [fog and filter options](./fog_and_filter_options.md#part-2-intake-filter) | [Camfil](https://www.camfil.com/en-au/) (ducted housings), [FilterFab](https://www.filterfab.com.au/) or [Air Filter Factory](https://www.airfilterfactory.com.au/), by quote | $400 |
 
-## 4. Fog and water ($2,755)
+## 4. Fog and water ($2,780)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
 | ☐ | High-pressure (70 bar) fog kit: pump with bypass, 4-6 fine nozzles, line, relay input | 1 | Small kit for a 9 m² room, about 2-4 L/h at the nozzles. Get 2-3 quotes; the Mistify M-100 price is the budget, but its supplier could not be confirmed online (Dec 2026) | [Tecpro Australia](https://www.tecpro.com.au/) (Fog 70 range), [Coolmist](https://products.coolmist.com.au/ranges/mist-pumps), [Mistafog](https://mistafog.com.au/) | $1,875 |
 | ☐ | High-pressure line extension (pump to nozzles) | 1 lot |  | Fog kit supplier, ordered with the kit | $80 |
+| ☐ | TDS meter | 1 | Test the mains water first: under ~100 ppm needs nothing; above ~200 ppm add a small RO unit before the tank (no fogger removes dissolved minerals) | Bunnings, hydroponics shop or Amazon AU | $25 |
 | ☐ | 5 µm sediment filter | 1 | Before the UV | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or Bunnings | $50 |
 | ☐ | UV sterilizer, 12 L/min, 240 V | 1 |  | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or [Shield Water Filter](https://shieldwaterfilter.com.au/) | $250 |
 | ☐ | Water tank 100 L + float valve | 1 | In the pre-con room. Auto-refills from mains (P7) | Bunnings or [Irrigation Warehouse](https://www.irrigationwarehouse.com.au/) | $100 |
