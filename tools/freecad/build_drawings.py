@@ -388,7 +388,7 @@ vp.arc([3.7, 0, D + t], .6, 0, 90)
 vp.dim([3.1, 0, -.1], [5.1, 0, -.1], 6, axis='h'); vp.dim([3.0, 0, -.1], [5.2, 0, -.1], 12, axis='h', text='2200 outside')
 vp.dim([5.55, 0, 0], [5.55, 0, D], 4, axis='v'); vp.dim([3.1, 0, D + t], [3.7, 0, D + t], -14, axis='h'); vp.dim([3.7, 0, D + t], [4.3, 0, D + t], -14, axis='h')
 vp.label([4.95, 0, .6], 'Split indoor unit above', dx=-14, dy=-9, size=2.1, leader=True)
-vp.label([3.38, 0, .3], 'Tank (lidded)*', dx=6, dy=-3, size=2.1, leader=True, anchor='start')
+vp.label([3.38, 0, .3], 'Tank, auto-fill from mains (P7)*', dx=6, dy=-3, size=2.1, leader=True, anchor='start')
 vp.label([5.36, 0, .95], 'Shed side: filter box + supply fan + flap*', dx=6, dy=9, size=2.1, leader=True, anchor='start')
 vp.label([4.5, 0, 1.15], 'Probe + CoolBot sensor*', dx=-2, dy=-12, size=2.0, leader=True, anchor='end')
 vp.label([3.82, 0, .1], 'Filter + UV on back wall*', dx=4, dy=-6, size=2.0, leader=True, anchor='start')
@@ -419,7 +419,7 @@ vs.draw(['intake_duct', 'supply_duct', 'recirc_to_sock', 'mains_water', 'fog_sup
 vs.dim([3.1, 0, .5], [3.1, 2.0, .5], -18, axis='v')
 vs.dim([5.1, 1.56, .5], [5.1, 1.88, .5], 10, axis='v', text='evap.*')
 for p, s_, dx, dy in [([4.95, 1.72, .6], 'Split indoor unit + CoolBot (fan on high)*', -2, -14), ([3.15, 1.75, .35], 'Supply inlet + backdraft flap (P1)', -8, -18),
-                      ([2.78, 1.75, .35], 'Y-junction (fruiting room)', -6, -10), ([3.38, .6, .3], '100 L tank, lidded*', 6, 8), ([3.2, .22, .3], 'Drip tray on 200 stand; drains to P9*', 4, 14),
+                      ([2.78, 1.75, .35], 'Y-junction (fruiting room)', -6, -10), ([3.38, .6, .3], '100 L tank, float valve auto-fill*', 6, 8), ([3.2, .22, .3], 'Drip tray on 200 stand; drains to P9*', 4, 14),
                       ([3.25, 1.1, .3], 'Fog pump*', 10, -6), ([4.99, .45, .3], 'Fresh air in (P4); fan + filter outside*', -4, 12), ([4.99, 1.0, .3], 'Insulated riser, released high under split*', -4, 6),
                       ([5.36, .45, .5], 'Flap*', 6, 10), ([5.08, 1.55, .3], 'Copper + condensate out (P5)*', 12, 8)]:
     vs.label(p, s_, dx=dx, dy=dy, size=2.0, leader=True, anchor='start' if dx >= 0 else 'end')
