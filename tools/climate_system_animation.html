@@ -297,7 +297,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <li><b>Fog cools the room.</b> Cold supply air arrives dry. When the fog evaporates to bring it back to 90%, it takes heat out of the room. The heat balance shows this as its own bar.</li>
 <li><b>The recirculation fan never changes CO₂.</b> It stirs the room so the breeze is even and the sensor reads the room average. Only the exhaust removes CO₂.</li>
 <li><b>Controller wiring:</b> blue dashed lines are inputs flowing into the C20; dark lines are outputs, brighter and faster the harder they drive. Red means an alarm signal. They run in a cable tray above the rooms. Hover a row in the controller points table to find its wire.</li>
-<li><b>Pre-con door:</b> opening it lets warm shed air in and loads the cooling unit. The C20 raises the alarm after 5 minutes. The split runs on its own thermostat (the CoolBot); the C20 only watches the pre-con probe (UI04). Isolator switch at the outdoor unit.</li>
+<li><b>Pre-con door:</b> opening it lets warm shed air in and loads the cooling unit. The C20 raises the alarm after 20 minutes. The split runs on its own thermostat (the CoolBot); the C20 only watches the pre-con probe (UI04). Isolator switch at the outdoor unit.</li>
 <li><b>No motors on the dampers:</b> the intake, supply and exhaust each have a gravity backdraft flap. Airflow pushes it open; it falls shut when the fans stop, so shed air can't drift into the cold pre-con room.</li>
 <li><b>Pressures:</b> the supply fan sits on the shed side of the intake and <i>pushes</i> filtered air into the pre-con room, so the pre-con room is slightly above shed pressure, and above the fruiting room. The exhaust fan runs faster than the supply, so the fruiting room is slightly below shed pressure. Any leak in the shared wall therefore goes from the clean pre-con room into the fruiting room, and spores stay contained. When the fruiting room needs no more fresh air, the fans sit at their 12% minimum; the split just recirculates the pre-con room's own air and holds the setpoint.</li>
 <li><b>Y-junction instead of a mixing box:</b> an off-the-shelf 200 mm Y-piece. The cold supply comes in on the 150 mm branch, room air is drawn in through a grille on the open branch, and the recirculation fan blows the mix into the sock. The mix is warmer, so cold air never hits the caps. Insulate the cold supply duct and the Y: at 12-14 °C they would sweat in the 90% RH room.</li>
@@ -453,6 +453,7 @@ $('dmpF').setAttribute('transform',`rotate(${-Math.min(80,S.dmp*1.6)} 218 397)`)
 const SIG=[
 {k:'UI01–03',n:'CO₂, temperature and humidity sensor (fruiting room)',x:698,y:318,io:'in',v:()=>`${Math.round(S.C)} ppm · ${f1(S.Tr)} °C · ${Math.round(S.RH)}%`,a:()=>1},
 {k:'UI04',n:'Pre-con temperature probe',x:382,y:325,io:'in',v:()=>f1(S.Tp)+' °C',a:()=>1},
+{k:'UI05',n:'Intake filter pressure switch (dirty filter)',x:202,y:470,io:'in',v:()=>S.filterClog>=0.3?'dirty':'clean',a:()=>S.filterClog>=0.3?2:1},
 {k:'UI06',n:'Fruiting room door switch',x:810,y:300,io:'in',v:()=>S.door?'open':'closed',a:()=>S.door?2:1},
 {k:'UI07',n:'Pre-con door switch',x:330,y:200,io:'in',v:()=>S.pdoor?'open':'closed',a:()=>S.pdoor?2:1},
 {k:'UI08',n:'Tank low-water switch',x:372,y:444,io:'in',v:()=>'water OK',a:()=>1},
@@ -460,7 +461,7 @@ const SIG=[
 {k:'UO02',n:'Supply fan speed (0-10 V)',x:189,y:430,io:'out',v:()=>Math.round(S.su)+'%',a:()=>S.su/100},
 {k:'UO05',n:'Fog pump (relay)',x:315,y:410,io:'out',v:()=>S.fog?'on':'off',a:()=>S.fog?1:0},
 {k:'UO09',n:'Recirculation fan speed (0-10 V)',x:542,y:139,io:'out',v:()=>Math.round(S.rec)+'%',a:()=>S.rec/100},
-{k:'UI11',n:'Fan failure: exhaust, supply or recirculation (fault relays in series)',x:1084,y:72,io:'in',v:()=>'all running',a:()=>1},
+{k:'UI11',n:'Fan failure: a pressure switch on each fan (exhaust, supply, recirculation), in series',x:1084,y:72,io:'in',v:()=>'all running',a:()=>1},
 {k:'UI12',n:'Water leak / drain overflow float (pre-con floor)',x:300,y:505,io:'in',v:()=>'dry',a:()=>1},
 ];
 {
@@ -526,10 +527,10 @@ $('bWire').setAttribute('aria-pressed',String(S.wires));$('wires').style.display
 $('bFault').setAttribute('aria-pressed',String(S.fault));$('bFault').textContent=S.fault?'Repair cooling unit':'Cooling unit fault';
 $('bPause').setAttribute('aria-pressed',String(S.paused));$('bPause').textContent=S.paused?'Play':'Pause';
 $('bagsTxt').textContent=`${S.bags} bags fruiting give off about ${Math.round(Sim.bagCO2(S))} L of CO₂ and ${Math.round(Sim.bagHeat(S))} W of heat (at a typical 1 W per kg of substrate).`;
-$('setpTxt').textContent=`Air leaves the pre-con room at about ${S.setp} °C. Suggested: 14 °C for oyster, 12 °C for lion's mane.`+(S.setp<10?' Coil icing risk.':'');
+$('setpTxt').textContent=`Air leaves the pre-con room at about ${S.setp} °C. Suggested: 14 °C oyster, 12 °C lion's mane (wet season); 18 °C and 14 °C (dry season).`+(S.setp<10?' Coil icing risk.':'');
 $('bags').value=S.bags;$('setp').value=S.setp;
 }
-for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=k==='speed'?Number(b.dataset.v):b.dataset.v;if(k==='variety')S.setp=Sim.defaultSetp(S.variety);syncButtons();hud();});
+for(const [g,k] of [['cSeason','season'],['cVar','variety'],['cUnit','unit'],['cSpeed','speed']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=k==='speed'?Number(b.dataset.v):b.dataset.v;if(k==='variety'||k==='season')S.setp=Sim.defaultSetp(S.variety,S.season);syncButtons();hud();});
 $('bags').addEventListener('input',e=>{S.bags=Number(e.target.value);syncButtons();});
 $('setp').addEventListener('input',e=>{S.setp=Number(e.target.value);syncButtons();});
 $('bDoor').addEventListener('click',()=>{S.door=!S.door;syncButtons();hud();});

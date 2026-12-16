@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fruiting room: control scenarios</title>
+<meta name="claude:search" content="A dashboard that simulates a day in a small mushroom fruiting room under different events: doors left open, a cooling unit or fan failing, power cuts and sensor faults. Pick a scenario, season and mushroom variety to see temperature, CO2, humidity, fan speeds, fog and power over 24 hours, with the alarms that fire. A table compares every scenario.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16181c);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666666,#9c9c9c);
+--line:light-dark(#e4e4e4,#2e3136);--axis:light-dark(#bdbdbd,#4a4e55);--band:light-dark(#eef2f7,#23272e);--ev:light-dark(#f6efe2,#2d2820);
+--panel:light-dark(#f7f7f5,#1d2025);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);
+--crit:#dc3c3d;--good:light-dark(#006c10,#0aac23);--warn:light-dark(#8a5a00,#fbb315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 8px}
+.lede{color:var(--soft);margin:0 0 16px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
+label.f{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:14px}
+select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:78vw}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.what{margin:12px 0 4px;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--panel);border-radius:8px;padding:10px 12px}
+.tile .k{font-size:13px;color:var(--soft)}.tile .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12.5px;color:var(--soft)}
+.ok::before{content:"✓ ";color:var(--good)}.bad::before{content:"⚠ ";color:var(--crit)}
+.chart{position:relative;margin:6px 0 2px}
+.chart h3{font-size:14px;font-weight:600;margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin:2px 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.legend i.blk{height:10px;width:10px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;box-shadow:0 2px 8px #0002;white-space:nowrap;z-index:2;display:none}
+.tip b{font-variant-numeric:tabular-nums}
+.log{list-style:none;padding:0;margin:6px 0}.log li{padding:4px 0;border-bottom:1px solid var(--line)}
+.log time{font-variant-numeric:tabular-nums;font-weight:600;margin-right:8px}
+table{border-collapse:collapse;font-size:13.5px;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;vertical-align:top}
+th{color:var(--soft);font-weight:600}
+tr.pick{cursor:pointer}tr.pick:hover{background:var(--panel)}tr.sel{background:var(--band)}
+.scroll{overflow-x:auto}
+.note{color:var(--soft);font-size:13.5px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--soft)}
+a{color:var(--s1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Control scenarios: a day in the fruiting room</h1>
+<p class="lede">What the fans, fog and alarms do in each situation, simulated over 24 hours. The rules are in <a href="https://github.com/lasit/mushroom_farm/blob/main/docs/control_sequences.md">control_sequences.md</a>. Targets: CO₂ under 1000 ppm, room within ±2 °C of target, RH 85-95%. Simplified physics: use it to compare scenarios, not as an exact forecast.</p>
+
+<div class="bar">
+<label class="f">Scenario <select id="sc"></select></label>
+<span class="seg" id="season" role="group" aria-label="Season"><button data-v="wet">Wet season</button><button data-v="dry">Dry season</button></span>
+<span class="seg" id="variety" role="group" aria-label="Variety"><button data-v="oyster">Oyster</button><button data-v="lion">Lion's mane</button></span>
+</div>
+
+<p class="what" id="what"></p>
+<div class="tiles" id="tiles"></div>
+
+<div id="charts"></div>
+<p class="note">Shaded columns: the event is happening. Red ticks: an alarm fires. Hover or tap a chart to read the values.</p>
+
+<h2>Alarm log</h2>
+<ul class="log" id="log"></ul>
+
+<details><summary>Table view: this run, hourly</summary><div class="scroll"><table id="tbl"></table></div></details>
+
+<h2>All scenarios</h2>
+<p class="note">Hours in the day outside the targets (room °C / CO₂ / RH) and the time of the first alarm, for each season and variety. Tap a row to open it. <span id="prog"></span></p>
+<div class="scroll"><table id="matrix"></table></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="model/climate_sim.js"></script>
+<script src="model/scenarios.js"></script>
+<script>
+(function () {
+const { SCENARIOS, run } = window.Scenarios, Sim = window.ClimateSim;
+const $ = id => document.getElementById(id);
+const st = { sc: 'normal', season: 'wet', variety: 'oyster' };
+const cache = {}, bases = {};
+const key = (id, se, v) => `${id}|${se}|${v}`;
+function get(id, se, v) {
+  const k = key(id, se, v);
+  if (!cache[k]) {
+    const bk = se + '|' + v;
+    if (!bases[bk]) bases[bk] = run(SCENARIOS[0], { season: se, variety: v, bags: 108 });
+    cache[k] = id === 'normal' ? bases[bk] : run(SCENARIOS.find(s => s.id === id), { season: se, variety: v, bags: 108 }, bases[bk].rows);
+  }
+  return cache[k];
+}
+const hm = t => `${String(Math.floor(t % 24)).padStart(2, '0')}:${String(Math.round((t % 1) * 60) % 60).padStart(2, '0')}`;
+const f1 = x => x.toFixed(1);
+
+// ---- controls ----
+let g = '';
+$('sc').innerHTML = SCENARIOS.map(s => (s.group !== g ? (g && '</optgroup>') + `<optgroup label="${g = s.group}">` : '') + `<option value="${s.id}">${s.title}</option>`).join('') + '</optgroup>';
+$('sc').addEventListener('change', e => { st.sc = e.target.value; draw(); });
+for (const k of ['season', 'variety']) $(k).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[k] = b.dataset.v; draw(); });
+
+// event spans: time ranges where the scenario's state differs from normal
+const NORMAL = { door: false, pdoor: false, fault: false, power: true, supplyFail: false, exhaustFail: false, recircFail: false, tankEmpty: false, leak: false, co2Dead: false, rhDead: false, bagsX: 1 };
+function spans(sc, end) {
+  const s = Object.assign({}, NORMAL), out = []; let start = null;
+  const evs = sc.events.slice().sort((a, b) => a[0] - b[0]);
+  for (const [t, e] of evs) {
+    Object.assign(s, e);
+    const ab = Object.keys(NORMAL).some(k => s[k] !== NORMAL[k]);
+    if (ab && start == null) start = t; else if (!ab && start != null) { out.push([start, t]); start = null; }
+  }
+  if (start != null) out.push([start, end]);
+  return out;
+}
+
+// ---- charts ----
+const M = { l: 44, r: 64, t: 8, b: 22 };
+function chart(cfg, rows, end, evs, alarms) {
+  const W = Math.max(320, $('charts').clientWidth), H = cfg.h || 150, iw = W - M.l - M.r, ih = H - M.t - M.b;
+  const x = t => M.l + iw * t / end;
+  const vals = cfg.series.flatMap(s => rows.map(s.v)).concat(cfg.fixed || []);
+  let lo = cfg.min != null ? cfg.min : Math.min(...vals), hi = cfg.max != null ? cfg.max : Math.max(...vals);
+  if (cfg.min == null || cfg.max == null) { const p = (hi - lo) * 0.08 || 1; if (cfg.min == null) lo -= p; if (cfg.max == null) hi += p; }
+  const y = v => M.t + ih * (1 - (v - lo) / (hi - lo));
+  const step = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(step))), nice = [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= step);
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${cfg.title}">`;
+  for (const [a, b] of evs) s += `<rect x="${x(a)}" y="${M.t}" width="${Math.max(2, x(b) - x(a))}" height="${ih}" fill="var(--ev)"/>`;
+  for (const [a, b] of cfg.bands || []) s += `<rect x="${M.l}" y="${y(Math.min(b, hi))}" width="${iw}" height="${Math.max(0, y(Math.max(a, lo)) - y(Math.min(b, hi)))}" fill="var(--band)"/>`;
+  for (let v = Math.ceil(lo / nice) * nice; v <= hi + 1e-9; v += nice) s += `<line x1="${M.l}" x2="${M.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  for (const [v, lab] of cfg.refs || []) if (v >= lo && v <= hi) s += `<line x1="${M.l}" x2="${M.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--soft)" stroke-dasharray="4 4"/><text x="${M.l + 4}" y="${y(v) - 4}">${lab}</text>`;
+  const tick = (end > 30 ? 6 : 3) * (iw < 520 ? 2 : 1);
+  for (let t = 0; t <= end + 1e-9; t += tick) s += `<text x="${x(t)}" y="${H - 6}" text-anchor="middle">${String(t % 24).padStart(2, '0')}:00</text>`;
+  s += `<line x1="${M.l}" x2="${M.l + iw}" y1="${M.t + ih}" y2="${M.t + ih}" stroke="var(--axis)"/>`;
+  for (const se of cfg.series) {
+    if (se.step) { // on/off strip
+      let d = ''; rows.forEach((r, i) => { if (se.v(r)) d += `M${x(r.t - 5 / 60)} ${y(se.y)}H${x(r.t)}`; });
+      s += `<path d="${d}" stroke="${se.c}" stroke-width="8" fill="none"/>`; continue;
+    }
+    const d = rows.map((r, i) => `${i ? 'L' : 'M'}${x(r.t).toFixed(1)} ${y(se.v(r)).toFixed(1)}`).join('');
+    s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="2" stroke-linejoin="round" ${se.dash ? 'stroke-dasharray="5 4"' : ''}/>`;
+  }
+  // direct labels at the right end, nudged apart
+  const ends = cfg.series.filter(se => !se.step && cfg.series.length > 1).map(se => ({ n: se.n, y: y(se.v(rows[rows.length - 1])) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  for (const e of ends) s += `<text x="${M.l + iw + 6}" y="${e.y + 4}" style="fill:var(--ink)">${e.n}</text>`;
+  for (const se of cfg.series.filter(se => se.step)) s += `<text x="${M.l + iw + 6}" y="${y(se.y) + 4}" style="fill:var(--ink)">${se.n}</text>`;
+  for (const a of alarms) s += `<line x1="${x(a.t)}" x2="${x(a.t)}" y1="${M.t}" y2="${M.t + 9}" stroke="var(--crit)" stroke-width="2.5"/>`;
+  s += `<line class="xh" y1="${M.t}" y2="${M.t + ih}" stroke="var(--soft)" visibility="hidden"/>`;
+  s += `<rect class="hit" x="${M.l}" y="0" width="${iw}" height="${H}" fill="transparent"/></svg>`;
+  const legend = cfg.series.length > 1 ? `<div class="legend">${cfg.series.map(se => `<span><i class="${se.step ? 'blk' : ''}" style="background:${se.c}"></i>${se.n}</span>`).join('')}</div>` : '';
+  return { html: `<div class="chart"><h3>${cfg.title}</h3>${legend}${s}</div>`, x, iw, W };
+}
+
+function draw() {
+  for (const k of ['season', 'variety']) for (const b of $(k).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === st[k]);
+  $('sc').value = st.sc;
+  const sc = SCENARIOS.find(s => s.id === st.sc), r = get(st.sc, st.season, st.variety), S = r.summary, rows = r.rows, end = r.end;
+  const setp = Sim.defaultSetp(st.variety, st.season), tg = S.target;
+  $('what').textContent = sc.what + ` ${st.season === 'wet' ? 'Wet' : 'Dry'} season, ${st.variety === 'oyster' ? 'oyster' : "lion's mane"}: room target ${tg} °C, pre-con ${setp} °C, 108 bags.`;
+  const tile = (k, v, s, ok) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s ${ok == null ? '' : ok ? 'ok' : 'bad'}">${s}</div></div>`;
+  $('tiles').innerHTML =
+    tile('Room temperature', `${f1(S.Tr[0])}-${f1(S.Tr[1])} °C`, S.hOutT ? `${S.hOutT} h outside ±2 °C` : 'within ±2 °C all day', !S.hOutT) +
+    tile('CO₂ peak', `${Math.round(S.C[1]).toLocaleString()} ppm`, S.hHighC ? `${S.hHighC} h at 1000 ppm or more` : 'under 1000 ppm all day', !S.hHighC) +
+    tile('Humidity', `${Math.round(S.RH[0])}-${Math.round(S.RH[1])}%`, S.hOutRH ? `${S.hOutRH} h outside 85-95%` : 'within 85-95% all day', !S.hOutRH) +
+    tile('Back to normal', S.recoverMin == null ? (sc.noEnd ? 'until fixed' : '-') : `${S.recoverMin} min`, 'after the last event', null) +
+    tile('Alarms', S.alarms.length, S.alarms.length ? 'first at ' + hm(S.alarms[0].t) : 'none fired', null) +
+    tile('Electricity', `${S.kwhDay} kWh/day`, `fog on ${S.fogPct}% of the day`, null);
+  const evs = spans(sc, end), al = S.alarms;
+  const C = [
+    { title: 'Temperature (°C)', bands: [[tg - 2, tg + 2]], series: [
+      { n: 'Room', v: r => r.Tr, c: 'var(--s1)' }, { n: 'Pre-con', v: r => r.Tp, c: 'var(--s3)' }, { n: 'Outside', v: r => r.out, c: 'var(--s2)', dash: 1 }], u: '°C', h: 190 },
+    { title: 'CO₂ in the fruiting room (ppm)', min: 400, refs: [[1000, 'target 1000']], fixed: [1100], series: [{ n: 'CO₂', v: r => r.C, c: 'var(--s1)' }], u: 'ppm' },
+    { title: 'Humidity (%)', bands: [[85, 95]], refs: [[87, 'fog on 87'], [93, 'fog off 93']], fixed: [80, 100], max: 100, series: [{ n: 'RH', v: r => r.RH, c: 'var(--s1)' }], u: '%' },
+    { title: 'Outputs', min: -32, max: 105, h: 190, refs: [], series: [
+      { n: 'Exhaust %', v: r => r.ex, c: 'var(--s1)' }, { n: 'Supply %', v: r => r.su, c: 'var(--s2)' },
+      { n: 'Fog', v: r => r.fog, c: 'var(--s3)', step: 1, y: -12 }, { n: 'Lights', v: r => r.lights, c: 'var(--axis)', step: 1, y: -26 }] },
+    { title: 'Electricity (kW)', min: 0, series: [{ n: 'Power', v: r => r.kw, c: 'var(--s1)' }], u: 'kW' }
+  ];
+  const parts = C.map(c => chart(c, rows, end, evs, al));
+  $('charts').innerHTML = parts.map(p => p.html).join('');
+  // crosshair + tooltip, shared by all charts
+  const svgs = [...$('charts').querySelectorAll('svg')], tip = $('tip');
+  const show = (ev, svg) => {
+    const b = svg.getBoundingClientRect(), p = parts[0], sx = (ev.clientX - b.left) * p.W / b.width;
+    const t = Math.max(0, Math.min(end, (sx - M.l) / p.iw * end)), i = Math.max(0, Math.min(rows.length - 1, Math.round(t * 12) - 1)), rw = rows[i];
+    for (const s of svgs) { const l = s.querySelector('.xh'); l.setAttribute('x1', p.x(rw.t)); l.setAttribute('x2', p.x(rw.t)); l.setAttribute('visibility', 'visible'); }
+    const live = al.filter(a => a.t <= rw.t);
+    tip.innerHTML = `<b>${hm(rw.t)}</b>${rw.t >= 24 ? ' (next day)' : ''}<br>Room <b>${f1(rw.Tr)} °C</b> · pre-con <b>${f1(rw.Tp)} °C</b> · outside ${f1(rw.out)} °C<br>CO₂ <b>${rw.C} ppm</b>${rw.Cm !== rw.C ? ` (sensor reads ${rw.Cm})` : ''} · RH <b>${f1(rw.RH)}%</b><br>Exhaust <b>${Math.round(rw.ex)}%</b> · supply <b>${Math.round(rw.su)}%</b> · fog ${rw.fog ? 'on' : 'off'} · ${rw.Q} m³/h<br>Power <b>${f1(rw.kw)} kW</b>${rw.alarm ? ' · <span style="color:var(--crit)">⚠ alarm active</span>' : ''}`;
+    const host = svg.parentNode.getBoundingClientRect();
+    tip.style.display = 'block';
+    let left = ev.clientX + 14 + window.scrollX; if (left + tip.offsetWidth > window.scrollX + document.documentElement.clientWidth - 8) left = ev.clientX - tip.offsetWidth - 14 + window.scrollX;
+    tip.style.left = Math.max(4, left) + 'px'; tip.style.top = (host.top + window.scrollY + 20) + 'px';
+  };
+  for (const s of svgs) {
+    s.addEventListener('pointermove', ev => show(ev, s));
+    s.addEventListener('pointerdown', ev => show(ev, s));
+    s.addEventListener('pointerleave', () => { tip.style.display = 'none'; for (const z of svgs) z.querySelector('.xh').setAttribute('visibility', 'hidden'); });
+  }
+  $('log').innerHTML = al.length ? al.map(a => `<li><time>${hm(a.t)}</time><span style="color:var(--crit)">⚠</span> ${a.text}</li>`).join('') : '<li>No alarms.</li>';
+  $('tbl').innerHTML = '<thead><tr><th>Time</th><th>Outside °C</th><th>Room °C</th><th>Pre-con °C</th><th>CO₂ ppm</th><th>RH %</th><th>Exhaust %</th><th>Supply %</th><th>Fog</th><th>kW</th></tr></thead><tbody>' +
+    rows.filter((rw, i) => i % 12 === 11).map(rw => `<tr><td>${hm(rw.t)}</td><td>${f1(rw.out)}</td><td>${f1(rw.Tr)}</td><td>${f1(rw.Tp)}</td><td>${rw.C}</td><td>${f1(rw.RH)}</td><td>${Math.round(rw.ex)}</td><td>${Math.round(rw.su)}</td><td>${rw.fog ? 'on' : 'off'}</td><td>${f1(rw.kw)}</td></tr>`).join('') + '</tbody>';
+  for (const tr of $('matrix').querySelectorAll('tr.pick')) tr.classList.toggle('sel', tr.dataset.id === st.sc);
+}
+
+// ---- matrix of all scenarios, filled in the background ----
+const COMBOS = [['wet', 'oyster', 'Wet · oyster'], ['wet', 'lion', "Wet · lion's mane"], ['dry', 'oyster', 'Dry · oyster'], ['dry', 'lion', "Dry · lion's mane"]];
+$('matrix').innerHTML = `<thead><tr><th>Scenario</th>${COMBOS.map(c => `<th>${c[2]}</th>`).join('')}</tr></thead><tbody>` +
+  SCENARIOS.map(s => `<tr class="pick" data-id="${s.id}"><td>${s.title}</td>${COMBOS.map(c => `<td id="m-${s.id}-${c[0]}-${c[1]}">…</td>`).join('')}</tr>`).join('') + '</tbody>';
+$('matrix').addEventListener('click', e => { const tr = e.target.closest('tr.pick'); if (!tr) return; st.sc = tr.dataset.id; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+const jobs = []; for (const c of COMBOS) for (const s of SCENARIOS) jobs.push([s, c]);
+let done = 0;
+function next() {
+  const t0 = performance.now();
+  while (jobs.length && performance.now() - t0 < 40) {
+    const [s, c] = jobs.shift(), S = get(s.id, c[0], c[1]).summary;
+    const bad = S.hOutT || S.hHighC || S.hOutRH;
+    $(`m-${s.id}-${c[0]}-${c[1]}`).innerHTML = `<span class="${bad ? 'bad' : 'ok'}">${S.hOutT} / ${S.hHighC} / ${S.hOutRH} h</span>${S.alarms.length ? `<br><span class="note">alarm ${hm(S.alarms[0].t)}</span>` : ''}`;
+    done++;
+  }
+  $('prog').textContent = jobs.length ? `Running ${done} of ${done + jobs.length}…` : '';
+  if (jobs.length) setTimeout(next, 0);
+}
+draw(); setTimeout(next, 50);
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
+})();
+</script>
+</body>
+</html>

@@ -29,7 +29,7 @@ Why this order:
   - [ ] CoolBot Pro (from the US)
   - [ ] Mistify fog system
   - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
-  - [ ] 3 × QBM81-3 pressure switches
+  - [ ] 4 × QBM81-3 pressure switches (3 fans + intake filter)
   - [ ] CO₂ and temp/RH sensors
   - [ ] Intake filter box (300 × 300 face, 150 mm outlet) + G4/F7 filters
   - [ ] Omni C20 + relays (after the training)
@@ -74,7 +74,7 @@ Why this order:
 - [ ] **S** Run the pipes, cable and drain. Insulation unbroken through both walls. Putty both holes.
 - [ ] **S** Condensate drain: falls at least **1:50** all the way, out through **B3**, with a **trap** near the outlet.
 - [ ] **S** Pressure test, vacuum, commission. Check **auto-restart after power loss is on**.
-- [ ] **O** Fit the CoolBot Pro beside the indoor unit: fin probe, heater on the split's sensor, room probe on the front wall out of the cold jet (not touching metal), Wi-Fi app. Set **14 °C** (oyster).
+- [ ] **O** Fit the CoolBot Pro beside the indoor unit: fin probe, heater on the split's sensor, room probe on the front wall out of the cold jet (not touching metal), Wi-Fi app. Set **14 °C** (oyster, wet season; 18 °C in the dry season, see [control_sequences.md](./control_sequences.md#setpoints)).
 - [ ] **O** Set the split's fan to **high** and the louvres **level**.
 - [ ] **O** Run the split with the pre-con door shut for a day. Check it holds 14 °C and the drain runs.
 
@@ -99,6 +99,7 @@ Shed:
 
 Fan-failure switches:
 - [ ] One QBM81-3 on each fan, tubes to the fan's pressure side, the three wired **in series** to UI11.
+- [ ] A fourth QBM81-3 across the intake filter box (tubes before and after the filters) to UI05. Set it about 150 Pa, or 2 × the clean-filter reading taken at 100% fan.
 
 ## Phase 6: Fog and water (owner or plumber, 1-2 days)
 
@@ -130,15 +131,20 @@ Fan-failure switches:
 
 Run everything for several days with no bags.
 
-- [ ] Pre-con room holds 14 °C, day and night.
+- [ ] Pre-con room holds its setpoint, day and night.
 - [ ] Fruiting room settles at about 19-20 °C with fresh air only (it will run cooler with no bag heat).
 - [ ] Fog holds 87-93% RH without wetting surfaces.
 - [ ] Fans: check the lowest speed gives about 28 m³/h, not much more. Set the supply slightly below the exhaust.
 - [ ] Check each sensor against a handheld meter (temperature, RH, CO₂).
 
+**Program the C20 from [control_sequences.md](./control_sequences.md)**, then run its commissioning tests (section 10 there): one test per scenario, with what should happen and when.
+
 **Test every alarm** and check the phone alert arrives through Home Assistant:
-- [ ] Fruiting room door open > 5 min
-- [ ] Pre-con door open > 5 min
+- [ ] Fruiting room door open > 20 min
+- [ ] Pre-con door open > 20 min
+- [ ] Filter dirty (blow gently into the switch's high-pressure tube, or cover half the filter face)
+- [ ] CO₂ sensor fault (unplug it: fans go to 40%)
+- [ ] RH sensor fault (unplug it: fog goes onto the timer)
 - [ ] Tank low water (lift the float)
 - [ ] Leak float (lift it)
 - [ ] Fan failure (unplug one fan)

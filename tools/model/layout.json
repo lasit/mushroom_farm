@@ -1775,6 +1775,10 @@
       "signal": "Pre-con temperature",
       "device": "precon_temp"
     },
+    "UI05": {
+      "signal": "Intake filter dirty (pressure switch across the G4/F7 filter box, set ~150 Pa)",
+      "device": "intake_filter"
+    },
     "UI06": {
       "signal": "Fruiting room door switch",
       "device": "fruiting_door"
@@ -1788,7 +1792,7 @@
       "device": "fog_tank"
     },
     "UI11": {
-      "signal": "Fan failure (exhaust, supply, recirculation fault relays in series)",
+      "signal": "Fan failure (one air-pressure switch per fan: exhaust, supply, recirculation, wired in series)",
       "device": "exhaust_fan"
     },
     "UI12": {
@@ -1827,9 +1831,9 @@
     "fan_flow_m3h": "12% → 28, 100% → 150 (linear)",
     "supply_to_exhaust_ratio": "0.83 at 12% → 0.65 at 100%",
     "door_open_fan_pct": 5,
-    "co2_demand": "500 → 1500 ppm maps to 12 → 100%",
-    "temp_demand": "target → target + 3 °C maps to 12 → 100%",
-    "fog": "on < 87% RH, off > 93% RH",
+    "co2_demand": "600 → 1100 ppm maps to 12 → 100%; sensor fault 40%; over range (≥ 2000 ppm) 100%",
+    "temp_demand": "PI on the room temperature: +1.5 °C over target adds 88% (plus integral); off while a fan has failed or the split is short",
+    "fog": "on < 87% RH, off > 93% RH; off with a door open and for 2 min after; RH sensor fault: 1 on / 9 off (wet), 2 on / 8 off (dry)",
     "bag_heat_W_per_LhCO2": 5.4,
     "cooling_capacity_W": {
       "split_coolbot_3_5kW": 3500,
@@ -1849,7 +1853,19 @@
         "T": 32,
         "dew_point": 12
       }
-    }
+    },
+    "rh_high": "96 → 99% RH adds 12 → 40% fan speed (fog already off)",
+    "precon_setpoint_C": {
+      "oyster": {
+        "wet": 14,
+        "dry": 18
+      },
+      "lions_mane": {
+        "wet": 12,
+        "dry": 14
+      }
+    },
+    "rules": "docs/control_sequences.md"
   },
   "palette": {
     "cold_air": "#1d63b8",
