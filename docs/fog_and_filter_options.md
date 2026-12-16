@@ -27,6 +27,13 @@
 
 *Dec 2026: Tecpro replied that for mushrooms they usually offer the AKIMist dry fog system. A quote for it and for high-pressure fog was requested, to compare before deciding.*
 
+*Notes on Tecpro's AKIMist description:*
+- *"One kit covers up to 800 m²": far bigger than this 9 m² room. Ask for the smallest setup, probably one nozzle (about 2.4 L/h).*
+- *The kit has its own control unit. Keep the C20 in charge (it holds the door, tank, leak and 30-minute interlocks): it should switch the AKIMist through a relay input.*
+- *"Running cost one fifth of steam": steam is the costliest way to humidify. For ~3 L/h, steam uses ~2 kW, so a fifth is roughly 0.4-0.5 kW while running. That's two to three times the 180 W fog pump, but at 2-6 h a day it's only about 1-3 kWh a day.*
+- *"Droplets don't burst on contact": treat this as the maker's claim. Near 95 % RH any fog evaporates slowly, so place the nozzles away from the bags.*
+- *"No plumber needed": a permanent mains connection still needs backflow protection.*
+
 ### Why high-pressure fog fits this farm
 
 1. **Cooling, not heating.** In Darwin, every watt matters. Fog cools the fruiting room while it runs. Steam heats it, and ultrasonic is neutral.
