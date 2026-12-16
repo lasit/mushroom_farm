@@ -400,7 +400,9 @@ const IO = [
   { k: 'UO05', n: 'Fog pump (relay)', dev: 'fog_pump', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
   { k: 'UO08', n: 'Alarm → Home Assistant (Wi-Fi input)', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
   { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 },
-  { k: 'UI11', n: 'Fan failure: a pressure switch on each fan (exhaust, supply, recirculation), in series', dev: 'exhaust_fan', io: 'in', v: () => 'all running', a: () => 1 },
+  { k: 'UI09', n: 'Supply fan pressure switch (fan failure)', dev: 'supply_fan', io: 'in', v: S => S.supplyFail ? 'FAILED' : 'running', a: S => S.supplyFail ? 2 : 1 },
+  { k: 'UI10', n: 'Recirculation fan pressure switch (fan failure)', dev: 'recirc_fan', io: 'in', v: S => S.recircFail ? 'FAILED' : 'running', a: S => S.recircFail ? 2 : 1 },
+  { k: 'UI11', n: 'Exhaust fan pressure switch (fan failure)', dev: 'exhaust_fan', io: 'in', v: S => S.exhaustFail ? 'FAILED' : 'running', a: S => S.exhaustFail ? 2 : 1 },
   { k: 'UI12', n: 'Water leak / drain overflow float', dev: 'leak_float', io: 'in', v: () => 'dry', a: () => 1 }
 ];
 const wires = new THREE.Group(); wires.visible = false; scene.add(wires);

@@ -892,7 +892,7 @@
       "room": "outside",
       "io": [
         "UO02",
-        "UI11"
+        "UI09"
       ],
       "assumed": true,
       "notes": "Moved from the shared wall to the intake (Dec 2026). It pushes shed air through the filter into the pre-con room, so the pre-con room sits slightly ABOVE shed pressure and above the fruiting room: leaks go out of it, never in. In the warm shed, so no condensation on the fan."
@@ -947,7 +947,7 @@
       "room": "fruiting",
       "io": [
         "UO09",
-        "UI11"
+        "UI10"
       ],
       "assumed": true
     },
@@ -1241,7 +1241,7 @@
         "UO08"
       ],
       "assumed": true,
-      "notes": "UO08 closes a relay; a Wi-Fi dry-contact input (e.g. Shelly) passes it to Home Assistant, which sends the phone alert. No beacon, dialler or UPS: the solar battery covers power cuts."
+      "notes": "UO08 drives a fail-safe relay (closed = healthy, open = alarm); a Wi-Fi dry-contact input (e.g. Shelly) passes it to Home Assistant, which sends the phone alert. No beacon, dialler or UPS: the solar battery covers power cuts."
     },
     {
       "id": "fruiting_drain",
@@ -1791,8 +1791,16 @@
       "signal": "Tank low water",
       "device": "fog_tank"
     },
+    "UI09": {
+      "signal": "Fan failure: supply (air-pressure switch)",
+      "device": "supply_fan"
+    },
+    "UI10": {
+      "signal": "Fan failure: recirculation (air-pressure switch)",
+      "device": "recirc_fan"
+    },
     "UI11": {
-      "signal": "Fan failure (one air-pressure switch per fan: exhaust, supply, recirculation, wired in series)",
+      "signal": "Fan failure: exhaust (air-pressure switch)",
       "device": "exhaust_fan"
     },
     "UI12": {
@@ -1828,7 +1836,7 @@
     "source": "tools/model/climate_sim.js (shared simulation; the 2D page still has its own copy)",
     "fruiting_volume_m3": 18,
     "air_heat_W_per_m3h_K": 0.335,
-    "fan_flow_m3h": "12% → 28, 100% → 150 (linear)",
+    "fan_flow_m3h": "12% → 28, 100% → 250 (linear above 12%)",
     "supply_to_exhaust_ratio": "0.83 at 12% → 0.65 at 100%",
     "door_open_fan_pct": 5,
     "co2_demand": "600 → 1100 ppm maps to 12 → 100%; sensor fault 40%; over range (≥ 2000 ppm) 100%",

@@ -98,7 +98,7 @@ Shed:
 - [ ] Exhaust duct from F1 up to ~2.2 m and to B1. Jetline fan on a bracket, backdraft flap, cowl with insect mesh outside. **Insulate this run** (it carries cool, wet air through the warm shed).
 
 Fan-failure switches:
-- [ ] One QBM81-3 on each fan, tubes to the fan's pressure side, the three wired **in series** to UI11.
+- [ ] One QBM81-3 on each fan, tubes to the fan's pressure side, each to its own input: supply UI09, recirculation UI10, exhaust UI11. Set each so it stays closed at the fan's 12% speed.
 - [ ] A fourth QBM81-3 across the intake filter box (tubes before and after the filters) to UI05. Set it about 150 Pa, or 2 × the clean-filter reading taken at 100% fan.
 
 ## Phase 6: Fog and water (owner or plumber, 1-2 days)

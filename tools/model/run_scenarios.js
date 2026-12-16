@@ -13,6 +13,7 @@ for (const [season, variety] of combos) {
 }}
 const a = process.argv;
 if (a.includes('--json')) require('fs').writeFileSync(a[a.indexOf('--json') + 1], JSON.stringify(out, null, 1));
+const head = t => (t.startsWith('Fan failure') ? t : t.split(': ')[0]).replace(/\.$/, '');
 const f = x => x.toFixed(1), short = a.includes('--short');
 for (const [season, variety] of combos) {
   console.log(`\n### ${season === 'wet' ? 'Wet' : 'Dry'} season, ${variety === 'oyster' ? 'oyster (target 20 °C' : "lion's mane (target 18 °C"}, pre-con ${window.ClimateSim.defaultSetp(variety, season)} °C), 108 bags\n`);
@@ -22,8 +23,8 @@ for (const [season, variety] of combos) {
     const s = out[`${sc.id}|${season}|${variety}`];
     const hm = t => `${String(Math.floor(t % 24)).padStart(2, '0')}:${String(Math.round((t % 1) * 60) % 60).padStart(2, '0')}`;
     const al = !s.alarms.length ? 'none' : short
-      ? `${hm(s.alarms[0].t)} ${s.alarms[0].text.split(':')[0].replace(/\.$/, '')}${s.alarms.length > 1 ? ` (+${s.alarms.length - 1} more)` : ''}`
-      : s.alarms.map(x => `${hm(x.t)} ${x.text.split(':')[0].replace(/\.$/, '')}`).join('; ');
+      ? `${hm(s.alarms[0].t)} ${head(s.alarms[0].text)}${s.alarms.length > 1 ? ` (+${s.alarms.length - 1} more)` : ''}`
+      : s.alarms.map(x => `${hm(x.t)} ${head(x.text)}`).join('; ');
     console.log(`| ${sc.title} | ${f(s.Tr[0])}-${f(s.Tr[1])} | ${s.C[1]} | ${Math.round(s.RH[0])}-${Math.round(s.RH[1])} | ${f(s.TpMax)} | ${s.hOutT} / ${s.hHighC} / ${s.hOutRH} | ${s.recoverMin == null ? (sc.noEnd ? 'until fixed' : sc.events.length ? 'not within the run' : '-') : s.recoverMin + ' min'} | ${al} | ${s.kwhDay} |`);
   }
 }

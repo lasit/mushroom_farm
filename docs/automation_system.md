@@ -24,13 +24,13 @@ Manufacturer page: https://innotech.com/Products/Digital/Omni-BEMS-Platform.aspx
 
 The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. Later simplifications (Dec 2026) freed more points:
 
-- **16 of 20 points used**: 10 inputs and 6 outputs (see I/O Configuration). 4 spare.
-- **Split + CoolBot for cooling (old UI09 fault contact gone).** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it.
-- **No UPS input (old UI10).** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
-- **Alarms go to Home Assistant.** UO08 closes a relay that a Wi-Fi input reads; no beacon or 4G dialler.
+- **18 of 20 points used**: 12 inputs and 6 outputs (see I/O Configuration). 2 spare.
+- **Split + CoolBot for cooling (the old cooling fault contact is gone).** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it.
+- **No UPS input.** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
+- **Alarms go to Home Assistant.** UO08 drives a relay that a Wi-Fi input reads (held closed when healthy, so a dead C20 also alarms); no beacon or 4G dialler.
 - **No motorised fresh-air damper (old UO03).** A gravity backdraft flap on the intake does the job: the supply fan's airflow pushes it open and it falls shut when the fan stops. The supply fan runs all the time anyway (CO₂ needs constant fresh air), so there is nothing for a motor to do.
 - **No cooling on/off relay (old UO06).** The split runs on its own thermostat (the CoolBot) at a fixed setpoint (14 °C oyster, 12 °C lion's mane), so the C20 never needs to switch it. The C20 only watches the pre-con temperature (UI04). A lockable isolator at the outdoor unit is for servicing.
-- **The three fan fault relays share one input (UI11)**, wired in series: any fan failing raises the alarm, and you look to see which one.
+- **One fan-failure input per fan** (UI09 supply, UI10 recirculation, UI11 exhaust; changed Dec 2026 after the independent review). The alarm says which fan, and only a supply or exhaust failure changes the control.
 - **Lights are on/off only (UO07).** Dimming (the old UO04) is not needed for mushrooms.
 - **The pre-con temperature probe (UI04) does the work of the old supply-duct probe.** UI05 now takes a **filter pressure switch** across the intake filter box (added Dec 2026 after the scenario simulations: a half-blocked filter warmed the room 1-3 °C for hours with no other alarm).
 - **Nice-to-have monitoring stays off the controller**: shed temperature, incubation room, energy use and filter checks use cheap standalone Wi-Fi sensors, a plug-in energy meter and a weekly look. They are not needed to run the room.
@@ -198,9 +198,11 @@ Contact for training and purchase:
 | UI06 | DI | Door switch - fruiting room | Dry contact | NC |
 | UI07 | DI | Door switch - pre-con room | Dry contact | NC |
 | UI08 | DI | Humidifier low water alarm | Dry contact | NO |
-| UI11 | DI | Fan failure: exhaust, supply or recirculation (one air-pressure switch per fan, wired in series) | Dry contact | NC |
+| UI09 | DI | Fan failure: supply (air-pressure switch) | Dry contact | NC |
+| UI10 | DI | Fan failure: recirculation (air-pressure switch) | Dry contact | NC |
+| UI11 | DI | Fan failure: exhaust (air-pressure switch) | Dry contact | NC |
 | UI12 | DI | Water leak / condensate drain overflow (float on the pre-con floor) | Dry contact | NO |
-| | | **Total Inputs: 10** | | |
+| | | **Total Inputs: 12** | | |
 
 The old supply-duct temperature probe is not needed: the pre-con probe UI04 reads the same air. Fan failure uses an air-pressure switch on each fan (the Jetline has no fault contact). The filter switch on UI05 is the same model, with its tubes either side of the filter.
 
@@ -221,9 +223,9 @@ The old supply-duct temperature probe is not needed: the pre-con probe UI04 read
 ### Point Utilization
 
 ```
-Used:      16 of 20 on the C20 (10 inputs + 6 outputs)
-Spare:      4 (add a U10 module for 10 more)
-Not used:  UI09 (was cooling fault contact), UI10 (was UPS),
+Used:      18 of 20 on the C20 (12 inputs + 6 outputs)
+Spare:      2 (add a U10 module for 10 more)
+Not used:
            UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was cooling on/off)
 ```
 
@@ -324,7 +326,7 @@ OMNI C20 (watches only):
 | Warm (alarm after 2 h) | > 22°C | > 20°C |
 | Hot (alarm after 30 min) | > 24°C | > 22°C |
 | Cold (alarm after 60 min) | < 14°C | < 12°C |
-| Emergency low (pre-con) | < 8°C | < 8°C |
+| Emergency low (pre-con) | < setpoint − 3°C | < setpoint − 3°C |
 
 #### Omni C20 Logic
 
@@ -332,23 +334,24 @@ OMNI C20 (watches only):
 IF pre-con temp (UI04) > setpoint + 4°C for > 30 minutes:
   - ALARM (split short of capacity or failed)
 
-IF pre-con temp (UI04) < 8°C:
-  - ALARM (CoolBot setpoint wrong or faulty)
+IF pre-con temp (UI04) < setpoint − 3°C for 10 minutes:
+  - ALARM (CoolBot setpoint wrong, or icing)
 
-IF fruiting room temp (UI02) > target + 6°C AND pre-con air at least 2°C cooler than the room:
+IF fruiting room temp (UI02) > target + 6°C AND pre-con air at least 2°C cooler than the room
+   AND both probes healthy AND supply and exhaust fans running:
   - Max ventilation (fans to 100%)
 
 IF fruiting room temp > target + 4°C for 30 min (or > target + 2°C for 2 h):
   - ALARM
 
-IF a fan has failed (UI11) or the pre-con room is > 1°C over its setpoint:
+IF the supply or exhaust fan has failed (UI09/UI11) or the pre-con room is > 1°C over its setpoint:
   - Temperature loop stops adding air (it would only bring in warm air); CO2 sets the fans
 
 IF pre-con door (UI07) OPEN > 20 minutes:
   - ALARM (warm shed air is getting in; close the door)
 ```
 
-Every alarm closes the alarm relay (UO08), which Home Assistant turns into a phone alert (see [Remote Alerts](#remote-alerts-home-assistant)).
+Every alarm opens the fail-safe alarm relay (UO08), which Home Assistant turns into a phone alert (see [Remote Alerts](#remote-alerts-home-assistant)).
 
 ### 3. Humidity Control
 
@@ -429,7 +432,7 @@ SENSOR: Door Switch (NC) → Logic Block
 #### Logic
 
 ```
-IF Door Switch OPEN:
+IF Door Switch OPEN (for the first 20 minutes, and only while CO2 < 1500 ppm):
   - Exhaust fan → 5% (NOT OFF - prevents backflow)
   - Supply fan → 5% (NOT OFF - prevents backflow)
   - Humidifier → OFF
@@ -440,7 +443,8 @@ IF Door Switch OPEN:
 IF Door CLOSED:
   - Resume normal operation (fans return to CO2-based control); fog waits 2 more minutes
 
-IF Door OPEN > 20 minutes (a normal harvest takes 10-15):
+IF Door OPEN > 20 minutes (a normal harvest takes 10-15), or a broken switch wire:
+  - Fans and fog go back to normal control
   - ALARM (door left open)
 ```
 
@@ -453,15 +457,16 @@ IF Door OPEN > 20 minutes (a normal harvest takes 10-15):
 | Temp < target - 6°C for 60 min | HIGH | Alarm (no heating: raise the CoolBot setpoint) |
 | RH > 98% for 30 min | MEDIUM | Alarm |
 | RH < 75% for 15 min | MEDIUM | Check humidifier, alarm |
-| Door open > 20 min (either door) | LOW | Alarm only |
+| Fruiting door open > 20 min (or switch wire broken) | HIGH | Alarm; normal control resumes |
+| Pre-con door open > 20 min | LOW | Alarm only |
 | Intake filter dirty (UI05) | LOW | Alarm: change the F7 |
 | Humidifier low water | LOW | Alarm, stop humidifier |
 | Sensor fault | HIGH | Alarm, safe mode (CO2: fans 40%; RH: fog on a timer) |
-| Any fan failed (UI11) | HIGH | Alarm; check which fan |
+| A fan failed (UI09 supply, UI10 recirculation, UI11 exhaust) | HIGH | Alarm names the fan |
 | Water leak / drain overflow (UI12) | HIGH | Stop fog pump, alarm |
 | Pre-con room > setpoint + 4°C for 30 min (UI04) | MEDIUM | Alarm: split short of capacity or failed |
 
-Every alarm closes UO08 → Home Assistant → phone.
+Every alarm opens UO08 (held closed when healthy) → Home Assistant → phone. Full list: [control_sequences.md](./control_sequences.md#7-alarms).
 
 ### 7. Backflow Prevention
 
@@ -718,7 +723,7 @@ Three fans, all run by the C20 with a 0-10 V speed signal. The split's own two f
 - **Systemair KD EC** (recirculation): IP55 terminal box, 0-10 V; some sizes have an alarm relay. Usually dearer; get a quote.
 - **Sodeca CA/LINE/EC:** 0-10 V, Modbus and an alarm relay on some sizes; 150 mm size and Australian supply not confirmed.
 
-**Fan failure detection (UI11):** small EC fans like the Jetline have no simple fault contact. Fit an **air pressure switch on each fan**: **Siemens QBM81-3** (20-300 Pa). RS Australia lists it at about $227 (indicative, probably ex GST); US sellers list it around US$62. A generic HVAC air pressure switch with a 20-300 Pa range does the same job and may be cheaper. Wire the three switches **in series** to UI11: any fan stopping, or a fallen duct, opens the circuit and raises the alarm. A fourth switch across the intake filter box goes to UI05 on its own (dirty filter).
+**Fan failure detection (UI09, UI10, UI11):** small EC fans like the Jetline have no simple fault contact. Fit an **air pressure switch on each fan**: **Siemens QBM81-3** (20-300 Pa). RS Australia lists it at about $227 (indicative, probably ex GST); US sellers list it around US$62. A generic HVAC air pressure switch with a 20-300 Pa range does the same job and may be cheaper. Each switch has its own input (UI09 supply, UI10 recirculation, UI11 exhaust), so the alarm names the fan. Set each one low enough to stay closed at the fan's 12% speed (check at commissioning). A fourth switch across the intake filter box goes to UI05 (dirty filter).
 
 **Ask every supplier:** 0-10 V input; airflow at our pressure; the **airflow at the lowest speed** (our baseline is ~28 m³/h, and many EC fans don't turn down below 10% of full flow); IP rating; fault relay or not. Use a large filter face on the intake so the F7 doesn't choke the supply fan as it loads up.
 
@@ -1187,6 +1192,7 @@ Requirements for high-humidity environment (AS/NZS 3000 compliance).
 | CoolBot Pro | Its own Wi-Fi app alerts | Split or CoolBot problems |
 | Solar inverter / battery | Usually already in Home Assistant | Power cut, battery low |
 | Home Assistant watchdog | Automation: alert if the Shelly input or the room sensors stop reporting | A dead link doesn't stay silent |
+| **Fail-safe alarm relay** | UO08 is held **closed while the C20 is healthy** and opens on an alarm, so a dead or unpowered C20 also reads as "alarm". The C20 also pulses UO08 open for 1 s every minute as a heartbeat; Home Assistant alerts if the pulses stop for 5 min (a hung program) | A failed C20 doesn't stay silent ([control_sequences.md](./control_sequences.md#7-alarms)) |
 
 Later, if you want all the C20 readings in Home Assistant (not just the alarm), the C20 speaks BACnet/IP over Ethernet. Home Assistant has no built-in BACnet integration, so it would need a community add-on or a small bridge. Ask about it at the Innotech training. It is not needed to get alarms.
 
@@ -1282,7 +1288,7 @@ Optimized for stainless steel racks on castors.
 └─────────────┘     │                                         │
                     │                                         │
 ┌─────────────┐     │                                         │
-│ Fan ΔP ×3   │────►│ UI11 (DI, in series)                    │
+│ Fan ΔP ×3   │────►│ UI09 / UI10 / UI11 (DI)                 │
 └─────────────┘     │                                         │
                     │                                         │
 ┌─────────────┐     │                                         │     ┌─────────────┐
@@ -1383,7 +1389,7 @@ SPLIT + COOLBOT — independent system, no wires to the C20:
 
 ### Actuators
 
-Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an air-pressure switch; the three are wired in series to UI11 so any failed fan raises the alarm.
+Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an air-pressure switch on its own input (UI09, UI10, UI11), so the alarm names the failed fan.
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
@@ -1415,7 +1421,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Control cable (0-10V) | 30m | $2/m | $60 |
 | Innotech Omni RL12 relay (DIN rail, 250VAC/3A): fog, lights, alarm | 3 | $40 | $120 |
 | Cable glands, terminals | 1 lot | $100 | $100 |
-| **Subtotal** | | | **$430** |
+| Fog interlock: DIN timer relay (30-min maximum run) + changeover (SPDT) contacts on the tank and leak floats | 1 lot | $60 | $60 |
+| **Subtotal** | | | **$490** |
 
 ### Ducting
 
@@ -1494,16 +1501,16 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Sensors | $1,240 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
 | Humidification System | $2,225 |
-| Wiring & Accessories | $430 |
+| Wiring & Accessories | $490 |
 | Ducting | $222 |
 | Infrastructure & Safety | $1,140 |
 | Cooling: split + CoolBot | $3,550 |
 | Fog Pump Installation | $180 |
 | Backup Sensors & Spares | $900 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,587** |
-| Contingency (15%) | $2,638 |
-| **GRAND TOTAL** | **$20,225** |
+| **TOTAL** | **$17,647** |
+| Contingency (15%) | $2,647 |
+| **GRAND TOTAL** | **$20,294** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
@@ -1531,7 +1538,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 1. Install DIN rail enclosure and controller
 2. Run cables to sensor locations
 3. Mount sensors (CO2, Temp/RH)
-4. Install EC fans with 0-10V control cables and their pressure switches (UI11)
+4. Install EC fans with 0-10V control cables and their pressure switches (UI09-UI11)
 5. Install the backdraft flaps (intake, supply, exhaust)
 6. Install door switches
 7. Connect humidifier relay

@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $17,587** before contingency. With 15% contingency: **$20,225**.
+**Total: $17,647** before contingency. With 15% contingency: **$20,294**.
 
 Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
 
@@ -32,7 +32,7 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 |---|---|---|---|---|---|
 | ☐ | Fantech Jetline EcoWatt 150 (JETLINE-150ECO) | 2 | Exhaust fan, and supply fan (in the shed, pushing into the pre-con room), EC, 0-10 V | [SCHNAP](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) or [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008); compare prices, they vary | $1,900 |
 | ☐ | Blauberg Centro EC 200, IP55 | 1 | Recirculation fan | [Blauberg Australia](https://blaubergventilation.com.au/): ask for the nearest stockist | $600 |
-| ☐ | Siemens QBM81-3 air pressure switch, 20-300 Pa | 4 | 3 for fan failure (UI11, in series), 1 across the intake filter box (UI05, dirty filter) | [RS Australia](https://au.rs-online.com/web/p/pressure-calibrator-accessories/2825194), or a controls wholesaler ([Control Store](https://www.controlstore.com.au/)) | $920 |
+| ☐ | Siemens QBM81-3 air pressure switch, 20-300 Pa | 4 | 3 for fan failure (UI09 supply, UI10 recirculation, UI11 exhaust), 1 across the intake filter box (UI05, dirty filter) | [RS Australia](https://au.rs-online.com/web/p/pressure-calibrator-accessories/2825194), or a controls wholesaler ([Control Store](https://www.controlstore.com.au/)) | $920 |
 | ☐ | Backdraft flap 150 mm (Fantech RSK150 or SJK150) | 3 | Intake (after the supply fan), supply (at P1), exhaust. Choose the light, low-resistance type (SJK150) | [Rexel](https://www.rexel.com.au/), [CNW](https://shop.cnw.com.au/) or [iSupply](https://www.isupplyelectrical.com.au/) | $150 |
 | ☐ | 200 mm Y-junction with 150 mm branch, room-air grille, closed-cell insulation (Armaflex sheet + tape) | 1 set | Mixing point before the recirculation fan | Y and grille: ventilation shop (Pure Ventilation, Universal Fans) or Bunnings. Armaflex: refrigeration wholesaler (e.g. Actrol) | $120 |
 | ☐ | Fabric air sock, 150-200 mm, ceiling length (~2.5 m) | 1 | Washable fabric duct, or a DIY perforated lay-flat poly tube | Fabric-duct supplier (ask for a small "fabric duct" or "air sock"), or hydroponics shops | $250 |
@@ -61,7 +61,7 @@ Buy from Innotech after the 2-day training (it is a condition of sale).
 | ☐ | 3.5 kW inverter wall split, supplied and installed | 1 | CoolBot-compatible model, coastal coil, auto-restart on, isolator. See the [installer brief](./cooling_unit_contractor_brief.md). | Local Darwin air-conditioning installer (get 2-3 quotes) | $2,800 |
 | ☐ | CoolBot Pro | 1 | You fit it yourself | Store It Cold (storeitcold.com): check shipping to Australia | $750 |
 
-## 6. Electrical ($900)
+## 6. Electrical ($960)
 
 Most of this the electrician supplies; listed so you can check the quote.
 
@@ -70,6 +70,7 @@ Most of this the electrician supplies; listed so you can check the quote.
 | ☐ | Shielded instrument cable (4-20 mA) | 50 m | Sensors | Electrical wholesaler | $150 |
 | ☐ | Control cable (0-10 V) | 30 m | Fans | Electrical wholesaler | $60 |
 | ☐ | Cable glands and terminals | 1 lot |  | Electrical wholesaler | $100 |
+| ☐ | DIN timer relay, "maximum on" function, 30 min | 1 | Hard-wired fog interlock: the fog pump can't run more than 30 min at a time, even if the C20 hangs. Also buy the tank and leak floats with **changeover (SPDT)** contacts: one contact to the C20, one in series with the fog relay | Electrical wholesaler | $60 |
 | ☐ | IP68 cable glands | 1 pack | Enclosure entries | [RS Australia](https://au.rs-online.com/) | $50 |
 | ☐ | IP65 enclosure with DIN rail | 1 | Holds C20, power supply, relays | [NHP](https://www.nhp.com.au/) via a wholesaler, or Rexel | $180 |
 | ☐ | IP65 power outlets (Clipsal or similar) | 4 |  | Electrical wholesaler or Bunnings | $160 |

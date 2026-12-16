@@ -461,7 +461,9 @@ const SIG=[
 {k:'UO02',n:'Supply fan speed (0-10 V)',x:189,y:430,io:'out',v:()=>Math.round(S.su)+'%',a:()=>S.su/100},
 {k:'UO05',n:'Fog pump (relay)',x:315,y:410,io:'out',v:()=>S.fog?'on':'off',a:()=>S.fog?1:0},
 {k:'UO09',n:'Recirculation fan speed (0-10 V)',x:542,y:139,io:'out',v:()=>Math.round(S.rec)+'%',a:()=>S.rec/100},
-{k:'UI11',n:'Fan failure: a pressure switch on each fan (exhaust, supply, recirculation), in series',x:1084,y:72,io:'in',v:()=>'all running',a:()=>1},
+{k:'UI09',n:'Supply fan pressure switch (fan failure)',x:195,y:422,io:'in',v:()=>S.supplyFail?'FAILED':'running',a:()=>S.supplyFail?2:1},
+{k:'UI10',n:'Recirculation fan pressure switch (fan failure)',x:548,y:133,io:'in',v:()=>S.recircFail?'FAILED':'running',a:()=>S.recircFail?2:1},
+{k:'UI11',n:'Exhaust fan pressure switch (fan failure)',x:1084,y:72,io:'in',v:()=>S.exhaustFail?'FAILED':'running',a:()=>S.exhaustFail?2:1},
 {k:'UI12',n:'Water leak / drain overflow float (pre-con floor)',x:300,y:505,io:'in',v:()=>'dry',a:()=>1},
 ];
 {
