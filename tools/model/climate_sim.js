@@ -16,7 +16,7 @@
   const UNITS = { split: 2600, cool35: 3500, kirby: 900 };
   const V = 17.6, RHO = 1.2, CP = 1006, LV = 2450000, P = 101.325;
   const UA_ROOM = 9;                     // W/K: 150 mm PIR panels ~46 m2, +30% joints/door/floor
-  const UA_PRE = 4;                      // W/K: 100 mm panels on the pre-con room
+  const UA_PRE = 4.4;                    // W/K: 100 mm panels on the 2.0 × 1.2 × 2.0 m pre-con room
   const ELEC = 50;                       // W: recirc fan, lights, sensors inside the fruiting room
   const BAG_KG = 2.75, W_PER_KG = 1.0;   // typical respiration heat while fruiting (0.3-1.6 W/kg published)
   const W_PER_LH = 5.4;                  // W of heat per L/h of CO2 (glucose respiration)

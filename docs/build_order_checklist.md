@@ -21,7 +21,7 @@ Why this order:
 - [ ] **O** Book the **Innotech 2-day training**. The C20 is sold only after it ([automation_system.md](./automation_system.md#training-requirement)).
 - [ ] **O** Ask your **solar installer**: are the farm circuits on the battery-backed (essential loads) side? Can the inverter supply ~1.5 kW continuous? How many hours does the battery last at 0.6-1.2 kW?
 - [ ] **O** Get quotes from:
-  - [ ] **B** builder: pre-con room (2.0 × 1.0 × 2.0 m inside, 100 mm panels, coolroom door and seals), plus cutting the holes. Give them [wall_holes_for_builder.md](./wall_holes_for_builder.md), the [method](./sop_wall_holes_method.md) and drawing sheet 2.
+  - [ ] **B** builder: pre-con room (**2.0 long × 1.2 deep × 2.0 m high** inside, 100 mm PIR panels or 150 mm EPS, coolroom door and seals, no floor insulation), plus cutting the holes. Give them [wall_holes_for_builder.md](./wall_holes_for_builder.md), the [method](./sop_wall_holes_method.md) and drawing sheet 2.
   - [ ] **S** 2-3 split installers: 3.5 kW inverter split, CoolBot-compatible model, coastal coil, auto-restart. Give them the [brief](./cooling_unit_contractor_brief.md).
   - [ ] **E** electrician: circuits from the battery-backed board, conduits, IP65 outlets, C20 enclosure, override panel, cabling to sensors and fans ([automation_system.md](./automation_system.md#wiring-diagram)).
 - [ ] **O** Check the split model the installer offers is on **CoolBot's compatible list**.
@@ -31,7 +31,7 @@ Why this order:
   - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
   - [ ] 3 × QBM81-3 pressure switches
   - [ ] CO₂ and temp/RH sensors
-  - [ ] Intake filter housing + G4/F7 filters
+  - [ ] Intake filter box (300 × 300 face, 150 mm outlet) + G4/F7 filters
   - [ ] Omni C20 + relays (after the training)
 - [ ] **O** Order everything else from the [shopping list](./shopping_list.md) so it's on site before each phase needs it.
 
@@ -49,10 +49,10 @@ Why this order:
 
 - [ ] **B** Build the pre-con room against the fruiting room's right wall: panels, sealed joints, coolroom-style door and seal.
 - [ ] **O + B** **Mark all holes on site together** ([schedule](./wall_holes_for_builder.md)). Adjust the * heights.
-- [ ] **B** Cut the pre-con holes, following the [method](./sop_wall_holes_method.md): P4 intake, P7 water, P8a/P8b conduits, P9 overflow.
-- [ ] **B** Cut the shared-wall holes through the existing fruiting room wall: P1 supply duct, P2 fog line, P3a/P3b conduits. Check the wall for cables first.
+- [ ] **B** Cut the pre-con holes, following the [method](./sop_wall_holes_method.md): P4 fresh air in (160 mm), P7 water, P8a/P8b conduits, P9 overflow.
+- [ ] **B** Cut the shared-wall holes through the existing fruiting room wall: P1 supply outlet (350 mm from the back), P2 fog line, P3a/P3b conduits. Check the wall for cables first.
 - [ ] **B** Cut F1 (exhaust) in the fruiting room's right wall, front part. Check it clears the stairs.
-- [ ] **B** Fit the duct collars in P1 and F1, and the aluminium angle frame in P4. Seal the cut foam edges.
+- [ ] **B** Fit the duct collars in P1, P4 and F1. Seal the cut foam edges.
 - [ ] **B (or core-drill contractor)** Core B1 through the front brick wall for the exhaust.
 - [ ] **O** Check every cut hole against the schedule. Tick "cut" and "cleaned" on the [sign-off sheet](./sop_wall_holes_method.md#sign-off-sheet).
 
@@ -69,19 +69,24 @@ Why this order:
 
 ## Phase 4: Split + CoolBot (installer, 1 day; CoolBot by you)
 
-- [ ] **S** Mark and cut P5 (far end wall, below the indoor unit) and core B2 through the brick wall.
-- [ ] **S** Mount the indoor unit high on the far end wall and the outdoor unit on its bracket.
+- [ ] **S** Mark and cut P5 (far end wall, below the indoor unit) and core B2 (pipes, ~2.2 m) and B3 (condensate, ~1350 mm) through the brick wall.
+- [ ] **S** Mount the indoor unit high on the far end wall, centred, and the outdoor unit on its bracket. Keep the pipes and drain above the low intake gear on the shed side.
 - [ ] **S** Run the pipes, cable and drain. Insulation unbroken through both walls. Putty both holes.
-- [ ] **S** Condensate drain: falls at least 1:100 all the way, with a **trap** near the outlet.
+- [ ] **S** Condensate drain: falls at least **1:50** all the way, out through **B3**, with a **trap** near the outlet.
 - [ ] **S** Pressure test, vacuum, commission. Check **auto-restart after power loss is on**.
-- [ ] **O** Fit the CoolBot Pro: room probe, fin probe, heater on the split's sensor, Wi-Fi app. Set **14 °C** (oyster).
+- [ ] **O** Fit the CoolBot Pro beside the indoor unit: fin probe, heater on the split's sensor, room probe on the front wall out of the cold jet (not touching metal), Wi-Fi app. Set **14 °C** (oyster).
+- [ ] **O** Set the split's fan to **high** and the louvres **level**.
 - [ ] **O** Run the split with the pre-con door shut for a day. Check it holds 14 °C and the drain runs.
 
 ## Phase 5: Ventilation (owner or ventilation installer, 2-3 days)
 
+Shed side of the pre-con far end wall:
+- [ ] Intake: grille + filter box (G4 + F7) → Jetline supply fan on its own bracket → light backdraft flap → elbow into the P4 collar. Every joint taped; nothing leaks in after the filter.
+- [ ] Run the supply fan's 240 V and 0-10 V cables along the outside of the pre-con walls from the C20 box.
+
 Pre-con room:
-- [ ] Intake: grille outside P4, filter housing (G4 + F7) and backdraft flap inside, sealed all round.
-- [ ] Supply: Jetline fan on its own bracket, backdraft flap, insulated duct to the P1 collar.
+- [ ] Small grille on the P4 collar inside (fresh air comes in low, under the split).
+- [ ] Supply outlet: grille + light backdraft flap on the P1 collar, insulated sleeve through the wall.
 
 Fruiting room:
 - [ ] Y-junction on the P1 collar: 150 mm branch from the supply, room-air grille on the open branch.
@@ -98,17 +103,17 @@ Fan-failure switches:
 ## Phase 6: Fog and water (owner or plumber, 1-2 days)
 
 - [ ] **P** Mains water through P7 to the tank's float valve.
-- [ ] **O** 100 L tank, 5 µm sediment filter, UV sterilizer and fog pump in the pre-con room (pump on its bracket and pads, outlet mounted high).
+- [ ] **O** 100 L tank (lidded) in the back corner by the shared wall; 5 µm sediment filter and UV sterilizer on the back wall, out of the doorway; fog pump on its bracket and pads above the tank; outlet mounted high.
 - [ ] **O** High-pressure line through P2 to the nozzles above the inner edge of each rack pair.
 - [ ] **P** Overflow through P9 with a trap, to outside.
-- [ ] **O** Low-water switch in the tank (UI08), leak float on the pre-con floor near the drain (UI12).
+- [ ] **O** Low-water switch in the tank (UI08), leak float on the pre-con floor under the split (UI12).
 - [ ] **O** Pressure-test the fog line: run the pump, check every joint and nozzle.
 
 ## Phase 7: Controls (owner + electrician, after the Innotech training)
 
 - [ ] **O** Mount the sensors:
   - [ ] CO₂ + temp/RH in the fruiting room, hung in the aisle at bag height, away from the sock outlets.
-  - [ ] Pre-con temperature probe (UI04) mid-room, out of the split's direct blast.
+  - [ ] Pre-con temperature probe (UI04) on the front wall between the door and the far end, beside the CoolBot room probe: out of the split's cold jet, away from the fog pump.
   - [ ] Door switches on both doors (UI06, UI07).
 - [ ] **E** Final connections: sensors, fan 0-10 V cables, relays (fog, lights, alarm), the C20, the alarm relay to the Shelly input.
 - [ ] **O** Load and set up the C20 program in Focus ([control logic](./automation_system.md#control-logic), [design note](./cooling_ventilation_design.md#control)).
@@ -119,7 +124,7 @@ Fan-failure switches:
 - [ ] **O** Finish every hole: sealed both faces, conduit ends puttied, insulation unbroken. Complete the [sign-off sheet](./sop_wall_holes_method.md#sign-off-sheet).
 - [ ] **O** Smoke test every hole with the fans running.
 - [ ] **O** Water test both drains (split drain pan, tank overflow).
-- [ ] **O** Check the fruiting room is at **slight negative pressure**: a tissue at the door gap is drawn in.
+- [ ] **O** Check the pressures: the fruiting room is **slightly negative** (a tissue at its door gap is drawn in) and the pre-con room is **slightly positive** (a tissue at its door gap is pushed out).
 
 ## Phase 9: Commissioning, empty rooms (about 1 week)
 

@@ -19,17 +19,18 @@ WALLS = [
         ('hole', 'P8a', 1550, 1400, 25, 'control', (-60, -40, 'end')),
         ('hole', 'P8b', 1700, 1400, 25, '240 V', (40, 50, 'start')),
     ]),
-    ('B. Shared wall', '= existing fruiting room wall, seen from inside the pre-con room', 1000, 2000, 'front', 'back', [
-        ('hole', 'P1', 500, 1750, 160, 'supply duct'),
-        ('hole', 'P2', 700, 950, 20, 'fog line'),
-        ('hole', 'P3a', 300, 1900, 25, 'control', (-80, 45, 'end')),
-        ('hole', 'P3b', 150, 1900, 25, '240 V', (-50, -5, 'end')),
+    ('B. Shared wall', '= existing fruiting room wall, seen from inside the pre-con room', 1200, 2000, 'front', 'back', [
+        ('hole', 'P1', 850, 1750, 160, 'supply outlet', (-60, 70, 'end')),
+        ('hole', 'P2', 900, 950, 20, 'fog line'),
+        ('hole', 'P3a', 500, 1900, 25, 'control', (-100, 32, 'end')),
+        ('hole', 'P3b', 350, 1900, 25, '240 V', (-70, -8, 'end')),
     ]),
-    ('C. Pre-con far end wall', 'seen from inside the pre-con room', 1000, 2000, 'back', 'front', [
-        ('ghost', 'split indoor unit', 100, 1560, (800, 320), ''),
-        ('rect', 'P4', 500, 450, (300, 300), 'fresh air in'),
+    ('C. Pre-con far end wall', 'seen from inside the pre-con room', 1200, 2000, 'back', 'front', [
+        ('ghost', 'split indoor unit (centred)', 200, 1560, (800, 320), ''),
+        ('ghost', 'fan + filter box (shed side)', 220, 300, (980, 300), ''),
+        ('hole', 'P4', 300, 450, 160, 'fresh air in (from the fan)'),
         ('hole', 'P5', 150, 1500, 70, 'split (installer marks)'),
-        ('hole', 'P9', 850, 100, 25, 'overflow'),
+        ('hole', 'P9', 1050, 100, 25, 'overflow'),
     ]),
     ('D. Pre-con back wall', 'seen from inside the pre-con room', 2000, 2000, 'shared wall', 'far end', [
         ('hole', 'P7', 300, 100, 25, 'mains water'),
@@ -82,9 +83,11 @@ def wall_svg(x0, y0, w):
 
 
 def main():
-    pos = [(40, 60), (40 + 2000 * S + GAP + 40, 60), (40 + 3000 * S + 2 * GAP + 80, 60),
-           (40, 60 + 2000 * S + 120), (40 + 2000 * S + GAP + 40, 60 + 2000 * S + 120)]
-    W = int(40 + 4000 * S + 2 * GAP + 160)
+    x1 = 40 + 2000 * S + GAP + 40
+    x2 = x1 + 1200 * S + GAP + 40
+    y2 = 60 + 2000 * S + 120
+    pos = [(40, 60), (x1, 60), (x2, 60), (40, y2), (x1, y2)]
+    W = int(x2 + 1200 * S + 160)
     Hh = int(60 + 2 * 2000 * S + 120 + 90)
     parts = [wall_svg(x, y, w) for (x, y), w in zip(pos, WALLS)]
     note = ['Numbers next to each hole: distance from the left edge of the wall as drawn / height of the hole centre above the floor, in mm.',

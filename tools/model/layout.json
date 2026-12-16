@@ -1,7 +1,7 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 17,
-  "updated": "2026-12-15",
+  "version": 18,
+  "updated": "2026-12-16",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
     "x": "Left to right as in the sketch: lab/incubation → fruiting room → pre-con room → AC brick wall",
@@ -18,13 +18,13 @@
         ],
         "max": [
           5.1,
-          2.0,
-          1.0
+          2,
+          1.2
         ]
       },
-      "volume_m3": 4.0,
+      "volume_m3": 4.8,
       "panel_thickness": 0.1,
-      "notes": "2.0 m long (x) × 1.0 m deep (z) × 2.0 m high. Back aligned with the fruiting room back wall. Not built yet. Sits in the car bay where the grey cabinets stand now: they must be moved. Keep its front face and door swing clear of the steel prop on the fruiting room right wall and of the parked car.",
+      "notes": "2.0 m long (x) × 1.2 m deep (z) × 2.0 m high, 4.8 m³ (Dec 2026: deepened from 1.0 m so any brand's 3.5 kW indoor unit fits the end wall with clearance, and the water gear clears the doorway). Back aligned with the fruiting room back wall. Not built yet. Sits in the car bay where the grey cabinets stand now: they must be moved. Keep its front face and door swing clear of the steel prop on the fruiting room right wall and of the parked car. Panels: 100 mm PIR, or 150 mm EPS at least. No floor insulation needed at 12-14 °C. Held slightly above shed pressure by the supply fan, which pushes air in.",
       "assumed": false
     },
     "fruiting_room": {
@@ -35,9 +35,9 @@
           0
         ],
         "max": [
-          3.0,
+          3,
           1.95,
-          3.0
+          3
         ]
       },
       "volume_m3": 17.6,
@@ -51,12 +51,12 @@
         "min": [
           1.2,
           0,
-          3.0
+          3
         ],
         "max": [
-          2.0,
+          2,
           1.85,
-          3.0
+          3
         ],
         "swing": "outwards",
         "switch_point": "UI06",
@@ -65,16 +65,16 @@
         "notes": "Position read from photos; width about 0.8 m"
       },
       "precon_door": {
-        "wall": "pre-con front (z 1.0)",
+        "wall": "pre-con front (z 1.2)",
         "min": [
           3.7,
           0,
-          1.0
+          1.2
         ],
         "max": [
           4.3,
           1.7,
-          1.0
+          1.2
         ],
         "swing": "outwards",
         "notes": "Smaller than the fruiting room door",
@@ -112,14 +112,14 @@
     },
     "shared_wall": {
       "min": [
-        3.0,
+        3,
         0,
         0
       ],
       "max": [
         3.1,
-        2.0,
-        1.0
+        2,
+        1.2
       ]
     },
     "lab": {
@@ -132,7 +132,7 @@
         "max": [
           -2.6,
           2.25,
-          3.0
+          3
         ]
       },
       "notes": "Lab and incubation are one room separated by a curtain. Split AC on the lab side. Not climate-modelled.",
@@ -148,7 +148,7 @@
         "max": [
           -0.65,
           2.25,
-          3.0
+          3
         ]
       },
       "notes": "Same room as the lab, separated by a curtain. No climate control needed (owner, Dec 2026).",
@@ -158,12 +158,12 @@
       "min": [
         -4.3,
         0,
-        6.0
+        6
       ],
       "max": [
-        -3.0,
+        -3,
         1.2,
-        7.0
+        7
       ],
       "notes": "Outside, on the other side of the front brick wall from the bathroom",
       "assumed": true
@@ -192,7 +192,7 @@
       "center": [
         3.2,
         1.1,
-        2.0
+        2
       ],
       "diameter": 0.06,
       "height": 2.2,
@@ -432,7 +432,7 @@
         "min": [
           -4.6,
           0,
-          3.0
+          3
         ],
         "max": [
           -1.5,
@@ -454,7 +454,7 @@
         "min": [
           -0.7,
           0,
-          3.0
+          3
         ],
         "max": [
           -0.55,
@@ -476,7 +476,7 @@
         "min": [
           -1.5,
           2.05,
-          3.0
+          3
         ],
         "max": [
           -0.7,
@@ -503,7 +503,7 @@
         "max": [
           -0.55,
           2.25,
-          3.0
+          3
         ],
         "normal": [
           1,
@@ -520,7 +520,7 @@
         "min": [
           -3.6,
           0,
-          4.0
+          4
         ],
         "max": [
           -1.5,
@@ -542,7 +542,7 @@
         "min": [
           -4.3,
           2.05,
-          4.0
+          4
         ],
         "max": [
           -3.6,
@@ -564,7 +564,7 @@
         "min": [
           -4.6,
           0,
-          4.0
+          4
         ],
         "max": [
           -4.3,
@@ -750,7 +750,7 @@
       "center": [
         4.95,
         1.72,
-        0.5
+        0.6
       ],
       "size": [
         0.28,
@@ -759,104 +759,143 @@
       ],
       "room": "precon",
       "assumed": false,
-      "notes": "3.5 kW inverter wall split with a CoolBot, holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). It only ever sees fresh shed air. High on the pre-con far end wall, blowing towards the shared wall. Runs on its own thermostat (CoolBot); the C20 only watches the pre-con temperature (UI04). CoolBot Pro sends its own Wi-Fi alerts. Isolator switch at the outdoor unit."
+      "notes": "3.5 kW inverter wall split with a CoolBot, holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). It only ever sees fresh shed air. High on the pre-con far end wall (1.2 m wide: room for any brand), blowing down the room's length. Fan on HIGH (not auto or low). Louvres set level, so the cold jet does not go straight into the supply inlet (P1, offset 250 mm towards the back). Runs on its own thermostat (CoolBot); the C20 only watches the pre-con temperature (UI04). CoolBot Pro sends its own Wi-Fi alerts. Check the exact model is on CoolBot's compatible list before buying."
     },
     {
       "id": "intake_grille",
-      "label": "Fresh-air intake grille (air from the shed)",
+      "label": "Intake grille (air from the shed)",
       "type": "grille",
       "center": [
-        5.22,
+        5.36,
         0.45,
-        0.5
+        1.27
       ],
       "size": [
-        0.04,
         0.3,
-        0.3
+        0.3,
+        0.03
       ],
-      "room": "precon",
-      "notes": "On the pre-con room far end wall, low. Draws air from inside the shed (owner, Dec 2026): no outside hood or long duct. The evaporator above draws the air up through its coil.",
+      "room": "outside",
+      "notes": "On the shed side of the pre-con far end wall, facing the car bay. Draws air from inside the shed (owner, Dec 2026): no outside hood or long duct.",
       "assumed": true
     },
     {
       "id": "fresh_air_damper",
-      "label": "Backdraft flap (intake, gravity)",
+      "label": "Backdraft flap 150 mm (light, after the fan)",
       "type": "damper",
       "center": [
-        5.17,
+        5.36,
         0.45,
         0.5
       ],
       "diameter": 0.15,
-      "room": "duct",
+      "room": "outside",
       "assumed": true,
-      "axis": "x",
-      "notes": "Behind the intake grille. No motor: the supply fan pushes it open, it falls shut when the fans stop, so shed air cannot drift in."
+      "axis": "z",
+      "notes": "Light 150 mm flap on the warm side, after the fan; the fan opens it easily even at its lowest speed."
     },
     {
       "id": "intake_filter",
-      "label": "G4/F7 filter",
+      "label": "Filter box: G4 + F7, 150 mm outlet (shed side)",
       "type": "box",
       "center": [
-        4.98,
+        5.36,
         0.45,
-        0.5
+        1.13
       ],
       "size": [
-        0.08,
+        0.32,
         0.35,
-        0.4
+        0.22
+      ],
+      "room": "outside",
+      "assumed": true,
+      "notes": "Large-face filter box on the warm (shed) side, so humid air never meets a cold filter and it stays dry. Easy to change without entering the pre-con room."
+    },
+    {
+      "id": "intake_outlet",
+      "label": "Fresh-air outlet grille (P4, inside)",
+      "type": "grille",
+      "center": [
+        5.08,
+        0.45,
+        0.3
+      ],
+      "size": [
+        0.03,
+        0.2,
+        0.2
       ],
       "room": "precon",
       "assumed": true,
-      "notes": "Just inside the intake"
+      "notes": "Where the fresh shed air enters the pre-con room, low and below the split, which draws it up through its coil."
     },
     {
       "id": "precon_temp",
       "label": "Pre-con temperature probe",
       "type": "sensor",
       "center": [
-        3.3,
-        1.2,
-        0.9
+        4.5,
+        1.1,
+        1.15
       ],
       "room": "precon",
       "io": [
         "UI04"
       ],
-      "assumed": true
+      "assumed": true,
+      "notes": "On the front wall between the door and the far end, below and to the side of the split's jet, well away from the fog pump's heat. Hang the CoolBot room sensor beside it (free air, not touching metal, not in the cold jet)."
+    },
+    {
+      "id": "supply_inlet",
+      "label": "Supply inlet grille (P1, pre-con side)",
+      "type": "grille",
+      "center": [
+        3.12,
+        1.75,
+        0.35
+      ],
+      "size": [
+        0.03,
+        0.2,
+        0.2
+      ],
+      "room": "precon",
+      "assumed": true,
+      "notes": "Cold pre-con air leaves here for the fruiting room, pushed by the supply fan. 250 mm off the split's centreline so the off-coil jet does not short-circuit into it."
     },
     {
       "id": "supply_damper",
-      "label": "Backdraft damper (supply)",
+      "label": "Backdraft flap (supply, at P1)",
       "type": "damper",
-      "center": [
-        3.35,
-        1.75,
-        0.5
-      ],
-      "diameter": 0.15,
-      "room": "precon",
-      "assumed": true
-    },
-    {
-      "id": "supply_fan",
-      "label": "Supply EC fan (in-duct)",
-      "type": "fan",
       "center": [
         3.2,
         1.75,
-        0.5
+        0.35
       ],
       "diameter": 0.15,
-      "axis": "x",
       "room": "precon",
+      "assumed": true,
+      "notes": "Light gravity flap at the shared wall. Stops fruiting room air going back into the pre-con room."
+    },
+    {
+      "id": "supply_fan",
+      "label": "Supply EC fan (shed side, pushes into the pre-con)",
+      "type": "fan",
+      "center": [
+        5.36,
+        0.45,
+        0.78
+      ],
+      "diameter": 0.15,
+      "axis": "z",
+      "room": "outside",
       "io": [
         "UO02",
         "UI11"
       ],
-      "assumed": true
+      "assumed": true,
+      "notes": "Moved from the shared wall to the intake (Dec 2026). It pushes shed air through the filter into the pre-con room, so the pre-con room sits slightly ABOVE shed pressure and above the fruiting room: leaks go out of it, never in. In the warm shed, so no condensation on the fan."
     },
     {
       "id": "mixing_box",
@@ -865,7 +904,7 @@
       "center": [
         2.83,
         1.75,
-        0.5
+        0.35
       ],
       "size": [
         0.25,
@@ -883,7 +922,7 @@
       "center": [
         2.83,
         1.57,
-        0.5
+        0.35
       ],
       "size": [
         0.2,
@@ -901,7 +940,7 @@
       "center": [
         2.55,
         1.75,
-        0.5
+        0.35
       ],
       "diameter": 0.15,
       "axis": "x",
@@ -941,7 +980,7 @@
           "center": [
             0.25,
             0.8,
-            1.0
+            1
           ],
           "size": [
             0.4,
@@ -955,7 +994,7 @@
           "center": [
             0.7,
             0.8,
-            1.0
+            1
           ],
           "size": [
             0.4,
@@ -969,7 +1008,7 @@
           "center": [
             2.3,
             0.8,
-            1.0
+            1
           ],
           "size": [
             0.4,
@@ -983,7 +1022,7 @@
           "center": [
             2.75,
             0.8,
-            1.0
+            1
           ],
           "size": [
             0.4,
@@ -1006,7 +1045,7 @@
       "center": [
         1.5,
         1.1,
-        1.0
+        1
       ],
       "room": "fruiting",
       "io": [
@@ -1049,12 +1088,12 @@
     },
     {
       "id": "fog_tank",
-      "label": "100 L water tank + float valve",
+      "label": "100 L water tank + float valve (lidded)",
       "type": "cylinder",
       "center": [
-        3.4,
+        3.38,
         0.35,
-        0.7
+        0.3
       ],
       "diameter": 0.45,
       "height": 0.7,
@@ -1062,7 +1101,8 @@
       "io": [
         "UI08"
       ],
-      "assumed": true
+      "assumed": true,
+      "notes": "Back corner by the shared wall. Lidded: the pre-con room is cold and misty at times."
     },
     {
       "id": "fog_filter",
@@ -1070,13 +1110,14 @@
       "type": "cylinder",
       "center": [
         3.75,
-        0.35,
-        0.85
+        0.6,
+        0.1
       ],
       "diameter": 0.12,
       "height": 0.35,
       "room": "precon",
-      "assumed": true
+      "assumed": true,
+      "notes": "Wall-mounted on the back wall, out of the doorway."
     },
     {
       "id": "fog_uv",
@@ -1084,13 +1125,14 @@
       "type": "cylinder",
       "center": [
         3.9,
-        0.35,
-        0.85
+        0.6,
+        0.1
       ],
       "diameter": 0.08,
       "height": 0.4,
       "room": "precon",
-      "assumed": true
+      "assumed": true,
+      "notes": "Wall-mounted on the back wall, out of the doorway. Splash-rated."
     },
     {
       "id": "fog_pump",
@@ -1171,7 +1213,7 @@
       "center": [
         4.7,
         1.4,
-        1.12
+        1.375
       ],
       "size": [
         0.4,
@@ -1192,7 +1234,7 @@
       "center": [
         4.7,
         1.75,
-        1.12
+        1.375
       ],
       "room": "outside",
       "io": [
@@ -1224,7 +1266,7 @@
       "type": "box",
       "center": [
         -4.48,
-        2.0,
+        2,
         1.6
       ],
       "size": [
@@ -1281,7 +1323,7 @@
       "center": [
         -3.55,
         1.17,
-        0.0
+        0
       ],
       "size": [
         1.2,
@@ -1302,7 +1344,7 @@
           "center": [
             -0.95,
             0.8,
-            1.0
+            1
           ],
           "size": [
             0.4,
@@ -1316,7 +1358,7 @@
           "center": [
             -2.35,
             0.8,
-            1.0
+            1
           ],
           "size": [
             0.4,
@@ -1336,7 +1378,7 @@
       "label": "Water leak / drain overflow float",
       "type": "sensor",
       "center": [
-        4.6,
+        4.85,
         0.03,
         0.6
       ],
@@ -1345,10 +1387,33 @@
         "UI12"
       ],
       "assumed": true,
-      "notes": "On the pre-con floor by the evaporator drain and fog tank."
+      "notes": "Under the split, to catch a blocked condensate drain."
     }
   ],
   "lines": [
+    {
+      "id": "intake_duct",
+      "kind": "air",
+      "diameter": 0.15,
+      "points": [
+        [
+          5.36,
+          0.45,
+          1.02
+        ],
+        [
+          5.36,
+          0.45,
+          0.3
+        ],
+        [
+          5.08,
+          0.45,
+          0.3
+        ]
+      ],
+      "notes": "Shed side: filter box → supply fan → flap → elbow → through P4 (160 mm) into the pre-con room."
+    },
     {
       "id": "supply_duct",
       "kind": "air",
@@ -1356,16 +1421,17 @@
       "insulated": true,
       "points": [
         [
-          3.45,
+          3.12,
           1.75,
-          0.5
+          0.35
         ],
         [
           2.98,
           1.75,
-          0.5
+          0.35
         ]
-      ]
+      ],
+      "notes": "Short insulated sleeve through P1 into the Y-junction."
     },
     {
       "id": "exhaust_duct",
@@ -1441,28 +1507,38 @@
       "kind": "water_drain",
       "points": [
         [
-          5.05,
-          1.55,
-          0.6
+          5,
+          1.56,
+          0.5
         ],
         [
-          5.2,
-          1.53,
-          0.6
+          5.08,
+          1.52,
+          0.3
         ],
         [
           5.2,
           1.5,
+          0.3
+        ],
+        [
+          5.2,
+          1.49,
           -0.18
         ],
         [
           8.2,
-          1.47,
+          1.37,
+          -0.18
+        ],
+        [
+          8.43,
+          1.36,
           -0.18
         ],
         [
           8.55,
-          1.47,
+          1.36,
           -0.18
         ],
         [
@@ -1471,7 +1547,7 @@
           -0.18
         ]
       ],
-      "notes": "Tank overflow joins this line"
+      "notes": "Leaves through P5 with the pipes, falls at least 1:50 along the back, and goes out through its own low brick hole (B3, about 1350 mm), with a trap. It cannot rise to the pipe hole at 2.2 m. The tank overflow does NOT join it (overflow is at floor level: P9)."
     },
     {
       "id": "mains_water",
@@ -1479,18 +1555,23 @@
       "points": [
         [
           3.4,
-          0.05,
+          0.1,
           -0.27
         ],
         [
           3.4,
-          0.05,
-          0.7
+          0.1,
+          0.02
         ],
         [
           3.4,
-          0.7,
-          0.7
+          0.75,
+          0.02
+        ],
+        [
+          3.4,
+          0.75,
+          0.2
         ]
       ]
     },
@@ -1499,22 +1580,27 @@
       "kind": "water",
       "points": [
         [
-          3.4,
-          0.7,
-          0.7
+          3.58,
+          0.2,
+          0.3
         ],
         [
           3.75,
-          0.6,
-          0.85
+          0.45,
+          0.1
         ],
         [
           3.9,
-          0.6,
-          0.85
+          0.45,
+          0.1
         ],
         [
-          3.25,
+          3.9,
+          0.95,
+          0.12
+        ],
+        [
+          3.45,
           0.95,
           0.3
         ]
@@ -1567,7 +1653,7 @@
         [
           4.7,
           2.2,
-          1.12
+          1.375
         ],
         [
           4.7,
@@ -1590,7 +1676,7 @@
         [
           2.4,
           1.75,
-          0.5
+          0.35
         ],
         [
           1.5,
@@ -1598,18 +1684,43 @@
           0.35
         ]
       ]
+    },
+    {
+      "id": "supply_fan_cable",
+      "kind": "cable",
+      "points": [
+        [
+          4.9,
+          1.4,
+          1.375
+        ],
+        [
+          5.36,
+          1.4,
+          1.375
+        ],
+        [
+          5.36,
+          0.55,
+          0.95
+        ]
+      ],
+      "notes": "240 V and 0-10 V to the supply fan, run on the outside of the pre-con walls (the fan is in the shed now)."
     }
   ],
   "air_paths": {
     "fresh": [
       "shed",
       "intake_grille",
-      "fresh_air_damper",
       "intake_filter",
+      "supply_fan",
+      "fresh_air_damper",
+      "intake_duct",
+      "intake_outlet",
       "precon_room",
       "evaporator",
+      "supply_inlet",
       "supply_damper",
-      "supply_fan",
       "supply_duct",
       "mixing_box"
     ],
@@ -1762,7 +1873,7 @@
     "Exhaust leaves near the fruiting room door and runs about 2 m to an outside brick wall",
     "Controller inside the pre-con room or on its outside wall (recommended: outside wall)",
     "Plan (sketch): lab and incubation room on the left; fruiting room in the middle; pre-con room to the right of the fruiting room, along the back",
-    "Pre-con room's short (1 m) end is the shared wall with the fruiting room; its 2 m length runs towards the AC wall",
+    "Pre-con room's short (1.2 m) end is the shared wall with the fruiting room; its 2 m length runs towards the AC wall",
     "AC outdoor unit on the right-hand brick wall, about 3 m from the pre-con room; pipes run along the back wall",
     "Both doors face the front (towards the front roller door)",
     "Exhaust leaves low, near the floor, from the fruiting room's right wall near its door, ducted about 2 m to the front brick wall",
@@ -1794,5 +1905,5 @@
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/",
-  "cooling": "One mode: the pre-con room only sees fresh shed air (no return from the fruiting room). CO2 sets the fresh-air fans; a 3.5 kW inverter wall split with a CoolBot holds the pre-con room at a fixed setpoint."
+  "cooling": "One mode: the pre-con room only sees fresh shed air (no return from the fruiting room). CO2 sets the fresh-air fans; a 3.5 kW inverter wall split with a CoolBot holds the pre-con room at a fixed setpoint. Pressures: shed 0, pre-con slightly positive (supply fan pushes in), fruiting room slightly negative (exhaust > supply)."
 }

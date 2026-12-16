@@ -4,8 +4,8 @@
 
 ## Why it matters
 
-The pre-con room is a small coolroom (12-14 °C) standing in a Darwin shed (31 °C, dew point 25 °C). Its supply fan pulls air out of it, so it runs slightly below shed pressure. A badly made hole does two kinds of damage:
-- **It leaks.** Warm, wet shed air gets sucked in through any gap, loads the split and brings in dust and spores that skip the filter.
+The pre-con room is a small coolroom (12-14 °C) standing in a Darwin shed (31 °C, dew point 25 °C). Its supply fan pushes filtered air into it, so it runs slightly above shed pressure, and the fruiting room runs slightly below. A badly made hole does two kinds of damage:
+- **It leaks.** Cold air escapes through any gap and loads the split; in the shared wall, a gap lets the pressures leak away. If the fan stops, warm wet shed air drifts in through the same gaps.
 - **It sweats.** Anywhere cold metal or a cold pipe meets that humid air, water condenses. It drips, soaks the panel foam and grows mould.
 
 So every hole gets the same treatment, in the same order.
@@ -25,10 +25,9 @@ So every hole gets the same treatment, in the same order.
 |---|---|
 | Cordless drill, 6-8 mm long drill bit | Pilot holes straight through the panel |
 | Bi-metal hole saws: 20, 25, 70 mm | Small holes (P2, P3, P5, P7, P8, P9) |
-| 160 mm bi-metal hole saw + arbor with pilot drill | Duct holes (P1, F1) |
-| Jigsaw with fine metal-cutting blades (or an oscillating multi-tool) | The 300 × 300 intake (P4) |
+| 160 mm bi-metal hole saw + arbor with pilot drill | Duct holes (P1, P4, F1) |
 | Long knife or fine saw | Cutting the foam core |
-| Diamond core drill (hire) | Brick holes (B1; the split installer brings one for B2) |
+| Diamond core drill (hire) | Brick holes (B1; the split installer brings one for B2 and B3) |
 | Spirit level, square, tape, marker, masking tape | Marking |
 | Vacuum, deburring tool or file | Cleaning up filings and sharp edges |
 | Caulking gun, rivet gun or stainless self-drilling screws | Fixing collars and flanges |
@@ -44,7 +43,7 @@ So every hole gets the same treatment, in the same order.
 - **Air-conditioning duct-seal putty**: the grey mouldable kind AC installers use around pipes.
 - **Closed-cell insulation (Armaflex) sheet and its tape** for cold ducts and pipes.
 - **150 mm galvanised flanged collars** for the duct holes.
-- **Rubber grommets**, **25 mm conduit adaptors and locknuts**, **aluminium angle**, **traps** for the drains, **an exterior cowl** for the exhaust.
+- **Rubber grommets**, **25 mm conduit adaptors and locknuts**, **traps** for the drains, **an exterior cowl** for the exhaust.
 
 ## The method, step by step
 
@@ -68,13 +67,7 @@ So every hole gets the same treatment, in the same order.
 3. Push out the foam plug, or cut what remains with a long knife.
 4. Run the drill slowly with steady pressure. Fast saws overheat and burn the paint.
 
-**The 300 × 300 intake (P4):**
-1. Mark the square on both faces, using the pilot holes at two corners to line them up.
-2. Drill a 10-12 mm hole inside each corner.
-3. Cut between the corner holes with the jigsaw (low speed, fine metal blade) or the multi-tool, one face at a time.
-4. Cut the foam with a long knife.
-
-**Brick cores (B1, B2):**
+**Brick cores (B1, B2, B3):**
 1. Core at a slight fall to the outside, so rain runs out.
 2. Use water (wet core) or a vacuum attachment (dry core) to control the dust.
 
@@ -90,7 +83,7 @@ Run a bead of sealant, or a thin layer of low-expansion foam, round the exposed 
 
 ### 6. Fix, seal and insulate, by hole type
 
-#### Duct holes: P1 (supply) and F1 (exhaust)
+#### Duct holes: P1 (supply), P4 (fresh air in) and F1 (exhaust)
 
 ```
  pre-con side          panel (100 mm)          fruiting side
@@ -104,26 +97,27 @@ Run a bead of sealant, or a thin layer of low-expansion foam, round the exposed 
 2. Run a bead of sealant on the cut foam edge.
 3. Push a **150 mm galvanised flanged collar** into the hole from one side. Bed the flange on a bead of sealant and fix it with 4 short stainless self-drilling screws or pop rivets into the panel skin.
 4. Fill the ring gap between the collar and the foam core with low-expansion foam, from the other side. Trim it flush once it's cured.
-5. P1 only: fit a second collar from the other side (or use one long collar), so the duct can be fixed on both sides.
+5. P1 and P4: fit a second collar from the other side (or use one long collar), so the duct and flap can be fixed on both sides.
 6. Slide the duct over the collar, clamp it, and tape the joint with aluminium tape.
 7. **Insulate (P1, the cold supply).** Wrap the duct and the collar in closed-cell insulation right up to the panel face, on both sides, and tape the insulation edges to the panel. No bare cold metal anywhere.
 8. Support the fans and ducts with their own brackets or hanging straps, not from the collar.
 
 F1 (exhaust) is not cold inside the room. Outside the room the exhaust duct carries cool, wet air through the warm shed, so insulate that run too, or it drips.
 
-#### Intake: P4 (300 × 300)
+#### Intake: P4 (fresh air in)
 
-1. Line the four cut foam edges with aluminium angle or flashing, bedded in sealant. This covers the foam and gives the grille, filter frame and flap something solid to screw into.
-2. Outside (shed side): screw the intake grille on, over a bead of sealant.
-3. Inside: fix the filter housing and the backdraft flap to the frame, sealed all round so no air bypasses the filter.
+1. Fit and seal the collars as above.
+2. Shed side: the filter box, supply fan and light backdraft flap connect to the collar with a short 150 mm duct and an elbow. Seal every joint with aluminium tape: any leak after the filter lets unfiltered air in.
+3. Inside: a small grille on the collar. Leave it uninsulated (the air through it is warm shed air), but seal it to the panel all round.
+4. Support the fan and filter box on their own brackets, not on the collar.
 
-#### Split hole: P5 (and B2 through the brick)
+#### Split holes: P5 (and B2, B3 through the brick)
 
 The split installer does this. What a good job looks like:
 - A short PVC sleeve through the panel, sealed into the hole.
 - Each copper pipe in its own insulation, **unbroken through the sleeve**. The insulation must not stop at the wall.
 - The gap around the bundle packed with duct-seal putty, both ends.
-- The condensate drain falling all the way to outside, with a **trap** near the end, so shed air can't blow back up the drain into the room.
+- The condensate drain falling **at least 1:50** all the way to outside, through **its own lower brick hole (B3)**, with a **trap** near the end, so air can't blow back up the drain. CoolBot's advice: every drain airtight, with a cover or trap.
 - Outside: the bundle wrapped in UV-resistant tape or in a duct cover.
 
 #### Small pipes: P2 (fog line), P7 (water in), P9 (overflow)
@@ -150,7 +144,7 @@ The fog water and mains water aren't cold, so they need no insulation.
 
 ### 7. Test
 
-1. **Smoke test.** With the fans running, hold a lit incense stick or a strip of tissue at each hole, inside the pre-con room. The smoke must not be drawn in through any seal. Re-seal any that leak.
+1. **Smoke test.** With the fans running, hold a lit incense stick or a strip of tissue at each hole, on both faces. No smoke should move through any seal: the pre-con room is slightly positive, so a leak there blows smoke *away* from the wall on the shed side; the fruiting room is slightly negative, so a leak there draws smoke *in*. Re-seal any that leak.
 2. **Water test (drains).** Pour water into the split's drain pan and into the tank overflow. It must run freely to outside, with no drip inside the panels.
 3. **First wet-season week.** Look at every hole, both faces. Any drip, damp patch or rust spot shows where insulation or sealing is missing.
 
@@ -164,7 +158,7 @@ Tick each step as it's done. Keep this sheet with the farm records.
 | P2 fog line | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P3a control conduit | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P3b 240 V conduit | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
-| P4 intake | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
+| P4 fresh air in (fan + filter outside) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P5 split (installer) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | P7 mains water | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P8a control conduit | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
@@ -173,6 +167,7 @@ Tick each step as it's done. Keep this sheet with the farm records.
 | F1 exhaust duct | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ (outside run) | ☐ |
 | B1 exhaust brick core | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | n/a | n/a |
 | B2 split brick core (installer) | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | ☐ | n/a |
+| B3 condensate brick core, trap (installer) | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | n/a | n/a |
 
 ## Common mistakes
 
