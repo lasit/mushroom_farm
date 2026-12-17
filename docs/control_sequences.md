@@ -28,11 +28,11 @@ The short version:
 | UI05 | Intake filter dirty (pressure switch across the filter box) | Dry contact, NO | open | closed = dirty |
 | UI06 | Fruiting room door | Dry contact, NC | closed | open = door open (or a broken wire) |
 | UI07 | Pre-con room door | Dry contact, NC | closed | open = door open |
-| UI08 | Fog tank low water | Dry contact, NO | open | closed = low |
+| UI08 | Fog tank low water (float in the 24 V fog chain) | Dry contact, NC | closed | open = low |
 | UI09 | Supply fan failure (pressure switch) | Dry contact, NC | closed | open = fan stopped |
 | UI10 | Recirculation fan failure (pressure switch) | Dry contact, NC | closed | open = fan stopped |
 | UI11 | Exhaust fan failure (pressure switch) | Dry contact, NC | closed | open = fan stopped |
-| UI12 | Water leak / drain overflow float | Dry contact, NO | open | closed = water on the floor |
+| UI12 | Water leak / drain overflow float (after the tank float in the 24 V fog chain) | Dry contact, NC | closed | open = water on the floor (read only while UI08 is closed) |
 
 ### Outputs
 
@@ -49,7 +49,7 @@ The short version:
 
 ### Hard-wired protection (works even if the LOGO! fails)
 
-- **Fog pump:** a changeover contact on the tank-low float and one on the leak float sit in series with the fog relay. A DIN timer relay ("maximum on", 30 min) does too. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the LOGO! hangs with the relay closed. About $60 of parts.
+- **Fog pump:** the fog relay's 24 V coil is fed through the tank-low float, the leak float and a DIN timer relay ("maximum on", 30 min). The same float contacts feed I4 and I8, so the LOGO! still sees them. No float carries 240 V. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the LOGO! hangs with the relay closed. About $60 of parts.
 - **Alarm relay fails safe:** a dead or unpowered LOGO! lets UO08 open, which Home Assistant reads as an alarm. The heartbeat pulse catches a LOGO! that is powered but hung (Home Assistant alerts if no pulse for 5 min).
 - **EC fans:** if a fan has a minimum-speed setting (many EC fans have a trim pot), set it to about 10%. A dead 0-10 V output then leaves the fan turning slowly instead of stopped. Check this when buying.
 
@@ -230,8 +230,8 @@ The figures come from the simulation: wet season, oyster, 108 bags, unless the r
 | **Exhaust fan fails** (6 h) | UI11 opens | As above | The supply pushes air out through the leaks: room +1 °C, CO₂ to 980 | ~1 h | **"exhaust fan" at 1 min** |
 | **Recirculation fan fails** (6 h) | UI10 opens | Alarm only | Fresh air still flows. The room mixes less, with cold spots near the sock and drier corners (not modelled) | - | **"recirculation fan" at 1 min** |
 | **Intake filter half blocked** | UI05 closes | No control change | Less cold air: room **20.7-22.5 °C** (wet oyster), 19.7-21.6 °C (wet lion's mane). Without the filter switch this went unnoticed in the first run | after the filter change | **filter dirty, at once**; room warm (lion's mane) after 2 h |
-| **Fog tank empty** (6 h) | UI08 closes | Fog off | RH falls to 72% (wet) / 54% (dry) within an hour | 15-45 min after refill | **tank low at once**; RH low after ~1 h |
-| **Water leak** (3 h) | UI12 closes | Fog off | As above | 10-50 min | **leak at once** |
+| **Fog tank empty** (6 h) | UI08 opens | Fog off | RH falls to 72% (wet) / 54% (dry) within an hour | 15-45 min after refill | **tank low at once**; RH low after ~1 h |
+| **Water leak** (3 h) | UI12 opens | Fog off | As above | 10-50 min | **leak at once** |
 
 ### 6.4 Power
 
@@ -277,8 +277,8 @@ Every alarm opens UO08 → Shelly → Home Assistant → phone. The LOGO!'s dela
 | Pre-con probe fault | UI04 < 2 °C or > 48 °C | MEDIUM | Replace the probe |
 | Supply / recirculation / exhaust fan | UI09 / UI10 / UI11 open for 1 min (not while the door rule is active) | HIGH | The alarm names the fan |
 | Filter dirty | UI05 closed | LOW | Change the F7 (and G4) this week |
-| Tank low | UI08 closed | MEDIUM | Check the mains water and the float valve |
-| Leak | UI12 closed | HIGH | Find the water: drain, tank, fog line |
+| Tank low | UI08 open | MEDIUM | Check the mains water and the float valve |
+| Leak | UI12 open (UI08 closed) | HIGH | Find the water: drain, tank, fog line |
 | Fruiting door open or switch fault | UI06 open > 20 min | HIGH | Close the door, or check the switch and its wire |
 | Pre-con door open | UI07 open > 20 min | LOW | Close it |
 | LOGO! dead or hung | UO08 open with no heartbeat, or no heartbeat for 5 min (Home Assistant) | HIGH | Check the LOGO!'s power and program |

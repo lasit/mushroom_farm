@@ -292,18 +292,18 @@ Door open: E = 50 gives SUP = 48 (4.8 %), close enough to the 5 % in the spec.
 | `PDS` | AND | PD, I9 | |
 | `FOGREQ` | OR | FOGAUTO, PWS, PDS | Fog wanted |
 | `DOORFOG` | Off-delay | Trg = DOORRULE, 2:00 min | Door rule + 2 min |
-| `FOG` | AND | FOGREQ, NOT DOORFOG, NOT I4, NOT I8 | Not with the door, tank low or leak |
+| `FOG` | AND | FOGREQ, NOT DOORFOG, I4, I8 | Not with the door, tank low or leak (the floats read **on = OK**) |
 | `FOG30` | On-delay | Trg = FOG, 30:00 min | Fog on 30 min non-stop (for the alarm) |
 
 **Output:** `FOG` → **Q1** (UO05).
 
-The hard-wired 30-min timer and the float contacts still sit in series with the fog relay outside the LOGO!.
+The floats and the hard-wired 30-min timer also sit in the fog relay's 24 V coil circuit outside the LOGO! (the floats feed I4 and I8 on the way), so the fog stops even if the program is wrong.
 
 ### 6.1 Tests
 
 - [ ] RH 860 → Q1 on. Raise to 920 → stays on. 935 → off. Lower to 880 → stays off. 865 → on.
 - [ ] RH 860 and I2 off → Q1 off. I2 back on → Q1 stays off 2 more minutes.
-- [ ] RH 860 and I4 on (tank low) → off. Same for I8 (leak).
+- [ ] Start every fog test with **I4 and I8 on** (water OK, dry). RH 860 and I4 off (tank low) → off. Same with I8 off (leak).
 - [ ] RH 100 (fault), I9 off → Q1 on 1 min in every 10. I9 on → 2 min in every 10.
 
 ---
@@ -352,8 +352,8 @@ Each alarm is a condition, usually with an on-delay. Then all of them go into `A
 | A17 | Recirculation fan | FAILREC | (already 1 min) |
 | A18 | Exhaust fan | FAILEXH | (already 1 min) |
 | A19 | Filter dirty | I1 | 1:00 min (stops gusts tripping it) |
-| A20 | Tank low | I4 | none |
-| A21 | Leak | I8 | none |
+| A20 | Tank low | NOT I4 | none |
+| A21 | Leak | I4 AND NOT I8 (with the tank low the leak float can't be read; the fog is stopped anyway) | none |
 | A22 | Fruiting door open or switch fault | DOOR20 | (already 20 min) |
 | A23 | Pre-con door open | NOT I3 | 20:00 min |
 
@@ -370,7 +370,7 @@ The temperature alarms are relative to the target (`TGT`), so they move with it.
 - [ ] TP 185 (SP + 4.5) → A12 after 30 min. TP 105 → A13 after 10 min. TP 160 → A14 after 2 h.
 - [ ] RH 740 → A08 after 15 min. RH 990 → A09 after 30 min.
 - [ ] RH 860 held with the fog on → A11 after 30 min.
-- [ ] I1 on → A19. I4 on → A20. I8 on → A21. I3 off → A23 after 20 min.
+- [ ] I1 on → A19. I4 off → A20. I4 on, I8 off → A21. I3 off → A23 after 20 min.
 - [ ] Restart the simulation with TR 245: A04 counts 30 min from the restart (timers start from zero).
 
 ---

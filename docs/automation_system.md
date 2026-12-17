@@ -183,11 +183,11 @@ No training course is needed. Use **LOGO! Soft Comfort V9**:
 | UI05 | I1 | DI | Intake filter dirty: air-pressure switch across the G4/F7 filter box (set ~150 Pa) | Dry contact | NO |
 | UI06 | I2 | DI | Door switch - fruiting room | Dry contact | NC |
 | UI07 | I3 | DI | Door switch - pre-con room | Dry contact | NC |
-| UI08 | I4 | DI | Humidifier low water alarm | Dry contact | NO |
+| UI08 | I4 | DI | Fog tank low water (float, in the 24 V fog interlock chain) | Dry contact | NC (on = water OK) |
 | UI09 | I5 | DI | Fan failure: supply (air-pressure switch) | Dry contact | NC |
 | UI10 | I6 | DI | Fan failure: recirculation (air-pressure switch) | Dry contact | NC |
 | UI11 | I7 | DI | Fan failure: exhaust (air-pressure switch) | Dry contact | NC |
-| UI12 | I8 | DI | Water leak / condensate drain overflow (float on the pre-con floor) | Dry contact | NO |
+| UI12 | I8 | DI | Water leak / condensate drain overflow (float on the pre-con floor, in the 24 V fog interlock chain after the tank float) | Dry contact | NC (on = dry) |
 | | | | **Total inputs: 12** (8 digital, 4 analogue) | | |
 
 The old supply-duct temperature probe is not needed: the pre-con probe UI04 reads the same air. Fan failure uses an air-pressure switch on each fan (the Jetline has no fault contact). The filter switch on UI05 is the same model, with its tubes either side of the filter.
@@ -198,13 +198,13 @@ The old supply-duct temperature probe is not needed: the pre-con probe UI04 read
 |-------|------|------|-------------|--------|------|
 | UO01 | AM4 #1 AQ1 | AO | Exhaust fan speed | 0-10V | EC fan |
 | UO02 | AM4 #1 AQ2 | AO | Supply fan speed | 0-10V | EC fan |
-| UO05 | Q1 | Relay | Humidifier control | Q1 → interface relay (through the 30-min timer and floats) → 240V | Fog unit (pump, or AKIMist valve + compressor) |
+| UO05 | Q1 | Relay | Humidifier control | 24 V through both floats → Q1 → 30-min timer → interface relay coil; relay contact → 240V | Fog unit (pump, or AKIMist valve + compressor) |
 | UO07 | Q2 | Relay | Lights on/off | Q2 → interface relay → 240V | LED lights |
 | UO08 | Q3 | Relay | Alarm output | Q3 dry contact | Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant |
 | UO09 | AM4 #2 AQ1 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
 | | | | **Total outputs: 6** (3 analogue, 3 relay) | | |
 
-**Note:** The LOGO! relay outputs are volt-free contacts (rated up to 10 A resistive, much less for motors). The fog unit and lights still go through a **24 V DC DIN interface relay** each: it protects the LOGO! contacts, and the fog relay sits in series with the hard-wired 30-min timer and the tank and leak floats. The alarm (Q3) is a low-current dry contact straight to the Wi-Fi input. The split is not switched by the controller: it has its own 240V circuit with a lockable isolator at the outdoor unit.
+**Note:** The LOGO! relay outputs are volt-free contacts (rated up to 10 A resistive, much less for motors). The fog unit and lights still go through a **24 V DC DIN interface relay** each: it protects the LOGO! contacts. The fog relay's 24 V coil is fed through the tank and leak floats and the hard-wired 30-min timer, so no float ever carries 240 V ([compatibility check](#logo-9-compatibility-check-dec-2026)). The alarm (Q3) is a low-current dry contact straight to the Wi-Fi input. The split is not switched by the controller: it has its own 240V circuit with a lockable isolator at the outdoor unit.
 
 **Analogue settings:** set each AM4 input to 4-20 mA and each output to 0-10 V in Soft Comfort. The 4-20 mA sensors are powered from the same 24 V DC supply.
 
@@ -612,6 +612,54 @@ Recirc fan   = constant (e.g. 40-60%), never off
 - Chosen: Blauberg Centro EC 200 (IP55, 0-10 V); see [EC Inline Fans](#ec-inline-fans). Runs at a steady, gentle speed all the time.
 - Mount at the ceiling near the shared wall, accessible for cleaning. Oyster spores coat everything: add fan + sock cleaning to the maintenance schedule.
 - **Fabric sock:** washable fabric duct or cheap replaceable perforated poly tube, 150-200mm diameter, running the length of the room. Size holes so the sock stays gently inflated.
+
+### LOGO! 9 compatibility check (Dec 2026)
+
+Every device was first chosen for the Innotech C20. This is the same check for the LOGO! 9 parts (base 12/24RCE, DM8, AM4). **All of them work with it**, with one wiring change and one small addition, and three points to confirm when buying.
+
+**What the LOGO! 9 gives**
+
+| Part | What it accepts or drives |
+|---|---|
+| Base 12/24RCE (I1-I8) | 24 V DC digital inputs: a contact between 24 V and the input. Q1-Q4: volt-free relays, 10 A resistive, 3 A inductive, not short-circuit protected (fuse them) |
+| AM4 (×3) | 2 inputs, each 0-10 V or 0/4-20 mA; 2 outputs, each 0-10 V or 0/4-20 mA; 24 V DC, about 85 mA |
+| DM8 | 4 more 24 V inputs, 4 more relays (spare) |
+
+**Device by device**
+
+| Tag | Device | Signal | Works with the LOGO! 9? |
+|---|---|---|---|
+| UI01 | CO₂ transmitter (Dwyer CDT or similar, ABC off) | 4-20 mA, powered 16-35 V DC, drives up to 500 Ω | **Yes.** Set the AM4 input to 4-20 mA. Buy the DC-powered 4-20 mA version. It draws up to ~160 mA at 24 V (lamp peaks) |
+| UI02, UI03 | Vaisala HMT120 (temp + RH) | 2 × 4-20 mA, loop-powered: needs 20-30 V when the loop load is under 500 Ω | **Yes.** 24 V from the LOGO!Power, through the AM4 input. Keep the supply at 24 V (not lower) |
+| UI04 | Pt100 + 4-20 mA head transmitter | 4-20 mA, loop-powered | **Yes.** Don't wire a bare Pt100: the AM4 has no RTD input |
+| UI05, UI09-UI11 | Siemens QBM81-3 pressure switches | Dry contact, rated **at least 10 mA** at 24 V | **Yes, with a 2.2 kΩ 1 W resistor** from each input to 0 V (see below) |
+| UI06, UI07 | Door reed switches | Dry contact | **Yes** |
+| UI08, UI12 | Tank-low and leak floats | Dry contact | **Yes**, now wired at 24 V only (see the fog interlock below) |
+| UO01, UO02 | Fantech Jetline EcoWatt 150 | 0-10 V input, 10-100 % speed | **Yes.** Confirm with Fantech how to set the fan to the external signal instead of its internal pot, and that its 0 V (GND) may be joined to the LOGO! 0 V |
+| UO09 | Blauberg Centro EC 200 | 0-10 V input (CTR terminal) | **Yes.** Same two questions for Blauberg |
+| UO05, UO07 | Finder 38.51 interface relays, 24 V DC coil | ~7 mA coil | **Yes,** switched by Q1 and Q2 |
+| UO08 | Alarm to a Shelly dry-contact input | Dry contact, held closed | **Yes.** A very small current through a relay contact can, over years, make it read open: that gives a false alarm, never a missed one |
+| — | LOGO! TDE display, Brainboxes SW-505 switch | Ethernet, 24 V | **Yes** (LOGO! 9 family, -0BA3) |
+
+**Why the pressure-switch resistor.** The QBM81-3 contact is rated for at least 10 mA at 24 V. A LOGO! input only draws a few mA, less on I7/I8, so over time the contact can stop making clean contact. A 2.2 kΩ 1 W resistor from the input terminal to 0 V makes about 11 mA flow through the switch whenever it is closed (0.26 W each). It doesn't change how the LOGO! reads the input. Four resistors: I1, I5, I6, I7.
+
+**Fog interlock: floats at 24 V only (changed).** The old idea put one changeover float contact in the 240 V fog supply and the other on a 24 V LOGO! input. That puts mains and the 24 V control wiring on the same switch, which isn't safe. Now the floats and the timer are in the **24 V coil circuit of the fog relay**:
+
+```
+24 V ─► tank-low float (closed = water OK) ─┬─► I4 (UI08)
+                                            └─► leak float (closed = dry) ─┬─► I8 (UI12)
+                                                                           └─► Q1 ─► 30-min timer ─► fog relay coil ─► 0 V
+fog relay contact (6 A) ─► 240 V fog load
+```
+
+If the tank runs low or the tray floods, the fog relay coil loses its 24 V whatever the LOGO! does. The LOGO! still sees each float: I4 off = tank low; I4 on and I8 off = leak. (With the tank low, a leak can't be told apart: the fog is stopped anyway.) Simple single-contact floats will do; no changeover contacts needed. Both inputs now read **on = OK**, so the program treats them as normally closed.
+
+**Power budget (LOGO!Power 2.5 A):** base and DM8 ~0.2 A, three AM4 ~0.26 A, sensors ~0.2 A (CO₂ peaks), relays and timer ~0.05 A, TDE and switch ~0.3 A, pressure-switch resistors ~0.05 A. **About 1.1 A**, under half of what it can give.
+
+**To confirm when buying:**
+1. **Fantech** (Jetline EcoWatt 150): how to switch it to the external 0-10 V signal, and that its control 0 V is isolated from mains so it can share the LOGO! 0 V.
+2. **Blauberg** (Centro EC 200): the same, and its speed at 0 V.
+3. **CO₂ sensor**: the 4-20 mA, 24 V DC-powered version, with ABC turned off.
 
 ---
 
@@ -1289,7 +1337,7 @@ Optimized for stainless steel racks on castors.
  Pre-con temp ─────►│ UI04  AM4#2 AI2      AM4#2 AQ2  spare            │
                     │                                                  │
  Filter ΔP switch ─►│ UI05  I1             Q1  UO05 ──[30-min timer]───┼──► [IR] ─► Fog unit (240V)
- Door, fruiting ───►│ UI06  I2                       [tank + leak floats]
+ Door, fruiting ───►│ UI06  I2             (24 V fed via tank + leak floats)
  Door, pre-con ────►│ UI07  I3             Q2  UO07 ───────────────────┼──► [IR] ─► Lights (240V)
  Tank low float ───►│ UI08  I4             Q3  UO08 (dry contact) ─────┼──► Wi-Fi input → Home Assistant
  Fan ΔP supply ────►│ UI09  I5             Q4  spare                   │
@@ -1328,7 +1376,7 @@ EXISTING BOARD (under the stairs) ── battery-backed side
    │       ├── 24 V DC supply (LOGO!Power 2.5 A) ──► LOGO! 9 + modules, sensors,
    │       │                                        door switches, relays, Ethernet switch, TDE
    │       ├── Fans: supply, exhaust, recirculation (EC, 240 V)
-   │       └── Lights relay ──► LED battens · UV sterilizer · fog relay ──► 30-min timer ──► floats ──► fog
+   │       └── Lights relay ──► LED battens · UV sterilizer · fog relay contact ──► fog (relay coil: 24 V via floats + 30-min timer)
    ├── Compressor outlet outside (16 A, AKIMist option only)
    └── Spare (10 A outlet by the bench)
 ```
@@ -1402,8 +1450,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Control cable (0-10V) | 30m | $2/m | $60 |
 | DIN interface relay, 24 V DC coil (lights) | 1 | $30 | $30 |
 | Fog relay + 1 spare (6 A interface relays: the AKIMist compressor has its own outlet, so the relay only switches its solenoid valve, or a small HP pump) | 2 | $30 | $60 |
-| Cable glands, terminals | 1 lot | $100 | $100 |
-| Fog interlock: DIN timer relay (30-min maximum run) + changeover (SPDT) contacts on the tank and leak floats | 1 lot | $60 | $60 |
+| Cable glands, terminals, 4 × 2.2 kΩ 1 W wetting resistors (pressure switches) | 1 lot | $100 | $100 |
+| Fog interlock: DIN timer relay, 24 V (30-min maximum run), in the fog relay's 24 V coil circuit with the tank and leak floats | 1 lot | $60 | $60 |
 | **Subtotal** | | | **$460** |
 
 ### Ducting
