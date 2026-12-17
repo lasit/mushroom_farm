@@ -15,7 +15,8 @@ OUT = Path(__file__).resolve().parent.parent / 'docs' / 'drawings' / 'wall_holes
 WALLS = [
     ('A. Pre-con front wall', 'seen from the car bay', 2000, 2000, 'fruiting room side', 'far end', [
         ('ghost', 'door 600 x 1700', 600, 0, (600, 1700), ''),
-        ('ghost', 'Controller box', 1400, 1200, (400, 400), ''),
+        ('ghost', 'Controller box', 1400, 1200, (400, 500), ''),
+        ('ghost', 'Sub-board', 170, 1250, (300, 400), ''),
         ('hole', 'P8a', 1550, 1400, 25, 'control', (-60, -40, 'end')),
         ('hole', 'P8b', 1700, 1400, 25, '240 V', (40, 50, 'start')),
         ('hole', 'P10', 200, 1900, 20, 'air line (AKIMist only)', (30, -30, 'start')),

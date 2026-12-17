@@ -24,7 +24,9 @@ Why this order:
 - [ ] **O** Get quotes from:
   - [ ] **B** builder: pre-con room (**2.0 long × 1.2 deep × 2.0 m high** inside, 100 mm PIR panels or 150 mm EPS, coolroom door and seals, no floor insulation), plus cutting the holes. Give them [wall_holes_for_builder.md](./wall_holes_for_builder.md), the [method](./sop_wall_holes_method.md) and drawing sheet 2.
   - [ ] **S** 2-3 split installers: 3.5 kW inverter split, CoolBot-compatible model, coastal coil, auto-restart. Give them the [brief](./cooling_unit_contractor_brief.md).
-  - [ ] **E** electrician: circuits from the battery-backed board, conduits, IP65 outlets, controller enclosure (LOGO! 9), override panel, cabling to sensors and fans ([automation_system.md](./automation_system.md#wiring-diagram)).
+  - [ ] **E** electrician: farm sub-board and circuits from the battery-backed side, conduits, IP65 outlets, controller box, override switches, cabling to sensors and fans. Give them the [electrician brief](./electrician_brief.md) and the [services layout](./services_layout.md).
+  - [ ] **P** plumber (or do it yourself): mains feed with valves to the tank, tray drain. Give them the [plumber brief](./plumber_brief.md).
+  - What to send each trade: [contractor packs](./contractor_packs.md).
 - [ ] **O** Check the split model the installer offers is on **CoolBot's compatible list**.
 - [ ] **O** Order the long-lead items first (allow several weeks for imports and special orders):
   - [ ] CoolBot Pro (Australian version: ActiveVista or CoolBot Australia)
@@ -33,7 +35,7 @@ Why this order:
   - [ ] 4 × QBM81-3 pressure switches (3 fans + intake filter)
   - [ ] CO₂ sensor (ABC can be turned off), Vaisala HMT120 temp/RH + spare probe, pre-con temperature transmitter
   - [ ] Intake filter box, HEPA-ready (592 × 287 face, deep slot, 150 mm outlet) + G4/F7 filters
-  - [ ] Siemens LOGO! 9 set from RS Australia: 12/24RCE, DM8 12/24R, 3 × AM4, LOGO!Power 24 V, Soft Comfort V9 licence, lights relay, fog relay + a spare relay, 4-20 mA loop calibrator
+  - [ ] Siemens LOGO! 9 set from RS Australia: 12/24RCE, DM8 12/24R, 3 × AM4, LOGO!Power 24 V, Soft Comfort V9 licence, lights relay, fog relay + a spare relay, fused terminals + fuses, DIN rail, Ethernet switch, TDE display (optional). From Core Electronics: signal generator and ferrule crimper
 - [ ] **O** Order everything else from the [shopping list](./shopping_list.md) so it's on site before each phase needs it.
 
 ## Phase 1: Site preparation (1-2 days)
@@ -62,8 +64,8 @@ Why this order:
 
 ## Phase 3: Electrical first fix (electrician, 1-2 days)
 
-- [ ] **E** New circuits from the **battery-backed board**: split (with lockable isolator at the outdoor unit), farm power (fans, fog pump, lights), 24 V supply for the controls.
-- [ ] **E** Mount the IP65 controller enclosure on the pre-con front wall, with the DIN rail, 24 V supply and space for the LOGO! 9 and its 4 modules plus room for 2-3 more (about 30 cm of rail), the 2 relays and fused terminals. Run a Cat6 cable from the router to the box.
+- [ ] **E** Sub-main from the **battery-backed side** of the existing board (under the stairs; no free spaces) to a new **farm sub-board** on the pre-con front wall, left of the door. Main switch "FARM: ALL OFF" and RCBOs: split (with lockable isolator at the outdoor unit), farm controls (controller box), compressor outlet outside (AKIMist only), spare. See the [electrician brief](./electrician_brief.md).
+- [ ] **E** Mount the IP66 controller box (about 500 × 400 × 200, with mounting plate) on the pre-con front wall, right of the door: breakers, two DIN rails of about 35 cm, cut-out for the TDE display in the door. The LOGO! 9 and modules, power supply, 3 relays, fused terminals and Ethernet switch are ours (RS order). Run a Cat6 cable from the router to the box.
 - [ ] **E** Fit the conduits through P8a/P8b and P3a/P3b, 240 V and low voltage kept separate.
 - [ ] **E** IP65 outlets: pre-con room (fog pump, high up), fruiting room as needed.
 - [ ] **E** Manual override panel (fans, fog, all-off).
