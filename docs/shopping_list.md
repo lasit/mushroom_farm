@@ -115,7 +115,7 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | ☐ | Air-conditioning duct-seal putty | 1 | Seals the inside of conduits and the split hole | Refrigeration wholesaler (e.g. Actrol) or Bunnings | $15 |
 | ☐ | Rubber grommets, assorted | 1 pack | Fog line, water pipe, overflow | Bunnings or Jaycar | $20 |
 | ☐ | Small P-traps or waterless trap valves (20-25 mm) | 2 | On the split condensate drain (at B3) and the tank overflow (P9), so air can't blow through | Bunnings or Reece | $40 |
-| ☐ | Exterior cowl or louvre for the 150 mm exhaust | 1 | On the brick wall (B1) | Bunnings or ventilation shop | $40 |
+| ☐ | 150 → 125 mm reducer, 125 mm sleeve (~300 mm) and a 125 mm exterior cowl or louvre with bird mesh | 1 set | Exhaust through the brick (B1, ~130 mm core) | Bunnings or ventilation shop | $40 |
 
 ## 9. Spares ($1,100)
 

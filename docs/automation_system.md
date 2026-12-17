@@ -93,7 +93,7 @@ The point names from the original design (UI01-UI12, UO01-UO09) are kept as **si
 | Condensate | Leaves the pre-con room at about 1.5 m with the pipes (P5), then a ~3 m run to the brick wall at a fall of **at least 1:50** (about 65 mm), no sags, with a **trap**. It goes out through **its own low brick hole (B3, about 1350 mm)**: it can't rise to the pipe hole at 2.2 m. |
 | Tank overflow | Tank on a 200 mm stand in a drip tray; the overflow empties into the tray, and the tray drains through a low line to P9 (trap). It can't reach the high condensate line by gravity |
 | Fresh air | Drawn from inside the shed: filter box and supply fan on the shed side of the pre-con wall, under 1 m of duct |
-| Exhaust | ~2 m duct; exhaust fan inline near the brick wall end, backdraft damper at the outlet |
+| Exhaust | ~2 m duct, 150 mm; exhaust fan inline near the brick wall end (outside the fruiting room), backdraft flap just inside the wall, then a 150 → 125 mm reducer: only the brick hole (B1) is 125 mm |
 | Air leaking in | Air leaking into the fruiting room comes from the building, not straight from outside, so it is somewhat cooler and cleaner |
 
 

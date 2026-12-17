@@ -358,8 +358,8 @@ for (const c of L.components) {
 }
 
 /* ---------- lines: ducts, pipes, cables ---------- */
-const lineMat = { air: M.duct, refrigerant: M.copper, water_drain: M.drain, water: M.water, water_hp: mat(0x173f73), cable: M.cable };
-const lineDia = { refrigerant: .022, water_drain: .02, water: .016, water_hp: .012, cable: .05 };
+const lineMat = { air: M.duct, refrigerant: M.copper, water_drain: M.drain, water: M.water, water_hp: mat(0x173f73), air_compressed: mat(0xd9a400), cable: M.cable };
+const lineDia = { refrigerant: .022, water_drain: .02, water: .016, water_hp: .012, air_compressed: .014, cable: .05 };
 const linePts = {};
 function polyline(pts, d, material, data) {
   const g = new THREE.Group();
@@ -373,7 +373,7 @@ function polyline(pts, d, material, data) {
   scene.add(g); if (data) info(g, data);
   return g;
 }
-const lineNames = { intake_duct: 'Intake duct (shed side): filter → supply fan → flap → P4', supply_fan_cable: 'Supply fan cables (outside the pre-con walls)', supply_duct: 'Supply duct (insulated, through the shared wall)', exhaust_duct: 'Exhaust duct (about 2 m to the front wall)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:50, trap, own brick hole B3)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
+const lineNames = { intake_duct: 'Intake duct (shed side): filter → supply fan → flap → P4', supply_fan_cable: 'Supply fan cables (outside the pre-con walls)', supply_duct: 'Supply duct (insulated, through the shared wall)', exhaust_duct: 'Exhaust duct, 150 mm (about 2 m to the front wall)', exhaust_wall: 'Exhaust through the brick: 125 mm (B1)', compressed_air: 'Compressed air line, AKIMist option (compressor outside → B4 → P10 → valve)', akimist_feed: 'AKIMist air + water tubes through P2 to the nozzle', compressor_power: 'Compressor outlet (weatherproof, outside)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:50, trap, own brick hole B3)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
 for (const l of L.lines) {
   const pts = l.points.map(V3); linePts[l.id] = pts;
   const d = l.diameter || lineDia[l.kind] || .03;

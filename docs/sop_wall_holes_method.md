@@ -27,7 +27,7 @@ So every hole gets the same treatment, in the same order.
 | Bi-metal hole saws: 20, 25, 70 mm | Small holes (P2, P3, P5, P7, P8, P9) |
 | 160 mm bi-metal hole saw + arbor with pilot drill | Duct holes (P1, P4, F1) |
 | Long knife or fine saw | Cutting the foam core |
-| Diamond core drill (hire) | Brick holes (B1; the split installer brings one for B2 and B3) |
+| Diamond core drill (hire) | Brick holes (B1, B4; the split installer brings one for B2 and B3) |
 | Spirit level, square, tape, marker, masking tape | Marking |
 | Vacuum, deburring tool or file | Cleaning up filings and sharp edges |
 | Caulking gun, rivet gun or stainless self-drilling screws | Fixing collars and flanges |
@@ -67,7 +67,7 @@ So every hole gets the same treatment, in the same order.
 3. Push out the foam plug, or cut what remains with a long knife.
 4. Run the drill slowly with steady pressure. Fast saws overheat and burn the paint.
 
-**Brick cores (B1, B2, B3):**
+**Brick cores (B1, B2, B3, B4):**
 1. Core at a slight fall to the outside, so rain runs out.
 2. Use water (wet core) or a vacuum attachment (dry core) to control the dust.
 
@@ -137,10 +137,16 @@ The fog water and mains water aren't cold, so they need no insulation.
 
 #### Brick: B1 (exhaust)
 
-1. Core the 160 mm hole with a slight fall to the outside, so rain runs out.
-2. Set a 150 mm sleeve in the hole with exterior sealant or mortar.
-3. Fit the exhaust backdraft flap and an outside cowl or louvre with insect mesh.
-4. Seal the outside joint against rain.
+1. Core a ~130-135 mm hole with a slight fall to the outside, so rain runs out.
+2. Set a 125 mm sleeve (PVC or steel) in the hole with exterior sealant or mortar.
+3. Inside: 150 mm duct → backdraft flap → 150 → 125 mm reducer → sleeve. The flap stays on the 150 mm duct, indoors.
+4. Outside: a 125 mm cowl or louvre, pointing down, with bird mesh (fine insect screen clogs and chokes the flow).
+5. Seal the outside joint against rain.
+
+#### Brick: B4 and pre-con: P10 (compressed air, AKIMist only)
+
+1. B4: 25 mm core, slight fall to the outside. P10: 20 mm hole in the pre-con front wall.
+2. Pass the 10 mm air tube through a rubber grommet; seal both faces with neutral-cure sealant.
 
 ### 7. Test
 
@@ -165,9 +171,11 @@ Tick each step as it's done. Keep this sheet with the farm records.
 | P8b 240 V conduit | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P9 overflow (with trap) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | F1 exhaust duct | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ (outside run) | ☐ |
-| B1 exhaust brick core | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | n/a | n/a |
+| B1 exhaust brick core (~130 mm, 125 sleeve) | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | n/a | n/a |
 | B2 split brick core (installer) | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | ☐ | n/a |
 | B3 condensate brick core, trap (installer) | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | n/a | n/a |
+| B4 air line brick core (AKIMist only) | ☐ | ☐ | ☐ | n/a | ☐ | ☐ | n/a | n/a |
+| P10 air line, pre-con front (AKIMist only) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 
 ## Common mistakes
 
