@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow-up to Tecpro: AKIMist details</title>
+<meta name="claude:search" content="A copy-ready follow-up email to Tecpro Australia about the AKIMist dry fog quote for a small Darwin mushroom room: air flow per nozzle, compressor, water feed, solenoid voltage and price.">
+<style>
+body{margin:0;background:#f4f4f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #1d4f91;background:#1d4f91;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#555}
+.wrap{max-width:760px;margin:16px auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px 24px}
+.subj{font-size:14px;color:#555;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #eee}
+</style></head><body>
+<div class="bar"><button id="cb">Copy email</button><span id="msg">Reply to Patrick's email, then paste. The formatting comes with it.</span></div>
+<div class="wrap">
+<div class="subj"><b>Reply to:</b> Patrick Cooper, Tecpro Australia (keep the existing subject)</div>
+<div id="email" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">
+<p style="margin:0 0 12px">Hi Patrick,</p>
+<p style="margin:0 0 12px">Thanks, that's very helpful. The AKIMist option looks like the better fit for my room. My controller will switch the solenoid valve, so the nozzle, solenoid valve kit and air filtration kit would be the right scope. A few questions before I go ahead:</p>
+<ol style="margin:0 0 12px;padding-left:22px">
+<li style="margin-bottom:4px">Is the 58 L/min at 0.3 MPa for the single-nozzle unit? What does the 2-nozzle unit need?</li>
+<li style="margin-bottom:4px">What is the price difference between the 1-nozzle and 2-nozzle units?</li>
+<li style="margin-bottom:4px">Which compressor would you recommend? I'm thinking of an oil-free unit rated for long runs, since the fog may run up to 30 minutes at a time and 2–6 hours a day. Can you supply one, and at what price?</li>
+<li style="margin-bottom:4px">What does the air filtration kit include (water separator, coalescing filter, regulator)? The compressor would sit in a hot, humid shed (30–38 °C), so is a dryer also needed?</li>
+<li style="margin-bottom:4px">How is the reservoir in the nozzle body filled? What feed pressure does it need? Could it be gravity-fed from a 100 L tank in the next room, which has a 5 µm filter and a UV sterilizer? How much water stays in the reservoir, and does it need cleaning or flushing?</li>
+<li style="margin-bottom:4px">What voltage is the solenoid valve (24 V DC or 230 V)? Does the nozzle drip when it shuts off?</li>
+<li style="margin-bottom:4px">Price including GST, freight to Darwin (postcode [your postcode]), lead time and warranty.</li>
+</ol>
+<p style="margin:0 0 12px">Thanks again.</p>
+<p style="margin:0">Kind regards,<br>[Your name]<br>[Phone]</p>
+</div></div>
+<script>
+const msg=document.getElementById('msg');
+function sel(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}
+document.getElementById('cb').onclick=async()=>{const el=document.getElementById('email');let ok=false;
+try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);ok=true;}
+catch(e){sel(el);try{ok=document.execCommand('copy');}catch(_){}}
+msg.textContent=ok?'Copied. Paste into your reply.':'Copy blocked: select the text and copy it by hand.';};
+</script>
+</body></html>

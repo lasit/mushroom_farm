@@ -62,6 +62,29 @@
 - a pump with a bypass, so it can run short cycles;
 - a relay or volt-free start input.
 
+### Quotes received (Dec 2026)
+
+**Tecpro Australia** (Patrick Cooper):
+
+| | AKIMist dry fog | High-pressure fog (Idrobase Fog Extra 2.0 range) |
+|---|---|---|
+| What | 1 nozzle unit (2.4 L/h), or 2 nozzles (4.8 L/h). Nozzle, solenoid valve kit and air-filtration kit, switched by our controller | Pump, nozzles, tubing, filter and humidity probe. The pump has its own panel with a humidistat, an Aux input for remote start, Modbus, and a UV lamp and water inlet kit included |
+| Budget price | **~$3,400 ex GST (~$3,740 inc)**, compressor not included | **~$6,800 ex GST (~$7,480 inc)** |
+| Power | A compressor giving **58 L/min at 0.3 MPa (3 bar)**: roughly 0.6-1 kW while fogging (estimate) | Smallest pump (Fog Extra 2.0-05): 125 W, 60 bar, 0.5 L/min, up to 10 nozzles |
+| How water gets to the nozzle | The air jet draws water from a small reservoir in the nozzle body (venturi). No high-pressure water line | 60-70 bar line from the pump to the nozzles |
+
+**What this means**
+- **Both are well above the old $1,875 budget**, which came from a supplier that couldn't be confirmed. Real quotes for a commercial-grade unit are $3,700-7,500.
+- **AKIMist is half the price of Tecpro's high-pressure system**, and it's the one Tecpro recommends for mushrooms. One nozzle (2.4 L/h) covers the modelled peak of about 2 L/h.
+- **AKIMist plus a compressor:** about $4,300-4,800 in total. The compressor must be:
+  - oil-free;
+  - rated for long runs, giving at least 58 L/min of free air at 3 bar with margin;
+  - in the shed, where its noise and heat don't matter.
+- **Running cost:** the compressor uses more power than the high-pressure pump. At 2-6 h of fog a day that's about 1.5-6 kWh a day (~$0.50-2/day), much of it in daylight on solar.
+- **Fits our controls:** one controller relay switches the AKIMist solenoid valve. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
+- **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. The 100 L tank, filter and UV may simplify; confirm how the nozzle reservoir is fed.
+- **Still waiting for:** quotes from Coolmist and Mistafog (high-pressure), and Tecpro's answers to the follow-up questions.
+
 ## Part 2: Intake filter
 
 ### What it does
