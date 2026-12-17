@@ -91,6 +91,25 @@ Checked against [control_sequences.md](./control_sequences.md) §1-7.
 
 That replaces the controller section of the parts list (C20 $3,500 + RL12 relays $120 + power supply $80 = $3,700), so it saves about **$1,600-1,800**. Module prices are estimates: get a quote from RS Australia, element14, DigiKey or a Darwin electrical wholesaler.
 
+## 5b. LOGO! 9 (released April 2026) and bigger options
+
+**LOGO! 9 is now Siemens' current LOGO!** (shown at Light + Building in March 2026, available from April 2026). Compared with LOGO! 8, according to Siemens and third-party reviews:
+- The **base modules are the same size**, about 8 inputs + 4 outputs. No LOGO! has more I/O built in: you always grow it with expansion modules.
+- It runs **800 function blocks** instead of 400. That removes the only real risk for this job.
+- It takes **up to 16 expansion modules**, for up to 64 DI, 60 DO, 16 AI and 16 AO.
+- It adds Ethernet with **Modbus TCP and MQTT**, and an optional TDE touchscreen.
+- It needs **LOGO! Soft Comfort V9** (6ED1058-0BA10-0YA3). Siemens offers a **free demo**, so the program can be written and simulated before buying anything.
+- The analogue module names and part numbers differ between sources (one review lists an AM4 with 4 analogue inputs). Confirm the exact modules with the supplier.
+- Australian stock and prices weren't found online (Dec 2026). The UK lists base modules from about £108 ex VAT. Ask RS Australia, element14 or a Darwin electrical wholesaler.
+
+**Recommendation:** use a **LOGO! 9** if it is stocked in Australia at a similar price; otherwise the LOGO! 8.4 above does the job. Write the program in Soft Comfort V9 (the demo first) either way.
+
+**One size up: SIMATIC S7-1200 (CPU 1214C).**
+- 14 DI, 10 DO and 2 analogue inputs (0-10 V) built in. Our 4-20 mA sensors and 0-10 V fan outputs still need modules (SM 1231 and SM 1232).
+- The CPU costs about $1,270-1,570 inc GST in Australia, plus the modules and a TIA Portal licence, so about $3,000+ in total.
+- It's programmed in TIA Portal, including structured text, which a software developer may prefer.
+- It's more than this room needs. Worth it only if the farm will grow to several rooms on one controller.
+
 ## 6. Suggested path
 
 1. **Call George at Chiller Services anyway.** Ask:
