@@ -66,7 +66,7 @@ Soft Comfort numbers blocks B001, B002… Give **every block a comment** with th
 | **Analog comparator** | Q = 1 when (Ax − Ay) > On; Q = 0 when (Ax − Ay) ≤ Off | |
 | **Analog multiplexer** | Outputs one of four values V1-V4, chosen by inputs S1 and S2. **En must be 1** or the output is 0 | That V1-V4 can be set to "the actual value of another block" (a reference) |
 | **Analog math** | V1 op V2 op V3 op V4 (+ − × ÷), each V a number or a reference | |
-| **PI controller** | Holds a measured value (PV) at a setpoint (SP); output 0-1000 | The A/M (auto/manual) input and Mq (manual value) |
+| **PI controller** | Holds a measured value (PV) at a setpoint (SP); output 0-1000. A/M = 1 automatic, 0 manual (output = Mq). Retentive (Rem=on, greyed out): it keeps its output through a power cut or a simulator restart | Checked in V9: **Direction "Downwards (−)" = cooling** (output rises when PV > SP) |
 | **On-delay** | Q turns on T after the input turns on; off at once | |
 | **Off-delay** | Q turns on with the input; turns off T after the input turns off | |
 | **Asynchronous pulse generator** | While En = 1, repeats: TH on, TL off | |
@@ -79,7 +79,7 @@ Most of the program is choosing between two values ("use this value unless a con
 
 > **Analog multiplexer** · En = **hi** (constant 1) · **S1 and S2 both wired to the condition** · **V1 = the value when the condition is 0** · **V2 = V3 = V4 = the value when the condition is 1**
 
-With S1 = S2 = 0 the block outputs V1; with S1 = S2 = 1 it outputs V4. This guide calls it a **switch**, written like this:
+With S1 = S2 = 0 the block outputs V1; with S1 = S2 = 1 it outputs V4. Wiring only S1 to the condition (S2 left empty) also works, because V2 = V3 = V4: tested in V9. This guide calls it a **switch**, written like this:
 
 `E2 = switch(PUAND: 0 → ref E1, 1 → 400)`
 
@@ -88,6 +88,10 @@ With S1 = S2 = 0 the block outputs V1; with S1 = S2 = 1 it outputs V4. This guid
 - **Normally-closed inputs start "open" in the simulator.** At the start of every simulation, switch **I2, I3, I5, I6 and I7 ON** (doors closed, fans running). Otherwise the program sees open doors and failed fans.
 - **Long timers:** to test a 20-minute or 2-hour timer, temporarily set it to the same number of **seconds**, test, then set it back. Note each one you change.
 - The startup flag **M8** is 1 only for the first cycle, so stop and restart the simulation to test startup behaviour.
+- **Line colours:** in the simulator a digital line is **red when it is 1** and **blue when it is 0**. Easiest way to see a flag without opening anything.
+- **hi** (Status 1) is a constant, not a function block: place one next to each block that needs it rather than running long wires.
+- **PI trend view:** while simulating, the PI block can show a live graph of PV, SP and AQ. It is the easiest way to read the jump and the slope in test 3.4.
+- **Reset the PI before a PI test:** it is retentive, so a restart doesn't clear it. Put TR on target (AI2 = 519) and wait until the output reads 0, or trip a guard for a moment (e.g. AI2 = 0 → ROOMFAULT → manual, output 0).
 
 ---
 
@@ -186,7 +190,10 @@ In Soft Comfort V9 the analog math block is called **Mathematic instruction** (n
 - [ ] TP at 151 with PSP 140 → `SPLITSHORT` = 1. Back to 145 → 0.
 - [ ] I2 off → `DOORRULE` = 1 at once; after 20 min (or 20 s in test) → 0.
 - [ ] I2 off and CO2 at 1600 → `DOORRULE` = 0.
-- [ ] I5 off → `FAILSUP` = 1 after 1 min. With I2 also off → stays 0.
+- [ ] I5 off → `FAILSUP` = 1 after 1 min. With I2 also off → stays 0 (until DOOR20 runs out, then it counts again).
+- [ ] I7 off → `FAILEXH` and `FANSE` = 1 after 1 min. I6 off → `FAILREC` = 1, `FANSE` stays 0.
+
+All passed in the V9 simulator (Dec 2026). **Set DOOR20 back to 20:00 min after testing.**
 
 ---
 
@@ -210,10 +217,10 @@ In Soft Comfort V9 the analog math block is called **Mathematic instruction** (n
 `DT` = 12 % + up to 88 % from the PI. While a guard is active, the PI is in manual at 0, so `DT` = 120 and CO₂ sets the fans. That's the LOGO! version of "frozen and wound down" (control_sequences §3.1).
 
 **Setting KC and TI.** The target behaviour (control_sequences §3.1): **full PI output (1000) at 1.5 °C over target from the P part alone, and about 25 per minute more for each °C over target** from the I part.
-- Start with **KC = 66.67** and **TI = 26:40 min** (1,600 s). These are right if the PI works on the error in program units (tenths of a °C).
-- Then check in the simulator (test 3.4) and adjust:
-  - If the jump in the output when TR goes from 200 to 215 isn't about 1000, scale KC by (1000 ÷ the jump you see).
-  - Then set TI = KC ÷ (rise per minute per unit of error).
+- **KC = 66.67** and **TI = 26:40 min** (1,600 s), **Direction Downwards (−)**. **Checked in the V9 simulator (Dec 2026): no adjustment needed.** TR 200 → 205 gave a jump to about 335 (expected 333) and a rise of 12 per minute (expected 12-13); TR 215 jumped to 1000.
+- Other PI settings: Data type Integer, Sensor 0…10 V, gain 1, offset 0, measurement range 0-1000, SP = reference to `TGT` (choose B005 TGT in the SP box), Mq = 0.
+- If a later change of scaling ever needs a re-tune: scale KC by (333 ÷ the jump you see at TR 205), then set TI = KC ÷ (rise per minute per unit of error).
+- **When a guard clears**, the PI goes back to automatic and restarts at the P part (about 333 at 0.5 °C over target), then climbs again. The I part built up before the guard is not kept. That is what we want.
 
 ### 3.3 RH demand
 
@@ -225,14 +232,18 @@ In Soft Comfort V9 the analog math block is called **Mathematic instruction** (n
 
 ### 3.4 Tests
 
-- [ ] CO2 600 → `DCO2` 120. 850 → 560. 1100 → 1000.
-- [ ] CO2 250 (fault) → `DCO2F` = 400.
-- [ ] TR = TGT = 200 → `DT` = 120 and stays there.
-- [ ] TR 215 (target + 1.5 °C), just after switching from 200: `PI` jumps to about 1000, so `DT` ≈ 1000. Adjust KC if not.
-- [ ] TR 205 (target + 0.5 °C), held: the PI output starts at about 333 and rises by about 12-13 per minute. Adjust TI if not.
-- [ ] TR 215 and I5 off for 1 min → `GUARD` = 1, `DT` = 120.
-- [ ] TR 215 and TP 155 (split short) → `DT` = 120.
-- [ ] RH 975 → `DRH` ≈ 260. RH 995 → 400. RH 900 → negative.
+Start from the normal state: AI1 600, AI2 519, AI3 920, AI4 424, I2/I5/I6/I7 on. Raw simulator values in brackets.
+
+- [ ] CO2 600 (AI1 440) → `DCO2` 120. 850 (540) → 560. 1100 (640) → 1000.
+- [ ] CO2 250 (AI1 300, fault) → `DCO2F` = 400 (DCO2 alone would give −496).
+- [ ] TR = TGT = 200 (AI2 519) → `PI` 0, `DT` = 120 and stays there.
+- [ ] TR 215 (AI2 543), just after switching from 200: `PI` jumps to about 1000, so `DT` ≈ 1000.
+- [ ] TR 205 (AI2 527), held, starting from PI = 0: the output jumps to about 333, then rises about 12-13 per minute. `DT` = 0.88 × PI + 120 (PI 350 → DT 428).
+- [ ] TR 205 and I5 off for 1 min → `GUARD` = 1, `PI` 0, `DT` = 120. I5 back on → PI back to about 333.
+- [ ] TR 205 and TP 155 (AI4 448, split short) → `DT` = 120. AI4 back to 424 → PI back to about 333.
+- [ ] RH 975 (AI3 980) → `DRH` ≈ 260. RH 995 (AI3 996) → 400. RH 900 (AI3 920) → −440.
+
+All passed in the V9 simulator (Dec 2026).
 
 ---
 
