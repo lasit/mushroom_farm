@@ -14,10 +14,10 @@ Write and simulate the program in the free LOGO! Soft Comfort V9 demo first, the
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | LOGO! 9 12/24RCE base module, 6ED1052-1MD08-0BA3 | 1 | 8 DI, 4 relays, display, Ethernet | [RS Australia](https://au.rs-online.com/) (stock no. 838-491, $347.04 inc GST, Dec 2026) or Mouser Australia | $347 |
-| ☐ | LOGO! 9 DM8 12/24R, 6ED1055-1MB00-0BA3 | 1 | 4 spare inputs + 4 spare relays | RS Australia or Mouser Australia | $200 |
-| ☐ | LOGO! 9 AM4 AI/AQ, 6ED1055-1MF00-0BA3 | 2 | 4 sensor inputs (4-20 mA) and 3 fan outputs (0-10 V), 1 spare | RS Australia or Mouser Australia | $560 |
-| ☐ | LOGO!Power 24 V 2.5 A (6EP3332-6SB00-0AY0), or any DIN 24 V DC ≥ 2.5 A | 1 | Powers the LOGO!, modules and sensors | RS Australia or an electrical wholesaler | $150 |
+| ☐ | LOGO! 9 12/24RCE base module, 6ED1052-1MD08-0BA3 | 1 | 8 DI, 4 relays, display, Ethernet | [RS Australia](https://au.rs-online.com/web/p/plcs-programmable-logic-controllers/0838491) (stock no. 838-491, $347.04 inc GST, Dec 2026) or Mouser Australia | $347 |
+| ☐ | LOGO! 9 DM8 12/24R, 6ED1055-1MB00-0BA3 | 1 | 4 spare inputs + 4 spare relays | [RS Australia](https://au.rs-online.com/web/p/plc-accessories/0838498) (stock no. 838-498) or Mouser Australia | $200 |
+| ☐ | LOGO! 9 AM4 AI/AQ, 6ED1055-1MF00-0BA3 | 2 | 4 sensor inputs (4-20 mA) and 3 fan outputs (0-10 V), 1 spare | [RS Australia](https://au.rs-online.com/web/p/plc-accessories/0838499) (stock no. 838-499) or Mouser Australia | $560 |
+| ☐ | LOGO!Power 24 V 2.5 A (6EP3332-6SB00-0AY0), or any DIN 24 V DC ≥ 2.5 A | 1 | Powers the LOGO!, modules and sensors | [RS Australia](https://au.rs-online.com/web/p/din-rail-power-supplies/1365297) (stock no. 136-5297) or an electrical wholesaler | $150 |
 | ☐ | LOGO! Soft Comfort V9 licence, 6ED1058-0BA10-0YA3 (download) | 1 | Buy after the demo program works | RS Australia, or any Siemens reseller (emailed licence) | $150 |
 | ☐ | DIN interface relay, 24 V DC coil | 2 | Fog unit and lights (the alarm uses the LOGO! relay directly) | Electrical wholesaler | $60 |
 
