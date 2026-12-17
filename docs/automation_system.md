@@ -14,7 +14,7 @@ Comprehensive automation design for the fruiting room climate control using a **
 | DM8 12/24R expansion | 6ED1055-1MB00-0BA3 | 4 digital inputs (I9-I12) + 4 relays (Q5-Q8): all spare |
 | AM4 AI/AQ expansion, × 3 | 6ED1055-1MF00-0BA3 | Each: 2 analogue inputs (set to 4-20 mA) + 2 analogue outputs (set to 0-10 V). The third is spare |
 | LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 (or any DIN 24 V DC supply ≥ 2.5 A) | Powers the LOGO!, modules and sensors |
-| LOGO! Soft Comfort V9 | 6ED1058-0BA10-0YA3 (download licence) | Programming and full simulation on a PC (free demo first) |
+| LOGO! Soft Comfort V9 | 6ED1058-0BA08-0YA3 (RS 838-503; download-only version 6ED1058-0BA10-0YA3) | Programming and full simulation on a PC (free demo first) |
 
 | Specification | Value |
 |---------------|-------|
@@ -166,7 +166,7 @@ This approach provides:
 No training course is needed. Use **LOGO! Soft Comfort V9**:
 - Start with Siemens' free demo version: write the whole program and run it in the simulator, following the step-by-step [program guide](./logo9_program_guide.md).
 - Test it against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
-- Then buy the licence (6ED1058-0BA10-0YA3) and the hardware.
+- Then buy the licence (6ED1058-0BA08-0YA3, RS 838-503) and the hardware.
 
 ---
 
@@ -1406,7 +1406,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Shielded cable (4-20mA) | 50m | $3/m | $150 |
 | Control cable (0-10V) | 30m | $2/m | $60 |
 | DIN interface relay, 24 V DC coil (lights) | 1 | $30 | $30 |
-| Fog relay or contactor (size set by the fog unit: 6 A relay for a small pump, 20-25 A contactor for a compressor) | 1 | $60 | $60 |
+| Fog relay + 1 spare (6 A interface relays: the AKIMist compressor has its own outlet, so the relay only switches its solenoid valve, or a small HP pump) | 2 | $30 | $60 |
 | Cable glands, terminals | 1 lot | $100 | $100 |
 | Fog interlock: DIN timer relay (30-min maximum run) + changeover (SPDT) contacts on the tank and leak floats | 1 lot | $60 | $60 |
 | **Subtotal** | | | **$460** |

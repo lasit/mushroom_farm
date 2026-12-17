@@ -103,8 +103,8 @@ LOGO! 9 needs LOGO! 9 expansion modules: LOGO! 8 AM2, AM2 AQ and DM8 modules don
 | DM8 12/24R: 4 DI + 4 relays (spares) | 6ED1055-1MB00-0BA3 | 1 | $194 |
 | AM4 AI/AQ: 2 AI + 2 AO (third one spare) | 6ED1055-1MF00-0BA3 | 3 | $1,011 ($336.89 each) |
 | LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 | 1 | $205 |
-| LOGO! Soft Comfort V9, download licence | 6ED1058-0BA10-0YA3 | 1 | ~$150 (UK £57-62) |
-| Lights relay + fog relay or contactor | any | 2 | ~$90 |
+| LOGO! Soft Comfort V9 licence | 6ED1058-0BA08-0YA3 (RS 838-503) | 1 | ~$150 (UK £57-62) |
+| Lights relay + fog relay (+ a spare) | Finder 38.51.7.024.0050 | 3 | ~$90 |
 | Loop calibrator, network cable, fused terminals, DIN accessories | | | ~$280 |
 | **Total** | | | **~$2,317** |
 
@@ -117,7 +117,7 @@ Saves about **$1,400** on the old C20 section ($3,700), with more spare I/O. Sie
 - It runs **800 function blocks** instead of 400. That removes the only real risk for this job.
 - It takes **up to 16 expansion modules**, for up to 64 DI, 60 DO, 16 AI and 16 AO.
 - It adds Ethernet with **Modbus TCP and MQTT**, and an optional TDE touchscreen.
-- It needs **LOGO! Soft Comfort V9** (6ED1058-0BA10-0YA3). Siemens offers a **free demo**, so the program can be written and simulated before buying anything.
+- It needs **LOGO! Soft Comfort V9** (6ED1058-0BA08-0YA3, RS 838-503). Siemens offers a **free demo**, so the program can be written and simulated before buying anything.
 - The analogue module available now is the **AM4 AI/AQ** (6ED1055-1MF00-0BA3): 2 inputs + 2 outputs (Siemens datasheet).
 - **RS Australia stocks it** (added Dec 2026): the 12/24RCE base is $387.41 inc GST, and the DM8, AM4 and power supply are in stock. Mouser Australia also lists LOGO! 9.
 
