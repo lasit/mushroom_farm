@@ -109,14 +109,16 @@ If the amplifier lets you choose the sensor type and a measuring range, enter th
 | Raw value at 4 mA → 20 mA | CO2 gain / offset | TR and TP gain / offset | RH gain / offset |
 |---|---|---|---|
 | 0 → 1000 | 2.00 / 0 | 0.50 / 0 | 1.00 / 0 |
-| 200 → 1000 | 2.50 / −500 | 0.63 / −125 (0.625 rounded) | 1.25 / −250 |
+| 200 → 1000 | 2.50 / −500 | **0.63 / −127** (see below) | 1.25 / −250 |
+
+**TR and TP: type the offset −127 by hand.** With "4 … 20 mA, 0 to 500" Soft Comfort sets gain 0.63 and offset −125, but the exact gain is 0.625 and the box only takes two decimals. That reads about 0.2 °C high at 12-20 °C. Offset **−127** cancels it: the error stays within 0.1 °C from 10 to 30 °C, where both rooms work.
 
 ### 1.2 Tests
 
 The simulator's AI box takes the **raw value (0-1000), not mA**: raw = mA × 50 (4 mA = 200, 12 mA = 600, 20 mA = 1000). Raw 0 is a broken wire: `CO2` reads −500, which the sensor-fault check (< 300 ppm) catches.
 
 - [ ] AI1 at 4 mA (raw 200) → `CO2` = 0. At 12 mA (600) → 1000. At 20 mA (1000) → 2000.
-- [ ] AI2 at 12 mA (raw 600) → `TR` = 250 (25.0 °C).
+- [ ] AI2 at 12 mA (raw 600) → `TR` = 251 (25.1 °C; the −127 offset trades 0.1 °C here for accuracy at 18 °C). Raw 488 → 180 (18.0 °C).
 - [ ] AI3 at 18.4 mA (raw 920) → `RH` = 900 (90 %).
 - [ ] AI4 at 8.48 mA (raw 424) → `TP` = 140 (14.0 °C).
 
