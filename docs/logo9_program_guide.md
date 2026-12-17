@@ -113,10 +113,12 @@ If the amplifier lets you choose the sensor type and a measuring range, enter th
 
 ### 1.2 Tests
 
-- [ ] AI1 at 4 mA → `CO2` = 0. At 12 mA → 1000. At 20 mA → 2000.
-- [ ] AI2 at 12 mA → `TR` = 250 (25.0 °C).
-- [ ] AI3 at 18.4 mA → `RH` = 900 (90 %).
-- [ ] AI4 at 8.48 mA → `TP` = 140 (14.0 °C).
+The simulator's AI box takes the **raw value (0-1000), not mA**: raw = mA × 50 (4 mA = 200, 12 mA = 600, 20 mA = 1000). Raw 0 is a broken wire: `CO2` reads −500, which the sensor-fault check (< 300 ppm) catches.
+
+- [ ] AI1 at 4 mA (raw 200) → `CO2` = 0. At 12 mA (600) → 1000. At 20 mA (1000) → 2000.
+- [ ] AI2 at 12 mA (raw 600) → `TR` = 250 (25.0 °C).
+- [ ] AI3 at 18.4 mA (raw 920) → `RH` = 900 (90 %).
+- [ ] AI4 at 8.48 mA (raw 424) → `TP` = 140 (14.0 °C).
 
 ---
 
