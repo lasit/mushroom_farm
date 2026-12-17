@@ -39,8 +39,10 @@ Owner also building a **reloading app** for long-range shooting community - sepa
 
 ## Farm Hub (everything in one place)
 
-- The owner reads the project through one artifact: **"Mushroom farm: everything in one place"**, slug `8253e44e-4300-4a58-afd7-e3360c94d7d6` (https://claude.ai/artifact/H6RGRahzUnuDgWSwgagzi1).
-- **After any change to `docs/`, `docs/drawings/`, `docs/emails/`, `tools/model/`, `tools/scenarios.html`, `tools/climate_system_animation.html` or `README.md`**: rebuild with `cd tools/site && npm install && node build_site.js`, then update the hub artifact with every changed file from `build/site/` (or all of them). Do this without asking, as part of finishing the change, alongside the merge into `main`.
-- A new doc appears in the hub only if it is listed in the README tables (otherwise it lands under "Other notes").
-- Don't create separate single-page artifacts for docs; link into the hub instead (e.g. `...H6RGRahzUnuDgWSwgagzi1#electrician-brief`).
+- The owner reads the project through one website: **https://lasit.github.io/mushroom_farm/** (GitHub Pages).
+- It is rebuilt and deployed **automatically** by `.github/workflows/site.yml` on every push to `main` (it runs `tools/site/build_site.js`). Nothing to do by hand: finishing a change = merge into `main`.
+- After a merge, check the run went green: `gh api "repos/lasit/mushroom_farm/actions/runs?branch=main&per_page=3" --jq '.workflow_runs[] | {name, status, conclusion}'`.
+- A new doc appears in the site's menu only if it is listed in the README tables (otherwise it lands under "Other notes").
+- The repo and the site are **public**: no personal details (owner's address, phone, email) in any file.
+- Don't create Claude artifacts for docs; link into the site instead (e.g. `https://lasit.github.io/mushroom_farm/#electrician-brief`).
 - See `tools/site/README.md`.
