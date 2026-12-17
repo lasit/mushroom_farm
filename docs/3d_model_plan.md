@@ -15,7 +15,7 @@ A model you can orbit around, zoom into and cut open, showing every component in
 |------|------|--------|
 | Layout: room sizes, component positions and sizes, ducts, pipes, cables, I/O mapping, colours | `tools/model/layout.json` | Done, many positions **assumed** (flagged in the file) |
 | Simulation model (CO2, temperature, humidity, fans, cooling, fog, doors, faults) | `tools/model/climate_sim.js` | Done; extracted from the 2D page (the 2D page still has its own copy) |
-| 3D model page | `tools/model/index.html` + `scene.js` | **Built (Dec 2026, v1)**. Published as an artifact: https://claude.ai/artifact/4jusGtUka5Hrqz9vWXPjuf |
+| 3D model page | `tools/model/index.html` + `scene.js` | **Built (Dec 2026, v1)**. Viewable in the farm hub: https://claude.ai/artifact/H6RGRahzUnuDgWSwgagzi1#model-3d |
 | Control logic and I/O | `docs/automation_system.md` | Done |
 
 **Coordinates** (metres): origin at the fruiting room's inside back-left floor corner. x runs left to right (lab → fruiting room → pre-con room → right-hand brick wall), y is up, z runs back to front.
