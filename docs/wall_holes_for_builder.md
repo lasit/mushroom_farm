@@ -24,14 +24,14 @@ The pre-con room has no wall of its own against the fruiting room. It uses the f
 
 ## The holes
 
-### Pre-con room: front wall (car bay side, where the C20 controller hangs)
+### Pre-con room: front wall (car bay side, where the controller box hangs)
 
 | No. | For | Size | Horizontal | Height |
 |---|---|---|---|---|
-| P8a | Low-voltage control cables from the C20 box (sensors, fans 0-10 V, door and leak switches) | 25 mm conduit | 1550 mm from the fruiting room wall | 1400* |
-| P8b | 240 V power from the C20 box (fog pump, supply fan) | 25 mm conduit | 1700 mm from the fruiting room wall | 1400* |
+| P8a | Low-voltage control cables from the controller box (sensors, fans 0-10 V, door and leak switches) | 25 mm conduit | 1550 mm from the fruiting room wall | 1400* |
+| P8b | 240 V power from the controller box (fog pump, supply fan) | 25 mm conduit | 1700 mm from the fruiting room wall | 1400* |
 
-Both sit behind the C20 enclosure (outside, right of the pre-con door), so the cables come straight out of the back of the box. The door is 600 × 1700, 600 mm from the fruiting room wall.
+Both sit behind the controller enclosure (outside, right of the pre-con door), so the cables come straight out of the back of the box. The door is 600 × 1700, 600 mm from the fruiting room wall.
 
 ### Pre-con room: shared wall (the existing fruiting room right wall)
 
@@ -86,7 +86,7 @@ Inside the room the exhaust grille sits near the floor in this corner and the du
 4. **Seal every hole airtight**, both faces, and keep insulation unbroken through the wall on anything cold. Step by step: [Wall holes: method](./sop_wall_holes_method.md).
 5. **Keep 240 V and low-voltage cables in separate conduits** (the "a" and "b" holes).
 6. **No hole for return air.** The design has none: only these 14.
-7. **No holes needed** for the door switches, the pre-con temperature probe or the leak float: they are surface-mounted and their cables come in through P8a. The supply fan is in the shed now, so its cables run on the outside of the pre-con walls from the C20 box.
+7. **No holes needed** for the door switches, the pre-con temperature probe or the leak float: they are surface-mounted and their cables come in through P8a. The supply fan is in the shed now, so its cables run on the outside of the pre-con walls from the controller box.
 8. **The split's condensate can't share the pipe hole in the brick.** It leaves the room at about 1.5 m and can't climb to 2.2 m, so it gets its own lower hole, B3.
 
 ## How to cut, fix and seal them

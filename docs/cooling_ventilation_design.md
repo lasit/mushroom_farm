@@ -71,7 +71,7 @@ Pre-con setpoint = 14 °C oyster, 12 °C lion's mane, held by the CoolBot on the
 Fog              = on below 87% RH, off above 93%
 ```
 
-The C20 doesn't set the split's temperature. You set it on the CoolBot when you change variety or season. The C20 doesn't switch the split on or off either. It runs all the time on the CoolBot, like a fridge. The C20 only watches it: it alarms on the pre-con temperature (UI04). Splits have no fault contact; the CoolBot Pro sends its own Wi-Fi alerts. A lockable isolator at the outdoor unit is for servicing.
+The controller doesn't set the split's temperature. You set it on the CoolBot when you change variety or season. The controller doesn't switch the split on or off either. It runs all the time on the CoolBot, like a fridge. The controller only watches it: it alarms on the pre-con temperature (UI04). Splits have no fault contact; the CoolBot Pro sends its own Wi-Fi alerts. A lockable isolator at the outdoor unit is for servicing.
 
 **Simulated results** (wet-season afternoon, shed at 31 °C, 3.5 kW unit; fresh air set by CO₂ alone):
 
@@ -108,9 +108,9 @@ The earlier 2D and 3D pages held the pre-con room at 16 °C and the fruiting roo
 | Exhaust EC fan + backdraft damper (UO01) | From low in the fruiting room to the front wall. |
 | Fans: 2 × Fantech Jetline EcoWatt 150 (exhaust, supply), 1 × Blauberg Centro EC 200 IP55 (recirculation) | Sized for 250 m³/h and the supply filter's pressure; quiet at the 12% baseline (about 28 m³/h). About $2,500 for the three. See [automation_system.md](./automation_system.md#ec-inline-fans). |
 | 4 air-pressure switches (Siemens QBM81-3): one per fan (UI09, UI10, UI11), one across the intake filter (UI05); leak float to UI12 | A failed fan, fallen duct or dirty filter raises the alarm. |
-| Split isolator switch | Lockable, at the outdoor unit. The C20 does not switch the split. |
-| Alarm path | C20 alarm relay (UO08) → Wi-Fi dry-contact input → Home Assistant → phone. Plus Wi-Fi/Zigbee room sensors straight to Home Assistant as a backup. |
-| **Omni C20** | 18 of 20 points. Rules for every scenario: [control_sequences.md](./control_sequences.md). See [automation_system.md](./automation_system.md). |
+| Split isolator switch | Lockable, at the outdoor unit. The controller does not switch the split. |
+| Alarm path | LOGO! alarm relay (UO08) → Wi-Fi dry-contact input → Home Assistant → phone. Plus Wi-Fi/Zigbee room sensors straight to Home Assistant as a backup. |
+| **Siemens LOGO! 9** (12/24RCE + DM8 + 2 × AM4, programmed by the owner) | 8 DI, 4 AI, 3 AO, 3 relays, with spares. Replaces the discontinued Omni C20 ([controller_options.md](./controller_options.md)). | Rules for every scenario: [control_sequences.md](./control_sequences.md). See [automation_system.md](./automation_system.md). |
 
 No return duct, P10 penetration, return fan, return damper, return spore filter or coil setpoint signal.
 
@@ -120,15 +120,15 @@ No return duct, P10 penetration, return fan, return damper, return spore filter 
 |---|---|---|
 | Motorised fresh-air damper (UO03) | Gravity backdraft flap | The supply fan runs all the time, so the damper would always be open. A flap does the one job left: shut when the fans stop, so shed air can't drift into the cold room. |
 | Supply fan at the shared wall, pulling (16 Dec) | Supply fan on the shed side, pushing | Pulling through the filter left the pre-con room below fruiting-room pressure at higher flows, so spore air could leak back onto the coil. Pushing reverses that, keeps the filter dry and the fan out of the cold. |
-| Cooling on/off relay (UO06) | Unit's own thermostat + isolator switch | The setpoint is fixed by variety, so the unit never needs switching by the C20. A pre-con door left open now only raises the alarm. |
+| Cooling on/off relay (UO06) | Unit's own thermostat + isolator switch | The setpoint is fixed by variety, so the unit never needs switching by the controller. A pre-con door left open now only raises the alarm. |
 | Custom mixing box | Off-the-shelf 200 mm Y-junction + grille | Same mixing, no box to build. Insulated against sweating. |
 
 | Coolroom unit + fault contact | 3.5 kW inverter wall split + CoolBot | Cheaper, any AC installer can fit and service it. Splits have no fault contact; the pre-con probe (UI04) and the CoolBot's own alerts cover it. |
-| UPS, 4G dialler, beacon, generator inlet | Owner's solar battery + Home Assistant | The solar battery takes over 30 s after a power cut and everything restarts by itself. The C20 alarm relay (UO08) goes to Home Assistant through a Wi-Fi input. |
+| UPS, 4G dialler, beacon, generator inlet | Owner's solar battery + Home Assistant | The solar battery takes over 30 s after a power cut and everything restarts by itself. The LOGO! alarm relay (UO08) goes to Home Assistant through a Wi-Fi input. |
 
 **Pre-con room size (review, 16 Dec 2026).** Three independent checks and CoolBot's own guides: keep the volume (about 3.5-6 m³ is fine; the load comes from the fresh air, not the room), but make it **1.2 m deep, not 1.0 m**, so any brand's 3.5 kW indoor unit fits the end wall and the water gear clears the doorway. Now **2.0 × 1.2 × 2.0 m, 4.8 m³**. Fixes from the same review, all applied: supply outlet 250 mm off the split's centreline and louvres level; filter and UV on the back wall; condensate at 1:50 with a trap through its own brick hole (B3, 14 holes in total); filter on the shed side; light 150 mm flaps; split fan on high; probe and CoolBot sensor away from the jet and the pump; lidded tank and splash-rated gear (expect some mist when the split cycles at low load); 100 mm PIR panels (or 150 mm EPS); no floor insulation. The 3.5 kW split runs short above about 150 m³/h of fresh air in the wet season; the control already backs off then, but a full room of lion's mane is borderline.
 
-Result: 18 of 20 points on the C20, 2 spare (the filter switch on UI05 and one fan-failure input per fan were added after the scenario simulations and their independent review).
+Result: 12 inputs and 6 outputs, now on a Siemens LOGO! 9 with spares (the filter switch on UI05 and one fan-failure input per fan were added after the scenario simulations and their independent review).
 
 ## Options not taken
 

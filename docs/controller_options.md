@@ -1,6 +1,8 @@
-# Controller Options: Innotech Omni C-Zero vs Siemens LOGO! 8
+# Controller Options: Innotech Omni C-Zero vs Siemens LOGO!
 
 *Dec 2026. Innotech has confirmed the Omni C20 and C40 are no longer available. Their replacement is the **Omni C-Zero (OMC0)** with SKIA Local Expansion Modules (LEMs) for the I/O. Innotech also said the Focus licence for programming it is now limited to Innotech staff and partners, so the owner couldn't program it. This note compares it with a **Siemens LOGO! 8** programmed by the owner, and checks the LOGO! against every rule in [control_sequences.md](./control_sequences.md).*
+
+> **Decision (owner, Dec 2026): Siemens LOGO! 9**, programmed by the owner in Soft Comfort V9. Parts: 12/24RCE base + DM8 12/24R + 2 × AM4 AI/AQ + LOGO!Power 24 V, about **$1,470** with two interface relays ([§5a](#5a-logo-9-parts-list-chosen)). All docs, drawings and models now use it. Where to buy: [ordering plan](./ordering_plan.md#siemens-logo-9-where-to-buy). The comparison below was written against the LOGO! 8.4; everything in it holds for the LOGO! 9, which has twice the blocks.
 
 ## 1. Side by side
 
@@ -76,7 +78,7 @@ Checked against [control_sequences.md](./control_sequences.md) §1-7.
 | Modbus variables for Home Assistant | 10-30 |
 | **Total** | **~150-250 of 400** |
 
-## 5. LOGO! parts list (estimates, AUD inc GST)
+## 5. LOGO! 8.4 parts list (not chosen; for comparison)
 
 | Item | Part | Qty | Est. |
 |---|---|---|---|
@@ -91,6 +93,22 @@ Checked against [control_sequences.md](./control_sequences.md) §1-7.
 
 That replaces the controller section of the parts list (C20 $3,500 + RL12 relays $120 + power supply $80 = $3,700), so it saves about **$1,600-1,800**. Module prices are estimates: get a quote from RS Australia, element14, DigiKey or a Darwin electrical wholesaler.
 
+## 5a. LOGO! 9 parts list (chosen)
+
+LOGO! 9 needs LOGO! 9 expansion modules: LOGO! 8 AM2, AM2 AQ and DM8 modules don't work with it. Its analogue module is the **AM4 AI/AQ**: 2 inputs + 2 outputs in one module, each 0-10 V or 0/4-20 mA. Two of them cover the 4 sensors and 3 fans exactly.
+
+| Item | Part | Qty | Est. AUD inc GST |
+|---|---|---|---|
+| LOGO! 9 12/24RCE base: 8 DI (4 usable as 0-10 V), 4 relays, display, Ethernet, 800 blocks | 6ED1052-1MD08-0BA3 | 1 | $347 (RS Australia, stock no. 838-491) |
+| DM8 12/24R: 4 DI + 4 relays (spares) | 6ED1055-1MB00-0BA3 | 1 | ~$200 |
+| AM4 AI/AQ: 2 AI + 2 AO | 6ED1055-1MF00-0BA3 | 2 | ~$560 (UK £116-124 each) |
+| LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 | 1 | ~$150 |
+| LOGO! Soft Comfort V9, download licence | 6ED1058-0BA10-0YA3 | 1 | ~$150 (UK £57-62) |
+| DIN interface relays, 24 V coil (fog, lights) | any | 2 | ~$60 |
+| **Total** | | | **~$1,467** |
+
+Saves about **$2,230** on the old C20 section ($3,700). Siemens has said more LOGO! 9 modules (DM16, AM4 with 4 inputs, AM2 RTD) are due in 2027; none are needed here.
+
 ## 5b. LOGO! 9 (released April 2026) and bigger options
 
 **LOGO! 9 is now Siemens' current LOGO!** (shown at Light + Building in March 2026, available from April 2026). Compared with LOGO! 8, according to Siemens and third-party reviews:
@@ -99,10 +117,10 @@ That replaces the controller section of the parts list (C20 $3,500 + RL12 relays
 - It takes **up to 16 expansion modules**, for up to 64 DI, 60 DO, 16 AI and 16 AO.
 - It adds Ethernet with **Modbus TCP and MQTT**, and an optional TDE touchscreen.
 - It needs **LOGO! Soft Comfort V9** (6ED1058-0BA10-0YA3). Siemens offers a **free demo**, so the program can be written and simulated before buying anything.
-- The analogue module names and part numbers differ between sources (one review lists an AM4 with 4 analogue inputs). Confirm the exact modules with the supplier.
-- Australian stock and prices weren't found online (Dec 2026). The UK lists base modules from about £108 ex VAT. Ask RS Australia, element14 or a Darwin electrical wholesaler.
+- The analogue module available now is the **AM4 AI/AQ** (6ED1055-1MF00-0BA3): 2 inputs + 2 outputs (Siemens datasheet).
+- **RS Australia stocks it** (added Dec 2026): the 12/24RCE base is $347.04 inc GST. Mouser Australia also lists LOGO! 9.
 
-**Recommendation:** use a **LOGO! 9** if it is stocked in Australia at a similar price; otherwise the LOGO! 8.4 above does the job. Write the program in Soft Comfort V9 (the demo first) either way.
+**Chosen: LOGO! 9** (§5a).
 
 **One size up: SIMATIC S7-1200 (CPU 1214C).**
 - 14 DI, 10 DO and 2 analogue inputs (0-10 V) built in. Our 4-20 mA sensors and 0-10 V fan outputs still need modules (SM 1231 and SM 1232).
@@ -110,13 +128,9 @@ That replaces the controller section of the parts list (C20 $3,500 + RL12 relays
 - It's programmed in TIA Portal, including structured text, which a software developer may prefer.
 - It's more than this room needs. Worth it only if the farm will grow to several rooms on one controller.
 
-## 6. Suggested path
+## 6. Next steps
 
-1. **Call George at Chiller Services anyway.** Ask:
-   - the price of an OMC0 with LEMs for this point list;
-   - what programming would cost, given the full spec in control_sequences.md;
-   - what a later change would cost, and how quickly he can come out.
-
-   He's also a useful local contact for sensors and commissioning.
-2. **Buy LOGO!Soft Comfort first (~$205).** Build the program and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10. If it fits in 400 blocks and behaves, buy the hardware. If not, you've spent $205 and still have the OMC0 option.
-3. Then update the drawings, wiring, parts list and build checklist for the chosen controller.
+1. **Download the Soft Comfort V9 demo.** Build the program and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
+2. **Ask RS Australia for one quote** for the whole set ([where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy)), then buy the licence and the hardware.
+3. **Bench-test** the LOGO! with the sensors and fans on arrival ([ordering plan §4](./ordering_plan.md#4-bench-test-on-arrival-one-afternoon)).
+4. A call to George at Chiller Services (0418 894 959) is still worth it as a local contact for sensors and commissioning, even though the OMC0 isn't the choice.

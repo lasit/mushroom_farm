@@ -1,72 +1,63 @@
 # Mushroom Farm Automation System
 
-Comprehensive automation design for the fruiting room climate control using the Innotech Omni BEMS controller.
+Comprehensive automation design for the fruiting room climate control using a **Siemens LOGO! 9** logic controller, programmed by the owner.
 
 ## System Overview
 
 ### Controller Selection
 
-**Innotech Omni C20 BEMS Controller** *(back to the C20 with the one-mode design, Dec 2026)*
+**Siemens LOGO! 9** *(Dec 2026: Innotech discontinued the Omni C20 and C40, and its replacement can only be programmed by Innotech partners. Comparison and rule-by-rule check: [controller_options.md](./controller_options.md))*
+
+| Part | Order number | What it gives |
+|------|--------------|---------------|
+| LOGO! 9 12/24RCE base module (display, Ethernet, 800 blocks) | 6ED1052-1MD08-0BA3 | 8 digital inputs (I1-I8), 4 relay outputs (Q1-Q4) |
+| DM8 12/24R expansion | 6ED1055-1MB00-0BA3 | 4 digital inputs (I9-I12) + 4 relays (Q5-Q8): all spare |
+| AM4 AI/AQ expansion, × 2 | 6ED1055-1MF00-0BA3 | Each: 2 analogue inputs (set to 4-20 mA) + 2 analogue outputs (set to 0-10 V) |
+| LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 (or any DIN 24 V DC supply ≥ 2.5 A) | Powers the LOGO!, modules and sensors |
+| LOGO! Soft Comfort V9 | 6ED1058-0BA10-0YA3 (download licence) | Programming and full simulation on a PC (free demo first) |
 
 | Specification | Value |
 |---------------|-------|
-| Model | OMC20 |
-| Programmable Points | 20 UI/O |
-| Expandable to | 70 UI/O (with up to 5 U10 modules) |
-| Communication | Dual Ethernet, BACnet, Modbus |
-| Programming | Focus Logic Software |
-| Power | 24VAC/DC |
-| Estimated Cost | ~$3,000-4,000 AUD (estimate, get a quote) |
+| Points used | 8 DI, 4 AI, 3 AO, 3 relays |
+| Spares | 4 DI and 4 relays (DM8), 1 relay (Q4), 1 analogue output |
+| Growth | Up to 16 expansion modules: 64 DI, 60 DO, 16 AI, 16 AO |
+| Program size | 800 function blocks; this job needs about 150-250 |
+| Communication | Ethernet: Modbus TCP (Home Assistant), MQTT, web server, NTP clock |
+| Power | 24 V DC |
+| Operating temperature | 0 to 55 °C, IP20 (inside the IP65 enclosure) |
+| Estimated cost | ~$1,410 for the controller parts, ~$1,470 with the two interface relays (AUD inc GST; see [ordering plan](./ordering_plan.md#siemens-logo-9-where-to-buy)) |
 
-Manufacturer page: https://innotech.com/Products/Digital/Omni-BEMS-Platform.aspx
+Manufacturer page: https://www.siemens.com/global/en/products/automation/systems/industrial/plc/logo.html
 
-### Why the C20 is enough
+**LOGO! 9 can't use LOGO! 8 expansion modules** (Siemens: digital and analogue modules must be LOGO! 9 versions, order numbers ending -0BA3). Don't buy cheaper LOGO! 8 AM2 or DM8 modules for it.
 
-The one-mode design (no return air to the pre-con room, see [cooling_ventilation_design.md](./cooling_ventilation_design.md)) removed the return fan, return damper, return filter switch and coil setpoint signal. Later simplifications (Dec 2026) freed more points:
+### Why this LOGO! 9 set-up
 
-- **18 of 20 points used**: 12 inputs and 6 outputs (see I/O Configuration). 2 spare.
-- **Split + CoolBot for cooling (the old cooling fault contact is gone).** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it.
+- **The owner programs it.** Soft Comfort V9 simulates the whole program on a PC, so it can be written and tested against [control_sequences.md](./control_sequences.md) before buying hardware. No partner or training needed; the program file is yours.
+- **Every rule fits** (checked rule by rule in [controller_options.md](./controller_options.md#2-does-the-logo-do-everything-we-need-rule-by-rule)). 800 blocks leaves plenty of room.
+- **Two AM4 modules give exactly the 4 sensor inputs and 3 fan outputs**, with one output spare.
+- **The DM8 is cheap insurance**: 4 spare inputs (e.g. a purge button, a second leak float) and 4 spare relays.
+- **Split + CoolBot for cooling.** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it. The LOGO! never switches the split.
 - **No UPS input.** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
-- **Alarms go to Home Assistant.** UO08 drives a relay that a Wi-Fi input reads (held closed when healthy, so a dead C20 also alarms); no beacon or 4G dialler.
-- **No motorised fresh-air damper (old UO03).** A gravity backdraft flap on the intake does the job: the supply fan's airflow pushes it open and it falls shut when the fan stops. The supply fan runs all the time anyway (CO₂ needs constant fresh air), so there is nothing for a motor to do.
-- **No cooling on/off relay (old UO06).** The split runs on its own thermostat (the CoolBot) at a fixed setpoint (14 °C oyster, 12 °C lion's mane), so the C20 never needs to switch it. The C20 only watches the pre-con temperature (UI04). A lockable isolator at the outdoor unit is for servicing.
-- **One fan-failure input per fan** (UI09 supply, UI10 recirculation, UI11 exhaust; changed Dec 2026 after the independent review). The alarm says which fan, and only a supply or exhaust failure changes the control.
-- **Lights are on/off only (UO07).** Dimming (the old UO04) is not needed for mushrooms.
-- **The pre-con temperature probe (UI04) does the work of the old supply-duct probe.** UI05 now takes a **filter pressure switch** across the intake filter box (added Dec 2026 after the scenario simulations: a half-blocked filter warmed the room 1-3 °C for hours with no other alarm).
-- **Nice-to-have monitoring stays off the controller**: shed temperature, incubation room, energy use and filter checks use cheap standalone Wi-Fi sensors, a plug-in energy meter and a weekly look. They are not needed to run the room.
+- **Alarms go to Home Assistant** two ways: the fail-safe alarm relay (UO08, held closed when healthy, so a dead LOGO! also alarms) and every value over Modbus TCP.
+- **No motorised fresh-air damper.** A gravity backdraft flap on the intake does the job.
+- **One fan-failure input per fan** (UI09 supply, UI10 recirculation, UI11 exhaust), so the alarm names the fan.
+- **Lights are on/off only (UO07).**
+- **UI05 is a filter pressure switch** across the intake filter box (a half-blocked filter warmed the room 1-3 °C in the simulations).
+- **Nice-to-have monitoring stays off the controller**: shed temperature, incubation room and energy use go to Home Assistant from cheap Wi-Fi sensors.
 
-If you later want those on the controller, or a second room, add a U10 module (10 more points).
+### Signal names
 
-- Australian company (Mass Electronics, Brisbane); used by other mushroom farms (Sno-Valley Mushrooms, Open Support NZ).
-- Software PID loops, web monitoring, runs on its own once programmed.
+The point names from the original design (UI01-UI12, UO01-UO09) are kept as **signal tags** in every document, drawing and simulation. The LOGO! terminal for each is in the [I/O Configuration](#io-configuration).
 
 ### Future Expansion Strategy
 
-**Option 1: Add a U10 Remote Expansion Module (REM)**
-
-| Spec | Detail |
-|------|--------|
-| Model | OMU10 |
-| Points per module | 10 programmable UI/O |
-| Max modules per C20 | 5 (adds 50 points → 70 total) |
-| Power | 8W max per module |
-| Mounting | DIN rail |
-| Programming | Via Focus software (same as controller) |
-| Estimated cost | ~$800-1,500 AUD per module |
-
-**Note:** A feature licence may be required to enable REM support - confirm with Innotech when purchasing.
-
-**Option 2: Add a Second C20**
-
-For a completely separate room (e.g. a second fruiting room), connected by BACnet IP. Each runs on its own and they can share data.
-
-**Expansion Scenarios**
-
 | Scenario | Solution | Additional Cost |
 |----------|----------|-----------------|
-| Monitoring on the controller (shed, incubation room, energy, separate fan faults) | 1x U10 REM | ~$1,000-1,500 |
-| Second fruiting room | 2nd C20 | ~$3,500 |
-| Second fruiting room + sensors | 2nd C20 + U10 | ~$4,500-5,000 |
+| More inputs or relays on this room | Already spare on the DM8; then another DM8 or DM16 | ~$200-300 |
+| More sensors (shed, incubation) on the controller | Another AM4 (2 AI) | ~$280 |
+| Second fruiting room | A second LOGO! 9 set (they can share data over Ethernet), or extra modules on this one | ~$1,500 |
+| Several rooms on one controller | Step up to a SIMATIC S7-1200 | ~$3,000+ |
 
 ### Room Specifications
 
@@ -170,17 +161,12 @@ This approach provides:
 - Longer fan life (most hours at low speed)
 - ~$1,200/year savings in electricity
 
-### Training Requirement
+### Programming
 
-Innotech requires 2-day training before purchase. This covers:
-- Focus Logic programming software
-- I/O configuration
-- PID loop tuning
-- Monitoring and troubleshooting
-
-Contact for training and purchase:
-- **Innotech**: +61 7 3421 9100, sales@innotech.com
-- **Cortrols (Melbourne)**: 03 9890 8544, info@cortrols.com.au
+No training course is needed. Use **LOGO! Soft Comfort V9**:
+- Start with Siemens' free demo version: write the whole program and run it in the simulator.
+- Test it against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
+- Then buy the licence (6ED1058-0BA10-0YA3) and the hardware.
 
 ---
 
@@ -188,52 +174,55 @@ Contact for training and purchase:
 
 ### Input Summary
 
-| Point | Type | Description | Signal | Range |
-|-------|------|-------------|--------|-------|
-| UI01 | AI | CO2 sensor - fruiting room | 4-20mA | 0-2000 ppm |
-| UI02 | AI | Temperature - fruiting room | 4-20mA | 0-50°C |
-| UI03 | AI | Humidity - fruiting room | 4-20mA | 0-100% RH |
-| UI04 | AI | Temperature - pre-con room (air leaving the cooling unit) | 4-20mA | 0-50°C |
-| UI05 | DI | Intake filter dirty: air-pressure switch across the G4/F7 filter box (set ~150 Pa) | Dry contact | NO |
-| UI06 | DI | Door switch - fruiting room | Dry contact | NC |
-| UI07 | DI | Door switch - pre-con room | Dry contact | NC |
-| UI08 | DI | Humidifier low water alarm | Dry contact | NO |
-| UI09 | DI | Fan failure: supply (air-pressure switch) | Dry contact | NC |
-| UI10 | DI | Fan failure: recirculation (air-pressure switch) | Dry contact | NC |
-| UI11 | DI | Fan failure: exhaust (air-pressure switch) | Dry contact | NC |
-| UI12 | DI | Water leak / condensate drain overflow (float on the pre-con floor) | Dry contact | NO |
-| | | **Total Inputs: 12** | | |
+| Tag | LOGO! terminal | Type | Description | Signal | Range |
+|-------|------|------|-------------|--------|-------|
+| UI01 | AM4 #1 AI1 | AI | CO2 sensor - fruiting room | 4-20mA | 0-2000 ppm |
+| UI02 | AM4 #1 AI2 | AI | Temperature - fruiting room | 4-20mA | 0-50°C |
+| UI03 | AM4 #2 AI1 | AI | Humidity - fruiting room | 4-20mA | 0-100% RH |
+| UI04 | AM4 #2 AI2 | AI | Temperature - pre-con room (air leaving the cooling unit) | 4-20mA | 0-50°C |
+| UI05 | I1 | DI | Intake filter dirty: air-pressure switch across the G4/F7 filter box (set ~150 Pa) | Dry contact | NO |
+| UI06 | I2 | DI | Door switch - fruiting room | Dry contact | NC |
+| UI07 | I3 | DI | Door switch - pre-con room | Dry contact | NC |
+| UI08 | I4 | DI | Humidifier low water alarm | Dry contact | NO |
+| UI09 | I5 | DI | Fan failure: supply (air-pressure switch) | Dry contact | NC |
+| UI10 | I6 | DI | Fan failure: recirculation (air-pressure switch) | Dry contact | NC |
+| UI11 | I7 | DI | Fan failure: exhaust (air-pressure switch) | Dry contact | NC |
+| UI12 | I8 | DI | Water leak / condensate drain overflow (float on the pre-con floor) | Dry contact | NO |
+| | | | **Total inputs: 12** (8 digital, 4 analogue) | | |
 
 The old supply-duct temperature probe is not needed: the pre-con probe UI04 reads the same air. Fan failure uses an air-pressure switch on each fan (the Jetline has no fault contact). The filter switch on UI05 is the same model, with its tubes either side of the filter.
 
 ### Output Summary
 
-| Point | Type | Description | Signal | Load |
-|-------|------|-------------|--------|------|
-| UO01 | AO | Exhaust fan speed | 0-10V | EC fan |
-| UO02 | AO | Supply fan speed | 0-10V | EC fan |
-| UO05 | DO | Humidifier control | 12VDC → RL12 relay → 240V | High-pressure fog pump |
-| UO07 | DO | Lights on/off | 12VDC → RL12 relay → 240V | LED lights |
-| UO08 | DO | Alarm output | 12VDC → RL12 relay (dry contact) | Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant |
-| UO09 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
-| | | **Total Outputs: 6** | | |
+| Tag | LOGO! terminal | Type | Description | Signal | Load |
+|-------|------|------|-------------|--------|------|
+| UO01 | AM4 #1 AQ1 | AO | Exhaust fan speed | 0-10V | EC fan |
+| UO02 | AM4 #1 AQ2 | AO | Supply fan speed | 0-10V | EC fan |
+| UO05 | Q1 | Relay | Humidifier control | Q1 → interface relay (through the 30-min timer and floats) → 240V | Fog unit (pump, or AKIMist valve + compressor) |
+| UO07 | Q2 | Relay | Lights on/off | Q2 → interface relay → 240V | LED lights |
+| UO08 | Q3 | Relay | Alarm output | Q3 dry contact | Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant |
+| UO09 | AM4 #2 AQ1 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
+| | | | **Total outputs: 6** (3 analogue, 3 relay) | | |
 
-**Note:** The Omni digital outputs are 12VDC (max 45mA). They cannot switch 240V directly. Each DO output drives an [Innotech Omni RL12](https://innotech.com/Products/ProductDetails.aspx?prodid=420) relay module (15.4mA coil, 3A @ 230VAC switching capacity) mounted on DIN rail in the controller enclosure. The split is not switched by the C20: it has its own 240V circuit with a lockable isolator at the outdoor unit.
+**Note:** The LOGO! relay outputs are volt-free contacts (rated up to 10 A resistive, much less for motors). The fog unit and lights still go through a **24 V DC DIN interface relay** each: it protects the LOGO! contacts, and the fog relay sits in series with the hard-wired 30-min timer and the tank and leak floats. The alarm (Q3) is a low-current dry contact straight to the Wi-Fi input. The split is not switched by the controller: it has its own 240V circuit with a lockable isolator at the outdoor unit.
+
+**Analogue settings:** set each AM4 input to 4-20 mA and each output to 0-10 V in Soft Comfort. The 4-20 mA sensors are powered from the same 24 V DC supply.
+
+**Module order on the DIN rail:** base → DM8 → AM4 #1 → AM4 #2 (check the order the LOGO! 9 manual recommends).
 
 ### Point Utilization
 
 ```
-Used:      18 of 20 on the C20 (12 inputs + 6 outputs)
-Spare:      2 (add a U10 module for 10 more)
-Not used:
-           UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was cooling on/off)
+Used:      8 DI (I1-I8), 4 AI, 3 AO, 3 relays (Q1-Q3)
+Spare:     I9-I12, Q4-Q8, AM4 #2 AQ2
+Old tags not used: UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was cooling on/off)
 ```
 
 ---
 
 ## Control Logic
 
-> **The full rules, every scenario and the simulation results are in [control_sequences.md](./control_sequences.md) (Dec 2026).** That document is the one to program the C20 from. The sections below explain the reasoning; where they differ, control_sequences.md wins.
+> **The full rules, every scenario and the simulation results are in [control_sequences.md](./control_sequences.md) (Dec 2026).** That document is the one to program the LOGO! from. The sections below explain the reasoning; where they differ, control_sequences.md wins.
 
 ### 1. CO2-Based Ventilation
 
@@ -291,7 +280,7 @@ Supply fan always runs slower than exhaust, so the fruiting room stays slightly 
 
 ### 2. Temperature Control
 
-**Two controllers, no link between them.** The pre-con room is cooled by a **3.5 kW inverter wall split with a CoolBot** (decision, Dec 2026). The CoolBot is the split's thermostat: it holds the pre-con room at a fixed setpoint, protects the coil from icing and restarts the split by itself after a power cut. The Omni C20 does not switch or set the split. It only watches the pre-con temperature and alarms.
+**Two controllers, no link between them.** The pre-con room is cooled by a **3.5 kW inverter wall split with a CoolBot** (decision, Dec 2026). The CoolBot is the split's thermostat: it holds the pre-con room at a fixed setpoint, protects the coil from icing and restarts the split by itself after a power cut. The LOGO! does not switch or set the split. It only watches the pre-con temperature and alarms.
 
 ```
 SPLIT + COOLBOT (independent):
@@ -300,12 +289,12 @@ SPLIT + COOLBOT (independent):
   Split's own controls → compressor protection, restart delay, inverter speed
   CoolBot Pro Wi-Fi  → its own alerts and temperature log (app)
 
-OMNI C20 (watches only):
+LOGO! 9 (watches only):
   UI04 pre-con temperature  → alarm if the room runs warm (split short or failed)
   UI02 fruiting room temp   → fans + alarm
 ```
 
-**Why two controllers:** the C20 is a building controller, not a refrigeration controller. The split and CoolBot handle compressor timing and defrost themselves. If the C20 stops, the cooling keeps going.
+**Why two controllers:** the LOGO! runs the room, not a refrigeration cycle. The split and CoolBot handle compressor timing and defrost themselves. If the LOGO! stops, the cooling keeps going.
 
 #### Split + CoolBot Settings (set by the owner)
 
@@ -316,7 +305,7 @@ OMNI C20 (watches only):
 | Split auto-restart after power loss | **On** (check this at install: most splits have it, some need it enabled) |
 | Lowest setpoint | Don't go below about 10 °C: the coil gets close to icing |
 
-#### Omni C20 Monitoring Setpoints
+#### Controller Monitoring Setpoints
 
 | Parameter | Oyster | Lion's Mane |
 |-----------|--------|-------------|
@@ -328,7 +317,7 @@ OMNI C20 (watches only):
 | Cold (alarm after 60 min) | < 14°C | < 12°C |
 | Emergency low (pre-con) | < setpoint − 3°C | < setpoint − 3°C |
 
-#### Omni C20 Logic
+#### Controller Logic
 
 ```
 IF pre-con temp (UI04) > setpoint + 4°C for > 30 minutes:
@@ -400,7 +389,7 @@ Fog is also OFF while a door is open, for 2 minutes after it closes, on tank low
 
 ### 4. Lighting Control
 
-Schedule-based, on/off through UO07 (dimming not used, to keep within the C20's 20 points).
+Schedule-based, on/off through UO07 (dimming not used, not needed for mushrooms).
 
 ```
 SCHEDULE → Light Relay (on/off, UO07)
@@ -521,7 +510,7 @@ FANS OFF (Problem):
 
 #### Fan Minimum Speed Configuration
 
-In the Omni Focus software Linear Scale block:
+In LOGO! Soft Comfort (analogue amplifier block, gain and offset):
 
 ```
 CO2 Input:     600 ppm (minimum) → 1100 ppm (maximum)
@@ -652,6 +641,8 @@ Recirc fan   = constant (e.g. 40-60%), never off
 - [element14 Australia](https://au.element14.com/) - Dwyer CDT CO2 transmitters
 
 *Not the Vaisala GMP251: it measures 0-20 % CO2 (incubators), not ppm. The ppm probe is the GMP252, but a complete transmitter (GMW90) is simpler.*
+
+**Turn self-calibration (ABC) off.** Many cheaper CO₂ sensors, including the Dwyer CDT (it ships with ABC on), re-zero themselves by assuming the lowest reading each week or so is fresh outdoor air (~420 ppm). A fruiting room never drops that low, so ABC would slowly make the sensor read low, and the fans would ventilate too little. Set ABC to OFF in the menu, and check the sensor against outdoor air (or a handheld meter) every 1-3 months. The Vaisala GMW90 uses a reference measurement instead of ABC, so it doesn't have this problem.
 - [ESIS Australia](https://www.esis.com.au/) - Vaisala products
 
 #### Temperature & Humidity Sensor
@@ -670,9 +661,13 @@ Recirc fan   = constant (e.g. 40-60%), never off
 
 | Product | Supplier | Outputs | Price (est) |
 |---------|----------|---------|-------------|
-| BAPI BA/H200 | Control Store AU | 2× 4-20mA | ~$250-350 |
+| **Vaisala HMT120 with HMP110 probe (recommended, fruiting room)** | ESIS Australia | 2× 4-20mA | ~$600-700 |
 | Vaisala HMD60 | ESIS Australia | 2× 4-20mA | ~$400-600 |
-| Vaisala HMT120 | ESIS Australia | 2× 4-20mA | ~$600 |
+| BAPI BA/H200 (budget; pre-con room or Home Assistant backup only) | Control Store AU | 2× 4-20mA | ~$250-350 |
+
+**Why a better RH sensor for the fruiting room (Dec 2026 review):** the room runs at 85-95 % RH and the control bands sit at 87-93 % (fog) and 96-99 % (fans). That is where cheap capacitive sensors drift and where condensation on the sensor makes it read 100 %. The HMT120's HMP110 probe is interchangeable: keep a spare probe, swap it in every year or two and send the old one for calibration, with no rewiring. Mount it horizontally or pointing down so water drains off, away from the fog nozzles and the sock outlets.
+
+**Pre-con room probe (UI04):** temperature only, so a simple 4-20 mA temperature transmitter (Pt100 + head or DIN transmitter, ~$150) is enough. It doesn't need an RH sensor.
 
 **Australian Suppliers:**
 - [ESIS Australia](https://www.esis.com.au/) - Vaisala HMD/HMT series
@@ -701,7 +696,7 @@ Recirc fan   = constant (e.g. 40-60%), never off
 
 #### EC Inline Fans
 
-Three fans, all run by the C20 with a 0-10 V speed signal. The split's own two fans (indoor and outdoor) are not on the C20.
+Three fans, all run by the LOGO! (AM4 outputs) with a 0-10 V speed signal. The split's own two fans (indoor and outdoor) are not on the controller.
 
 | | Exhaust (UO01) | Supply (UO02) | Recirculation (UO09) |
 |---|---|---|---|
@@ -834,9 +829,9 @@ High-pressure fog creates 5-15 micron droplets that evaporate before hitting sur
 - Install UV sterilizer inline before pump inlet
 - Use 5μm filter before UV (sediment blocks UV rays)
 - Anti-drip nozzles prevent dripping when pump stops
-- Connect pump power to Omni C20 output UO05 via RL12 relay (12VDC output drives RL12 coil, RL12 switches 240V to pump)
+- Connect pump power through the fog interface relay, driven by LOGO! output Q1 (UO05) through the hard-wired timer and floats
 
-**Integration with Omni C20:**
+**Integration with the LOGO!:**
 ```
 Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump Power
                                 ↓
@@ -855,7 +850,7 @@ Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump P
 | Number and power | 2 × about 20 W (40 W total) |
 | Colour | Daylight, 5,000-6,500 K |
 | Light level | About 500 lux at the shelves (two battens over the racks in a 3 × 3 m room) |
-| Control | On/off by the C20 (UO07, RL12 relay). No dimming. |
+| Control | On/off by the LOGO! (UO07 = Q2, interface relay). No dimming. |
 | Mounting | On the ceiling over each rack pair, clear of the sock and the fog nozzles; cable glands sealed (90% RH) |
 
 **Where to buy:** any electrical wholesaler (Rexel, L&H) or Bunnings: look for "IP65 LED batten" or "weatherproof LED batten". About $40-60 each.
@@ -910,7 +905,7 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 | Fan setting | **High**, not auto or low. CoolBot's own advice; a low fan makes the coil too cold, so it ices and the room gets misty. |
 | Louvres | Set level, so the cold jet blows down the room's length and not straight into the supply outlet (P1 is 250 mm off the split's centreline). |
 | Mounting | High on the 1.2 m far end wall, blowing down the 2 m length (CoolBot: mount on a short wall, base at about eye level). |
-| Sensors | CoolBot room sensor and the C20 probe (UI04) side by side on the front wall, away from the cold jet, not touching metal, away from the fog pump's heat. |
+| Sensors | CoolBot room sensor and the controller's probe (UI04) side by side on the front wall, away from the cold jet, not touching metal, away from the fog pump's heat. |
 | Outdoor unit | On a bracket 2 m up on the brick wall, ~3 m pipe run. Coastal (anti-corrosion) coil treatment for Darwin. |
 | Auto-restart | Must restart by itself after a power cut (solar battery takes over after ~30 s) |
 | Isolator | Lockable isolator at the outdoor unit (standard for any split) |
@@ -919,7 +914,7 @@ Three needed: fresh-air intake, supply and exhaust (the intake one replaced the 
 
 **What it costs (estimate, check quotes):** a 3.5 kW inverter split supplied and installed in Darwin about $2,500-3,000; a CoolBot Pro about $840 from an Australian seller (ActiveVista or CoolBot Australia). See the [contractor brief](./cooling_unit_contractor_brief.md) for what to ask installers.
 
-**No fault contact.** Splits don't have a volt-free fault output. That's fine: the C20's pre-con probe (UI04) alarms if the room warms up, and the CoolBot Pro sends its own Wi-Fi alert.
+**No fault contact.** Splits don't have a volt-free fault output. That's fine: the controller's pre-con probe (UI04) alarms if the room warms up, and the CoolBot Pro sends its own Wi-Fi alert.
 
 **Why not a coolroom unit any more:** a coolroom condensing unit and evaporator (e.g. Kirby, Zanotti) needs a refrigeration contractor, costs more at 3.5 kW, and the earlier small Kirby BA9 (~0.9 kW) was far too small for the fresh-air load. The split + CoolBot does the same job for this room size.
 
@@ -947,7 +942,7 @@ Most of it goes into drying the humid wet-season shed air, not cooling it. The d
 | Fans: exhaust, supply, recirculation (EC, mostly at low speed) | about 1.0 kWh |
 | Fog pump, 180 W at ~10% duty | about 0.45 kWh |
 | UV sterilizer, on all the time | about 0.4 kWh |
-| C20, sensors, CoolBot, Shelly | about 0.3 kWh |
+| LOGO!, sensors, CoolBot, Shelly | about 0.3 kWh |
 
 **Totals:**
 
@@ -1015,14 +1010,14 @@ At about 30 c/kWh that is roughly **$1,400-1,500 a year**, less whatever the sol
                                                                        (4-6 anti-drip stainless)
 ```
 
-**Control:** Humidity sensor (UI03, fruiting room) → Omni C20 → UO05 → RL12 relay → 240V to fog pump. On below 87% RH, off above 93% RH.
+**Control:** Humidity sensor (UI03, fruiting room) → LOGO! → Q1 (UO05) → interface relay → 240V to the fog unit. On below 87% RH, off above 93% RH.
 
 **Installation Notes:**
 - Wall-mount pump above tank for gravity drain-back
 - Vibration pads under pump recommended (~$20)
 - HP line runs up the pre-con wall and through the shared wall at ceiling height
 - Keep pump, filter and UV lamp reachable from the pre-con door
-- Connect pump power to Omni relay output (UO05) via RL12 relay
+- Connect pump power through the fog interface relay (LOGO! Q1, UO05)
 
 #### Ducting Materials
 
@@ -1157,7 +1152,7 @@ Mains -> [Isolation Valve] -> [Float Valve] -> [100L Tank] -> [5um Filter] -> [U
 
 #### Emergency Manual Overrides
 
-Backup controls if the Omni controller fails.
+Backup controls if the LOGO! fails.
 
 | Override | Type | Function |
 |----------|------|----------|
@@ -1167,7 +1162,7 @@ Backup controls if the Omni controller fails.
 
 **Wiring Concept:**
 ```
-Omni Relay ----+
+LOGO! relay ---+
                |----[3-pos Switch]---- Load (Fan/Pump/AC)
 Manual 240V ---+    OFF/AUTO/ON
 ```
@@ -1207,25 +1202,25 @@ Requirements for high-humidity environment (AS/NZS 3000 compliance).
 
 | Source | Path to Home Assistant | Covers |
 |--------|------------------------|--------|
-| C20 alarm relay (UO08) | Relay contact → Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant | Every C20 alarm: CO₂, temperature, humidity, doors, fans, low water, leak, pre-con warm |
-| Wi-Fi/Zigbee temp/RH sensors in the fruiting room and pre-con room | Direct to Home Assistant | Backup if the C20 itself stops or loses power |
+| LOGO! alarm relay (UO08 = Q3) | Relay contact → Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant | Every controller alarm: CO₂, temperature, humidity, doors, fans, low water, leak, pre-con warm |
+| Wi-Fi/Zigbee temp/RH sensors in the fruiting room and pre-con room | Direct to Home Assistant | Backup if the LOGO! itself stops or loses power |
 | CoolBot Pro | Its own Wi-Fi app alerts | Split or CoolBot problems |
 | Solar inverter / battery | Usually already in Home Assistant | Power cut, battery low |
 | Home Assistant watchdog | Automation: alert if the Shelly input or the room sensors stop reporting | A dead link doesn't stay silent |
-| **Fail-safe alarm relay** | UO08 is held **closed while the C20 is healthy** and opens on an alarm, so a dead or unpowered C20 also reads as "alarm". The C20 also pulses UO08 open for 1 s every minute as a heartbeat; Home Assistant alerts if the pulses stop for 5 min (a hung program) | A failed C20 doesn't stay silent ([control_sequences.md](./control_sequences.md#7-alarms)) |
+| **Fail-safe alarm relay** | UO08 is held **closed while the LOGO! is healthy** and opens on an alarm, so a dead or unpowered LOGO! also reads as "alarm". The LOGO! also pulses UO08 open for 1 s every minute as a heartbeat; Home Assistant alerts if the pulses stop for 5 min (a hung program) | A failed C20 doesn't stay silent ([control_sequences.md](./control_sequences.md#7-alarms)) |
 
-Later, if you want all the C20 readings in Home Assistant (not just the alarm), the C20 speaks BACnet/IP over Ethernet. Home Assistant has no built-in BACnet integration, so it would need a community add-on or a small bridge. Ask about it at the Innotech training. It is not needed to get alarms.
+**All readings in Home Assistant:** the LOGO! 9 speaks **Modbus TCP** over Ethernet, and Home Assistant has a built-in Modbus integration. HA reads every sensor value, fan speed and alarm flag, and can write a few settings (season, variety, a purge request). Keep the LOGO! on the home LAN only, never open its ports to the internet, and change the default web-server password.
 
 **What happens in a power cut**
 
 | Time | What happens |
 |------|--------------|
-| 0-30 s | Everything stops: fans, split, fog, C20. Harmless: CO₂ and temperature barely move in 30 s. |
-| ~30 s | Solar battery takes over. The C20 restarts with its stored program; fans and fog resume. |
+| 0-30 s | Everything stops: fans, split, fog, LOGO!. Harmless: CO₂ and temperature barely move in 30 s. |
+| ~30 s | Solar battery takes over. The LOGO! restarts with its stored program; fans and fog resume. |
 | ~3-5 min | The split's restart delay ends and it starts cooling again (auto-restart must be on). |
 | Hours | Runs on the battery. Farm draw is about 0.6-1.2 kW, so a 10 kWh battery lasts roughly 8-15 hours at night with no sun (estimate). |
 
-**Check with your electrician/solar installer:** the farm circuits (split, fans, fog pump, C20, lights) must be on the battery-backed (essential loads) side of the inverter, along with the router and the Home Assistant server. The inverter must be able to supply about 1.5 kW continuous plus the fans' start-up.
+**Check with your electrician/solar installer:** the farm circuits (split, fans, fog pump, LOGO!, lights) must be on the battery-backed (essential loads) side of the inverter, along with the router and the Home Assistant server. The inverter must be able to supply about 1.5 kW continuous plus the fans' start-up.
 
 #### Spore Management
 
@@ -1281,70 +1276,31 @@ Optimized for stainless steel racks on castors.
 ### Controller Connections
 
 ```
-                    ┌─────────────────────────────────────────┐
-                    │         INNOTECH OMNI C20               │
-                    │                                         │
-   SENSORS          │  INPUTS                    OUTPUTS      │        ACTUATORS
-                    │                                         │
-┌─────────────┐     │                                         │     ┌─────────────┐
-│ CO2 Sensor  │────►│ UI01 (4-20mA)     UO01 (0-10V) │────►│ Exhaust Fan │
-│ 4-20mA      │     │                                         │     │ EC 0-10V    │
-└─────────────┘     │                                         │     └─────────────┘
-                    │                                         │
-┌─────────────┐     │                                         │     ┌─────────────┐
-│ Temp/RH     │────►│ UI02 (4-20mA)     UO02 (0-10V) │────►│ Supply Fan  │
-│ Sensor      │────►│ UI03 (4-20mA)                           │     │ EC 0-10V    │
-└─────────────┘     │                                         │     │ (shed side) │
-                    │                                         │     └─────────────┘
-                    │                                         │
-┌─────────────┐     │                                         │     ┌─────────────┐
-│ Pre-con     │────►│ UI04 (4-20mA)                           │
-│ Temp        │     │                                         │
-└─────────────┘     │                                         │
-                    │                                         │
-┌─────────────┐     │                                         │
-│ Filter ΔP   │────►│ UI05 (DI)                               │
-│ switch      │     │                                         │
-└─────────────┘     │                                         │
-                    │                                         │
-┌─────────────┐     │                                         │
-│ Fan ΔP ×3   │────►│ UI09 / UI10 / UI11 (DI)                 │
-└─────────────┘     │                                         │
-                    │                                         │
-┌─────────────┐     │                                         │     ┌─────────────┐
-│ Leak Float  │────►│ UI12 (DI)                               │
-└─────────────┘     │                                         │     └─────────────┘
-                    │                                         │
-┌─────────────┐     │                                         │     ┌─────────────────────┐
-│ Door Switch │────►│ UI06 (DI)         UO05 (12V) │──►[RL12]──►│ Fog Pump (240V)  │
-│ NC Contact  │     │                                         │     └─────────────────────┘
-└─────────────┘     │                                         │
-                    │                                         │
-┌─────────────┐     │                                         │
-│ Pre-con     │────►│ UI07 (DI)                               │
-│ Door Switch │     │                                         │
-└─────────────┘     │                                         │
-                    │                                         │
-┌─────────────┐     │                                         │     ┌─────────────────────┐
-│ Humidifier  │────►│ UI08 (DI)         UO07 (12V) │──►[RL12]──►│ Lights (240V)    │
-│ Low Water   │     │                                         │     └─────────────────────┘
-└─────────────┘     │                                         │
-                    │                                         │     ┌─────────────────────┐
-                    │                   UO08 (12V) │──►[RL12]──►│ Wi-Fi input      │
-                    │                                         │     │ → Home Assistant     │
-                    │                                         │     └─────────────────────┘
-                    │                                         │
-                    │  Not shown:                             │
-                    │  UO07 lights, UO09 recirculation fan    │
-                    │  [RL12] = Innotech Omni RL12 relay      │
-                    │          (DIN rail, 3A @ 230VAC)         │
-                    │                                         │
-                    │  ETHERNET ◄────────────────────────────►│ PC/Monitoring
-                    │                                         │
-                    │  POWER: 24VAC/DC                        │
-                    └─────────────────────────────────────────┘
+                    ┌──────────────────────────────────────────────────┐
+                    │  SIEMENS LOGO! 9  (DIN rail, IP65 enclosure)     │
+                    │  12/24RCE base │ DM8 12/24R │ AM4 #1 │ AM4 #2    │
+   SENSORS          │  INPUTS                       OUTPUTS            │   ACTUATORS
+                    │                                                  │
+ CO2 4-20mA ───────►│ UI01  AM4#1 AI1      AM4#1 AQ1  UO01 (0-10V) ────┼──► Exhaust fan (EC)
+ Room temp 4-20mA ─►│ UI02  AM4#1 AI2      AM4#1 AQ2  UO02 (0-10V) ────┼──► Supply fan (EC)
+ Room RH 4-20mA ───►│ UI03  AM4#2 AI1      AM4#2 AQ1  UO09 (0-10V) ────┼──► Recirculation fan (EC)
+ Pre-con temp ─────►│ UI04  AM4#2 AI2      AM4#2 AQ2  spare            │
+                    │                                                  │
+ Filter ΔP switch ─►│ UI05  I1             Q1  UO05 ──[30-min timer]───┼──► [IR] ─► Fog unit (240V)
+ Door, fruiting ───►│ UI06  I2                       [tank + leak floats]
+ Door, pre-con ────►│ UI07  I3             Q2  UO07 ───────────────────┼──► [IR] ─► Lights (240V)
+ Tank low float ───►│ UI08  I4             Q3  UO08 (dry contact) ─────┼──► Wi-Fi input → Home Assistant
+ Fan ΔP supply ────►│ UI09  I5             Q4  spare                   │
+ Fan ΔP recirc ────►│ UI10  I6             Q5-Q8 (DM8) spare           │
+ Fan ΔP exhaust ───►│ UI11  I7                                         │
+ Leak float ───────►│ UI12  I8             I9-I12 (DM8) spare          │
+                    │                                                  │
+                    │  ETHERNET ◄── Modbus TCP ──► Home Assistant      │
+                    │  POWER: 24 V DC (LOGO!Power 2.5 A)               │
+                    │  [IR] = DIN interface relay, 24 V DC coil        │
+                    └──────────────────────────────────────────────────┘
 
-SPLIT + COOLBOT — independent system, no wires to the C20:
+SPLIT + COOLBOT — independent system, no wires to the controller:
   ┌───────────────────────────────────────────────────┐
   │  Power: own 240V circuit + lockable isolator      │
   │  CoolBot room probe + fin (frost) probe            │
@@ -1370,10 +1326,10 @@ SPLIT + COOLBOT — independent system, no wires to the C20:
 │                    ▼                                             │
 │              ┌──────────┐                                        │
 │              │ 24VDC PSU│                                        │
-│              │ 5A       │                                        │
+│              │ 2.5A     │                                        │
 │              └────┬─────┘                                        │
 │                   │                                              │
-│                   ├──► Omni C20 Controller                       │
+│                   ├──► LOGO! 9 + modules                         │
 │                   ├──► CO2 Sensor                                │
 │                   ├──► Temp/RH Sensors                           │
 │                   └──► Door Switches                             │
@@ -1388,24 +1344,26 @@ SPLIT + COOLBOT — independent system, no wires to the C20:
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Innotech Omni C20 | 1 | $3,500 | $3,500 |
-| Focus Software License | 1 | Incl. training | - |
-| Training (2 days) | 1 | Incl. with purchase | - |
-| 24V Power Supply 5A | 1 | $80 | $80 |
-| **Subtotal** | | | **$3,580** |
+| Siemens LOGO! 9 12/24RCE base (6ED1052-1MD08-0BA3) | 1 | $347 | $347 |
+| LOGO! 9 DM8 12/24R (6ED1055-1MB00-0BA3), spare I/O | 1 | $200 | $200 |
+| LOGO! 9 AM4 AI/AQ (6ED1055-1MF00-0BA3) | 2 | $280 | $560 |
+| LOGO!Power 24 V 2.5 A | 1 | $150 | $150 |
+| LOGO! Soft Comfort V9 licence | 1 | $150 | $150 |
+| **Subtotal** | | | **$1,407** |
 
-*The C20, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety).*
+*The LOGO!, modules, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety). Base price from RS Australia (Dec 2026); module prices estimated from UK/EU prices.*
 
 ### Sensors
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| CO2 Sensor (NDIR, 0-2000 ppm, 4-20mA) | 1 | $550 | $550 |
-| Temp/RH Sensor (BAPI) | 2 | $300 | $600 |
+| CO2 Sensor (NDIR, 0-2000 ppm, 4-20mA, self-calibration (ABC) turned off) | 1 | $550 | $550 |
+| Temp/RH transmitter for high humidity, fruiting room (Vaisala HMT120 with HMP110 probe, or similar) | 1 | $650 | $650 |
+| Temperature transmitter 4-20 mA, pre-con room (Pt100 + transmitter) | 1 | $150 | $150 |
 | Door Switch (NC) | 2 | $20 | $40 |
 | Leak / drain overflow float switch (UI12) | 1 | $40 | $40 |
 | Wi-Fi/Zigbee temp/RH sensors for Home Assistant (fruiting room, pre-con room, shed, incubation) | 4 | $40 | $160 |
-| **Subtotal** | | | **$1,390** |
+| **Subtotal** | | | **$1,590** |
 
 ### Actuators
 
@@ -1441,10 +1399,10 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 |------|-----|------------------|-------------|
 | Shielded cable (4-20mA) | 50m | $3/m | $150 |
 | Control cable (0-10V) | 30m | $2/m | $60 |
-| Innotech Omni RL12 relay (DIN rail, 250VAC/3A): fog, lights, alarm | 3 | $40 | $120 |
+| DIN interface relay, 24 V DC coil: fog, lights | 2 | $30 | $60 |
 | Cable glands, terminals | 1 lot | $100 | $100 |
 | Fog interlock: DIN timer relay (30-min maximum run) + changeover (SPDT) contacts on the tank and leak floats | 1 lot | $60 | $60 |
-| **Subtotal** | | | **$490** |
+| **Subtotal** | | | **$430** |
 
 ### Ducting
 
@@ -1502,7 +1460,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Wi-Fi dry-contact input for the C20 alarm relay (e.g. Shelly) | 1 | $60 | $60 |
+| Wi-Fi dry-contact input for the LOGO! alarm relay (e.g. Shelly) | 1 | $60 | $60 |
 | **Subtotal** | | | **$60** |
 
 *No UPS, 4G dialler or generator inlet: the owner's solar battery covers power cuts and Home Assistant sends the alerts. The room sensors for Home Assistant are under Sensors.*
@@ -1511,32 +1469,32 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Temp/RH Sensor (spare) | 1 | $300 | $300 |
+| Spare HMP110 probe (swap in while the other is checked or recalibrated) | 1 | $350 | $350 |
 | CO2 Sensor (spare) | 1 | $550 | $550 |
 | Door Switch (spare) | 2 | $20 | $40 |
 | UV Lamp (spare) | 1 | $80 | $80 |
 | Fog nozzles (spare pack) | 1 | $50 | $50 |
 | Sediment filter cartridges (3-pack) | 1 | $30 | $30 |
-| **Subtotal** | | | **$1,050** |
+| **Subtotal** | | | **$1,100** |
 
 ### Total Estimated Cost
 
 | Category | Cost (AUD) |
 |----------|------------|
-| Controller & Infrastructure | $3,580 |
-| Sensors | $1,390 |
+| Controller & Infrastructure | $1,407 |
+| Sensors | $1,590 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
 | Humidification System | $2,370 |
-| Wiring & Accessories | $490 |
+| Wiring & Accessories | $430 |
 | Ducting | $267 |
 | Infrastructure & Safety | $1,340 |
 | Cooling: split + CoolBot | $3,642 |
 | Fog Pump Installation | $330 |
-| Backup Sensors & Spares | $1,050 |
+| Backup Sensors & Spares | $1,100 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$18,579** |
-| Contingency (15%) | $2,787 |
-| **GRAND TOTAL** | **$21,366** |
+| **TOTAL** | **$16,596** |
+| Contingency (15%) | $2,489 |
+| **GRAND TOTAL** | **$19,085** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
@@ -1548,16 +1506,16 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 ### Phase 1: Planning & Procurement (2-4 weeks)
 
-1. Contact Innotech for training schedule and controller purchase
+1. Write the program in LOGO! Soft Comfort V9 (demo) and simulate it, then order the LOGO! 9 parts (see the [ordering plan](./ordering_plan.md))
 2. Order all sensors and actuators from Australian suppliers
 3. Design final wiring layout
 4. Prepare mounting locations in fruiting room
 
-### Phase 2: Training (2 days)
+### Phase 2: Program and bench test (1-2 weeks)
 
-1. Complete Innotech Focus software training
-2. Obtain software license
-3. Practice with example configurations
+1. Buy the Soft Comfort V9 licence
+2. Finish the program; run every scenario in control_sequences.md in the simulator
+3. Bench-test the LOGO! and modules on the desk with the sensors before installing
 
 ### Phase 3: Installation (1-2 weeks)
 
@@ -1572,7 +1530,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 ### Phase 4: Programming (1 week)
 
-1. Configure I/O points in Focus software
+1. Set the AM4 ranges (4-20 mA in, 0-10 V out) and name the I/O in Soft Comfort
 2. Build control logic (CO2 → fans, etc.)
 3. Set up PID loops for temperature and humidity
 4. Create lighting schedule
@@ -1592,7 +1550,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 ### Phase 6: Documentation & Handover
 
 1. Document final configuration
-2. Back up Focus project file
+2. Back up the Soft Comfort program file (.lsc) in two places
 3. Create operator guide
 4. Establish maintenance schedule
 
@@ -1642,9 +1600,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 ## References
 
-- [Innotech Omni BEMS Platform](https://innotech.com/Products/Digital/Omni-BEMS-Platform.aspx)
-- [Sno-Valley Mushrooms FungusBot](https://www.snovalleymushrooms.com/general-6) - Omni controller for mushroom farms
-- [Open Support NZ](https://www.youtube.com/watch?v=-zPPu4fNCPM) - Video walkthrough of Omni in mushroom farm
+- [Siemens LOGO! logic modules](https://www.siemens.com/global/en/products/automation/systems/industrial/plc/logo.html)
+- [Controller options and LOGO! rule-by-rule check](./controller_options.md)
 - [ESIS Australia - Vaisala Sensors](https://www.esis.com.au/)
 - [Fantech Australia - EC Fans](https://www.fantech.com.au/)
 - [Control Store Australia - Actuators](https://www.controlstore.com.au/)

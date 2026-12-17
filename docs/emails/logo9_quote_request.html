@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOGO! 9 quote request</title>
+<meta name="claude:search" content="A copy-ready email asking an Australian supplier (RS Australia, Mouser, a Darwin wholesaler) to quote a Siemens LOGO! 9 controller set with expansion modules for a small mushroom farm.">
+<style>
+body{margin:0;background:#f4f4f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #1d4f91;background:#1d4f91;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#555}
+.wrap{max-width:760px;margin:16px auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px 24px}
+.subj{font-size:14px;color:#555;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #eee}
+</style></head><body>
+<div class="bar"><button id="cb">Copy email</button><span id="msg">Paste into a new email. The formatting comes with it.</span></div>
+<div class="wrap">
+<div class="subj"><b>To:</b> RS Australia sales (or Mouser Australia, or a Darwin electrical wholesaler)<br><b>Subject:</b> Quote request: Siemens LOGO! 9 set, delivered to Darwin</div>
+<div id="email" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">
+<p style="margin:0 0 12px">Hello,</p>
+<p style="margin:0 0 12px">Could you please quote the following Siemens LOGO! 9 parts, delivered to Darwin NT (postcode [your postcode])?</p>
+<table style="border-collapse:collapse;margin:0 0 12px;font-size:13px">
+<tr style="background:#eef2f7"><th style="border:1px solid #ccc;padding:5px 8px;text-align:left">Part</th><th style="border:1px solid #ccc;padding:5px 8px;text-align:left">Order number</th><th style="border:1px solid #ccc;padding:5px 8px">Qty</th></tr>
+<tr><td style="border:1px solid #ccc;padding:5px 8px">LOGO! 9 12/24RCE base module</td><td style="border:1px solid #ccc;padding:5px 8px">6ED1052-1MD08-0BA3</td><td style="border:1px solid #ccc;padding:5px 8px;text-align:center">1</td></tr>
+<tr><td style="border:1px solid #ccc;padding:5px 8px">LOGO! 9 DM8 12/24R expansion module</td><td style="border:1px solid #ccc;padding:5px 8px">6ED1055-1MB00-0BA3</td><td style="border:1px solid #ccc;padding:5px 8px;text-align:center">1</td></tr>
+<tr><td style="border:1px solid #ccc;padding:5px 8px">LOGO! 9 AM4 AI/AQ analogue module</td><td style="border:1px solid #ccc;padding:5px 8px">6ED1055-1MF00-0BA3</td><td style="border:1px solid #ccc;padding:5px 8px;text-align:center">2</td></tr>
+<tr><td style="border:1px solid #ccc;padding:5px 8px">LOGO!Power 24 V 2.5 A</td><td style="border:1px solid #ccc;padding:5px 8px">6EP3332-6SB00-0AY0</td><td style="border:1px solid #ccc;padding:5px 8px;text-align:center">1</td></tr>
+<tr><td style="border:1px solid #ccc;padding:5px 8px">LOGO! Soft Comfort V9, download licence</td><td style="border:1px solid #ccc;padding:5px 8px">6ED1058-0BA10-0YA3</td><td style="border:1px solid #ccc;padding:5px 8px;text-align:center">1</td></tr>
+</table>
+<p style="margin:0 0 6px">Could you also tell me:</p>
+<ol style="margin:0 0 12px;padding-left:22px">
+<li style="margin-bottom:4px">Stock and lead time for each line. If a module isn't in Australian stock, when it is expected.</li>
+<li style="margin-bottom:4px">Freight to Darwin, and the total including GST.</li>
+<li style="margin-bottom:4px">Please confirm these are all LOGO! 9 parts, so the base and modules work together.</li>
+<li style="margin-bottom:4px">Whether a trade account would change the price.</li>
+</ol>
+<p style="margin:0 0 12px">It's for a small climate-controlled mushroom fruiting room that I'm building and programming myself.</p>
+<p style="margin:0 0 12px">Thank you.</p>
+<p style="margin:0">Kind regards,<br>[Your name]<br>[Phone]</p>
+</div></div>
+<script>
+const msg=document.getElementById('msg');
+function sel(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}
+document.getElementById('cb').onclick=async()=>{const el=document.getElementById('email');let ok=false;
+try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);ok=true;}
+catch(e){sel(el);try{ok=document.execCommand('copy');}catch(_){}}
+msg.textContent=ok?'Copied. Paste into your reply.':'Copy blocked: select the text and copy it by hand.';};
+</script>
+</body></html>

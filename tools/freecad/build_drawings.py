@@ -392,7 +392,7 @@ vp.label([3.38, 0, .3], 'Tank, auto-fill from mains (P7)*', dx=6, dy=-3, size=2.
 vp.label([5.36, 0, .95], 'Shed side: filter box + supply fan + flap*', dx=6, dy=9, size=2.1, leader=True, anchor='start')
 vp.label([4.5, 0, 1.15], 'Probe + CoolBot sensor*', dx=-2, dy=-12, size=2.0, leader=True, anchor='end')
 vp.label([3.82, 0, .1], 'Filter + UV on back wall*', dx=4, dy=-6, size=2.0, leader=True, anchor='start')
-vp.label([4.7, 0, 1.375], 'C20 outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
+vp.label([4.7, 0, 1.375], 'Controller outside', dx=10, dy=9, size=2.1, leader=True, anchor='start')
 vp.label([2.95, 0, .5], 'Fruiting room', dx=-4, dy=0, size=2.1, anchor='end')
 vp.title((2.9, 0.55), 'PLAN', 'cut at 1.2 m')
 # --- front elevation (from the car bay side)
@@ -402,8 +402,8 @@ ve.draw(['copper_pipes', 'condensate'], sect=([5.0, 0, -0.5], [5.45, 2.4, 1.5]),
 ve.draw(['fruit_wall_2'], width=.15, stroke='#777')
 ve.dim([3.1, 0, D + t], [5.2, 0, D + t], -8, axis='h', text='2100'); ve.dim([5.2, 0, D + t], [5.2, 2.1, D + t], 12, axis='v')
 ve.dim([3.7, 0, D + t], [3.7, 1.7, D + t], -6, axis='v'); ve.dim([3.7, 1.7, D + t], [4.3, 1.7, D + t], 5, axis='h')
-ve.dim([4.9, 0, D + t], [4.9, 1.2, D + t], 8, axis='v', text='1200 to C20 base*')
-ve.label([4.7, 1.4, 1.375], 'Omni C20 (IP65)*', dx=22, dy=-4, size=2.1, leader=True, anchor='start')
+ve.dim([4.9, 0, D + t], [4.9, 1.2, D + t], 8, axis='v', text='1200 to controller base*')
+ve.label([4.7, 1.4, 1.375], 'LOGO! 9 (IP65)*', dx=22, dy=-4, size=2.1, leader=True, anchor='start')
 ve.label([4.7, 1.75, 1.375], 'Alarm relay / Wi-Fi input*', dx=22, dy=-6, size=2.1, leader=True, anchor='start')
 ve.label([4.0, .9, 1.375], 'Door*', size=2.2)
 ve.label([5.36, .45, 1.27], 'Intake grille + filter box*', dx=14, dy=8, size=2.0, leader=True, anchor='start')
@@ -441,8 +441,8 @@ rows = [('No.', 'Wall', 'Purpose (horizontal position)', 'Size', 'Height (centre
         ('P4', 'Far end', 'Fresh air in from fan (300 from back)', '160 dia', '450*'),
         ('P5', 'Far end', 'Split pipes, cable, drain (installer marks)', '70 dia', '~1500*'),
         ('P7', 'Back wall', 'Mains water to tank (300 from shared wall)', '25 dia', '100*'),
-        ('P8a', 'Front wall', 'Control cables to C20 (1550 from shared wall)', '25 conduit', '1400*'),
-        ('P8b', 'Front wall', '240 V from C20 box (1700 from shared wall)', '25 conduit', '1400*'),
+        ('P8a', 'Front wall', 'Control cables to controller (1550 from shared wall)', '25 conduit', '1400*'),
+        ('P8b', 'Front wall', '240 V from controller box (1700 from shared wall)', '25 conduit', '1400*'),
         ('P9', 'Far end', 'Drip-tray drain + tank overflow (150 from front)', '25 dia', '100*'),
         ('F1', 'Fruiting R wall', 'Exhaust duct (250 from front, inside)', '160 dia', '1750*'),
         ('B1', 'Front brick', 'Exhaust outlet, core drill', '160 dia', '~2200*'),
@@ -459,7 +459,7 @@ for r_, row in enumerate(rows):
 s2.text(tx, ty + 3.4 + len(rows) * 4.4 + 2, 'Seal every hole airtight (cold room in humid air). Heights from finished floor. Wall diagrams: wall_holes.svg.', 2.2, fill='#444')
 ny2 = ty + 3.4 + len(rows) * 4.4 + 8
 s2.text(tx, ny2, 'Internal: 2000 L x 1200 D x 2000 H = 4.8 m3. 100 mm PIR (or 150 EPS) panels.', 2.3)
-s2.text(tx, ny2 + 4.5, 'Door ~600 x 1700, opens out, hinged left (clears the C20). Switch UI07.', 2.3)
+s2.text(tx, ny2 + 4.5, 'Door ~600 x 1700, opens out, hinged left (clears the controller). Switch UI07.', 2.3)
 s2.text(tx, ny2 + 9, 'No floor drain. Condensate: falls >= 1:50, trap, own brick hole B3.', 2.3)
 s2.text(tx, ny2 + 13.5, 'Floor sealed + coved ~100 up the walls, lip at door. Leak float in tray.', 2.3)
 

@@ -288,7 +288,7 @@ This room functions as a pure air conditioning plenum.
 - G4/F7 intake filter
 - Fog system: 100L tank, 5μm filter, UV sterilizer, fog pump (along the walls, clear of the air path)
 - CoolBot room and fin probes
-- Temperature probe (Omni C20 monitoring)
+- Temperature probe (LOGO! 9 monitoring)
 
 **Equipment relocated outside pre-con room:**
 - Cooling outdoor unit: on a brick wall ~3 m away (copper pipes and condensate line run ~3 m)
@@ -434,7 +434,7 @@ Fresh air (sensible + latent, Δh ≈ 42 kJ/kg):
 - Capacity matches the ~2 kW peak, and the inverter modulates with the variable fresh-air load.
 - Many units set down to 16°C; a room at ~16-17°C is acceptable. A CoolBot (fakes the AC's temp sensor, with a fin probe to prevent icing) allows lower setpoints.
 - Cheaper, serviced by any AC installer, parts everywhere.
-- Check: AC warranty with CoolBot / non-residential use, CoolBot compatibility for the specific model, availability in Australia, and a dry-contact on/off input for the Omni.
+- Check: AC warranty with CoolBot / non-residential use, CoolBot compatibility for the specific model, availability in Australia, and a dry-contact on/off input for the controller.
 
 **CoolBot — reports from experienced users (Dec 2026 research):**
 - Track record since ~2008; used and recommended by Cornell Small Farms, UC Davis and MOFGA. Users report 2-5+ years trouble-free, including a mushroom grower ("still going strong 2 years in").
