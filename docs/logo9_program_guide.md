@@ -38,7 +38,7 @@
   | Access control (UMAC) | **On, one user: `admin`, with a strong password** (the "..." button) | Soft Comfort asks for it before reading or changing the LOGO!. Keep it in a password manager with the program password: if it's lost, you may have to factory-reset the LOGO! |
 
   All of this can be changed later in the project; it only goes to the LOGO! when you download the program.
-- [ ] Set each AM4 input to **4-20 mA** (or 0-20 mA if that's the only current choice; see 1.2) and each output to **0-10 V**.
+- [ ] **Analogue input type: nothing to set in Soft Comfort.** The Analog input block only picks the input number (AI1…), and its "I/O setting" button opens the same I/O settings page (outputs only). Current or voltage is chosen on the AM4 itself, by how the sensor is wired (check the AM4 manual when it arrives). The 4-20 mA range is handled by the scaling in 1.1.
 
 ### 0.2 Units used everywhere
 
