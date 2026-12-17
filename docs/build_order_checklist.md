@@ -18,7 +18,7 @@ Why this order:
 ## Phase 0: Plan, quotes and orders (2-6 weeks before building)
 
 - [ ] **O** Read the [design note](./cooling_ventilation_design.md) and this list once, start to finish.
-- [ ] **O** Download the **LOGO! Soft Comfort V9 demo**, write the program from [control_sequences.md](./control_sequences.md) and run every scenario in the simulator ([automation_system.md](./automation_system.md#programming)). Check the block count.
+- [ ] **O** Download the **LOGO! Soft Comfort V9 demo**, write the program from [control_sequences.md](./control_sequences.md) with the [program guide](./logo9_program_guide.md) and run every scenario in the simulator ([automation_system.md](./automation_system.md#programming)). Check the block count.
 - [ ] **O** Ask RS Australia for a quote for the LOGO! 9 set ([where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy)).
 - [ ] **O** Ask your **solar installer**: are the farm circuits on the battery-backed (essential loads) side? Can the inverter supply ~1.5 kW continuous? How many hours does the battery last at 0.6-1.2 kW?
 - [ ] **O** Get quotes from:

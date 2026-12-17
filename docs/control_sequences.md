@@ -498,16 +498,16 @@ Run these with the rooms empty first, then again with the first small batch. Che
 
 ## 11. Programming notes for LOGO! Soft Comfort V9
 
-Block names are the LOGO! ones; check the exact names in your Soft Comfort version. Write and simulate the whole program in the free demo before buying the hardware, and keep an eye on the block count (800 available; estimate 150-250).
+Block names are the LOGO! ones; check the exact names in your Soft Comfort version. Write and simulate the whole program in the free demo before buying the hardware, and keep an eye on the block count (800 available; estimate 130-250). **Step-by-step build, with every gain, offset and threshold: [logo9_program_guide.md](./logo9_program_guide.md).**
 
 | Function | Blocks |
 |---|---|
 | Sensor scaling | AM4 input set to 4-20 mA; analog amplifier (gain/offset) to engineering units; analog threshold triggers for the fault flags |
-| CO₂ demand | Analog amplifier 600-1100 ppm → 12-100% + analog limit, then analog multiplexers: fault → 40%, over range → 100% |
+| CO₂ demand | Analog amplifier 600-1100 ppm → 12-100%, then analog multiplexers: fault → 40%, over range → 100% |
 | Temperature demand | PI controller block on UI02, output 0-88% plus 12% (analog math). While the supply/exhaust fan-failure, split-short or room-probe fault flag is set, switch the PI to manual at 0 (a reset instead of a slow wind-down; re-run the guard tests in the simulator) |
-| RH demand | Analog amplifier 96-99% → 12-40% + analog limit |
+| RH demand | Analog amplifier 96-99% → 12-40%, capped at 40% with a threshold trigger + multiplexer |
 | Exhaust | Max of the three (analog comparators + multiplexers, or the analog math block), then a priority chain of multiplexers: emergency override → power-up limit (40%, 5 min) → door override (5%, while the door is open, ≤ 20 min and CO₂ < 1500) |
-| Supply | Analog math: supply = E × (0.854 − 0.00205 × E) (ratio 0.83 at 12% → 0.65 at 100%), door override 5% |
+| Supply | Two straight lines (amplifiers) switched at 50%, within 0.5% of E × (0.854 − 0.00205 × E) (ratio 0.83 at 12% → 0.65 at 100%). The exact formula would overflow LOGO!'s whole-number maths |
 | Fog | Analog threshold trigger 87/93 (on/off levels) AND NOT(door rule OR 2-min off-delay OR tank low OR leak); RH fault → asynchronous pulse generator (10-minute period), on-time set by the season flag |
 | Lights | Weekly timer 06:00-18:00 |
 | Alarms | Each rule: compare → delay-on timer → OR of all → NOT → UO08 (closed = healthy), plus a 1-s pulse every minute |

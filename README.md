@@ -26,6 +26,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Ordering Plan](./docs/ordering_plan.md) | What to order from interstate, who sells it, what to ask, lead times, and the bench test on arrival |
 | [Fog and Filter Options](./docs/fog_and_filter_options.md) | Why high-pressure fog (vs ultrasonic, centrifugal, steam), and the HEPA-ready intake filter upgrade path |
 | [Controller Options](./docs/controller_options.md) | Why the LOGO! 9 (vs Innotech's partner-programmed Omni C-Zero): rule-by-rule check, parts and cost |
+| [LOGO! 9 Program Guide](./docs/logo9_program_guide.md) | Step-by-step build of the controller program in Soft Comfort V9: every block, gain, offset and threshold, with simulator tests for each stage |
 | [Farm Drawings (PDF)](./docs/drawings/farm_drawings.pdf) | FreeCAD drawings: site plan, pre-con room, fruiting room, services (A3). [How to regenerate](./tools/freecad/README.md) |
 
 ## Tools
