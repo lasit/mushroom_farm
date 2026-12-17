@@ -164,7 +164,7 @@ This approach provides:
 ### Programming
 
 No training course is needed. Use **LOGO! Soft Comfort V9**:
-- Start with Siemens' free demo version: write the whole program and run it in the simulator.
+- Start with Siemens' free demo version: write the whole program and run it in the simulator, following the step-by-step [program guide](./logo9_program_guide.md).
 - Test it against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
 - Then buy the licence (6ED1058-0BA10-0YA3) and the hardware.
 

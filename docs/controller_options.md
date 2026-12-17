@@ -35,9 +35,9 @@ Checked against [control_sequences.md](./control_sequences.md) §1-7.
 | **3 analogue outputs**, 0-10 V: exhaust, supply, recirculation fans | 2 × AM2 AQ (4 outputs, 1 spare) | ✅ |
 | **3 relay outputs**: fog, lights, alarm | The base's 4 relays (1 spare). Fog through an interface relay and the hard-wired interlocks, as now | ✅ |
 | Sensor fault checks (< 300 ppm, < 2 °C / > 48 °C, < 20 %) | "Analog threshold trigger" blocks | ✅ |
-| CO₂ demand: 600-1100 ppm → 12-100 %, fault → 40 %, over range → 100 % | Analog amplifier (gain and offset) + limit + analog multiplexer for the fault cases | ✅ |
+| CO₂ demand: 600-1100 ppm → 12-100 %, fault → 40 %, over range → 100 % | Analog amplifier (gain and offset) + analog multiplexers for the limits and fault cases | ✅ |
 | Temperature PI demand, frozen while a fan has failed, the split is short or the probe has a fault | **PI controller block**. "Frozen and wound down" becomes: switch the PI to manual and reset it while a guard is active, so the temperature demand drops to 12 % and CO₂ takes over | ✅ with a small simplification (reset instead of a slow wind-down; the simulation's guard test still passes in principle; re-check in the LOGO! simulator) |
-| RH demand 96-99 % → 12-40 % | Analog amplifier + limit | ✅ |
+| RH demand 96-99 % → 12-40 % | Analog amplifier + a threshold/multiplexer cap | ✅ |
 | Exhaust = MAX(CO₂, temperature, RH) | Analog comparators feeding an analog multiplexer, two stages | ✅ |
 | Emergency 100 %, power-up 40 % for 5 min, door 5 % for ≤ 20 min if CO₂ < 1500, CO₂ ≥ 1500 → 100 % | Priority chain of analog multiplexers. "Startup" flag M8 + off-delay timer for 5 min; on-delay timer for the 20-min door limit | ✅ |
 | Supply = exhaust × ratio (0.83 at 12 % → 0.65 at 100 %) | **Analog math** block (up to 4 operands): supply = E × (0.854 − 0.00205 × E) | ✅ |
@@ -130,7 +130,7 @@ Saves about **$2,230** on the old C20 section ($3,700). Siemens has said more LO
 
 ## 6. Next steps
 
-1. **Download the Soft Comfort V9 demo.** Build the program and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
+1. **Download the Soft Comfort V9 demo** (done). Build the program stage by stage with the [program guide](./logo9_program_guide.md) and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
 2. **Ask RS Australia for one quote** for the whole set ([where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy)), then buy the licence and the hardware.
 3. **Bench-test** the LOGO! with the sensors and fans on arrival ([ordering plan §4](./ordering_plan.md#4-bench-test-on-arrival-one-afternoon)).
 4. A call to George at Chiller Services (0418 894 959) is still worth it as a local contact for sensors and commissioning, even though the OMC0 isn't the choice.
