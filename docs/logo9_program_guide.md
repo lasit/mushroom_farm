@@ -15,9 +15,13 @@
 
 ### 0.1 Project set-up
 
-- [ ] New project → choose **LOGO! 9**, base **12/24RCE**.
-- [ ] Add the expansion modules in this order: **DM8 12/24R**, **AM4 AI/AQ**, **AM4 AI/AQ**, **AM4 AI/AQ** (the third is spare: AI5-AI6, AQ5-AQ6).
-- [ ] **Base analogue inputs: set to 0.** The 12/24RCE can use I1, I2, I7 and I8 as 0-10 V analogue inputs. We need all eight as digital inputs, so turn that off. The AM4 inputs then become **AI1-AI4** and their outputs **AQ1-AQ4**. Check this in the hardware or project properties: look for the number of analogue inputs used on the base module.
+- [ ] New project → add a **LOGO! 9.0** device (Network Project → Add New Device). Device settings → Hardware type shows just "LOGO! 9.0".
+- [ ] **No modules to add.** Soft Comfort has no module list: the program simply uses the DM8's I9-I12 / Q5-Q8 and the AM4s' AI/AQ, and the real LOGO! finds the modules at power-up (order on the rail: base → DM8 → AM4 ×3).
+- [ ] Device settings → **I/O settings**:
+  - Analog Resolution: **0-1000** (the scaling below uses it).
+  - AQ1-AQ16 value range: **0-10V**.
+  - **Onboard AI setting: "Enable 0 AIs".** The 12/24RCE could use I7/I8 (and I1/I2) as 0-10 V inputs; we need all eight as on/off inputs. The AM4 inputs then become **AI1-AI4** and their outputs **AQ1-AQ4** (third AM4: AI5-AI6, AQ5-AQ6).
+- [ ] Device settings → General: device name (e.g. `Mushroom_Farm_controller`). Leave the IP address until the real LOGO! is connected.
 - [ ] **Security wizard** (it opens when you add the LOGO! 9). Only what we use is switched on:
 
   | Setting | Choice | Why |
