@@ -2,7 +2,7 @@
 
 *Dec 2026. Innotech has confirmed the Omni C20 and C40 are no longer available. Their replacement is the **Omni C-Zero (OMC0)** with SKIA Local Expansion Modules (LEMs) for the I/O. Innotech also said the Focus licence for programming it is now limited to Innotech staff and partners, so the owner couldn't program it. This note compares it with a **Siemens LOGO! 8** programmed by the owner, and checks the LOGO! against every rule in [control_sequences.md](./control_sequences.md).*
 
-> **Decision (owner, Dec 2026): Siemens LOGO! 9**, programmed by the owner in Soft Comfort V9. Parts: 12/24RCE base + DM8 12/24R + 2 × AM4 AI/AQ + LOGO!Power 24 V, about **$1,470** with two interface relays ([§5a](#5a-logo-9-parts-list-chosen)). All docs, drawings and models now use it. Where to buy: [ordering plan](./ordering_plan.md#siemens-logo-9-where-to-buy). The comparison below was written against the LOGO! 8.4; everything in it holds for the LOGO! 9, which has twice the blocks.
+> **Decision (owner, Dec 2026): Siemens LOGO! 9**, programmed by the owner in Soft Comfort V9. Parts: 12/24RCE base + DM8 12/24R + 3 × AM4 AI/AQ (one spare) + LOGO!Power 24 V: **$1,948** with the software at RS Australia prices, $2,317 with relays, a loop calibrator and wiring accessories ([§5a](#5a-logo-9-parts-list-chosen)). All docs, drawings and models now use it. Where to buy: [ordering plan](./ordering_plan.md#siemens-logo-9-where-to-buy). The comparison below was written against the LOGO! 8.4; everything in it holds for the LOGO! 9, which has twice the blocks.
 
 ## 1. Side by side
 
@@ -95,19 +95,20 @@ That replaces the controller section of the parts list (C20 $3,500 + RL12 relays
 
 ## 5a. LOGO! 9 parts list (chosen)
 
-LOGO! 9 needs LOGO! 9 expansion modules: LOGO! 8 AM2, AM2 AQ and DM8 modules don't work with it. Its analogue module is the **AM4 AI/AQ**: 2 inputs + 2 outputs in one module, each 0-10 V or 0/4-20 mA. Two of them cover the 4 sensors and 3 fans exactly.
+LOGO! 9 needs LOGO! 9 expansion modules: LOGO! 8 AM2, AM2 AQ and DM8 modules don't work with it. Its analogue module is the **AM4 AI/AQ**: 2 inputs + 2 outputs in one module, each 0-10 V or 0/4-20 mA. Two of them cover the 4 sensors and 3 fans exactly; a third keeps spare analogue inputs.
 
 | Item | Part | Qty | Est. AUD inc GST |
 |---|---|---|---|
-| LOGO! 9 12/24RCE base: 8 DI (4 usable as 0-10 V), 4 relays, display, Ethernet, 800 blocks | 6ED1052-1MD08-0BA3 | 1 | $347 (RS Australia, stock no. 838-491) |
-| DM8 12/24R: 4 DI + 4 relays (spares) | 6ED1055-1MB00-0BA3 | 1 | ~$200 |
-| AM4 AI/AQ: 2 AI + 2 AO | 6ED1055-1MF00-0BA3 | 2 | ~$560 (UK £116-124 each) |
-| LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 | 1 | ~$150 |
+| LOGO! 9 12/24RCE base: 8 DI (4 usable as 0-10 V), 4 relays, display, Ethernet, 800 blocks | 6ED1052-1MD08-0BA3 | 1 | $387 (RS Australia, stock no. 838-491) |
+| DM8 12/24R: 4 DI + 4 relays (spares) | 6ED1055-1MB00-0BA3 | 1 | $194 |
+| AM4 AI/AQ: 2 AI + 2 AO (third one spare) | 6ED1055-1MF00-0BA3 | 3 | $1,011 ($336.89 each) |
+| LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 | 1 | $205 |
 | LOGO! Soft Comfort V9, download licence | 6ED1058-0BA10-0YA3 | 1 | ~$150 (UK £57-62) |
-| DIN interface relays, 24 V coil (fog, lights) | any | 2 | ~$60 |
-| **Total** | | | **~$1,467** |
+| Lights relay + fog relay or contactor | any | 2 | ~$90 |
+| Loop calibrator, network cable, fused terminals, DIN accessories | | | ~$280 |
+| **Total** | | | **~$2,317** |
 
-Saves about **$2,230** on the old C20 section ($3,700). Siemens has said more LOGO! 9 modules (DM16, AM4 with 4 inputs, AM2 RTD) are due in 2027; none are needed here.
+Saves about **$1,400** on the old C20 section ($3,700), with more spare I/O. Siemens has said more LOGO! 9 modules (DM16, AM4 with 4 inputs, AM2 RTD) are due in 2027; none are needed here.
 
 ## 5b. LOGO! 9 (released April 2026) and bigger options
 
@@ -118,7 +119,7 @@ Saves about **$2,230** on the old C20 section ($3,700). Siemens has said more LO
 - It adds Ethernet with **Modbus TCP and MQTT**, and an optional TDE touchscreen.
 - It needs **LOGO! Soft Comfort V9** (6ED1058-0BA10-0YA3). Siemens offers a **free demo**, so the program can be written and simulated before buying anything.
 - The analogue module available now is the **AM4 AI/AQ** (6ED1055-1MF00-0BA3): 2 inputs + 2 outputs (Siemens datasheet).
-- **RS Australia stocks it** (added Dec 2026): the 12/24RCE base is $347.04 inc GST. Mouser Australia also lists LOGO! 9.
+- **RS Australia stocks it** (added Dec 2026): the 12/24RCE base is $387.41 inc GST, and the DM8, AM4 and power supply are in stock. Mouser Australia also lists LOGO! 9.
 
 **Chosen: LOGO! 9** (§5a).
 

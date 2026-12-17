@@ -110,7 +110,7 @@ The earlier 2D and 3D pages held the pre-con room at 16 °C and the fruiting roo
 | 4 air-pressure switches (Siemens QBM81-3): one per fan (UI09, UI10, UI11), one across the intake filter (UI05); leak float to UI12 | A failed fan, fallen duct or dirty filter raises the alarm. |
 | Split isolator switch | Lockable, at the outdoor unit. The controller does not switch the split. |
 | Alarm path | LOGO! alarm relay (UO08) → Wi-Fi dry-contact input → Home Assistant → phone. Plus Wi-Fi/Zigbee room sensors straight to Home Assistant as a backup. |
-| **Siemens LOGO! 9** (12/24RCE + DM8 + 2 × AM4, programmed by the owner) | 8 DI, 4 AI, 3 AO, 3 relays, with spares. Replaces the discontinued Omni C20 ([controller_options.md](./controller_options.md)). | Rules for every scenario: [control_sequences.md](./control_sequences.md). See [automation_system.md](./automation_system.md). |
+| **Siemens LOGO! 9** (12/24RCE + DM8 + 3 × AM4, programmed by the owner) | 8 DI, 4 AI, 3 AO, 3 relays, with spares. Replaces the discontinued Omni C20 ([controller_options.md](./controller_options.md)). | Rules for every scenario: [control_sequences.md](./control_sequences.md). See [automation_system.md](./automation_system.md). |
 
 No return duct, P10 penetration, return fan, return damper, return spore filter or coil setpoint signal.
 

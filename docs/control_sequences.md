@@ -45,7 +45,7 @@ The short version:
 | UO08 | Alarm relay → Shelly → Home Assistant → phone | Relay | **held closed when healthy; open = alarm**. 1-s open pulse every minute as a heartbeat |
 | UO09 | Recirculation fan | 0-10 V | 50% fixed |
 
-**8 digital inputs, 4 analogue inputs, 3 analogue outputs and 3 relays used.** Spares: 4 inputs and 5 relays (Q4, and Q5-Q8 on the DM8) and one analogue output. LOGO! terminal for each tag: [automation_system.md](./automation_system.md#io-configuration). The split and CoolBot have no wires to the controller.
+**8 digital inputs, 4 analogue inputs, 3 analogue outputs and 3 relays used.** Spares: 4 inputs, 5 relays (Q4, and Q5-Q8 on the DM8), 2 analogue inputs and 3 analogue outputs (the third AM4). LOGO! terminal for each tag: [automation_system.md](./automation_system.md#io-configuration). The split and CoolBot have no wires to the controller.
 
 ### Hard-wired protection (works even if the LOGO! fails)
 

@@ -2,24 +2,31 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $16,596** before contingency. With 15% contingency: **$19,085**.
+**Total: $17,446** before contingency. With 15% contingency: **$20,063**.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
 Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
 
-## 1. Controller: Siemens LOGO! 9 ($1,467)
+## 1. Controller: Siemens LOGO! 9 ($2,317)
 
-Write and simulate the program in the free LOGO! Soft Comfort V9 demo first, then buy. All parts from one supplier if possible: [where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy). Every LOGO! module must be a LOGO! 9 part (order number ending **-0BA3**).
+Write and simulate the program in the free LOGO! Soft Comfort V9 demo first, then buy. All the Siemens parts are in stock at RS Australia (Dec 2026 prices below): [where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy). Every LOGO! module must be a LOGO! 9 part (order number ending **-0BA3**). Order after the fog system is chosen: it decides the fog relay.
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | LOGO! 9 12/24RCE base module, 6ED1052-1MD08-0BA3 | 1 | 8 DI, 4 relays, display, Ethernet | [RS Australia](https://au.rs-online.com/web/p/plcs-programmable-logic-controllers/0838491) (stock no. 838-491, $347.04 inc GST, Dec 2026) or Mouser Australia | $347 |
-| ☐ | LOGO! 9 DM8 12/24R, 6ED1055-1MB00-0BA3 | 1 | 4 spare inputs + 4 spare relays | [RS Australia](https://au.rs-online.com/web/p/plc-accessories/0838498) (stock no. 838-498) or Mouser Australia | $200 |
-| ☐ | LOGO! 9 AM4 AI/AQ, 6ED1055-1MF00-0BA3 | 2 | 4 sensor inputs (4-20 mA) and 3 fan outputs (0-10 V), 1 spare | [RS Australia](https://au.rs-online.com/web/p/plc-accessories/0838499) (stock no. 838-499) or Mouser Australia | $560 |
-| ☐ | LOGO!Power 24 V 2.5 A (6EP3332-6SB00-0AY0), or any DIN 24 V DC ≥ 2.5 A | 1 | Powers the LOGO!, modules and sensors | [RS Australia](https://au.rs-online.com/web/p/din-rail-power-supplies/1365297) (stock no. 136-5297) or an electrical wholesaler | $150 |
+| ☐ | LOGO! 9 12/24RCE base module, 6ED1052-1MD08-0BA3 | 1 | 8 DI, 4 relays, display, Ethernet | [RS Australia](https://au.rs-online.com/web/p/plcs-programmable-logic-controllers/0838491) (stock no. 838-491, $387.41 inc GST) | $387 |
+| ☐ | LOGO! 9 DM8 12/24R, 6ED1055-1MB00-0BA3 | 1 | 4 spare inputs + 4 spare relays | [RS Australia](https://au.rs-online.com/web/p/plc-accessories/0838498) (stock no. 838-498, $193.89) | $194 |
+| ☐ | LOGO! 9 AM4 AI/AQ, 6ED1055-1MF00-0BA3 | **3** | Two for the 4 sensors and 3 fans; the third gives 2 spare analogue inputs and 2 spare outputs, so the analogue side isn't at its limit | [RS Australia](https://au.rs-online.com/web/p/plc-accessories/0838499) (stock no. 838-499, $336.89 each) | $1,011 |
+| ☐ | LOGO!Power 24 V 2.5 A, 6EP3332-6SB00-0AY0 | 1 | Powers the LOGO!, modules and sensors (about 1 A used) | [RS Australia](https://au.rs-online.com/web/p/din-rail-power-supplies/1365297) (stock no. 136-5297, $205.08) | $205 |
 | ☐ | LOGO! Soft Comfort V9 licence, 6ED1058-0BA10-0YA3 (download) | 1 | Buy after the demo program works | RS Australia, or any Siemens reseller (emailed licence) | $150 |
-| ☐ | DIN interface relay, 24 V DC coil | 2 | Fog unit and lights (the alarm uses the LOGO! relay directly) | Electrical wholesaler | $60 |
+| ☐ | DIN interface relay, 24 V DC coil, 1 changeover ~6 A (e.g. Finder 38.51 or Phoenix Contact PLC-RSC-24DC/21) | 1 | Lights (Q2) | RS Australia or an electrical wholesaler | $30 |
+| ☐ | Fog relay: the same 6 A relay for a small high-pressure pump, **or** a DIN modular contactor 20-25 A, 24 V coil (e.g. Finder 22 series) for the AKIMist's compressor | 1 | Fog (Q1). Choose once the fog unit is picked; the electrician confirms the size | RS Australia or an electrical wholesaler | $60 |
+| ☐ | 4-20 mA loop calibrator / signal generator | 1 | Bench-test and commission every analogue input and output without the real sensors | RS Australia, or online | $100 |
+| ☐ | Cat6 cable and RJ45 plugs, or a small DIN Ethernet switch | 1 lot | Network link to the router (the LOGO! has Ethernet, no Wi-Fi). A switch in the box lets you plug the laptop in beside it | Electrical wholesaler, or RS | $80 |
+| ☐ | Fused terminals for the 24 V sensor supply | 1 lot | A shorted sensor cable blows its own fuse, not the whole controller | Electrical wholesaler, or RS | $40 |
+| ☐ | DIN end stops, earth terminals, ferrules + crimper | 1 lot | Neat, reliable wiring | Electrical wholesaler, or RS | $60 |
+
+**Optional, not in the total:** LOGO! TDE text display (6ED1055-4MH08-0BA3), mounted in the enclosure door, to read values without opening the box. The display RS lists as 6ED1055-4MH08-**0BA1** is the LOGO! 8 TDE; the LOGO! 9 needs the **-0BA3** version, which RS may list separately. About $600; Home Assistant already shows everything.
 
 ## 2. Sensors ($1,590)
 
@@ -125,7 +132,7 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 
 | Shop | What |
 |---|---|
-| **RS Australia or Mouser Australia** (online) | LOGO! 9 base, DM8, 2 × AM4, power supply, Soft Comfort V9 |
+| **RS Australia** (online) | LOGO! 9 base, DM8, 3 × AM4, power supply, Soft Comfort V9, interface relay, loop calibrator |
 | **Electrical wholesaler** (Rexel, L&H or similar) | Interface relays, cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
 | **Blauberg stockist** | Centro EC 200 |

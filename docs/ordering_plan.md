@@ -13,7 +13,7 @@
 
 | What | Who sells it | How to order | Lead time (est.) | Notes |
 |---|---|---|---|---|
-| **Siemens LOGO! 9** set: 12/24RCE base, DM8 12/24R, 2 × AM4 AI/AQ, LOGO!Power 24 V, Soft Comfort V9 | [RS Australia](https://au.rs-online.com/) first (stocks LOGO! 9; base $347 inc GST). Also Mouser Australia. See [where to buy](#siemens-logo-9-where-to-buy) | Online, or ask RS for a quote for the full list | Days if in stock; 2-4 weeks if not | Write and simulate the program in the free Soft Comfort demo **before** ordering. LOGO! 9 needs LOGO! 9 modules (order numbers ending -0BA3). |
+| **Siemens LOGO! 9** set: 12/24RCE base, DM8 12/24R, 3 × AM4 AI/AQ, LOGO!Power 24 V, Soft Comfort V9 | [RS Australia](https://au.rs-online.com/): all in stock (Dec 2026), $1,798 for the hardware. Also Mouser Australia. See [where to buy](#siemens-logo-9-where-to-buy) | Online, or ask RS for a quote for the full list | Days if in stock; 2-4 weeks if not | Write and simulate the program in the free Soft Comfort demo **before** ordering. LOGO! 9 needs LOGO! 9 modules (order numbers ending -0BA3). |
 | **CO₂ transmitter**, 0-2000 ppm, 4-20 mA, ABC self-calibration can be turned off (×2 with the spare) | [element14 Australia](https://au.element14.com/) (Dwyer CDT series), or [ESIS](https://www.esis.com.au/) for Vaisala GMW90 (quote) | Online (element14) or quote (ESIS) | 1-4 weeks | Make sure it is **0-2000 ppm**. The Vaisala GMP251 is a 0-20 % probe, so don't order that one. Confirm the automatic baseline calibration (ABC) can be switched off (the Dwyer CDT can). |
 | **Temp/RH transmitter for the fruiting room**: Vaisala HMT120 with HMP110 probe, 4-20 mA, + 1 spare HMP110 probe. **Pre-con temperature transmitter**, 4-20 mA (Pt100) | [ESIS](https://www.esis.com.au/) (Vaisala, quote); temperature transmitter from [Control Store](https://www.controlstore.com.au/), RS or an instrument supplier | Quote / online | 1-4 weeks | Tell them the room sits at **85-95 % RH and 18-24 °C** with fog. The interchangeable probe lets you swap in the spare and send the old one for calibration. |
 | **Fantech Jetline EcoWatt 150** (JETLINE-150ECO) ×2 | [SCHNAP](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) (~$780-930 each) or [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008) ($1,111 inc GST, showed 20 in stock) | Online | 3-10 days | Prices vary by $300 between shops: compare them. Ask for the freight cost to your postcode before paying. |
@@ -34,12 +34,13 @@
 
 | Part | Order number | Qty | Est. AUD inc GST |
 |---|---|---|---|
-| LOGO! 9 12/24RCE base (display, Ethernet, 8 DI, 4 relays) | 6ED1052-1MD08-0BA3 | 1 | $347 (RS Australia, Dec 2026) |
-| LOGO! 9 DM8 12/24R (4 DI, 4 relays) | 6ED1055-1MB00-0BA3 | 1 | ~$200 |
-| LOGO! 9 AM4 AI/AQ (2 AI + 2 AO, 0-10 V or 0/4-20 mA) | 6ED1055-1MF00-0BA3 | 2 | ~$280 each |
-| LOGO!Power 24 V 2.5 A (or any DIN 24 V DC ≥ 2.5 A) | 6EP3332-6SB00-0AY0 | 1 | ~$150 |
+| LOGO! 9 12/24RCE base (display, Ethernet, 8 DI, 4 relays) | 6ED1052-1MD08-0BA3 | 1 | $387.41 ([RS 838-491](https://au.rs-online.com/web/p/plcs-programmable-logic-controllers/0838491)) |
+| LOGO! 9 DM8 12/24R (4 DI, 4 relays) | 6ED1055-1MB00-0BA3 | 1 | $193.89 ([RS 838-498](https://au.rs-online.com/web/p/plc-accessories/0838498)) |
+| LOGO! 9 AM4 AI/AQ (2 AI + 2 AO, 0-10 V or 0/4-20 mA) | 6ED1055-1MF00-0BA3 | 3 | $336.89 each ([RS 838-499](https://au.rs-online.com/web/p/plc-accessories/0838499)) |
+| LOGO!Power 24 V 2.5 A (or any DIN 24 V DC ≥ 2.5 A) | 6EP3332-6SB00-0AY0 | 1 | $205.08 ([RS 136-5297](https://au.rs-online.com/web/p/din-rail-power-supplies/1365297)) |
 | LOGO! Soft Comfort V9, download licence | 6ED1058-0BA10-0YA3 | 1 | ~$150 |
-| DIN interface relays, 24 V DC coil | any | 2 | ~$60 |
+| Lights relay (24 V DC coil, ~6 A) and fog relay or contactor (sized for the fog unit) | any | 2 | ~$90 |
+| Optional: LOGO! TDE door display, **LOGO! 9 version** | 6ED1055-4MH08-0BA3 | 0-1 | ~$600. RS's 6ED1055-4MH08-0BA1 is the LOGO! 8 version |
 
 **Don't mix generations.** LOGO! 8 modules (order numbers ending -0BA2) don't work with a LOGO! 9 base. Check every line of a quote ends in **-0BA3** (the power supply and software excepted).
 
@@ -65,7 +66,7 @@ Ready-to-send quote request: [emails/logo9_quote_request.html](./emails/logo9_qu
 | [Bürklin](https://www.buerklin.com/) | Germany | AM4 ~€150 inc VAT | |
 
 What changes when you import:
-- **Prices:** EU and UK prices include 19-21 % VAT; an export order should be charged the ex-VAT price. Roughly, the whole set costs about A$1,000-1,100 delivered from Europe, against ~$1,260 from RS Australia (excluding power supply and relays). That saves about $150-250.
+- **Prices:** EU and UK prices include 19-21 % VAT; an export order should be charged the ex-VAT price. Roughly, the base, DM8, 3 × AM4 and software cost about A$1,250-1,350 delivered from the UK or Europe, against $1,742 from RS Australia. That would save about $400, but the order is over A$1,000, so it needs an import declaration (below).
 - **GST and duty:** for orders up to A$1,000, the overseas seller should charge Australian GST at checkout. Above A$1,000, the parcel needs an import declaration, with GST, possibly duty, and often a courier clearance fee. Keep an overseas order under A$1,000, or buy in Australia.
 - **Warranty and returns** are harder from overseas: a dead module goes back to Europe.
 - **Avoid eBay and AliExpress** listings: they may be grey imports, used, or fakes, with no Siemens warranty.
