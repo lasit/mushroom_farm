@@ -1,6 +1,6 @@
 # Control Sequences: What Runs When
 
-**Status:** spec for programming the Omni C20 and for commissioning (Dec 2026). Revised after an independent review ([section 12](#12-independent-review)).
+**Status:** spec for programming the Siemens LOGO! 9 (in LOGO! Soft Comfort V9) and for commissioning (Dec 2026; controller changed from the discontinued Omni C20, see [controller_options.md](./controller_options.md)). Revised after an independent review ([section 12](#12-independent-review)).
 **Source of truth.** If another document disagrees with this one, this one wins. Change this document first, then the others.
 **Tested:** every rule here runs in the simulation (`tools/model/climate_sim.js`). There are 22 scenarios, each run for wet/dry season × oyster/lion's mane (`tools/model/scenarios.js`). The results are in [section 9](#9-simulation-results). Charts are in the dashboard ([tools/scenarios.html](../tools/scenarios.html)).
 
@@ -11,7 +11,7 @@ The short version:
 - **Humidity is handled by the fog.** It never slows the fans. Above 96% it may add a little air.
 - **Door open: fans to 5% and fog off, for 20 minutes at most.** Not at all if CO₂ is high.
 - **Faults fall back to safe fixed settings and raise an alarm that names the fault.** A dead controller raises an alarm too.
-- **The split runs on its own.** The C20 only watches it.
+- **The split runs on its own.** The LOGO! only watches it.
 
 ---
 
@@ -45,12 +45,12 @@ The short version:
 | UO08 | Alarm relay → Shelly → Home Assistant → phone | Relay | **held closed when healthy; open = alarm**. 1-s open pulse every minute as a heartbeat |
 | UO09 | Recirculation fan | 0-10 V | 50% fixed |
 
-**18 of 20 points used, 2 spare.** The split and CoolBot have no wires to the C20.
+**8 digital inputs, 4 analogue inputs, 3 analogue outputs and 3 relays used.** Spares: 4 inputs and 5 relays (Q4, and Q5-Q8 on the DM8) and one analogue output. LOGO! terminal for each tag: [automation_system.md](./automation_system.md#io-configuration). The split and CoolBot have no wires to the controller.
 
-### Hard-wired protection (works even if the C20 fails)
+### Hard-wired protection (works even if the LOGO! fails)
 
-- **Fog pump:** a changeover contact on the tank-low float and one on the leak float sit in series with the fog relay. A DIN timer relay ("maximum on", 30 min) does too. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the C20 hangs with the relay closed. About $60 of parts.
-- **Alarm relay fails safe:** a dead or unpowered C20 lets UO08 open, which Home Assistant reads as an alarm. The heartbeat pulse catches a C20 that is powered but hung (Home Assistant alerts if no pulse for 5 min).
+- **Fog pump:** a changeover contact on the tank-low float and one on the leak float sit in series with the fog relay. A DIN timer relay ("maximum on", 30 min) does too. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the LOGO! hangs with the relay closed. About $60 of parts.
+- **Alarm relay fails safe:** a dead or unpowered LOGO! lets UO08 open, which Home Assistant reads as an alarm. The heartbeat pulse catches a LOGO! that is powered but hung (Home Assistant alerts if no pulse for 5 min).
 - **EC fans:** if a fan has a minimum-speed setting (many EC fans have a trim pot), set it to about 10%. A dead 0-10 V output then leaves the fan turning slowly instead of stopped. Check this when buying.
 
 ---
@@ -60,7 +60,7 @@ The short version:
 | Setting | Oyster | Lion's mane |
 |---|---|---|
 | Fruiting room target | 20 °C | 18 °C |
-| Pre-con setpoint (set on the CoolBot **and** in Focus), **wet season** (Nov-Apr) | 14 °C | 12 °C |
+| Pre-con setpoint (set on the CoolBot **and** in the LOGO!), **wet season** (Nov-Apr) | 14 °C | 12 °C |
 | Pre-con setpoint, **dry season** (May-Oct) | 18 °C | 14 °C |
 | CO₂ ramp | 600 ppm → 1100 ppm | same |
 | Fog on / off | below 87% / above 93% | same |
@@ -71,7 +71,7 @@ The short version:
 - Change the setpoint when the nights start to cool (around May), and again when the build-up starts (around October).
 - If you swap varieties, change it on the same day.
 
-The pre-con setpoint is entered twice: on the CoolBot and in Focus, where the "split short" check and the pre-con alarms use it. If the two differ, the alarm "pre-con more than 1.5 °C off its setpoint for 2 hours" tells you.
+The pre-con setpoint is entered twice: on the CoolBot and in the LOGO!, where the "split short" check and the pre-con alarms use it. If the two differ, the alarm "pre-con more than 1.5 °C off its setpoint for 2 hours" tells you.
 
 ---
 
@@ -127,15 +127,15 @@ RH sensor fault (< 20%): fixed timer, 10-minute cycle
 
 ### 3.3 Lights (UO07)
 
-On 06:00, off 18:00. Nothing else changes them, including the door. Check the C20 keeps its clock through a power cut (battery-backed clock, or set it by network time).
+On 06:00, off 18:00. Nothing else changes them, including the door. The LOGO! keeps its clock for days without power; turn on network time (NTP) as well so it is always right.
 
 ### 3.4 Recirculation fan (UO09)
 
 Fixed 50%. It keeps running when the door is open and in every fault state (except no power). It mixes the room and carries the fog.
 
-### 3.5 Split + CoolBot (not on the C20)
+### 3.5 Split + CoolBot (not on the controller)
 
-Runs on its own thermostat at the pre-con setpoint. It restarts by itself about 3-5 minutes after power returns (auto-restart **on**). The C20 only watches UI04.
+Runs on its own thermostat at the pre-con setpoint. It restarts by itself about 3-5 minutes after power returns (auto-restart **on**). The LOGO! only watches UI04.
 
 ---
 
@@ -176,7 +176,7 @@ Humidity never slows the fans. CO₂ and temperature always come first: a wet ro
         │              └──────────────┘
         ▼                     ▲ power lost (from any state)
  ┌──────────────┐             │
- │   STARTUP    │  C20 boots (~1 min); alarm timers start from zero;
+ │   STARTUP    │  LOGO! boots (a few seconds); alarm timers start from zero;
  │ (0-5 min)    │  fans follow CO2 but at most 40% (100% if CO2 ≥ 1500);
  └──────┬───────┘  fog normal; split restarts by itself after 3-5 min
         ▼
@@ -205,7 +205,7 @@ The figures come from the simulation: wet season, oyster, 108 bags, unless the r
 
 ### 6.1 Everyday
 
-| Scenario | Trigger | What the C20 does, and when | What happens | Recovery | Alarm |
+| Scenario | Trigger | What the LOGO! does, and when | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
 | **Normal day** | none | Fans follow CO₂, mostly 40-60%. Fog cycles about every 10-20 min. Lights 06-18 | Room 18.1-19.3 °C, CO₂ ≤ 835 ppm, RH 87-94% | - | none |
 | **Harvest** (door 15 min + 10 min) | UI06 opens | 0 s: fans → 5%, fog off. Door closes: fans back to CO₂ demand at once; fog waits 2 min | Room warms by up to 2 °C. RH briefly hits 100% when warm air meets the cold air (wet season); in the dry season it dips to ~70% | 30-70 min to normal | none (under 20 min) |
@@ -238,7 +238,7 @@ The figures come from the simulation: wet season, oyster, 108 bags, unless the r
 | Scenario | Trigger | Actions | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
 | **Power cut, battery takes over** (30 s) | mains lost | Everything stops for 30 s. On return: fans at most 40% for 5 min; split restarts after ~4 min | Pre-con up to +1.9 °C, room +0.3 °C, CO₂ to ~900 | 10-35 min | Home Assistant, from the inverter |
-| **Blackout, battery flat** (4 h, night) | everything off | Nothing (no power). On return: CO₂ over range → fans 100%; split after 4 min | **CO₂ to ~9,700 ppm, room to 26-29 °C, RH to ~70%** | about 2-3 h | During the outage only Home Assistant can warn you, and only if it still has power (§8). The C20's delay timers restart at boot: CO₂ over range alarms at once; room hot alarms only if it is still hot 30 min later |
+| **Blackout, battery flat** (4 h, night) | everything off | Nothing (no power). On return: CO₂ over range → fans 100%; split after 4 min | **CO₂ to ~9,700 ppm, room to 26-29 °C, RH to ~70%** | about 2-3 h | During the outage only Home Assistant can warn you, and only if it still has power (§8). The LOGO!'s delay timers restart at boot: CO₂ over range alarms at once; room hot alarms only if it is still hot 30 min later |
 | **Blackout, then straight in** (door opened 5 min after power returns) | as above, then UI06 opens | CO₂ is over range, so the fans **stay at 100% with the door open** | The room airs out faster with the door open | 1.5-2.5 h | as above |
 
 ### 6.5 Sensors
@@ -246,7 +246,7 @@ The figures come from the simulation: wet season, oyster, 108 bags, unless the r
 | Scenario | Trigger | Actions | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
 | **CO₂ sensor dies** | UI01 < 300 ppm | Fans to a fixed 40% floor (temperature can add more) | Real CO₂ peaks at 978 ppm. OK for a day or two, not for a pinning surge | until the sensor is replaced | **CO₂ sensor fault at once** |
-| **CO₂ sensor reads 300 ppm low** (drift) | none: the C20 can't see it | Fans run too slow | **CO₂ above 1000 ppm for 6-16 h a day.** Long stems, small caps | - | **none** (see §8) |
+| **CO₂ sensor reads 300 ppm low** (drift) | none: the LOGO! can't see it | Fans run too slow | **CO₂ above 1000 ppm for 6-16 h a day.** Long stems, small caps | - | **none** (see §8) |
 | **Room temperature sensor dies** | UI02 < 2 °C | Temperature loop and emergency rule off; CO₂ alone sets the fans | No change on a normal day: CO₂ air does the cooling anyway | until replaced | **at once** |
 | **RH sensor dies** | UI03 < 20% | Fog on the timer: 1 on / 9 off (wet), 2 on / 8 off (dry) | RH 82-94% (wet), 73-96% (dry): good enough for a day | until replaced | **at once** |
 
@@ -256,7 +256,7 @@ The pre-con probe failing (UI04 < 2 °C) turns off the split-short guard, the em
 
 ## 7. Alarms
 
-Every alarm opens UO08 → Shelly → Home Assistant → phone. The C20's delay timers start from zero each time it boots.
+Every alarm opens UO08 → Shelly → Home Assistant → phone. The LOGO!'s delay timers start from zero each time it boots.
 
 | Alarm | Rule | Priority | What to do |
 |---|---|---|---|
@@ -273,7 +273,7 @@ Every alarm opens UO08 → Shelly → Home Assistant → phone. The C20's delay 
 | Fog ran 30 min | hard-wired timer tripped | HIGH | RH sensor reading wrong (wet or stuck), or the pump relay stuck |
 | Pre-con warm | > setpoint + 4 °C for 30 min | HIGH | Split failed or short. Check the CoolBot app |
 | Pre-con cold | < setpoint − 3 °C for 10 min | MEDIUM | CoolBot setpoint wrong, or icing |
-| Pre-con off setpoint | more than 1.5 °C from the Focus setpoint for 2 h | LOW | The CoolBot and Focus setpoints differ, or the split is short |
+| Pre-con off setpoint | more than 1.5 °C from the LOGO! setpoint for 2 h | LOW | The CoolBot and LOGO! setpoints differ, or the split is short |
 | Pre-con probe fault | UI04 < 2 °C or > 48 °C | MEDIUM | Replace the probe |
 | Supply / recirculation / exhaust fan | UI09 / UI10 / UI11 open for 1 min (not while the door rule is active) | HIGH | The alarm names the fan |
 | Filter dirty | UI05 closed | LOW | Change the F7 (and G4) this week |
@@ -281,14 +281,14 @@ Every alarm opens UO08 → Shelly → Home Assistant → phone. The C20's delay 
 | Leak | UI12 closed | HIGH | Find the water: drain, tank, fog line |
 | Fruiting door open or switch fault | UI06 open > 20 min | HIGH | Close the door, or check the switch and its wire |
 | Pre-con door open | UI07 open > 20 min | LOW | Close it |
-| C20 dead or hung | UO08 open with no heartbeat, or no heartbeat for 5 min (Home Assistant) | HIGH | Check the C20's power and program |
+| LOGO! dead or hung | UO08 open with no heartbeat, or no heartbeat for 5 min (Home Assistant) | HIGH | Check the LOGO!'s power and program |
 | Power cut | from the solar inverter (Home Assistant) | HIGH | Check the battery state |
 
 Fruiting room temperature thresholds: oyster warm > 22 °C, hot > 24 °C, cold < 14 °C. Lion's mane warm > 20 °C, hot > 22 °C, cold < 12 °C.
 
 ### Startup after power returns
 
-1. The C20 boots (about a minute), reads the sensors and closes UO08 (healthy).
+1. The LOGO! boots (a few seconds), reads the sensors and closes UO08 (healthy).
 2. For 5 minutes the fans run at whatever CO₂ asks, but at most 40%. The exception is CO₂ at 1500 ppm or more: then the fans run at 100%, which is what you want after a long cut.
 3. Fog follows RH straight away (unless a door is open).
 4. The split restarts by itself after 3-5 minutes. Check that auto-restart is on.
@@ -305,14 +305,14 @@ From the scenario runs and the independent review:
 2. **Filter pressure switch on UI05**, and **one fan-failure input per fan** (applied: 18/20 points, $230 for the extra switch). A half-blocked filter warmed the room by 1-3 °C for hours with no other alarm.
 3. **Hard-wired fog interlock and fail-safe alarm relay** (applied, §1: about $60).
 4. **Air the room out before entering after an outage.** After 4 h with no fans, CO₂ reached about 10,000 ppm.
-   - Add a **"purge" button in Home Assistant**. Wire a spare Shelly output to a spare C20 input, or use the manual override panel's "fans 100%" switch, to run the fans at 100% for 10 minutes before you go in.
+   - Add a **"purge" button in Home Assistant**. Wire a spare Shelly output to a spare LOGO! input (I9-I12 on the DM8), or let Home Assistant write a purge flag over Modbus, or use the manual override panel's "fans 100%" switch, to run the fans at 100% for 10 minutes before you go in.
    - Check Home Assistant's CO₂ reading before you open the door.
-   - If the CO₂ sensor can be set to 0-5000 ppm, do it: the C20 can then tell 2,500 ppm from 10,000. Move the over-range rule to the new top of range.
-5. **CO₂ cross-check.** A drifting CO₂ sensor is the one fault the C20 cannot see.
+   - If the CO₂ sensor can be set to 0-5000 ppm, do it: the LOGO! can then tell 2,500 ppm from 10,000. Move the over-range rule to the new top of range.
+5. **CO₂ cross-check.** A drifting CO₂ sensor is the one fault the LOGO! cannot see.
    - Add a cheap NDIR CO₂ sensor in the fruiting room, reporting straight to Home Assistant (about $100-150).
    - Have Home Assistant alert if the two sensors differ by more than 200 ppm for an hour.
    - Check against a handheld meter once a month.
-6. **Keep the router, Home Assistant and the Shelly on the battery's essential circuit**, and turn on Home Assistant's "went offline" notification (from the cloud side, e.g. Nabu Casa). In a total blackout the C20 is dead, and a silent Home Assistant is then the only warning.
+6. **Keep the router, Home Assistant and the Shelly on the battery's essential circuit**, and turn on Home Assistant's "went offline" notification (from the cloud side, e.g. Nabu Casa). In a total blackout the LOGO! is dead, and a silent Home Assistant is then the only warning.
 7. **Spare CO₂ and RH sensors on the shelf** (already in the BOM). Both fallbacks hold for about a day, not a week.
 8. **Stuck sensors.** In Home Assistant, alert if the RH reading moves less than 1% in 2 hours while the fog is cycling. That catches a wet or frozen sensor.
 9. **Condensation.** Supply air at ~14.5 °C meets a room whose dew point is ~18 °C.
@@ -457,7 +457,7 @@ From the scenario runs and the independent review:
 
 ## 10. Commissioning tests
 
-Run these with the rooms empty first, then again with the first small batch. Check that each phone alert arrives. To force a reading, override the input in Focus.
+Run these with the rooms empty first, then again with the first small batch. Check that each phone alert arrives. To force a reading, force the input with Soft Comfort's online test, or a test switch.
 
 | # | Test | How | Pass when |
 |---|---|---|---|
@@ -485,10 +485,10 @@ Run these with the rooms empty first, then again with the first small batch. Che
 | 22 | RH sensor fault | Unplug the RH sensor, in each season setting | Fog on the season's timer (1/9 or 2/8), alarm |
 | 23 | Temperature probe faults | Unplug UI02, then UI04 | Alarm each; temperature loop off (UI02); no emergency |
 | 24 | Split off | Switch off at the isolator for 40 min | Pre-con warm alarm at ~35 min; temperature loop stops adding air |
-| 25 | Setpoint mismatch | Set Focus 2 °C away from the CoolBot for 2 h | "Pre-con off setpoint" alarm |
+| 25 | Setpoint mismatch | Set the LOGO! setpoint 2 °C away from the CoolBot for 2 h | "Pre-con off setpoint" alarm |
 | 26 | Power cut | Switch the farm supply off for 1 min, with a door open once | Everything restarts by itself; fans ≤ 40% for 5 min; split back after 3-5 min; Home Assistant alerts |
-| 27 | Alarm relay fails safe | Switch off the C20's own supply | Home Assistant alarms (UO08 opened) |
-| 28 | Heartbeat | Stop the C20 program (or ask Innotech how to simulate a hang) | Home Assistant alerts after 5 min |
+| 27 | Alarm relay fails safe | Switch off the LOGO!'s own supply | Home Assistant alarms (UO08 opened) |
+| 28 | Heartbeat | Set the LOGO! to STOP from Soft Comfort (simulates a hang) | Home Assistant alerts after 5 min |
 | 29 | Home Assistant offline | Unplug the router | "Offline" notification reaches the phone |
 | 30 | Lights and clock | Check after the power-cut test | On 06:00, off 18:00, clock still right |
 | 31 | Pressures | Tissue at each door gap | Drawn into the fruiting room; pushed out of the pre-con room |
@@ -496,22 +496,22 @@ Run these with the rooms empty first, then again with the first small batch. Che
 
 ---
 
-## 11. Programming notes for Omni Focus
+## 11. Programming notes for LOGO! Soft Comfort V9
 
-The block names below are the usual ones; use the nearest equivalent in your Focus version.
+Block names are the LOGO! ones; check the exact names in your Soft Comfort version. Write and simulate the whole program in the free demo before buying the hardware, and keep an eye on the block count (800 available; estimate 150-250).
 
 | Function | Blocks |
 |---|---|
-| Sensor scaling | Universal input curve (4-20 mA → engineering units), with a range check for the fault flags |
-| CO₂ demand | Linear scale 600-1100 ppm → 12-100%, then a select: fault → 40%, over range → 100% |
-| Temperature demand | PI loop on UI02, output 0-88% plus 12%. Hold the integral, and ramp it down, while the supply/exhaust fan-failure, split-short or room-probe fault flag is set |
-| RH demand | Linear scale 96-99% → 12-40% |
-| Exhaust | Max of the three, then: emergency override → power-up limit (40%, 5 min) → door override (5%, while the door is open, ≤ 20 min and CO₂ < 1500) |
-| Supply | Exhaust × ratio (linear scale 12→100% gives a ratio of 0.83→0.65), door override 5% |
-| Fog | Hysteresis 87/93 AND NOT(door rule OR 2-min off-delay OR tank low OR leak); RH fault → 10-minute pulse timer, on-time set by the season |
-| Lights | Time schedule 06:00-18:00 |
+| Sensor scaling | AM4 input set to 4-20 mA; analog amplifier (gain/offset) to engineering units; analog threshold triggers for the fault flags |
+| CO₂ demand | Analog amplifier 600-1100 ppm → 12-100% + analog limit, then analog multiplexers: fault → 40%, over range → 100% |
+| Temperature demand | PI controller block on UI02, output 0-88% plus 12% (analog math). While the supply/exhaust fan-failure, split-short or room-probe fault flag is set, switch the PI to manual at 0 (a reset instead of a slow wind-down; re-run the guard tests in the simulator) |
+| RH demand | Analog amplifier 96-99% → 12-40% + analog limit |
+| Exhaust | Max of the three (analog comparators + multiplexers, or the analog math block), then a priority chain of multiplexers: emergency override → power-up limit (40%, 5 min) → door override (5%, while the door is open, ≤ 20 min and CO₂ < 1500) |
+| Supply | Analog math: supply = E × (0.854 − 0.00205 × E) (ratio 0.83 at 12% → 0.65 at 100%), door override 5% |
+| Fog | Analog threshold trigger 87/93 (on/off levels) AND NOT(door rule OR 2-min off-delay OR tank low OR leak); RH fault → asynchronous pulse generator (10-minute period), on-time set by the season flag |
+| Lights | Weekly timer 06:00-18:00 |
 | Alarms | Each rule: compare → delay-on timer → OR of all → NOT → UO08 (closed = healthy), plus a 1-s pulse every minute |
-| Adjustable values | Target temperature, pre-con setpoint, season (wet/dry) for the RH fault timer |
+| Adjustable values | Target temperature, pre-con setpoint, season (wet/dry) for the RH fault timer: set from the LOGO! display or written by Home Assistant over Modbus TCP |
 
 ---
 
@@ -522,7 +522,7 @@ After the first version, a separate agent reviewed this document, the simulation
 | Finding | Change |
 |---|---|
 | **Door rule beat high CO₂:** opening the door after an outage dropped the fans to 5% with ~10,000 ppm inside | CO₂ ≥ 1500 ppm now beats the door rule (§4). Purge and sensor range in §8. Tests 12 and 3 |
-| **A dead or hung C20 was silent**, and the fog could run on with a stuck relay | Fail-safe alarm relay with heartbeat. Hard-wired tank, leak and 30-min timer interlocks on the fog (§1). Tests 18-20, 27-28 |
+| **A dead or hung controller was silent**, and the fog could run on with a stuck relay | Fail-safe alarm relay with heartbeat. Hard-wired tank, leak and 30-min timer interlocks on the fog (§1). Tests 18-20, 27-28 |
 | **A broken door-switch wire stopped the ventilation for good** | Door rule limited to 20 min, then normal control and a HIGH alarm. New scenario, test 13 |
 | **One fan input couldn't say which fan**, and a recirculation failure wrongly froze the temperature loop. Pressure switches might drop out at low speed | One input per fan (UI09-UI11, 18/20 points). Temperature-loop guard on supply/exhaust only. Fan alarm ignored during the door rule. Test 16 at 12% speed |
 | **Airflow table didn't match the model** (150 vs 250 m³/h at full speed) | Table corrected to the model's 250 m³/h. Real airflow measured at commissioning (test 2) |

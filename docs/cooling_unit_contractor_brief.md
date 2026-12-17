@@ -30,7 +30,7 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 
 **The CoolBot.** We buy and fit the CoolBot (Pro, with Wi-Fi) ourselves, following its guide, or you can fit it if you're happy to. It clips a small heater onto the split's room sensor so the split keeps cooling below its normal 16-18 °C minimum, and a probe on the coil fins pauses cooling to defrost if ice forms. Please leave access to the indoor unit's sensor and fins.
 
-**Not needed.** No coolroom condensing unit, no refrigeration controller, no duct into the coil, and no fault contact or control wiring to our controller. Our controller (Omni C20) only measures the pre-con temperature with its own probe and alarms if the room warms up.
+**Not needed.** No coolroom condensing unit, no refrigeration controller, no duct into the coil, and no fault contact or control wiring to our controller. Our controller (a Siemens LOGO! 9) only measures the pre-con temperature with its own probe and alarms if the room warms up.
 
 ## 3. What the pre-con room builder needs to know
 
@@ -44,7 +44,7 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
   - Seal every hole airtight, with vapour-sealed insulation on cold pipes. The wet-season dew point is 25 °C, so any gap drips.
 - **No penetration or duct for return air.** The shared wall has only the supply duct, the fog line and cables.
 - **Floor and door.** The room runs at 12-14 °C in humid air, so treat it like a coolroom: sealed panel joints, a coolroom-style door seal, a door switch (UI07), and a leak float in a small catch tray under the indoor unit (UI12). No floor drain and no floor insulation needed at 12-14 °C, but **seal the floor**: epoxy or welded vinyl, coved about 100 mm up the walls, with a 15-20 mm lip at the door (stray condensation then can't creep under the panels).
-- **Electrical:** a circuit for the split from the battery-backed board, with a lockable isolator at the outdoor unit; control cables to the C20 enclosure through P8a/P8b.
+- **Electrical:** a circuit for the split from the battery-backed board, with a lockable isolator at the outdoor unit; control cables to the controller enclosure through P8a/P8b.
 
 ## 4. Questions to ask every installer
 

@@ -760,7 +760,7 @@
       ],
       "room": "precon",
       "assumed": false,
-      "notes": "3.5 kW inverter wall split with a CoolBot, holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). It only ever sees fresh shed air. High on the pre-con far end wall (1.2 m wide: room for any brand), blowing down the room's length. Fan on HIGH (not auto or low). Louvres set level, so the cold jet does not go straight into the supply inlet (P1, offset 250 mm towards the back). Runs on its own thermostat (CoolBot); the C20 only watches the pre-con temperature (UI04). CoolBot Pro sends its own Wi-Fi alerts. Check the exact model is on CoolBot's compatible list before buying."
+      "notes": "3.5 kW inverter wall split with a CoolBot, holding the pre-con room at a fixed setpoint (about 14 °C oyster, 12 °C lion's mane). It only ever sees fresh shed air. High on the pre-con far end wall (1.2 m wide: room for any brand), blowing down the room's length. Fan on HIGH (not auto or low). Louvres set level, so the cold jet does not go straight into the supply inlet (P1, offset 250 mm towards the back). Runs on its own thermostat (CoolBot); the controller only watches the pre-con temperature (UI04). CoolBot Pro sends its own Wi-Fi alerts. Check the exact model is on CoolBot's compatible list before buying."
     },
     {
       "id": "intake_grille",
@@ -1263,7 +1263,7 @@
     },
     {
       "id": "controller",
-      "label": "Omni C20 in IP65 enclosure",
+      "label": "Siemens LOGO! 9 in IP65 enclosure",
       "type": "box",
       "center": [
         4.7,
@@ -1279,7 +1279,7 @@
       "io": [
         "UO08"
       ],
-      "notes": "On the pre-con room's front wall, right of its door (recommended) Omni C20: 15 of 20 points used.",
+      "notes": "On the pre-con room's front wall, right of its door (recommended) Siemens LOGO! 9 (12/24RCE base + DM8 + 2 × AM4): 8 DI, 4 AI, 3 AO and 3 relays used, with spares.",
       "assumed": true
     },
     {

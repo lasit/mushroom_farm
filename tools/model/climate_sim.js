@@ -68,7 +68,7 @@
     S.rhFault = RHm < 20;
     const err = Trm - target;
     const on = S.power;
-    // ---- controller (Omni C20) ----
+    // ---- controller (LOGO! 9) ----
     // CO2 demand: 600 -> 1100 ppm = 12 -> 100%. Sensor fault: fixed 40% so the room still breathes.
     S.co2d = S.co2Fault ? 40 : S.co2Over ? 100 : clamp(12 + 88 * (Cm - 600) / 500, 12, 100);
     // temperature PI: only adds fresh air when the room is over target
@@ -123,7 +123,7 @@
     // the split restarts by itself about 4 minutes after power returns
     if (!on) S.splitDelay = 4; else S.splitDelay = Math.max(0, S.splitDelay - h * 60);
     if (!on) S.boot = 5; else S.boot = Math.max(0, S.boot - h * 60);
-    const cap = S.fault || !on || S.splitDelay > 0 ? 0 : UNITS[S.unit];   // the unit runs on its own thermostat; the C20 only watches it
+    const cap = S.fault || !on || S.splitDelay > 0 ? 0 : UNITS[S.unit];   // the unit runs on its own thermostat; the controller only watches it
     const wcoil = Math.min(win, wSat(S.Tp));
     const lat = (mc * (win - wcoil) + mpd * Math.max(0, sh.w - wcoil)) * LV;
     const cool = clamp(sens + lat + 400 * (S.Tp - S.tcs), 0, cap);
@@ -171,17 +171,17 @@
     hold(S, 'tpHi', !S.pFault && Tpm > S.tcs + 4, h); hold(S, 'tpLo', !S.pFault && Tpm < S.tcs - 3, h);
     hold(S, 'tpOff', !S.pFault && Math.abs(Tpm - S.tcs) > 1.5, h);
     hold(S, 'fan', on && !S.doorHold && (S.supplyFail || S.exhaustFail), h); hold(S, 'rfan', on && S.recircFail, h);
-    // the C20 is off with no power: its delay timers start again from zero when it boots
+    // the controller is off with no power: its delay timers start again from zero when it boots
     if (!on) { S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0; }
     if (S.tod != null) S.tod = (S.tod + h) % 24;
     S.t += h;
   }
 
-  // Alarm rules (docs/control_sequences.md). Each one opens the C20's fail-safe alarm relay (UO08, held closed when healthy) -> Home Assistant.
-  // With no power the C20 is off: Home Assistant raises that alarm from the solar inverter and its own sensors.
+  // Alarm rules (docs/control_sequences.md). Each one opens the controller's fail-safe alarm relay (UO08, held closed when healthy) -> Home Assistant.
+  // With no power the controller is off: Home Assistant raises that alarm from the solar inverter and its own sensors.
   function alarms(S) {
     const a = [], T = S.tmr || {};
-    if (!S.power) { a.push('Power cut: Home Assistant alerts from the solar inverter (the C20 is off until the battery takes over).'); return a; }
+    if (!S.power) { a.push('Power cut: Home Assistant alerts from the solar inverter (the controller is off until the battery takes over).'); return a; }
     if (S.co2Fault) a.push('CO₂ sensor fault: fans held at 40%.');
     if (S.co2Over) a.push('CO₂ above the sensor range (2000 ppm): fans at 100%.');
     if (S.tFault) a.push('Room temperature sensor fault: temperature loop off, CO₂ alone sets the fans.');
@@ -196,7 +196,7 @@
     if (T.rhHi > 30) a.push('Humidity above 98% for 30 minutes.');
     if (T.tpHi > 30) a.push('Pre-con room more than 4 °C over its setpoint for 30 minutes: split short or failed.');
     if (T.tpLo > 10) a.push('Pre-con room more than 3 °C under its setpoint: CoolBot setpoint wrong or icing.');
-    else if (T.tpOff > 120 && !(T.tpHi > 30)) a.push('Pre-con room more than 1.5 °C off its setpoint for 2 hours: check the CoolBot and C20 setpoints match.');
+    else if (T.tpOff > 120 && !(T.tpHi > 30)) a.push('Pre-con room more than 1.5 °C off its setpoint for 2 hours: check the CoolBot and controller setpoints match.');
     if (T.fan > 1) a.push(`Fan failure: ${S.supplyFail ? 'supply (UI09)' : 'exhaust (UI11)'}.`);
     if (T.rfan > 1) a.push('Fan failure: recirculation (UI10).');
     if (S.fogTrip > 0) a.push('Fog ran 30 minutes non-stop: the run timer stopped it. Check the RH sensor and the pump.');
@@ -209,12 +209,12 @@
 
   function status(S) {
     const target = targetOf(S), cap = UNITS[S.unit];
-    if (S.fault) return ['The cooling unit has failed, so the pre-con room warms towards the shed temperature. The C20 cannot cool by itself: it alarms on the pre-con probe (UI04), and the CoolBot sends its own Wi-Fi alert.', 1];
-    if (S.pdoor) return [`Pre-con door open: warm shed air comes in and the cooling unit works harder.${S.pdoorMin > 20 ? ' The C20 has raised the alarm: close the door.' : ' The C20 raises the alarm after 20 minutes.'}`, S.pdoorMin > 20 ? 1 : 0];
+    if (S.fault) return ['The cooling unit has failed, so the pre-con room warms towards the shed temperature. The controller cannot cool by itself: it alarms on the pre-con probe (UI04), and the CoolBot sends its own Wi-Fi alert.', 1];
+    if (S.pdoor) return [`Pre-con door open: warm shed air comes in and the cooling unit works harder.${S.pdoorMin > 20 ? ' The controller has raised the alarm: close the door.' : ' The controller raises the alarm after 20 minutes.'}`, S.pdoorMin > 20 ? 1 : 0];
     if (S.door) return ['Fruiting room door open: fresh-air fans drop to 5% to limit humidity loss. The recirculation fan keeps running.', 0];
     if (S.comp > 0.99 && S.Tp > S.tcs + 0.7) return [`The cooling unit is at full capacity (${(cap / 1000).toFixed(1)} kW) and cannot hold ${f1(S.tcs)} °C: it needs about ${S.load_kW.toFixed(1)} kW.`, 1];
     const over = S.Tr - target;
-    if (S.unitShort) return [`The cooling unit cannot hold ${f1(S.tcs)} °C with this much fresh air, so the C20 has stopped using extra air for cooling. The room runs warm until the load drops.`, 1];
+    if (S.unitShort) return [`The cooling unit cannot hold ${f1(S.tcs)} °C with this much fresh air, so the controller has stopped using extra air for cooling. The room runs warm until the load drops.`, 1];
     if (S.setp < 10) return [`Pre-con setpoint ${S.setp} °C: the coil runs close to freezing and may ice up.`, 1];
     if (S.ex > 99 && over > 0.3) return [`The room is ${f1(S.Tr)} °C, ${f1(over)} °C over target, with the fans already at full speed. Lower the pre-con setpoint or use fewer bags.`, 1];
     if (S.tmpd > S.co2d + 2) return [`The room is warm, so the temperature loop is pushing the fans to ${Math.round(S.ex)}% (CO₂ alone would need ${Math.round(S.co2d)}%). Lower the pre-con setpoint by 1-2 °C so CO₂ air alone does the cooling.`, 0];

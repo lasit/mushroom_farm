@@ -2,28 +2,32 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $18,579** before contingency. With 15% contingency: **$21,366**.
+**Total: $16,596** before contingency. With 15% contingency: **$19,085**.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
 Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
 
-## 1. Controller ($3,700)
+## 1. Controller: Siemens LOGO! 9 ($1,467)
 
-Buy from Innotech after the 2-day training (it is a condition of sale).
-
-| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
-|---|---|---|---|---|---|
-| ☐ | Innotech Omni C20 controller | 1 | Focus software and 2-day training included | Innotech (Brisbane): +61 7 3421 9100, sales@innotech.com. Or Cortrols (Melbourne): 03 9890 8544 | $3,500 |
-| ☐ | Innotech Omni RL12 relay module | 3 | For fog pump, lights, alarm | Innotech, with the C20 | $120 |
-| ☐ | 24 V DC power supply, 5 A, DIN rail | 1 | Powers C20 and sensors | Electrical wholesaler (Rexel, L&H, or similar in Darwin) | $80 |
-
-## 2. Sensors ($1,390)
+Write and simulate the program in the free LOGO! Soft Comfort V9 demo first, then buy. All parts from one supplier if possible: [where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy). Every LOGO! module must be a LOGO! 9 part (order number ending **-0BA3**).
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | CO₂ sensor, NDIR, 4-20 mA or 0-10 V, 0-2000 ppm | 1 | Dwyer CDT series, duct or wall, 0-2000 ppm (cheaper), or Vaisala GMW90 series, 0-2000 ppm, 4-20 mA (best). **Not the GMP251**: that probe reads 0-20 %, not ppm. | [element14 Australia](https://au.element14.com/) (Dwyer CDT) or [ESIS Australia](https://www.esis.com.au/) (Vaisala, by quote) | $550 |
-| ☐ | Temperature/RH sensor, 2 × 4-20 mA | 2 | Rated for high humidity (the fruiting room sits at 85-95 %): BAPI BA/H200, Vaisala HMW90 series or E+E EE210. One in the fruiting room, one for the pre-con temperature | [Control Store Australia](https://www.controlstore.com.au/), BAPI's Australian rep, or [ESIS](https://www.esis.com.au/) (Vaisala) | $600 |
+| ☐ | LOGO! 9 12/24RCE base module, 6ED1052-1MD08-0BA3 | 1 | 8 DI, 4 relays, display, Ethernet | [RS Australia](https://au.rs-online.com/) (stock no. 838-491, $347.04 inc GST, Dec 2026) or Mouser Australia | $347 |
+| ☐ | LOGO! 9 DM8 12/24R, 6ED1055-1MB00-0BA3 | 1 | 4 spare inputs + 4 spare relays | RS Australia or Mouser Australia | $200 |
+| ☐ | LOGO! 9 AM4 AI/AQ, 6ED1055-1MF00-0BA3 | 2 | 4 sensor inputs (4-20 mA) and 3 fan outputs (0-10 V), 1 spare | RS Australia or Mouser Australia | $560 |
+| ☐ | LOGO!Power 24 V 2.5 A (6EP3332-6SB00-0AY0), or any DIN 24 V DC ≥ 2.5 A | 1 | Powers the LOGO!, modules and sensors | RS Australia or an electrical wholesaler | $150 |
+| ☐ | LOGO! Soft Comfort V9 licence, 6ED1058-0BA10-0YA3 (download) | 1 | Buy after the demo program works | RS Australia, or any Siemens reseller (emailed licence) | $150 |
+| ☐ | DIN interface relay, 24 V DC coil | 2 | Fog unit and lights (the alarm uses the LOGO! relay directly) | Electrical wholesaler | $60 |
+
+## 2. Sensors ($1,590)
+
+| ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
+|---|---|---|---|---|---|
+| ☐ | CO₂ sensor, NDIR, 4-20 mA or 0-10 V, 0-2000 ppm | 1 | **Turn its self-calibration (ABC) off**: the room never sees fresh-air CO₂, so ABC would make it read low. Dwyer CDT series, duct or wall, 0-2000 ppm (cheaper; ABC can be turned off in its menu), or Vaisala GMW90 series, 0-2000 ppm, 4-20 mA (best). **Not the GMP251**: that probe reads 0-20 %, not ppm. | [element14 Australia](https://au.element14.com/) (Dwyer CDT) or [ESIS Australia](https://www.esis.com.au/) (Vaisala, by quote) | $550 |
+| ☐ | Temperature/RH transmitter for high humidity, 2 × 4-20 mA: Vaisala HMT120 with HMP110 probe | 1 | Fruiting room (UI02, UI03). Holds accuracy at 85-99 % RH; the probe is interchangeable, so a spare probe swaps in for calibration | [ESIS](https://www.esis.com.au/) (Vaisala, quote) | $650 |
+| ☐ | Temperature transmitter, 4-20 mA (Pt100 + transmitter) | 1 | Pre-con room (UI04); temperature only | [Control Store Australia](https://www.controlstore.com.au/), RS Australia or an instrument supplier | $150 |
 | ☐ | Magnetic reed door switch, NC | 2 | Fruiting room door, pre-con door | [Wiltronics](https://www.wiltronics.com.au/) or Jaycar | $40 |
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
@@ -78,9 +82,9 @@ Most of this the electrician supplies; listed so you can check the quote.
 | ☐ | Shielded instrument cable (4-20 mA) | 50 m | Sensors | Electrical wholesaler | $150 |
 | ☐ | Control cable (0-10 V) | 30 m | Fans | Electrical wholesaler | $60 |
 | ☐ | Cable glands and terminals | 1 lot |  | Electrical wholesaler | $100 |
-| ☐ | DIN timer relay, "maximum on" function, 30 min | 1 | Hard-wired fog interlock: the fog pump can't run more than 30 min at a time, even if the C20 hangs. Also buy the tank and leak floats with **changeover (SPDT)** contacts: one contact to the C20, one in series with the fog relay | Electrical wholesaler | $60 |
+| ☐ | DIN timer relay, "maximum on" function, 30 min | 1 | Hard-wired fog interlock: the fog pump can't run more than 30 min at a time, even if the controller hangs. Also buy the tank and leak floats with **changeover (SPDT)** contacts: one contact to the LOGO!, one in series with the fog relay | Electrical wholesaler | $60 |
 | ☐ | IP68 cable glands | 1 pack | Enclosure entries | [RS Australia](https://au.rs-online.com/) | $50 |
-| ☐ | IP65 enclosure with DIN rail | 1 | Holds C20, power supply, relays | [NHP](https://www.nhp.com.au/) via a wholesaler, or Rexel | $180 |
+| ☐ | IP65 enclosure with DIN rail | 1 | Holds the LOGO! 9 and 3 modules, power supply, relays | [NHP](https://www.nhp.com.au/) via a wholesaler, or Rexel | $180 |
 | ☐ | IP65 power outlets (Clipsal or similar) | 4 |  | Electrical wholesaler or Bunnings | $160 |
 | ☐ | Manual override panel (3 switches) | 1 | Fans, fog, all-off | Electrical wholesaler | $150 |
 | ☐ | 240 V run + IP65 outlet in the pre-con room | 1 | Fog pump | Electrician | $50 |
@@ -90,7 +94,7 @@ Most of this the electrician supplies; listed so you can check the quote.
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
 | ☐ | LED batten, IP65 (vapour-proof), 1.2 m, ~20 W, daylight 5,000-6,500 K | 2 | On/off only. Mushrooms need ~500 lux, not a grow light. | Electrical wholesaler (Rexel, L&H) or Bunnings | $120 |
-| ☐ | Shelly Wi-Fi dry-contact input (e.g. Shelly Plus Uni or i4) | 1 | Reads the C20 alarm relay for Home Assistant | Shelly online store or electrical wholesalers | $60 |
+| ☐ | Shelly Wi-Fi dry-contact input (e.g. Shelly Plus Uni or i4) | 1 | Reads the LOGO! alarm relay (Q3) for Home Assistant | Shelly online store or electrical wholesalers | $60 |
 
 ## 8. Hole fittings and sealants ($270)
 
@@ -106,11 +110,11 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | ☐ | Small P-traps or waterless trap valves (20-25 mm) | 2 | On the split condensate drain (at B3) and the tank overflow (P9), so air can't blow through | Bunnings or Reece | $40 |
 | ☐ | Exterior cowl or louvre for the 150 mm exhaust | 1 | On the brick wall (B1) | Bunnings or ventilation shop | $40 |
 
-## 9. Spares ($1,050)
+## 9. Spares ($1,100)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | Spare temp/RH sensor | 1 |  | [Control Store Australia](https://www.controlstore.com.au/) | $300 |
+| ☐ | Spare HMP110 humidity probe | 1 | Swap it in each year or two and send the other for calibration | [ESIS](https://www.esis.com.au/) | $350 |
 | ☐ | Spare CO₂ sensor | 1 | Same model as the main one | As above | $550 |
 | ☐ | Spare door switches | 2 |  | [Wiltronics](https://www.wiltronics.com.au/) | $40 |
 | ☐ | Spare UV lamp | 1 |  | UV sterilizer supplier | $80 |
@@ -121,12 +125,12 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 
 | Shop | What |
 |---|---|
-| **Innotech** | C20, RL12 relays (after the training) |
-| **Electrical wholesaler** (Rexel, L&H or similar) | Power supply, cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
+| **RS Australia or Mouser Australia** (online) | LOGO! 9 base, DM8, 2 × AM4, power supply, Soft Comfort V9 |
+| **Electrical wholesaler** (Rexel, L&H or similar) | Interface relays, cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
 | **Blauberg stockist** | Centro EC 200 |
 | **RS Australia** (online) | 4 × QBM81-3 pressure switches, IP68 glands, float switch |
-| **element14 / Control Store / ESIS** (online) | CO₂ and temp/RH sensors |
+| **element14 / Control Store / ESIS** (online) | CO₂ sensor, HMT120 + spare probe, pre-con temperature transmitter |
 | **Fog kit supplier** (Tecpro, Coolmist or Mistafog, by quote) | Fog kit, line, spare nozzles |
 | **Water filter supplier** | Sediment filter, UV sterilizer, spare lamp |
 | **Bunnings** | Tank, fittings, semi-rigid duct, clamps, tape, flanges, sealant, gap foam, grommets, traps, cowl, elbows |

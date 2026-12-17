@@ -10,7 +10,7 @@ Why this order:
 - The **holes** must exist before anything goes through them, and must be marked once the panels are up.
 - The **split** goes in before the ducts and fog gear crowd the pre-con room.
 - The **electrician** comes twice: first fix (circuits and conduits, before the equipment), then final connections (after it).
-- The **C20 can only be programmed after the Innotech training**, and it needs everything wired to test.
+- The **LOGO! 9 program is written and simulated first** (Soft Comfort V9, free demo), then bench-tested, then installed once everything is wired.
 - **Run the rooms empty first.** Problems are cheap to fix with no mushrooms at stake.
 
 ---
@@ -18,21 +18,22 @@ Why this order:
 ## Phase 0: Plan, quotes and orders (2-6 weeks before building)
 
 - [ ] **O** Read the [design note](./cooling_ventilation_design.md) and this list once, start to finish.
-- [ ] **O** Book the **Innotech 2-day training**. The C20 is sold only after it ([automation_system.md](./automation_system.md#training-requirement)).
+- [ ] **O** Download the **LOGO! Soft Comfort V9 demo**, write the program from [control_sequences.md](./control_sequences.md) and run every scenario in the simulator ([automation_system.md](./automation_system.md#programming)). Check the block count.
+- [ ] **O** Ask RS Australia for a quote for the LOGO! 9 set ([where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy)).
 - [ ] **O** Ask your **solar installer**: are the farm circuits on the battery-backed (essential loads) side? Can the inverter supply ~1.5 kW continuous? How many hours does the battery last at 0.6-1.2 kW?
 - [ ] **O** Get quotes from:
   - [ ] **B** builder: pre-con room (**2.0 long × 1.2 deep × 2.0 m high** inside, 100 mm PIR panels or 150 mm EPS, coolroom door and seals, no floor insulation), plus cutting the holes. Give them [wall_holes_for_builder.md](./wall_holes_for_builder.md), the [method](./sop_wall_holes_method.md) and drawing sheet 2.
   - [ ] **S** 2-3 split installers: 3.5 kW inverter split, CoolBot-compatible model, coastal coil, auto-restart. Give them the [brief](./cooling_unit_contractor_brief.md).
-  - [ ] **E** electrician: circuits from the battery-backed board, conduits, IP65 outlets, C20 enclosure, override panel, cabling to sensors and fans ([automation_system.md](./automation_system.md#wiring-diagram)).
+  - [ ] **E** electrician: circuits from the battery-backed board, conduits, IP65 outlets, controller enclosure (LOGO! 9), override panel, cabling to sensors and fans ([automation_system.md](./automation_system.md#wiring-diagram)).
 - [ ] **O** Check the split model the installer offers is on **CoolBot's compatible list**.
 - [ ] **O** Order the long-lead items first (allow several weeks for imports and special orders):
   - [ ] CoolBot Pro (Australian version: ActiveVista or CoolBot Australia)
   - [ ] High-pressure fog kit (quotes: Tecpro, Coolmist, Mistafog)
   - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
   - [ ] 4 × QBM81-3 pressure switches (3 fans + intake filter)
-  - [ ] CO₂ and temp/RH sensors
+  - [ ] CO₂ sensor (ABC can be turned off), Vaisala HMT120 temp/RH + spare probe, pre-con temperature transmitter
   - [ ] Intake filter box, HEPA-ready (592 × 287 face, deep slot, 150 mm outlet) + G4/F7 filters
-  - [ ] Omni C20 + relays (after the training)
+  - [ ] Siemens LOGO! 9 set: 12/24RCE, DM8 12/24R, 2 × AM4, LOGO!Power 24 V, Soft Comfort V9 licence, 2 interface relays (after the program simulates)
 - [ ] **O** Order everything else from the [shopping list](./shopping_list.md) so it's on site before each phase needs it.
 
 ## Phase 1: Site preparation (1-2 days)
@@ -42,7 +43,7 @@ Why this order:
 - [ ] **O** Mark the pre-con room footprint on the floor. Check:
   - [ ] the door swing clears the steel mezzanine prop and the parked car
   - [ ] about 20 cm stays free between the room top and the mezzanine joists, for pipes and cables
-  - [ ] the C20 position (front wall, right of the door) is reachable and out of the car's way
+  - [ ] the controller position (front wall, right of the door) is reachable and out of the car's way
 - [ ] **O** Confirm where the outdoor unit goes (bracket 2 m up on the brick wall) and the exhaust outlet on the front brick wall.
 
 ## Phase 2: Pre-con room and holes (builder, 2-5 days)
@@ -62,7 +63,7 @@ Why this order:
 ## Phase 3: Electrical first fix (electrician, 1-2 days)
 
 - [ ] **E** New circuits from the **battery-backed board**: split (with lockable isolator at the outdoor unit), farm power (fans, fog pump, lights), 24 V supply for the controls.
-- [ ] **E** Mount the IP65 C20 enclosure on the pre-con front wall, with the DIN rail, 24 V supply and space for the C20 and 3 relays.
+- [ ] **E** Mount the IP65 controller enclosure on the pre-con front wall, with the DIN rail, 24 V supply and space for the LOGO! 9 and its 3 modules (about 20 cm of rail) and 2 interface relays.
 - [ ] **E** Fit the conduits through P8a/P8b and P3a/P3b, 240 V and low voltage kept separate.
 - [ ] **E** IP65 outlets: pre-con room (fog pump, high up), fruiting room as needed.
 - [ ] **E** Manual override panel (fans, fog, all-off).
@@ -83,7 +84,7 @@ Why this order:
 
 Shed side of the pre-con far end wall:
 - [ ] Intake: grille + filter box (G4 + F7) → Jetline supply fan on its own bracket → light backdraft flap → elbow into the P4 collar. Every joint taped; nothing leaks in after the filter.
-- [ ] Run the supply fan's 240 V and 0-10 V cables along the outside of the pre-con walls from the C20 box.
+- [ ] Run the supply fan's 240 V and 0-10 V cables along the outside of the pre-con walls from the controller box.
 
 Pre-con room:
 - [ ] Inside P4: a 150 mm elbow turning **up**, a 0.6 m **insulated** riser on the far end wall, and a small grille at the top (about 1.1 m high, just below the split). The shed air is released where the split draws it straight into its coil, so it can't drip on the cold walls.
@@ -111,15 +112,17 @@ Fan-failure switches:
 - [ ] **O** Low-water switch in the tank (UI08), leak float in a small shallow tray on the floor under the split (UI12), tripping at about 10 mm.
 - [ ] **O** Pressure-test the fog line: run the pump, check every joint and nozzle.
 
-## Phase 7: Controls (owner + electrician, after the Innotech training)
+## Phase 7: Controls (owner + electrician)
 
 - [ ] **O** Mount the sensors:
   - [ ] CO₂ + temp/RH in the fruiting room, hung in the aisle at bag height, away from the sock outlets.
   - [ ] Pre-con temperature probe (UI04) on the front wall between the door and the far end, beside the CoolBot room probe: out of the split's cold jet, away from the fog pump.
   - [ ] Door switches on both doors (UI06, UI07).
-- [ ] **E** Final connections: sensors, fan 0-10 V cables, relays (fog, lights, alarm), the C20, the alarm relay to the Shelly input.
-- [ ] **O** Load and set up the C20 program in Focus ([control logic](./automation_system.md#control-logic), [design note](./cooling_ventilation_design.md#control)).
-- [ ] **O** Home Assistant: add the Shelly input, the 4 room sensors and the solar inverter. Make the phone alerts, plus a "sensor stopped reporting" alert.
+  - [ ] CO₂ sensor: turn its automatic self-calibration (ABC) **off** before use.
+  - [ ] Temp/RH probe (HMT120) mounted horizontally or pointing down, away from the fog nozzles.
+- [ ] **E** Final connections: sensors, fan 0-10 V cables, interface relays (fog, lights), the LOGO! and its modules, the alarm relay (Q3) to the Shelly input, and the LOGO!'s Ethernet cable to the router.
+- [ ] **O** Download the simulated program to the LOGO! from Soft Comfort; set the AM4 ranges (4-20 mA in, 0-10 V out) and turn on NTP time ([control logic](./automation_system.md#control-logic), [design note](./cooling_ventilation_design.md#control)).
+- [ ] **O** Home Assistant: add the LOGO! (Modbus TCP integration), the Shelly input, the 4 room sensors and the solar inverter. Make the phone alerts, plus a "sensor stopped reporting" alert.
 
 ## Phase 8: Seal and test (1 day)
 
@@ -138,7 +141,7 @@ Run everything for several days with no bags.
 - [ ] Fans: check the lowest speed gives about 28 m³/h, not much more. Set the supply slightly below the exhaust.
 - [ ] Check each sensor against a handheld meter (temperature, RH, CO₂).
 
-**Program the C20 from [control_sequences.md](./control_sequences.md)**, then run its commissioning tests (section 10 there): one test per scenario, with what should happen and when.
+**Program the LOGO! from [control_sequences.md](./control_sequences.md)**, then run its commissioning tests (section 10 there): one test per scenario, with what should happen and when.
 
 **Test every alarm** and check the phone alert arrives through Home Assistant:
 - [ ] Fruiting room door open > 20 min
@@ -155,7 +158,7 @@ Run everything for several days with no bags.
 
 **Test a power cut:**
 - [ ] Switch the farm supply off at the board for 1 minute (or let the solar system switch over), then on.
-- [ ] Check the C20, fans and fog restart by themselves.
+- [ ] Check the LOGO!, fans and fog restart by themselves.
 - [ ] Check the split restarts by itself after its 3-5 minute delay.
 
 ## Phase 10: Clean, then the first crop
