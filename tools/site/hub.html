@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mushroom farm: everything in one place</title>
+<meta name="claude:search" content="A home page that gathers every document, drawing, email and interactive model for a small mushroom farm build in one place. A side menu groups the pages by who they are for, a search box finds any page by its words, and the 3D model, scenario dashboard and drawings open inside the same page. Like a project wiki or a binder of plans.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121719);--ink:light-dark(#1a2226,#e6ecee);--mut:light-dark(#56636a,#a3b0b6);--line:light-dark(#dde3e6,#2b353a);--band:#22343d;--band2:light-dark(#eef3f5,#1a2326);--acc:#e2558a;--link:light-dark(#1f6f99,#7cc0e4);--code:light-dark(#f2f5f6,#1d2529)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:Outfit,Inter,system-ui,sans-serif}
+a{color:var(--link)}
+button,input{font:inherit}
+header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--band);color:#fff}
+.brand{font-weight:700;font-size:19px;color:#fff;text-decoration:none;white-space:nowrap}
+.brand b{color:var(--acc)}
+#q{flex:1;max-width:460px;margin-left:auto;height:40px;border:0;border-radius:8px;padding:0 12px;background:#ffffff1f;color:#fff;font-size:16px}
+#q::placeholder{color:#ffffffb0}
+#q:focus{outline:2px solid var(--acc);background:#ffffff2e}
+#menuBtn{display:none;height:44px;min-width:44px;border:0;border-radius:8px;background:#ffffff1f;color:#fff;padding:0 12px;cursor:pointer}
+#results{position:fixed;top:56px;right:14px;width:min(560px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px #0004;z-index:30;display:none}
+#results a{display:block;padding:10px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+#results a:hover,#results a:focus{background:var(--band2);outline:0}
+#results b{display:block;font-weight:600}#results small{color:var(--mut)}#results mark{background:#e2558a40;color:inherit}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100dvh - 56px)}
+nav{border-right:1px solid var(--line);padding:14px 10px 40px;position:sticky;top:56px;height:calc(100dvh - 56px);overflow:auto;background:var(--bg)}
+nav h3{font-size:13px;color:var(--mut);margin:16px 8px 4px;font-weight:500}
+nav a{display:block;padding:7px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+nav a:hover{background:var(--band2)}
+nav a[aria-current]{background:var(--band);color:#fff}
+nav a.home{font-weight:600}
+main{padding:24px clamp(16px,4vw,44px) 60px;max-width:1040px;width:100%}
+main.app{max-width:none;padding:0}
+main.app iframe{display:block;width:100%;height:calc(100dvh - 56px);border:0}
+.doc h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:.2em 0 .5em}
+.doc h2{font-size:22px;margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+.doc h3{font-size:18px;margin:1.5em 0 .4em}.doc h4{margin:1.3em 0 .3em}
+.doc table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:15px;display:block;overflow-x:auto}
+.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.doc th{font-weight:600}
+.doc pre{background:var(--code);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:13.5px;line-height:1.4}
+.doc code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.doc blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--acc);background:var(--band2)}
+.doc img{max-width:100%}
+.doc ul:has(> li > input){list-style:none;padding-left:1.1em}
+.doc input[type=checkbox]{width:1.1em;height:1.1em;margin-right:.45em;vertical-align:-2px;accent-color:var(--acc)}
+.src{margin-top:3em;font-size:14px;color:var(--mut)}
+#prog{position:sticky;top:56px;background:var(--bg);padding:8px 0;margin:0;font-weight:600;border-bottom:1px solid var(--line);z-index:2}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;background:var(--band);color:#fff;border-radius:14px;padding:clamp(18px,3vw,32px);margin-bottom:28px}
+.hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 12px}
+.hero p{margin:0 0 16px;color:#dfe8ec}
+.hero img{width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:cover;background:#ffffff14}
+.trades{display:flex;flex-wrap:wrap;gap:8px}
+.trades a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#ffffff1c;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.trades a:hover{background:var(--acc)}
+.trades a.main{background:var(--acc)}
+.grp{margin:30px 0 0}
+.grp h2{font-size:22px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cards a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.cards a:hover{border-color:var(--acc)}
+.cards b{display:block;font-weight:600;margin-bottom:3px;color:var(--link)}
+.cards span{font-size:14px;color:var(--mut);line-height:1.4}
+.foot{margin-top:34px;font-size:14px;color:var(--mut)}
+.sheet{margin:18px 0 30px}.sheet img{width:100%;background:#fff;border:1px solid var(--line);border-radius:6px}
+.emails a{display:block;margin:6px 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ #menuBtn{display:block}
+ nav{display:none;position:fixed;inset:56px 0 0 0;height:auto;z-index:15;border:0}
+ body.menu nav{display:block}
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .hero img{order:-1}
+}
+@media(max-width:600px){.brand span{display:none}.doc table{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+ <button id="menuBtn" aria-label="Menu" aria-expanded="false">Menu</button>
+ <a class="brand" href="#home">Mushroom <b>farm</b><span> · plans and docs</span></a>
+ <input id="q" type="search" placeholder="Search all pages…" aria-label="Search all pages" autocomplete="off">
+</header>
+<div id="results" role="listbox"></div>
+<div class="wrap">
+ <nav id="nav" aria-label="Pages"></nav>
+ <main id="main"><p>Loading…</p></main>
+</div>
+<script>
+{
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const main=$('main'),nav=$('nav');
+const TRADES=[['Builder','wall-holes-for-builder'],['Core driller','sop-wall-holes-method'],['Split installer','cooling-unit-contractor-brief'],['Electrician','electrician-brief'],['Plumber','plumber-brief'],['Fog supplier','fog-and-filter-options']];
+
+nav.innerHTML='<a class="home" href="#home">Home</a>'+D.groups.map(g=>`<h3>${esc(g.name)}</h3>`+g.items.map(i=>`<a href="${esc(i.href)}"${i.href.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(i.label)}${i.href.startsWith('http')?' ↗':''}</a>`).join('')).join('');
+
+function home(){
+  main.className='';
+  main.innerHTML=`<section class="hero"><div><h1>Everything for the farm build, in one place</h1>
+  <p>Briefs for each contractor, the drawings, the shopping list and the live 3D model. Ready to call someone? Start with what to send them.</p>
+  <div class="trades"><a class="main" href="#contractor-packs">Who gets what</a>${TRADES.map(([t,r])=>`<a href="#${r}">${esc(t)}</a>`).join('')}</div></div>
+  <a href="#model-3d" aria-label="Open the 3D model"><img src="hero.jpg" alt="3D model of the pre-con room and fruiting room in the garage"></a></section>`+
+  D.groups.map(g=>`<section class="grp"><h2>${esc(g.name)}</h2><div class="cards">${g.items.map(i=>`<a href="${esc(i.href)}"${i.href.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${esc(i.label)}${i.href.startsWith('http')?' ↗':''}</b><span>${esc(i.desc)}</span></a>`).join('')}</div></section>`).join('')+
+  `<p class="foot">Built from the project files on ${esc(D.built)}. The pages update together when the project changes.</p>`;
+}
+function app(r){
+  const [t,src]=D.apps[r];
+  main.className='app';
+  main.innerHTML=`<iframe src="${src}" title="${esc(t)}" allow="fullscreen"></iframe>`;
+}
+function drawings(){
+  main.className='doc';
+  const names=['Sheet 1: site plan','Sheet 2: pre-con room and wall holes','Sheet 3: fruiting room','Sheet 4: services'];
+  main.innerHTML=`<h1>Drawings</h1><p>The A3 set for the contractors. Pinch or open a sheet on its own to zoom. To send them, attach the <a href="${esc(D.pdf)}" target="_blank" rel="noopener">PDF of all sheets</a> (download it from GitHub).</p>`+
+  D.sheets.map((s,i)=>`<div class="sheet"><h2>${esc(names[i]||s)}</h2><a href="drawings/${esc(s)}" target="_blank" rel="noopener"><img src="drawings/${esc(s)}" alt="${esc(names[i]||s)}" loading="lazy"></a></div>`).join('')+
+  `<div class="sheet"><h2>Wall holes (pre-con room)</h2><img src="drawings/wall_holes.svg" alt="Wall holes drawing" loading="lazy"></div>`;
+}
+function emailList(){
+  main.className='doc';
+  main.innerHTML=`<h1>Emails</h1><p>Quote requests and replies, formatted to copy into an email.</p><div class="emails">${D.emails.map(e=>`<a href="#${esc(e.r)}">${esc(e.t)}</a>`).join('')}</div>`;
+}
+function email(r){
+  const e=D.emails.find(x=>x.r===r);
+  main.className='app';
+  main.innerHTML=`<div class="bar"><a href="#emails">← All emails</a><b>${esc(e.t)}</b></div><iframe src="apps/emails/${esc(e.f)}" title="${esc(e.t)}" style="height:calc(100dvh - 100px)"></iframe>`;
+}
+const cache={};
+async function doc(r,anchor){
+  main.className='doc';
+  if(!cache[r]){
+    main.innerHTML='<p>Loading…</p>';
+    try{const res=await fetch('content/'+r+'.html');if(!res.ok)throw 0;cache[r]=await res.text();}
+    catch(e){main.innerHTML='<h1>Page not found</h1><p><a href="#home">Back to the home page</a></p>';return;}
+  }
+  if(cur!==r+(anchor?'--'+anchor:''))return;
+  main.innerHTML=cache[r];
+  checklist(r);
+  const el=anchor&&document.getElementById(anchor);
+  el?el.scrollIntoView():scrollTo(0,0);
+}
+function checklist(r){
+  const bs=[...main.querySelectorAll('input[type=checkbox]')];
+  if(!bs.length)return;
+  const k='chk:'+r;let st={};
+  try{st=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
+  const p=document.createElement('p');p.id='prog';main.prepend(p);
+  const upd=()=>p.textContent=bs.filter(b=>b.checked).length+' of '+bs.length+' done';
+  bs.forEach((b,i)=>{b.id='c'+i;b.checked=!!st[i];b.setAttribute('aria-label','done');
+    b.addEventListener('change',()=>{st[i]=b.checked;try{localStorage.setItem(k,JSON.stringify(st))}catch(e){}upd()})});
+  upd();
+}
+let cur='';
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1))||'home';
+  cur=h;
+  $('results').style.display='none';
+  document.body.classList.remove('menu');$('menuBtn').setAttribute('aria-expanded','false');
+  const [r,anchor]=h.split(/--(.*)/s);
+  for(const a of nav.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+r);
+  if(r==='home')home();
+  else if(D.apps[r])app(r);
+  else if(r==='drawings')drawings();
+  else if(r==='emails')emailList();
+  else if(r.startsWith('email-')&&D.emails.some(e=>e.r===r))email(r);
+  else doc(r,anchor);
+  if(!anchor)scrollTo(0,0);
+  const t=r==='home'?'':(D.titles[r]||D.apps[r]?.[0]||(r==='drawings'?'Drawings':r==='emails'?'Emails':''));
+  document.title=(t?t+' · ':'')+'Mushroom farm';
+}
+addEventListener('hashchange',route);
+$('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('menu');$('menuBtn').setAttribute('aria-expanded',o)});
+
+// search
+let idx=null;const q=$('q'),res=$('results');
+async function loadIdx(){if(!idx){try{idx=await (await fetch('search.json')).json()}catch(e){idx=[]}}return idx}
+q.addEventListener('focus',loadIdx);
+q.addEventListener('input',async()=>{
+  const words=q.value.toLowerCase().split(/\s+/).filter(w=>w.length>1);
+  if(!words.length){res.style.display='none';return}
+  const list=(await loadIdx()).map(d=>{const t=d.t.toLowerCase(),x=d.x.toLowerCase();
+    if(!words.every(w=>t.includes(w)||x.includes(w)))return null;
+    let score=words.reduce((s,w)=>s+(t.includes(w)?10:0)+Math.min(5,x.split(w).length-1),0);
+    const i=x.indexOf(words[0]);const snip=i<0?'':d.x.slice(Math.max(0,i-60),i+110);
+    return {d,score,snip}}).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,12);
+  const hl=s=>{let h=esc(s);for(const w of words)h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');return h};
+  res.innerHTML=list.length?list.map(({d,snip})=>`<a href="#${esc(d.r)}"><b>${esc(d.t)}</b><small>${snip?'…'+hl(snip)+'…':''}</small></a>`).join(''):'<a><small>No page mentions that.</small></a>';
+  res.style.display='block';
+});
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';res.style.display='none'}if(e.key==='Enter'){res.querySelector('a[href]')?.click()}});
+res.addEventListener('click',()=>{res.style.display='none';q.value=''});
+document.addEventListener('click',e=>{if(!res.contains(e.target)&&e.target!==q)res.style.display='none'});
+route();
+}
+</script>
+</body>
+</html>

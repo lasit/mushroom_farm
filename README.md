@@ -9,6 +9,8 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 
 ## Documentation
 
+**Everything in one place:** the [farm hub](https://claude.ai/artifact/H6RGRahzUnuDgWSwgagzi1) puts every page below, the drawings, the emails and the 3D model behind one link, with search. Rebuild it after a change: [tools/site](./tools/site/README.md).
+
 ### Start here
 | Document | Description |
 |----------|-------------|

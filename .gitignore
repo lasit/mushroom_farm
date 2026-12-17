@@ -17,3 +17,7 @@ Thumbs.db
 local/
 private/
 __pycache__/
+
+# Generated hub site and its dependencies
+build/
+tools/site/node_modules/
