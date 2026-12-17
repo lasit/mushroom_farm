@@ -54,5 +54,5 @@
 
 | ☐ | What | Detail |
 |---|---|---|
-| ☐ | Does the AM4 input offer 4-20 mA, or only 0-20 mA? (scaling changes) | [Program guide 1.2](./logo9_program_guide.md) |
+| ☑ | Does the AM4 input offer 4-20 mA? **Yes**: the Analog Amplifier has a "4 … 20 mA" sensor choice (Dec 2026). TR/TP need offset −127 by hand | [Program guide 1.1](./logo9_program_guide.md) |
 | ☐ | Modbus / VM mapping screen in V9, then the Home Assistant `modbus:` set-up | [Program guide, Stage 9](./logo9_program_guide.md) |

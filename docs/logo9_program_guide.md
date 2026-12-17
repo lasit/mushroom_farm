@@ -128,7 +128,7 @@ The simulator's AI box takes the **raw value (0-1000), not mA**: raw = mA × 50 
 
 ### 2.1 Settings (one place each)
 
-Make each setting a **switch** block with all of V1-V4 set to the same number, and S1/S2 left unconnected. Other blocks refer to these. Later, Home Assistant will change them (stage 9).
+Make each setting an **Analog multiplexer** with **En = hi** (the Status 1 constant), S1/S2 left unconnected, and all of V1-V4 set to the same number. Other blocks refer to these. Later, Home Assistant will change them (stage 9).
 
 | Name | Value now | Meaning |
 |---|---|---|
