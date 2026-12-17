@@ -16,6 +16,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |----------|-------------|
 | [Project Overview](./docs/PROJECT_OVERVIEW.md) | Vision, strategy, infrastructure status, and business plan |
 | [Build Order Checklist](./docs/build_order_checklist.md) | The whole build in order, from quotes to the first crop, with who does each step |
+| [Open Questions](./docs/open_questions.md) | **Everything still to ask, decide or measure**: supplier questions, decisions, site checks |
 | [Contractor Packs](./docs/contractor_packs.md) | **Who gets what**: which brief and drawings to send each trade, and when |
 
 ### For contractors
