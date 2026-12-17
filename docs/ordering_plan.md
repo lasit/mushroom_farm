@@ -38,8 +38,8 @@
 | LOGO! 9 DM8 12/24R (4 DI, 4 relays) | 6ED1055-1MB00-0BA3 | 1 | $193.89 ([RS 838-498](https://au.rs-online.com/web/p/plc-accessories/0838498)) |
 | LOGO! 9 AM4 AI/AQ (2 AI + 2 AO, 0-10 V or 0/4-20 mA) | 6ED1055-1MF00-0BA3 | 3 | $336.89 each ([RS 838-499](https://au.rs-online.com/web/p/plc-accessories/0838499)) |
 | LOGO!Power 24 V 2.5 A (or any DIN 24 V DC ≥ 2.5 A) | 6EP3332-6SB00-0AY0 | 1 | $205.08 ([RS 136-5297](https://au.rs-online.com/web/p/din-rail-power-supplies/1365297)) |
-| LOGO! Soft Comfort V9, download licence | 6ED1058-0BA10-0YA3 | 1 | ~$150 |
-| Lights relay (24 V DC coil, ~6 A) and fog relay or contactor (sized for the fog unit) | any | 2 | ~$90 |
+| LOGO! Soft Comfort V9 licence | 6ED1058-0BA08-0YA3 | 1 | [RS 838-503](https://au.rs-online.com/web/p/plc-accessories/0838503), ~$150 |
+| Lights relay, fog relay and a spare (24 V DC coil, 6 A) | Finder 38.51.7.024.0050 | 3 | [RS 386-4419](https://au.rs-online.com/web/p/interface-relay-modules/3864419), ~$41 each |
 | Optional: LOGO! TDE door display, **LOGO! 9 version** | 6ED1055-4MH08-0BA3 | 0-1 | [RS 838-500](https://au.rs-online.com/web/p/hmi-displays/0838500), $421.73 inc GST. 4.3" touch, Ethernet. Not the -0BA1 (LOGO! 8) |
 
 **Don't mix generations.** LOGO! 8 modules (order numbers ending -0BA2) don't work with a LOGO! 9 base. Check every line of a quote ends in **-0BA3** (the power supply and software excepted).
