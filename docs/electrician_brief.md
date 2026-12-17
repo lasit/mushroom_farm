@@ -11,7 +11,7 @@ Two small insulated rooms inside a shed in Darwin: a 3 × 3 m mushroom **fruitin
 The existing board is **under the stairs** and has **no free spaces** (maybe one, which could take the split). So:
 
 1. **One sub-main** from the **battery-backed (essential loads) side** of the existing board to a new **farm sub-board**. About 7 m*, run high (about 2.25 m) under the mezzanine joists. Size it for the circuits below; we expect about 32 A.
-2. **Farm sub-board** on the **pre-con room's front wall, left of the pre-con door**, about 1.2-1.7 m high*. The controller box is on the right of the same door, so all the farm's power and controls are in one place.
+2. **Farm sub-board** on the **pre-con room's front wall, left of the pre-con door**, about 1.2-1.7 m high*. The controller box is on the right of the same door, so all the farm's power and controls are in one place. The cable between them (farm controls circuit, about 2 m) goes **up and over the door head** (about 1.9 m) in conduit or trunking, then down into the top of the controller box. Nothing crosses the doorway.
    - **Main switch, labelled "FARM: ALL OFF".**
    - One RCBO (30 mA) per circuit. Room for 2 more later.
 

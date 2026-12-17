@@ -1,0 +1,7 @@
+{
+  "name": "farm-hub-site",
+  "private": true,
+  "description": "Builds the one-place hub page (all docs, drawings and models) into build/site",
+  "scripts": { "build": "node build_site.js" },
+  "dependencies": { "marked": "^12.0.2" }
+}

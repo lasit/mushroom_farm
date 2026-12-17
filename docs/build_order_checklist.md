@@ -78,7 +78,7 @@ Why this order:
 - [ ] **S** Run the pipes, cable and drain. Insulation unbroken through both walls. Putty both holes.
 - [ ] **S** Condensate drain: falls at least **1:50** all the way, out through **B3**, with a **trap** near the outlet.
 - [ ] **S** Pressure test, vacuum, commission. Check **auto-restart after power loss is on**.
-- [ ] **O** Fit the CoolBot Pro beside the indoor unit: fin probe, heater on the split's sensor, room probe on the front wall out of the cold jet (not touching metal), Wi-Fi app. Set **14 °C** (oyster, wet season; 18 °C in the dry season, see [control_sequences.md](./control_sequences.md#setpoints)).
+- [ ] **O** Fit the CoolBot Pro beside the indoor unit: fin probe, heater on the split's sensor, room probe on the front wall out of the cold jet (not touching metal), Wi-Fi app. Set **14 °C** (oyster, wet season; 18 °C in the dry season, see [control_sequences.md](./control_sequences.md#2-setpoints)).
 - [ ] **O** Set the split's fan to **high** and the louvres **level**.
 - [ ] **O** Run the split with the pre-con door shut for a day. Check it holds 14 °C and the drain runs.
 

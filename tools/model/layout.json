@@ -2147,17 +2147,27 @@
       "kind": "cable",
       "points": [
         [
-          3.57,
-          1.45,
+          3.42,
+          1.65,
           1.42
         ],
         [
-          4.5,
-          1.45,
+          3.42,
+          1.9,
+          1.42
+        ],
+        [
+          4.7,
+          1.9,
+          1.42
+        ],
+        [
+          4.7,
+          1.7,
           1.42
         ]
       ],
-      "notes": "Farm controls circuit: sub-board to the controller box (short run along the pre-con front wall)."
+      "notes": "Farm controls circuit: sub-board to the controller box. Up from the top of the sub-board, across ABOVE the pre-con door head (about 1.9 m, door head 1.7 m) in a short length of conduit or trunking on the wall, and down into the top of the controller box. About 2 m."
     }
   ],
   "air_paths": {
