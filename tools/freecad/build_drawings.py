@@ -347,7 +347,10 @@ v.label([-3.65, 0, 6.5], 'Pasteurisation*', dy=7, size=2.0)
 v.label([3.2, 0, 2.0], 'prop', dx=4, dy=1, size=1.9, anchor='start')
 v.label([1.0, 0, -0.45], 'Boundary fence (neighbour)*', dy=-1.5, size=2.2)
 v.label([1.9, 0, 9.41], 'Front boundary fence*', dy=4, size=2.2)
-v.label([3.3, 0, 4.7], 'Exhaust duct, high', dx=5, dy=2, size=2.0, anchor='start', leader=True)
+v.label([3.3, 0, 4.7], 'Exhaust duct, high (125 through brick, B1)', dx=5, dy=2, size=2.0, anchor='start', leader=True)
+v.draw(['compressed_air'], width=.2, stroke='#b8860b', dash='1.2 .8')
+v.label([2.65, 0, 6.0], 'Fog compressor in vented box (AKIMist option)*', dx=-4, dy=9, size=2.0, anchor='end', leader=True)
+v.label([3.18, 0, 3.6], 'Air line, high (AKIMist)*', dx=-3, dy=-1, size=1.9, anchor='end', leader=True)
 # dimensions
 v.dim([-4.6, 0, -0.27], [8.2, 0, -0.27], 9, axis='h', text='~12800 inside*')
 v.dim([-0.1, 0, -0.1], [3.1, 0, -0.1], 4, axis='h')
@@ -416,11 +419,12 @@ vs.rect([5.1, 0, -0.1], [5.2, 2.1, .6], hatch='panel'); vs.rect([3.0, 0, -0.1], 
 vs.rect([2.3, 1.95, -0.1], [3.0, 2.05, .6], hatch='panel')
 vs.draw(PRE_IDS + ['mixing_box', 'recirc_fan', 'pre_wall_0'], sect=sect, width=.25)
 vs.draw(['intake_duct', 'supply_duct', 'recirc_to_sock', 'mains_water', 'fog_supply', 'fog_hp_line', 'copper_pipes', 'condensate', 'tray_drain'], sect=sect, width=.18, stroke='#1d4f91')
+vs.draw(['compressed_air', 'akimist_feed'], sect=sect, width=.16, stroke='#b8860b', dash='1.2 .8')
 vs.dim([3.1, 0, .5], [3.1, 2.0, .5], -18, axis='v')
 vs.dim([5.1, 1.56, .5], [5.1, 1.88, .5], 10, axis='v', text='evap.*')
 for p, s_, dx, dy in [([4.95, 1.72, .6], 'Split indoor unit + CoolBot (fan on high)*', -2, -14), ([3.15, 1.75, .35], 'Supply inlet + backdraft flap (P1)', -8, -18),
                       ([2.78, 1.75, .35], 'Y-junction (fruiting room)', -6, -10), ([3.38, .6, .3], '100 L tank, float valve auto-fill*', 6, 8), ([3.2, .22, .3], 'Drip tray on 200 stand; drains to P9*', 4, 14),
-                      ([3.25, 1.1, .3], 'Fog pump*', 10, -6), ([4.99, .45, .3], 'Fresh air in (P4); fan + filter outside*', -4, 12), ([4.99, 1.0, .3], 'Insulated riser, released high under split*', -4, 6),
+                      ([3.25, 1.1, .3], 'Fog pump (HP) or AKIMist valve*', 10, -6), ([4.99, .45, .3], 'Fresh air in (P4); fan + filter outside*', -4, 12), ([4.99, 1.0, .3], 'Insulated riser, released high under split*', -4, 6),
                       ([5.36, .45, .5], 'Flap*', 6, 10), ([5.08, 1.55, .3], 'Copper + condensate out (P5)*', 12, 8)]:
     vs.label(p, s_, dx=dx, dy=dy, size=2.0, leader=True, anchor='start' if dx >= 0 else 'end')
 x0, y0 = vs.L([3.1, 1.75, .5]); s2.text(x0 - 2, y0 + 5, 'Duct through shared wall: 150 mm, at 1750', 2.0, 'end', fill='#1d4f91')
@@ -435,7 +439,7 @@ vr.title((-1.15, 2.4), 'END ELEVATION', 'far end, from the bench side')
 # --- penetration schedule
 rows = [('No.', 'Wall', 'Purpose (horizontal position)', 'Size', 'Height (centre)'),
         ('P1', 'Shared wall', 'Supply outlet, 150 sleeve + flap (350 from back)', '160 dia', '1750'),
-        ('P2', 'Shared wall', 'Fog high-pressure line (300 from back)', '20 dia', '950*'),
+        ('P2', 'Shared wall', 'Fog line: HP, or AKIMist air + water (300 from back)', '25 dia', '950*'),
         ('P3a', 'Shared wall', 'Control cables, low voltage (700 from back)', '25 conduit', '1900*'),
         ('P3b', 'Shared wall', '240 V to fruiting room (850 from back)', '25 conduit', '1900*'),
         ('P4', 'Far end', 'Fresh air in from fan (300 from back)', '160 dia', '450*'),
@@ -444,11 +448,13 @@ rows = [('No.', 'Wall', 'Purpose (horizontal position)', 'Size', 'Height (centre
         ('P8a', 'Front wall', 'Control cables to controller (1550 from shared wall)', '25 conduit', '1400*'),
         ('P8b', 'Front wall', '240 V from controller box (1700 from shared wall)', '25 conduit', '1400*'),
         ('P9', 'Far end', 'Drip-tray drain + tank overflow (150 from front)', '25 dia', '100*'),
+        ('P10', 'Front wall', 'Compressed air in, AKIMist only (200 from shared wall)', '20 dia', '1900*'),
         ('F1', 'Fruiting R wall', 'Exhaust duct (250 from front, inside)', '160 dia', '1750*'),
-        ('B1', 'Front brick', 'Exhaust outlet, core drill', '160 dia', '~2200*'),
+        ('B1', 'Front brick', 'Exhaust outlet, 125 sleeve, core drill', '130-135 dia', '~2200*'),
         ('B2', 'Brick at unit', 'Split pipes + cable (installer)', '70 dia', '~2200*'),
-        ('B3', 'Brick at unit', 'Split condensate drain, trap (installer)', '32 dia', '~1350*')]
-tx, ty = 200, 158
+        ('B3', 'Brick at unit', 'Split condensate drain, trap (installer)', '32 dia', '~1350*'),
+        ('B4', 'Front brick', 'Compressed air line, AKIMist only (beside B1)', '25 dia', '~2250*')]
+tx, ty = 200, 151
 s2.text(tx, ty - 4, 'HOLE SCHEDULE (all walls)', 3.2, weight='bold')
 cw = [10, 24, 72, 20, 22]
 for r_, row in enumerate(rows):
@@ -457,11 +463,11 @@ for r_, row in enumerate(rows):
         s2.text(xx + 1, ty + 3.4 + r_ * 4.4, cell, 2.1, weight='bold' if r_ == 0 else 'normal'); xx += cw[c_]
     s2.add(f'<line x1="{tx}" y1="{ty + 4.6 + r_ * 4.4:.1f}" x2="{tx + sum(cw)}" y2="{ty + 4.6 + r_ * 4.4:.1f}" stroke="#999" stroke-width=".15"/>')
 s2.text(tx, ty + 3.4 + len(rows) * 4.4 + 2, 'Seal every hole airtight (cold room in humid air). Heights from finished floor. Wall diagrams: wall_holes.svg.', 2.2, fill='#444')
-ny2 = ty + 3.4 + len(rows) * 4.4 + 8
+ny2 = ty + 3.4 + len(rows) * 4.4 + 7
 s2.text(tx, ny2, 'Internal: 2000 L x 1200 D x 2000 H = 4.8 m3. 100 mm PIR (or 150 EPS) panels.', 2.3)
-s2.text(tx, ny2 + 4.5, 'Door ~600 x 1700, opens out, hinged left (clears the controller). Switch UI07.', 2.3)
-s2.text(tx, ny2 + 9, 'No floor drain. Condensate: falls >= 1:50, trap, own brick hole B3.', 2.3)
-s2.text(tx, ny2 + 13.5, 'Floor sealed + coved ~100 up the walls, lip at door. Leak float in tray.', 2.3)
+s2.text(tx, ny2 + 4.2, 'Door ~600 x 1700, opens out, hinged left (clears the controller). Switch UI07.', 2.3)
+s2.text(tx, ny2 + 8.4, 'No floor drain. Condensate: falls >= 1:50, trap, own brick hole B3.', 2.3)
+s2.text(tx, ny2 + 12.6, 'Floor sealed + coved ~100 up the walls, lip at door. Leak float in tray.', 2.3)
 
 # ================================================================ SHEET 3: fruiting room 1:20
 s3 = Sheet(3, 'Fruiting room: plan and section', '1:20'); s3.add(HATCH); sheets.append(s3)
@@ -470,7 +476,7 @@ vf = View(s3, 'top', 20, 35, 50)
 for i in ('fruit_wall_0', 'fruit_wall_1', 'fruit_wall_2', 'fruit_wall_4', 'fruit_wall_5'): vf.rect(ITEM[i]['wmin'], ITEM[i]['wmax'], hatch='panel')
 vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] < CUT], width=.25)
 vf.draw(['exhaust_duct'], sect=([2.5, -0.1, 2.0], [3.6, 2.4, 3.6]), width=.2, stroke='#555', dash='2 1 .5 1')
-vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] >= CUT] + ['recirc_to_sock', 'fog_hp_line', 'supply_duct'], width=.16, stroke='#555', dash='2 1 .5 1')
+vf.draw([i for i in FR_IDS if ITEM[i]['mn'][1] >= CUT] + ['recirc_to_sock', 'fog_hp_line', 'supply_duct', 'akimist_feed'], width=.16, stroke='#555', dash='2 1 .5 1')
 vf.arc([2.0, 0, 3.1], .8, 180, 90)
 vf.dim([0, 0, 0], [3, 0, 0], 8, axis='h'); vf.dim([3, 0, 0], [3, 0, 3], 26, axis='v')
 vf.dim([0, 0, 3.1], [1.2, 0, 3.1], -22, axis='h'); vf.dim([1.2, 0, 3.1], [2.0, 0, 3.1], -22, axis='h')
@@ -500,7 +506,7 @@ vb.label([3.1, 1.75, 2.75], 'Out through the wall at 1750, then up to 2200 and t
 vb.label([2.83, 1.75, .35], 'Supply in, insulated Y-junction', dx=6, dy=-18, size=2.0, leader=True, anchor='start')
 vb.title((-0.1, 2.75), 'SECTION B-B', 'looking at the right-hand wall (shared with the pre-con room)')
 nts = ['Air: sock at the ceiling blows gently (0.1-0.3 m/s) across the racks;', 'the exhaust takes air from near the floor (CO2 is heavier), so air',
-       'moves top to bottom. Room-air grille on the Y-junction feeds the recirculation fan.', 'Fog nozzles above the inner edge of each rack pair (4 nozzles*).',
+       'moves top to bottom. Room-air grille on the Y-junction feeds the recirculation fan.', 'Fog: HP option, 4 nozzles above the racks*; AKIMist option, 1 nozzle high on the shared wall*.', 'Wiring inside the room: only the room sensor, recirculation fan and lights (via P3a/P3b).',
        'Room sensor (CO2/temp/RH) hung in the aisle at bag height.', 'Racks on wheels: the wall-side rack rolls out for access.']
 for i, n_ in enumerate(nts): s3.text(232, 222 + i * 4.3, n_, 2.4)
 
@@ -536,9 +542,10 @@ LN = {l['id']: l for l in L['lines']}
 tab = [('Run', 'Approx. length', 'Notes'),
        ('Copper pair, evaporator to outdoor unit', f"{run_len(LN['copper_pipes']['points']):.1f} m", 'check unit min/max line length'),
        ('Condensate, evaporator to outside', f"{run_len(LN['condensate']['points']):.1f} m", 'fall >= 1:50, trap, own hole B3'),
-       ('Exhaust duct, grille to front wall', f"{run_len(LN['exhaust_duct']['points']):.1f} m", '150 dia; fan + backdraft damper near wall'),
+       ('Exhaust duct, grille to front wall', f"{run_len(LN['exhaust_duct']['points']):.1f} m", '150 dia, 125 through brick (B1); fan + flap inside'),
        ('Supply duct through shared wall', f"{run_len(LN['supply_duct']['points']):.1f} m", '150 dia insulated'),
        ('Fog HP line, pump to nozzles', f"{run_len(L['lines'][[l['id'] for l in L['lines']].index('fog_hp_line')]['points']) + 1.2:.1f} m", 'incl. branch'),
+       ('Compressed air (AKIMist option)', f"{run_len(LN['compressed_air']['points']) + run_len(LN['akimist_feed']['points']):.1f} m", '10 mm, compressor outside, B4, P10, P2'),
        ('Fresh air intake (shed side)', f"{run_len(LN['intake_duct']['points']):.1f} m", 'filter box + supply fan + flap, P4, riser inside')]
 tx, ty = 250, 40
 s4.text(tx, ty - 4, 'SERVICE RUNS', 3.2, weight='bold')

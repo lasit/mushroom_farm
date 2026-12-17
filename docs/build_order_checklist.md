@@ -55,7 +55,7 @@ Why this order:
 - [ ] **B** Cut the shared-wall holes through the existing fruiting room wall: P1 supply outlet (350 mm from the back), P2 fog line, P3a/P3b conduits. Check the wall for cables first.
 - [ ] **B** Cut F1 (exhaust) in the fruiting room's right wall, front part. Check it clears the stairs.
 - [ ] **B** Fit the duct collars in P1, P4 and F1. Seal the cut foam edges.
-- [ ] **B (or core-drill contractor)** Core B1 through the front brick wall for the exhaust.
+- [ ] **B (or core-drill contractor)** Core B1 (~130-135 mm, for a 125 mm sleeve) through the front brick wall for the exhaust. If the AKIMist is chosen, also core B4 (25 mm) beside it for the air line, and cut P10 (20 mm) in the pre-con front wall.
 - [ ] **O** Check every cut hole against the schedule. Tick "cut" and "cleaned" on the [sign-off sheet](./sop_wall_holes_method.md#sign-off-sheet).
 
 *Leave P5 (split) for the installer to mark.*
@@ -97,7 +97,7 @@ Fruiting room:
 - [ ] Exhaust: grille low in the front-right corner, duct rising inside the room to F1.
 
 Shed:
-- [ ] Exhaust duct from F1 up to ~2.2 m and to B1. Jetline fan on a bracket, backdraft flap, cowl with insect mesh outside. **Insulate this run** (it carries cool, wet air through the warm shed).
+- [ ] Exhaust duct from F1 up to ~2.2 m and to B1. Jetline fan on a bracket, backdraft flap, then a 150 → 125 mm reducer into the 125 mm sleeve through B1, and a 125 mm cowl with bird mesh outside. **Insulate this run** (it carries cool, wet air through the warm shed).
 
 Fan-failure switches:
 - [ ] One QBM81-3 on each fan, tubes to the fan's pressure side, each to its own input: supply UI09, recirculation UI10, exhaust UI11. Set each so it stays closed at the fan's 12% speed.

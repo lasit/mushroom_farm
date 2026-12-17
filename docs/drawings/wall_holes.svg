@@ -26,6 +26,10 @@
 <line x1="312.0" y1="156.0" x2="352.0" y2="209.0" class="lead"/>
 <text x="352.0" y="205.0" class="id" text-anchor="start">P8b &#216;25</text>
 <text x="352.0" y="217.0" class="n" text-anchor="start">240 V, 1700 / 1400</text>
+<circle cx="72.0" cy="76.0" r="3.5" class="hole"/>
+<line x1="72.0" y1="76.0" x2="102.0" y2="49.0" class="lead"/>
+<text x="102.0" y="45.0" class="id" text-anchor="start">P10 &#216;20</text>
+<text x="102.0" y="57.0" class="n" text-anchor="start">air line (AKIMist only), 200 / 1900</text>
 <text x="550.0" y="34" class="t">B. Shared wall</text>
 <text x="550.0" y="50" class="s">= existing fruiting room wall, seen from inside the pre-con room</text>
 <rect x="550.0" y="60" width="192.0" height="320.0" class="wall"/>
@@ -38,8 +42,8 @@
 <text x="626.0" y="169.0" class="id" text-anchor="end">P1 &#216;160</text>
 <text x="626.0" y="181.0" class="n" text-anchor="end">supply outlet, 850 / 1750</text>
 <circle cx="694.0" cy="228.0" r="3.5" class="hole"/>
-<text x="685.5" y="227.0" class="id" text-anchor="end">P2 &#216;20</text>
-<text x="685.5" y="239.0" class="n" text-anchor="end">fog line, 900 / 950</text>
+<text x="685.5" y="227.0" class="id" text-anchor="end">P2 &#216;25</text>
+<text x="685.5" y="239.0" class="n" text-anchor="end">fog line (HP, or AKIMist air + water), 900 / 950</text>
 <circle cx="630.0" cy="76.0" r="3.5" class="hole"/>
 <line x1="630.0" y1="76.0" x2="530.0" y2="111.0" class="lead"/>
 <text x="530.0" y="107.0" class="id" text-anchor="end">P3a &#216;25</text>

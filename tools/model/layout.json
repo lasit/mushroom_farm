@@ -1,7 +1,7 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 19,
-  "updated": "2026-12-16",
+  "version": 20,
+  "updated": "2026-12-17",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
     "x": "Left to right as in the sketch: lab/incubation → fruiting room → pre-con room → AC brick wall",
@@ -1245,7 +1245,7 @@
         "UI11"
       ],
       "assumed": true,
-      "notes": "Inline in the high-level duct near the front brick wall"
+      "notes": "Inline in the high-level duct near the front brick wall, OUTSIDE the fruiting room (in the shed). No exhaust wiring inside the room."
     },
     {
       "id": "exhaust_damper",
@@ -1254,12 +1254,49 @@
       "center": [
         3.3,
         2.2,
-        5.4
+        5.05
       ],
       "diameter": 0.15,
       "room": "outside",
       "assumed": true,
-      "axis": "z"
+      "axis": "z",
+      "notes": "On the 150 mm duct, inside the building, just before the reducer (Dec 2026: kept at 150 mm, out of the weather)."
+    },
+    {
+      "id": "exhaust_reducer",
+      "label": "150 → 125 mm reducer",
+      "type": "box",
+      "center": [
+        3.3,
+        2.2,
+        5.28
+      ],
+      "room": "outside",
+      "assumed": true,
+      "notes": "Long tapered reducer just before the brick wall, so the brick hole is only ~130-135 mm (B1).",
+      "size": [
+        0.15,
+        0.15,
+        0.18
+      ]
+    },
+    {
+      "id": "exhaust_cowl",
+      "label": "Exhaust cowl, 125 mm, bird mesh",
+      "type": "box",
+      "center": [
+        3.3,
+        2.2,
+        5.72
+      ],
+      "size": [
+        0.2,
+        0.2,
+        0.16
+      ],
+      "room": "yard",
+      "assumed": true,
+      "notes": "Outside the front brick wall, pointing down, with bird mesh (not fine insect screen)."
     },
     {
       "id": "controller",
@@ -1443,6 +1480,78 @@
       ],
       "assumed": true,
       "notes": "In a small shallow tray under the split, tripping at about 10 mm: a blocked condensate drain trips it, a few drops of condensation don't."
+    },
+    {
+      "id": "fog_compressor",
+      "label": "Fog air compressor (40 L silent oil-free) in a vented box",
+      "type": "box",
+      "center": [
+        2.65,
+        0.45,
+        6.0
+      ],
+      "size": [
+        0.9,
+        0.9,
+        0.6
+      ],
+      "room": "yard",
+      "assumed": true,
+      "notes": "AKIMist option only. Outside, against the front brick wall, between the front roller door and the exhaust outlet. Roofed, vented box (louvres top and bottom, 150 mm clear around the compressor), on pavers, out of the sun. Own weatherproof 10 A outlet (electrician), not switched by the controller: it keeps its tank charged on its own pressure switch."
+    },
+    {
+      "id": "air_treatment",
+      "label": "Water separator + coalescing filter + regulator (3 bar), auto-drain",
+      "type": "box",
+      "center": [
+        2.65,
+        1.05,
+        5.76
+      ],
+      "size": [
+        0.3,
+        0.25,
+        0.12
+      ],
+      "room": "yard",
+      "assumed": true,
+      "notes": "On the brick wall above the compressor box, under its roof. Auto-drain on the tank."
+    },
+    {
+      "id": "akimist_valve",
+      "label": "AKIMist air kit + solenoid valve (+ air-pressure switch)",
+      "type": "box",
+      "center": [
+        3.25,
+        1.35,
+        0.55
+      ],
+      "size": [
+        0.2,
+        0.2,
+        0.3
+      ],
+      "room": "precon",
+      "assumed": true,
+      "notes": "AKIMist option only. On the shared wall above the tank, where the high-pressure pump would go (no pump with the AKIMist). Splash-rated. Solenoid switched by the controller's fog output (cable through P8a/P8b). Optional pressure switch to spare input I10 for a 'no air' alarm. Air and water tubes go on through P2."
+    },
+    {
+      "id": "akimist_nozzle",
+      "label": "AKIMist nozzle (option, 1 unit)",
+      "type": "box",
+      "center": [
+        2.8,
+        1.85,
+        0.9
+      ],
+      "size": [
+        0.15,
+        0.12,
+        0.12
+      ],
+      "room": "fruiting",
+      "assumed": true,
+      "notes": "AKIMist option only: one nozzle high on the shared wall, blowing along the room above the racks, into the sock's air. Position to confirm with Tecpro. No wiring at the nozzle (the valve is in the pre-con room)."
     }
   ],
   "lines": [
@@ -1521,10 +1630,28 @@
         [
           3.3,
           2.2,
-          5.63
+          5.2
         ]
       ],
-      "notes": "Grille low inside the room; riser inside the room up the right-front corner; leaves the room high and runs at about 2.2 m to the front brick wall, so nothing is at floor level where you walk. The stairs start just to the right of it."
+      "notes": "Grille low inside the room; riser inside the room up the right-front corner; leaves the room through F1 and runs at about 2.2 m to the front brick wall, so nothing is at floor level where you walk. 150 mm up to the backdraft flap and reducer; only the wall section is 125 mm (B1). The stairs start just to the right of it."
+    },
+    {
+      "id": "exhaust_wall",
+      "kind": "air",
+      "diameter": 0.125,
+      "points": [
+        [
+          3.3,
+          2.2,
+          5.37
+        ],
+        [
+          3.3,
+          2.2,
+          5.66
+        ]
+      ],
+      "notes": "125 mm sleeve through the brick (B1, ~130-135 mm core), to the cowl."
     },
     {
       "id": "copper_pipes",
@@ -1793,6 +1920,127 @@
         ]
       ],
       "notes": "240 V and 0-10 V to the supply fan, run on the outside of the pre-con walls (the fan is in the shed now)."
+    },
+    {
+      "id": "compressed_air",
+      "kind": "air_compressed",
+      "points": [
+        [
+          2.65,
+          1.05,
+          5.76
+        ],
+        [
+          2.65,
+          2.25,
+          5.76
+        ],
+        [
+          2.95,
+          2.25,
+          5.76
+        ],
+        [
+          2.95,
+          2.25,
+          5.3
+        ],
+        [
+          3.18,
+          2.25,
+          5.3
+        ],
+        [
+          3.18,
+          2.25,
+          1.4
+        ],
+        [
+          3.3,
+          2.25,
+          1.4
+        ],
+        [
+          3.3,
+          1.9,
+          1.4
+        ],
+        [
+          3.3,
+          1.9,
+          1.15
+        ],
+        [
+          3.2,
+          1.9,
+          1.1
+        ],
+        [
+          3.2,
+          1.9,
+          0.55
+        ],
+        [
+          3.2,
+          1.45,
+          0.55
+        ]
+      ],
+      "notes": "AKIMist option only. 10 mm nylon/PU air line: compressor + filter/regulator outside → B4 (front brick, 25 mm, at ~2250) → along the exhaust duct and the fruiting room's outside wall at ~2.25 m → down into the pre-con room through P10 (front wall, 20 mm, at 1900) → along the pre-con ceiling to the air kit and solenoid above the tank → with the water tube through P2 to the nozzle. Ball valve after the regulator."
+    },
+    {
+      "id": "akimist_feed",
+      "kind": "air_compressed",
+      "points": [
+        [
+          3.2,
+          1.25,
+          0.45
+        ],
+        [
+          3.2,
+          0.95,
+          0.3
+        ],
+        [
+          2.98,
+          0.95,
+          0.3
+        ],
+        [
+          2.98,
+          0.95,
+          0.6
+        ],
+        [
+          2.98,
+          1.85,
+          0.6
+        ],
+        [
+          2.87,
+          1.85,
+          0.85
+        ]
+      ],
+      "notes": "AKIMist option: air tube and water tube side by side from the valve through P2 (950 high, 25 mm), up behind the right-hand rack to the nozzle."
+    },
+    {
+      "id": "compressor_power",
+      "kind": "cable",
+      "points": [
+        [
+          2.2,
+          0.4,
+          5.7
+        ],
+        [
+          2.2,
+          1.0,
+          5.7
+        ]
+      ],
+      "notes": "Weatherproof 10 A outlet on the outside wall for the compressor (electrician). Not from the controller."
     }
   ],
   "air_paths": {
@@ -1826,6 +2074,9 @@
       "exhaust_duct",
       "exhaust_fan",
       "exhaust_damper",
+      "exhaust_reducer",
+      "exhaust_wall",
+      "exhaust_cowl",
       "outside"
     ],
     "cooling_heat_rejection": [
@@ -1842,6 +2093,14 @@
       "fog_pump",
       "fog_hp_line",
       "fog_nozzles"
+    ],
+    "compressed_air": [
+      "fog_compressor",
+      "air_treatment",
+      "compressed_air",
+      "akimist_valve",
+      "akimist_feed",
+      "akimist_nozzle"
     ]
   },
   "io_points": {
@@ -2012,7 +2271,9 @@
     "The front brick wall runs in one line from the bathroom to the stairs",
     "Car roller door is wide and centred on the cooling-unit wall",
     "Corridor between lab and bathroom is narrow; the whole building is narrower",
-    "Outside yard about a third narrower than the building inside"
+    "Outside yard about a third narrower than the building inside",
+    "Fog air compressor (if AKIMist) goes outside in the yard, not in the pre-con room (owner, Dec 2026)",
+    "Exhaust brick hole as small as possible: 125 mm through the wall, 150 mm elsewhere (owner, Dec 2026)"
   ],
   "source_drawing": "media/site_plan_sketch_2026-12.jpg (owner's hand sketch, Dec 2026, not to scale)",
   "source_photos": "media/site_photos_2026-12/",

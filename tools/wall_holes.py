@@ -18,10 +18,11 @@ WALLS = [
         ('ghost', 'Controller box', 1400, 1200, (400, 400), ''),
         ('hole', 'P8a', 1550, 1400, 25, 'control', (-60, -40, 'end')),
         ('hole', 'P8b', 1700, 1400, 25, '240 V', (40, 50, 'start')),
+        ('hole', 'P10', 200, 1900, 20, 'air line (AKIMist only)', (30, -30, 'start')),
     ]),
     ('B. Shared wall', '= existing fruiting room wall, seen from inside the pre-con room', 1200, 2000, 'front', 'back', [
         ('hole', 'P1', 850, 1750, 160, 'supply outlet', (-60, 70, 'end')),
-        ('hole', 'P2', 900, 950, 20, 'fog line'),
+        ('hole', 'P2', 900, 950, 25, 'fog line (HP, or AKIMist air + water)'),
         ('hole', 'P3a', 500, 1900, 25, 'control', (-100, 32, 'end')),
         ('hole', 'P3b', 350, 1900, 25, '240 V', (-70, -8, 'end')),
     ]),
