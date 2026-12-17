@@ -45,7 +45,9 @@ On the mounting plate, two DIN rails about 35 cm long:
 
 The I/O list and wiring diagram: [automation_system.md](./automation_system.md#wiring-diagram). We program the LOGO! ourselves.
 
-**Fog interlock (hard-wired, please don't skip):** LOGO! output Q1 → fog relay → 30-min "maximum on" timer → **tank-low float (NC)** → **leak float (NC)** → fog load. The floats are changeover (SPDT) types: one contact to the LOGO! input, the other in this series chain. So the fog stops on low water or a leak even if the controller hangs.
+**Fog interlock (hard-wired, please don't skip), all at 24 V:** 24 V → **tank-low float** (closed = water OK) → LOGO! I4 and on to → **leak float** (closed = dry) → LOGO! I8 and on to → **Q1** → **30-min "maximum on" timer** (24 V DIN) → **fog relay coil**. Only the fog relay's contact switches the 240 V fog load. So the fog stops on low water or a leak even if the controller hangs, and no float carries mains. Diagram: [automation_system.md](./automation_system.md#logo-9-compatibility-check-dec-2026).
+
+**Pressure switches (I1, I5, I6, I7):** fit a **2.2 kΩ 1 W resistor** from each of these inputs to 0 V. The QBM81-3 contacts need at least 10 mA at 24 V, more than a LOGO! input draws. We supply the resistors.
 
 **Manual overrides** beside the box (or in its door): fans OFF/AUTO/ON and fog OFF/AUTO/ON, wired so AUTO goes through the LOGO! and ON bypasses it. The sub-board main switch is the all-off.
 
