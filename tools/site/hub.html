@@ -119,7 +119,7 @@ function app(r){
 function drawings(){
   main.className='doc';
   const names=['Sheet 1: site plan','Sheet 2: pre-con room and wall holes','Sheet 3: fruiting room','Sheet 4: services'];
-  main.innerHTML=`<h1>Drawings</h1><p>The A3 set for the contractors. Pinch or open a sheet on its own to zoom. To send them, attach the <a href="${esc(D.pdf)}" target="_blank" rel="noopener">PDF of all sheets</a> (download it from GitHub).</p>`+
+  main.innerHTML=`<h1>Drawings</h1><p>The A3 set for the contractors. Pinch or open a sheet on its own to zoom. To send them, attach the <a href="${esc(D.pdf)}" target="_blank" rel="noopener">PDF of all sheets</a> (A3, about 9 MB).</p>`+
   D.sheets.map((s,i)=>`<div class="sheet"><h2>${esc(names[i]||s)}</h2><a href="drawings/${esc(s)}" target="_blank" rel="noopener"><img src="drawings/${esc(s)}" alt="${esc(names[i]||s)}" loading="lazy"></a></div>`).join('')+
   `<div class="sheet"><h2>Wall holes (pre-con room)</h2><img src="drawings/wall_holes.svg" alt="Wall holes drawing" loading="lazy"></div>`;
 }

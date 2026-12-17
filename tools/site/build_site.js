@@ -108,7 +108,7 @@ copy('tools/scenarios.html', 'apps/scenarios.html');
 copy('tools/climate_system_animation.html', 'apps/climate_system_animation.html');
 emails.forEach(f => copy('docs/emails/' + f, 'apps/emails/' + f));
 const sheets = fs.readdirSync(path.join(ROOT, 'docs/drawings')).filter(f => /^sheet_\d+\.svg$/.test(f)).sort();
-[...sheets, 'wall_holes.svg'].forEach(f => copy('docs/drawings/' + f, 'drawings/' + f));
+[...sheets, 'wall_holes.svg', 'farm_drawings.pdf'].forEach(f => copy('docs/drawings/' + f, 'drawings/' + f));
 if (fs.existsSync(path.join(__dirname, 'hero.jpg'))) fs.copyFileSync(path.join(__dirname, 'hero.jpg'), path.join(OUT, 'hero.jpg'));
 const emailList = emails.map(f => ({ r: 'email-' + slugOf(f.replace('.html', '.md')), f, t: read('docs/emails/' + f).match(/<title>([^<]*)<\/title>/)?.[1] || f }));
 
@@ -124,7 +124,7 @@ const data = {
   groups, titles,
   apps: { 'model-3d': ['3D model of both rooms', 'apps/model/index.html'], 'scenarios': ['Scenario simulations', 'apps/scenarios.html'], 'animation-2d': ['2D climate animation', 'apps/climate_system_animation.html'] },
   emails: emailList, sheets,
-  pdf: GH + 'docs/drawings/farm_drawings.pdf',
+  pdf: 'drawings/farm_drawings.pdf',
   built: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Darwin' }),
 };
 let hub = fs.readFileSync(path.join(__dirname, 'hub.html'), 'utf8');
