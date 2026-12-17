@@ -36,13 +36,13 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Automation System](./docs/automation_system.md) | Siemens LOGO! 9 controller (I/O map), sensors, wiring, power distribution, humidity/climate control, and BOM |
 | [Fog and Filter Options](./docs/fog_and_filter_options.md) | Fog types, quotes received, the compressor, and the HEPA-ready intake filter |
 | [Controller Options](./docs/controller_options.md) | Why the LOGO! 9 (vs Innotech's Omni C-Zero): rule-by-rule check, parts and cost |
-| [3D Climate System Model](./tools/model/index.html) | Interactive 3D model of both rooms in the garage, with live simulation ([open online](https://claude.ai/artifact/4jusGtUka5Hrqz9vWXPjuf)) |
+| [3D Climate System Model](./tools/model/index.html) | Interactive 3D model of both rooms in the garage, with live simulation |
 | [3D Model Plan](./docs/3d_model_plan.md) | Plan, open questions and layout data for the 3D model |
 
 ### Controller program
 | Document | Description |
 |----------|-------------|
-| [Control Sequences](./docs/control_sequences.md) | What every fan, the fog and the lights do, and when: setpoints, priorities, scenarios, alarms, commissioning tests ([open online](https://claude.ai/artifact/TXciDb3jCuFxeZu5H7r9va)) |
+| [Control Sequences](./docs/control_sequences.md) | What every fan, the fog and the lights do, and when: setpoints, priorities, scenarios, alarms, commissioning tests |
 | [LOGO! 9 Program Guide](./docs/logo9_program_guide.md) | Step-by-step build of the program in Soft Comfort V9, with simulator tests for each stage |
 
 ### Buying
@@ -63,7 +63,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |------|-------------|
 | [Mushroom Calculator](./tools/mushroom_calculator.xlsx) | Production and yield calculator spreadsheet |
 | [Climate System Animation](./tools/climate_system_animation.html) | Interactive 2D animation of the pre-con and fruiting room airflow, cooling, fog and CO2 control (open in a browser) |
-| [Scenario Simulations](./tools/scenarios.html) | Dashboard: pick a scenario (door left open, split fails, blackout, sensor faults...), season and variety, and see temperature, CO₂, RH, fans and power over the day ([open online](https://claude.ai/artifact/4DWQreKqJ6vDNRfiRmhAUb)) |
+| [Scenario Simulations](./tools/scenarios.html) | Dashboard: pick a scenario (door left open, split fails, blackout, sensor faults...), season and variety, and see temperature, CO₂, RH, fans and power over the day |
 | [3D Layout Data](./tools/model/layout.json) | Room and component positions in metres, air paths and I/O mapping for the 3D model |
 | [Scripts](./tools/scripts/) | Python helper scripts for calculations and scenarios |
 
