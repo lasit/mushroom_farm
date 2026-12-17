@@ -30,6 +30,8 @@
   | Allow unauthorized IP setting | **Off** | Set the fixed IP in the project instead |
   | Accept batch clock setting | **Off** | The clock comes from NTP |
   | Dynamic server IP filter | **Only your PC and the Home Assistant box** | Nothing else on the network can talk to it |
+  | Certificate settings | **Leave the defaults** (internal certificate) | Only needed for HTTPS web pages |
+  | Access control (UMAC) | **On, one user: `admin`, with a strong password** (the "..." button) | Soft Comfort asks for it before reading or changing the LOGO!. Keep it in a password manager with the program password: if it's lost, you may have to factory-reset the LOGO! |
 
   All of this can be changed later in the project; it only goes to the LOGO! when you download the program.
 - [ ] Set each AM4 input to **4-20 mA** (or 0-20 mA if that's the only current choice; see 1.2) and each output to **0-10 V**.
