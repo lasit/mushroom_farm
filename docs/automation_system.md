@@ -1314,28 +1314,23 @@ SPLIT + COOLBOT — independent system, no wires to the controller:
 
 ### Power Distribution
 
+The existing board (under the stairs) has no free spaces, so the farm gets its own **sub-board**, fed from the battery-backed side. Full scope: [electrician brief](./electrician_brief.md).
+
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│     BATTERY-BACKED (ESSENTIAL LOADS) BOARD, SOLAR INVERTER       │
-│                                                                  │
-│  240V 10A ──► Exhaust Fan (EC)                                  │
-│  240V 10A ──► Supply Fan (EC)                                   │
-│  240V 16A ──► Split outdoor unit (+ isolator) → indoor unit      │
-│  240V 10A ──► Humidifier                                        │
-│  240V 10A ──► LED Lights                                        │
-│  240V 10A ──► 24V Power Supply (for controller & sensors)       │
-│                    │                                             │
-│                    ▼                                             │
-│              ┌──────────┐                                        │
-│              │ 24VDC PSU│                                        │
-│              │ 2.5A     │                                        │
-│              └────┬─────┘                                        │
-│                   │                                              │
-│                   ├──► LOGO! 9 + modules                         │
-│                   ├──► CO2 Sensor                                │
-│                   ├──► Temp/RH Sensors                           │
-│                   └──► Door Switches                             │
-└─────────────────────────────────────────────────────────────────┘
+EXISTING BOARD (under the stairs) ── battery-backed side
+   │
+   └── sub-main (~32 A, ~7 m, high under the joists)
+          │
+   FARM SUB-BOARD (pre-con front wall, left of the door)
+   Main switch "FARM: ALL OFF", 30 mA RCBO per circuit
+   ├── Split (16-20 A) ──► lockable isolator at the outdoor unit ──► indoor unit
+   ├── Farm controls (10-16 A) ──► controller box (right of the door)
+   │       ├── 24 V DC supply (LOGO!Power 2.5 A) ──► LOGO! 9 + modules, sensors,
+   │       │                                        door switches, relays, Ethernet switch, TDE
+   │       ├── Fans: supply, exhaust, recirculation (EC, 240 V)
+   │       └── Lights relay ──► LED battens · UV sterilizer · fog relay ──► 30-min timer ──► floats ──► fog
+   ├── Compressor outlet outside (16 A, AKIMist option only)
+   └── Spare (10 A outlet by the bench)
 ```
 
 ---

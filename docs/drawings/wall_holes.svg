@@ -16,8 +16,10 @@
 <text x="200.0" y="412.0" class="s" text-anchor="middle">2000 wide, heights from the floor</text>
 <rect x="136.0" y="108.0" width="96.0" height="272.0" class="ghost"/>
 <text x="184.0" y="104.0" class="g" text-anchor="middle">door 600 x 1700</text>
-<rect x="264.0" y="124.0" width="64.0" height="64.0" class="ghost"/>
-<text x="296.0" y="120.0" class="g" text-anchor="middle">Controller box</text>
+<rect x="264.0" y="108.0" width="64.0" height="80.0" class="ghost"/>
+<text x="296.0" y="104.0" class="g" text-anchor="middle">Controller box</text>
+<rect x="67.2" y="116.0" width="48.0" height="64.0" class="ghost"/>
+<text x="91.2" y="112.0" class="g" text-anchor="middle">Sub-board</text>
 <circle cx="288.0" cy="156.0" r="3.5" class="hole"/>
 <line x1="288.0" y1="156.0" x2="228.0" y2="119.0" class="lead"/>
 <text x="228.0" y="115.0" class="id" text-anchor="end">P8a &#216;25</text>

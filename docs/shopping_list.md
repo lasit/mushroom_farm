@@ -6,7 +6,7 @@
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
-Not on this list: building the pre-con room (builder), general electrical work, racks and bags.
+Not on this list: building the pre-con room (builder), the electrician's work (farm sub-board, sub-main, circuits, labour: see the [electrician brief](./electrician_brief.md); get a quote), racks and bags. What to send each contractor: [contractor packs](./contractor_packs.md).
 
 ## 1. Controller: Siemens LOGO! 9 ($2,317)
 
@@ -21,10 +21,10 @@ Write and simulate the program in the free LOGO! Soft Comfort V9 demo first, the
 | ☐ | LOGO! Soft Comfort V9 licence, 6ED1058-0BA08-0YA3 (Siemens also sells a download-only version, -0BA10-0YA3) | 1 | Buy after the demo program works | [RS Australia](https://au.rs-online.com/web/p/plc-accessories/0838503) (stock no. 838-503) | $150 |
 | ☐ | DIN interface relay, 24 V DC coil, 1 changeover 6 A: Finder 38.51.7.024.0050 | 1 | Lights (Q2) | [RS Australia](https://au.rs-online.com/web/p/interface-relay-modules/3864419) (stock no. 386-4419, ~$41) | $30 |
 | ☐ | Fog relay + 1 spare: the same Finder 38.51.7.024.0050 | 2 | Fog (Q1). A 6 A relay is enough either way: it switches the AKIMist's solenoid valve (the compressor runs on its own outlet and pressure switch) or a small high-pressure pump (electrician confirms). The spare covers a relay failure | [RS Australia](https://au.rs-online.com/web/p/interface-relay-modules/3864419) (stock no. 386-4419) | $60 |
-| ☐ | 4-20 mA loop calibrator / signal generator | 1 | Bench-test and commission every analogue input and output without the real sensors | [DFRobot FIT0778 handheld signal generator](https://core-electronics.com.au/high-precision-handheld-signal-generator.html) (0-22 mA and ±10 V, Core Electronics or [Little Bird](https://littlebirdelectronics.com.au/products/high-precision-handheld-signal-generator), ~$45). RS's cheapest proper calibrator is about $990: not worth it here. Optional: the real sensors can do the same job, more slowly | $100 |
+| ☐ | Signal generator: DFRobot FIT0778 handheld (0-22 mA, ±10 V) | 1 | Bench-test and commission every analogue input and output without the real sensors | **[Core Electronics](https://core-electronics.com.au/high-precision-handheld-signal-generator.html)** (~$45; also at [Little Bird](https://littlebirdelectronics.com.au/products/high-precision-handheld-signal-generator)) | $100 |
 | ☐ | Cat6 cable and RJ45 plugs, or a small DIN Ethernet switch | 1 lot | Network link to the router (the LOGO! has Ethernet, no Wi-Fi). A switch in the box lets you plug the laptop in beside it, and is needed if you add the TDE display | Cable: Bunnings or a wholesaler. Switch: [Brainboxes SW-505, RS 124-0646](https://au.rs-online.com/web/p/network-hubs/1240646) (~$169, 5-30 V DC, DIN rail) | $80 |
-| ☐ | Fused terminals for the 24 V sensor supply, with 5×20 mm fuses (~0.5 A) | 1 lot | One per sensor feed. A shorted sensor cable blows its own fuse, not the whole controller | [Phoenix Contact PT 4-HESILED 24, RS 708-1699](https://au.rs-online.com/web/p/din-rail-terminal-blocks/7081699) (~$33 each, LED shows a blown fuse), or a wholesaler | $40 |
-| ☐ | DIN end stops, earth terminals, ferrules + crimper | 1 lot | Neat, reliable wiring | RS: [end clamps E/UK, 10-pack, 101-2723](https://au.rs-online.com/web/p/din-rail-terminal-accessories/1012723) (~$34), [earth terminal UT 4-MTD-PE/S, 804-3257](https://au.rs-online.com/web/p/din-rail-terminal-blocks/8043257) (~$8 each), [ferrule kit with crimper, 457-180](https://au.rs-online.com/web/p/crimping-kits/0457180) (~$225). Cheaper: a [4-point ferrule crimper, Core Electronics](https://core-electronics.com.au/4-point-crimping-tool-for-bootlace-ferrules.html) (~$36) or Jaycar TH1964 (~$40) plus a ferrule assortment, or the [Alco 891-piece kit with crimper, Sparky Direct](https://www.sparkydirect.com.au/p/alco-alcblckit-891-piece-bootlace-ferrule-kit-with-crimper) | $60 |
+| ☐ | Fused terminals for the 24 V sensor supply (4), with 5×20 mm 500 mA slow-blow fuses ([RS 563-633](https://au.rs-online.com/web/p/cartridge-fuses/0563633), pack of 10) | 1 lot | One per sensor feed. A shorted sensor cable blows its own fuse, not the whole controller | [Phoenix Contact PT 4-HESILED 24, RS 708-1699](https://au.rs-online.com/web/p/din-rail-terminal-blocks/7081699) (~$33 each, LED shows a blown fuse), or a wholesaler | $40 |
+| ☐ | DIN rail 1 m (cut into two ~35 cm rows), end stops, earth terminals, ferrules + crimper | 1 lot | Neat, reliable wiring | RS: [DIN rail 1 m, 467-416](https://au.rs-online.com/web/p/din-rails/0467416), [end clamps E/UK, 10-pack, 101-2723](https://au.rs-online.com/web/p/din-rail-terminal-accessories/1012723), [earth terminal UT 4-MTD-PE/S, 804-3257](https://au.rs-online.com/web/p/din-rail-terminal-blocks/8043257) (2). **Core Electronics:** [4-point ferrule crimper](https://core-electronics.com.au/4-point-crimping-tool-for-bootlace-ferrules.html) (~$36) + a ferrule assortment 0.5-1.5 mm² | $60 |
 
 **Optional, not in the total:** LOGO! 9 TDE display, 4.3" touch screen, 480×272 (6ED1055-4MH08-**0BA3**), mounted in the enclosure door, to read values and change settings without opening the box. [RS 838-500](https://au.rs-online.com/web/p/hmi-displays/0838500), **$421.73 inc GST** ($383.39 ex). It connects over Ethernet, so it takes a port on the DIN switch. Don't buy the -**0BA1** version: that's the LOGO! 8 TDE. Home Assistant already shows everything, so this is a nice-to-have.
 
@@ -91,7 +91,7 @@ Most of this the electrician supplies; listed so you can check the quote.
 | ☐ | Cable glands and terminals | 1 lot |  | Electrical wholesaler | $100 |
 | ☐ | DIN timer relay, "maximum on" function, 30 min | 1 | Hard-wired fog interlock: the fog pump can't run more than 30 min at a time, even if the controller hangs. Also buy the tank and leak floats with **changeover (SPDT)** contacts: one contact to the LOGO!, one in series with the fog relay | Electrical wholesaler | $60 |
 | ☐ | IP68 cable glands | 1 pack | Enclosure entries | [RS Australia](https://au.rs-online.com/) | $50 |
-| ☐ | IP65 enclosure with DIN rail | 1 | Holds the LOGO! 9 and 3 modules, power supply, relays | [NHP](https://www.nhp.com.au/) via a wholesaler, or Rexel | $180 |
+| ☐ | IP66 polycarbonate enclosure, about 500 H × 400 W × 200 D, **with mounting plate** | 1 | Holds the LOGO! 9 and modules, power supply, relays, switch; TDE in the door | The electrician, or a Darwin wholesaler (NHP, Rexel, L&H): ~$150-250. Not RS (RS PRO 277-3602 has no plate; the Fibox with plate is $688) | $180 |
 | ☐ | IP65 power outlets (Clipsal or similar) | 4 |  | Electrical wholesaler or Bunnings | $160 |
 | ☐ | Manual override panel (3 switches) | 1 | Fans, fog, all-off | Electrical wholesaler | $150 |
 | ☐ | 240 V run + IP65 outlet in the pre-con room | 1 | Fog pump | Electrician | $50 |
@@ -132,8 +132,9 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 
 | Shop | What |
 |---|---|
-| **RS Australia** (online) | LOGO! 9 base, DM8, 3 × AM4, power supply, Soft Comfort V9, interface relay, loop calibrator |
-| **Electrical wholesaler** (Rexel, L&H or similar) | Interface relays, cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
+| **RS Australia** (online) | LOGO! 9 base, DM8, 3 × AM4, power supply, Soft Comfort V9, TDE display, 3 relays, fused terminals + fuses, earth terminals, end stops, DIN rail, Ethernet switch |
+| **Core Electronics** (online) | Signal generator (DFRobot FIT0778), ferrule crimper + ferrules |
+| **Electrical wholesaler** (Rexel, L&H or similar) | Cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
 | **Blauberg stockist** | Centro EC 200 |
 | **RS Australia** (online) | 4 × QBM81-3 pressure switches, IP68 glands, float switch |

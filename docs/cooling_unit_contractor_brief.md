@@ -24,7 +24,7 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 | Indoor unit | High on the pre-con far end wall (1.2 m wide), centred, blowing down the room's 2 m length (drawing sheet 2). **Fan speed: high** (not auto or low). Louvres set level. |
 | Outdoor unit | On a bracket 2 m up on the brick wall, about 3 m pipe run. Darwin: 38-40 °C in shade, very humid, coastal. **Coastal / anti-corrosion coil treatment please.** |
 | Condensate | Leaves the room with the pipes (P5, about 1.5 m high), then falls **at least 1:50** along the back of the rooms (about 3 m) and goes out through **its own lower brick hole (B3, about 1350 mm, 32 mm core)** beside the pipe hole, with a **trap**. It can't rise to the pipe hole at 2.2 m. Runs all year, about 1 L/h. |
-| Electrical | Its own circuit with a lockable isolator at the outdoor unit. The circuit is on the **battery-backed (essential loads) board** of our solar system. No relay from our controller. |
+| Electrical | Its own circuit with a lockable isolator at the outdoor unit, from our new **farm sub-board** (fed from the battery-backed side of our solar system). Our electrician runs the circuit and isolator ([electrician brief](./electrician_brief.md)); please tell us the breaker size and cable your model needs. No relay from our controller. |
 | Restart after power loss | **Auto-restart must be on.** Our solar battery takes over about 30 s after a power cut; the split must start again by itself. |
 | Duty | 24/7, all year. A crop is lost in hours if cooling stops. |
 
@@ -35,7 +35,7 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 ## 3. What the pre-con room builder needs to know
 
 - **Indoor unit.** High on the far end wall: see drawing sheet 2. Leave a clear 0.6 m in front so the filters and coil can be cleaned. The CoolBot sits beside it; its room sensor and our probe go on the front wall, out of the cold air stream.
-- **Holes:** all 14 are listed, wall by wall, in [wall_holes_for_builder.md](./wall_holes_for_builder.md). For the split:
+- **Holes:** all of them (16, or 14 without the AKIMist) are listed, wall by wall, in [wall_holes_for_builder.md](./wall_holes_for_builder.md). For the split:
   - P5: one 70 mm hole in the far end wall for the copper pipes, interconnect cable and condensate drain, about 1500 mm high below the indoor unit, near the back. **The split installer marks it** once the model is chosen.
   - B2: 70 mm core through the brick wall at the outdoor unit, about 2.2 m high, for the pipes and cable.
   - B3: 32 mm core beside B2, lower (about 1350 mm), for the condensate drain, with a trap.
@@ -44,7 +44,7 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
   - Seal every hole airtight, with vapour-sealed insulation on cold pipes. The wet-season dew point is 25 °C, so any gap drips.
 - **No penetration or duct for return air.** The shared wall has only the supply duct, the fog line and cables.
 - **Floor and door.** The room runs at 12-14 °C in humid air, so treat it like a coolroom: sealed panel joints, a coolroom-style door seal, a door switch (UI07), and a leak float in a small catch tray under the indoor unit (UI12). No floor drain and no floor insulation needed at 12-14 °C, but **seal the floor**: epoxy or welded vinyl, coved about 100 mm up the walls, with a 15-20 mm lip at the door (stray condensation then can't creep under the panels).
-- **Electrical:** a circuit for the split from the battery-backed board, with a lockable isolator at the outdoor unit; control cables to the controller enclosure through P8a/P8b.
+- **Electrical:** a circuit for the split from the farm sub-board (battery-backed), with a lockable isolator at the outdoor unit, by our electrician; control cables to the controller enclosure through P8a/P8b.
 
 ## 4. Questions to ask every installer
 
