@@ -12,20 +12,20 @@ Comprehensive automation design for the fruiting room climate control using a **
 |------|--------------|---------------|
 | LOGO! 9 12/24RCE base module (display, Ethernet, 800 blocks) | 6ED1052-1MD08-0BA3 | 8 digital inputs (I1-I8), 4 relay outputs (Q1-Q4) |
 | DM8 12/24R expansion | 6ED1055-1MB00-0BA3 | 4 digital inputs (I9-I12) + 4 relays (Q5-Q8): all spare |
-| AM4 AI/AQ expansion, × 2 | 6ED1055-1MF00-0BA3 | Each: 2 analogue inputs (set to 4-20 mA) + 2 analogue outputs (set to 0-10 V) |
+| AM4 AI/AQ expansion, × 3 | 6ED1055-1MF00-0BA3 | Each: 2 analogue inputs (set to 4-20 mA) + 2 analogue outputs (set to 0-10 V). The third is spare |
 | LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 (or any DIN 24 V DC supply ≥ 2.5 A) | Powers the LOGO!, modules and sensors |
 | LOGO! Soft Comfort V9 | 6ED1058-0BA10-0YA3 (download licence) | Programming and full simulation on a PC (free demo first) |
 
 | Specification | Value |
 |---------------|-------|
 | Points used | 8 DI, 4 AI, 3 AO, 3 relays |
-| Spares | 4 DI and 4 relays (DM8), 1 relay (Q4), 1 analogue output |
+| Spares | 4 DI (I9-I12), 5 relays (Q4-Q8), 2 analogue inputs (AI5-AI6), 3 analogue outputs (AQ4-AQ6) |
 | Growth | Up to 16 expansion modules: 64 DI, 60 DO, 16 AI, 16 AO |
 | Program size | 800 function blocks; this job needs about 150-250 |
 | Communication | Ethernet: Modbus TCP (Home Assistant), MQTT, web server, NTP clock |
 | Power | 24 V DC |
 | Operating temperature | 0 to 55 °C, IP20 (inside the IP65 enclosure) |
-| Estimated cost | ~$1,410 for the controller parts, ~$1,470 with the two interface relays (AUD inc GST; see [ordering plan](./ordering_plan.md#siemens-logo-9-where-to-buy)) |
+| Cost | $1,948 for the Siemens parts and software (RS Australia, Dec 2026), $2,317 with the relays, test tool and wiring accessories (AUD inc GST; see [shopping list](./shopping_list.md#1-controller-siemens-logo-9-2317)) |
 
 Manufacturer page: https://www.siemens.com/global/en/products/automation/systems/industrial/plc/logo.html
 
@@ -35,7 +35,7 @@ Manufacturer page: https://www.siemens.com/global/en/products/automation/systems
 
 - **The owner programs it.** Soft Comfort V9 simulates the whole program on a PC, so it can be written and tested against [control_sequences.md](./control_sequences.md) before buying hardware. No partner or training needed; the program file is yours.
 - **Every rule fits** (checked rule by rule in [controller_options.md](./controller_options.md#2-does-the-logo-do-everything-we-need-rule-by-rule)). 800 blocks leaves plenty of room.
-- **Two AM4 modules give exactly the 4 sensor inputs and 3 fan outputs**, with one output spare.
+- **Two AM4 modules give exactly the 4 sensor inputs and 3 fan outputs.** A **third AM4** keeps 2 analogue inputs and 3 outputs spare for later (e.g. a shed sensor, a second CO₂ sensor, a dimmable light).
 - **The DM8 is cheap insurance**: 4 spare inputs (e.g. a purge button, a second leak float) and 4 spare relays.
 - **Split + CoolBot for cooling.** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it. The LOGO! never switches the split.
 - **No UPS input.** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
@@ -55,7 +55,7 @@ The point names from the original design (UI01-UI12, UO01-UO09) are kept as **si
 | Scenario | Solution | Additional Cost |
 |----------|----------|-----------------|
 | More inputs or relays on this room | Already spare on the DM8; then another DM8 or DM16 | ~$200-300 |
-| More sensors (shed, incubation) on the controller | Another AM4 (2 AI) | ~$280 |
+| More sensors (shed, incubation) on the controller | 2 spare inputs on the third AM4; then another AM4 | ~$337 |
 | Second fruiting room | A second LOGO! 9 set (they can share data over Ethernet), or extra modules on this one | ~$1,500 |
 | Several rooms on one controller | Step up to a SIMATIC S7-1200 | ~$3,000+ |
 
@@ -208,13 +208,15 @@ The old supply-duct temperature probe is not needed: the pre-con probe UI04 read
 
 **Analogue settings:** set each AM4 input to 4-20 mA and each output to 0-10 V in Soft Comfort. The 4-20 mA sensors are powered from the same 24 V DC supply.
 
-**Module order on the DIN rail:** base → DM8 → AM4 #1 → AM4 #2 (check the order the LOGO! 9 manual recommends).
+**Module order on the DIN rail:** base → DM8 → AM4 #1 → AM4 #2 → AM4 #3 (check the order the LOGO! 9 manual recommends). Leave room on the rail for 2-3 more modules.
+
+**Network:** the LOGO! 9 has an Ethernet port and no Wi-Fi. Run a Cat6 cable to the router or a switch (best), or use a Wi-Fi-to-Ethernet bridge beside the box on the battery-backed circuit. Give it a fixed IP address.
 
 ### Point Utilization
 
 ```
 Used:      8 DI (I1-I8), 4 AI, 3 AO, 3 relays (Q1-Q3)
-Spare:     I9-I12, Q4-Q8, AM4 #2 AQ2
+Spare:     I9-I12, Q4-Q8, AM4 #2 AQ2, AM4 #3 (AI5-AI6, AQ5-AQ6)
 Old tags not used: UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was cooling on/off)
 ```
 
@@ -1278,7 +1280,7 @@ Optimized for stainless steel racks on castors.
 ```
                     ┌──────────────────────────────────────────────────┐
                     │  SIEMENS LOGO! 9  (DIN rail, IP65 enclosure)     │
-                    │  12/24RCE base │ DM8 12/24R │ AM4 #1 │ AM4 #2    │
+                    │  12/24RCE │ DM8 │ AM4 #1 │ AM4 #2 │ AM4 #3 (spare)  │
    SENSORS          │  INPUTS                       OUTPUTS            │   ACTUATORS
                     │                                                  │
  CO2 4-20mA ───────►│ UI01  AM4#1 AI1      AM4#1 AQ1  UO01 (0-10V) ────┼──► Exhaust fan (EC)
@@ -1344,14 +1346,18 @@ SPLIT + COOLBOT — independent system, no wires to the controller:
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Siemens LOGO! 9 12/24RCE base (6ED1052-1MD08-0BA3) | 1 | $347 | $347 |
-| LOGO! 9 DM8 12/24R (6ED1055-1MB00-0BA3), spare I/O | 1 | $200 | $200 |
-| LOGO! 9 AM4 AI/AQ (6ED1055-1MF00-0BA3) | 2 | $280 | $560 |
-| LOGO!Power 24 V 2.5 A | 1 | $150 | $150 |
+| Siemens LOGO! 9 12/24RCE base (6ED1052-1MD08-0BA3) | 1 | $387 | $387 |
+| LOGO! 9 DM8 12/24R (6ED1055-1MB00-0BA3), spare I/O | 1 | $194 | $194 |
+| LOGO! 9 AM4 AI/AQ (6ED1055-1MF00-0BA3), third one spare | 3 | $337 | $1,011 |
+| LOGO!Power 24 V 2.5 A | 1 | $205 | $205 |
 | LOGO! Soft Comfort V9 licence | 1 | $150 | $150 |
-| **Subtotal** | | | **$1,407** |
+| 4-20 mA loop calibrator (bench test and commissioning) | 1 | $100 | $100 |
+| Cat6 cable + plugs, or small DIN Ethernet switch | 1 lot | $80 | $80 |
+| Fused terminals for the 24 V sensor supply | 1 lot | $40 | $40 |
+| DIN end stops, earth terminals, ferrules + crimper | 1 lot | $60 | $60 |
+| **Subtotal** | | | **$2,227** |
 
-*The LOGO!, modules, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety). Base price from RS Australia (Dec 2026); module prices estimated from UK/EU prices.*
+*The LOGO!, modules, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety). Siemens prices from RS Australia, inc GST (Dec 2026). Optional, not included: LOGO! TDE door display for LOGO! 9 (6ED1055-4MH08-0BA3), about $600.*
 
 ### Sensors
 
@@ -1399,10 +1405,11 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 |------|-----|------------------|-------------|
 | Shielded cable (4-20mA) | 50m | $3/m | $150 |
 | Control cable (0-10V) | 30m | $2/m | $60 |
-| DIN interface relay, 24 V DC coil: fog, lights | 2 | $30 | $60 |
+| DIN interface relay, 24 V DC coil (lights) | 1 | $30 | $30 |
+| Fog relay or contactor (size set by the fog unit: 6 A relay for a small pump, 20-25 A contactor for a compressor) | 1 | $60 | $60 |
 | Cable glands, terminals | 1 lot | $100 | $100 |
 | Fog interlock: DIN timer relay (30-min maximum run) + changeover (SPDT) contacts on the tank and leak floats | 1 lot | $60 | $60 |
-| **Subtotal** | | | **$430** |
+| **Subtotal** | | | **$460** |
 
 ### Ducting
 
@@ -1481,20 +1488,20 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Category | Cost (AUD) |
 |----------|------------|
-| Controller & Infrastructure | $1,407 |
+| Controller & Infrastructure | $2,227 |
 | Sensors | $1,590 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
 | Humidification System | $2,370 |
-| Wiring & Accessories | $430 |
+| Wiring & Accessories | $460 |
 | Ducting | $267 |
 | Infrastructure & Safety | $1,340 |
 | Cooling: split + CoolBot | $3,642 |
 | Fog Pump Installation | $330 |
 | Backup Sensors & Spares | $1,100 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$16,596** |
-| Contingency (15%) | $2,489 |
-| **GRAND TOTAL** | **$19,085** |
+| **TOTAL** | **$17,446** |
+| Contingency (15%) | $2,617 |
+| **GRAND TOTAL** | **$20,063** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 

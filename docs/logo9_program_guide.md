@@ -16,7 +16,7 @@
 ### 0.1 Project set-up
 
 - [ ] New project → choose **LOGO! 9**, base **12/24RCE**.
-- [ ] Add the expansion modules in this order: **DM8 12/24R**, **AM4 AI/AQ**, **AM4 AI/AQ**.
+- [ ] Add the expansion modules in this order: **DM8 12/24R**, **AM4 AI/AQ**, **AM4 AI/AQ**, **AM4 AI/AQ** (the third is spare: AI5-AI6, AQ5-AQ6).
 - [ ] **Base analogue inputs: set to 0.** The 12/24RCE can use I1, I2, I7 and I8 as 0-10 V analogue inputs. We need all eight as digital inputs, so turn that off. The AM4 inputs then become **AI1-AI4** and their outputs **AQ1-AQ4**. Check this in the hardware or project properties: look for the number of analogue inputs used on the base module.
 - [ ] Set each AM4 input to **4-20 mA** (or 0-20 mA if that's the only current choice; see 1.2) and each output to **0-10 V**.
 

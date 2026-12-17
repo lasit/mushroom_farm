@@ -1279,7 +1279,7 @@
       "io": [
         "UO08"
       ],
-      "notes": "On the pre-con room's front wall, right of its door (recommended) Siemens LOGO! 9 (12/24RCE base + DM8 + 2 × AM4): 8 DI, 4 AI, 3 AO and 3 relays used, with spares.",
+      "notes": "On the pre-con room's front wall, right of its door (recommended) Siemens LOGO! 9 (12/24RCE base + DM8 + 3 × AM4): 8 DI, 4 AI, 3 AO and 3 relays used, with spares.",
       "assumed": true
     },
     {
