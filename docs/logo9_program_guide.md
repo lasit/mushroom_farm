@@ -139,6 +139,8 @@ Make each setting an **Analog multiplexer** with **En = hi** (the Status 1 const
 
 ### 2.2 Differences used by many rules (analog math)
 
+In Soft Comfort V9 the analog math block is called **Mathematic instruction** (not "Float Calculation"). **"ref X" = a parameter reference:** click the **+** under both blocks, then drag from block X's value (Ax/Aq) to the parameter (P1 = V1, P2 = V2…). The text under the block then reads e.g. `V1=B2`. Set the operators in the block's settings, and connect **hi** to En.
+
 | Name | Formula | Meaning |
 |---|---|---|
 | `DTR` | ref TR − ref TGT | Room above target (0.1 °C) |
