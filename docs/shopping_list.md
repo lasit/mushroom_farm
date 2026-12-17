@@ -26,7 +26,7 @@ Write and simulate the program in the free LOGO! Soft Comfort V9 demo first, the
 | ☐ | Fused terminals for the 24 V sensor supply | 1 lot | A shorted sensor cable blows its own fuse, not the whole controller | Electrical wholesaler, or RS | $40 |
 | ☐ | DIN end stops, earth terminals, ferrules + crimper | 1 lot | Neat, reliable wiring | Electrical wholesaler, or RS | $60 |
 
-**Optional, not in the total:** LOGO! TDE text display (6ED1055-4MH08-0BA3), mounted in the enclosure door, to read values without opening the box. The display RS lists as 6ED1055-4MH08-**0BA1** is the LOGO! 8 TDE; the LOGO! 9 needs the **-0BA3** version, which RS may list separately. About $600; Home Assistant already shows everything.
+**Optional, not in the total:** LOGO! 9 TDE display, 4.3" touch screen, 480×272 (6ED1055-4MH08-**0BA3**), mounted in the enclosure door, to read values and change settings without opening the box. [RS 838-500](https://au.rs-online.com/web/p/hmi-displays/0838500), **$421.73 inc GST** ($383.39 ex). It connects over Ethernet, so it takes a port on the DIN switch. Don't buy the -**0BA1** version: that's the LOGO! 8 TDE. Home Assistant already shows everything, so this is a nice-to-have.
 
 ## 2. Sensors ($1,590)
 

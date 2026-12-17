@@ -79,7 +79,22 @@
 - **AKIMist plus a compressor:** about $4,300-4,800 in total. The compressor must be:
   - oil-free;
   - rated for long runs, giving at least 58 L/min of free air at 3 bar with margin;
-  - in the shed, where its noise and heat don't matter.
+  - in the shed, where its noise and heat don't matter (see below).
+
+**Where to put the compressor: the shed, not the pre-con room**
+
+The pre-con room looks tempting (quiet, cool, filtered air), but it's the wrong place:
+- **Its heat lands on the split.** A compressor turns almost all of its 0.4-1 kW into heat. The split only delivers about 1.2 kW of cooling in normal running, so the compressor would add roughly 40-60% to its load every time it fogs. More power use, a higher chance of the "split short" alarm, and more strain on the one part with no backup.
+- **The air isn't dry.** It's cold, but close to saturated (that's the point of the pre-con coil). There's less water per kg of air than outside, which is a small plus for the compressed air, but a water separator is needed either way.
+- **No room and a wet space.** The room already holds the tank, filter, UV, pump, split head, riser and drip tray. A motor and pressure switch in a misty room is not good for the electrics.
+
+Setup in the shed:
+- a **quiet oil-free compressor** (about 60 dB or less, many are sold as "silent") **with a tank** of 25 L or more so it cycles instead of running flat out, rated for continuous or long duty;
+- in shade, with airflow around it and the intake away from dust and fumes;
+- **water separator, coalescing filter and auto-drain** on the outlet (Tecpro's air-filtration kit covers some of this), then a regulator set to 3 bar;
+- an air line (8-10 mm hose) from the shed into the pre-con room with the other services, then through P2, the 20 mm fog-line hole, to the nozzle, with a ball valve to isolate it.
+
+Ask Tecpro which compressor they pair with the AKIMist and its noise rating.
 - **Running cost:** the compressor uses more power than the high-pressure pump. At 2-6 h of fog a day that's about 1.5-6 kWh a day (~$0.50-2/day), much of it in daylight on solar.
 - **Fits our controls:** one controller relay switches the AKIMist solenoid valve. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
 - **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. The 100 L tank, filter and UV may simplify; confirm how the nozzle reservoir is fed.
