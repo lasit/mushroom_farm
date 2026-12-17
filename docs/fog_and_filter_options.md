@@ -79,22 +79,47 @@
 - **AKIMist plus a compressor:** about $4,300-4,800 in total. The compressor must be:
   - oil-free;
   - rated for long runs, giving at least 58 L/min of free air at 3 bar with margin;
-  - in the shed, where its noise and heat don't matter (see below).
+  - outside under cover, where its noise and heat don't matter (see below).
 
-**Where to put the compressor: the shed, not the pre-con room**
+**Where to put the compressor: outside, not in the pre-con room**
 
 The pre-con room looks tempting (quiet, cool, filtered air), but it's the wrong place:
 - **Its heat lands on the split.** A compressor turns almost all of its 0.4-1 kW into heat. The split only delivers about 1.2 kW of cooling in normal running, so the compressor would add roughly 40-60% to its load every time it fogs. More power use, a higher chance of the "split short" alarm, and more strain on the one part with no backup.
 - **The air isn't dry.** It's cold, but close to saturated (that's the point of the pre-con coil). There's less water per kg of air than outside, which is a small plus for the compressed air, but a water separator is needed either way.
 - **No room and a wet space.** The room already holds the tank, filter, UV, pump, split head, riser and drip tray. A motor and pressure switch in a misty room is not good for the electrics.
 
-Setup in the shed:
-- a **quiet oil-free compressor** (about 60 dB or less, many are sold as "silent") **with a tank** of 25 L or more so it cycles instead of running flat out, rated for continuous or long duty;
-- in shade, with airflow around it and the intake away from dust and fumes;
+Setup outside (decided Dec 2026):
+- a **quiet oil-free compressor** (about 60 dB or less, many are sold as "silent") **with a tank** of 40 L or more so it cycles instead of running flat out (sizes below);
+- in a vented, roofed box or lean-to, in shade, with airflow around it and the intake away from dust and fumes;
 - **water separator, coalescing filter and auto-drain** on the outlet (Tecpro's air-filtration kit covers some of this), then a regulator set to 3 bar;
-- an air line (8-10 mm hose) from the shed into the pre-con room with the other services, then through P2, the 20 mm fog-line hole, to the nozzle, with a ball valve to isolate it.
+- an air line (8-10 mm hose) from the compressor into the pre-con room with the other services, then through P2, the 20 mm fog-line hole, to the nozzle, with a ball valve to isolate it.
 
 Ask Tecpro which compressor they pair with the AKIMist and its noise rating.
+
+**What size of compressor (estimate, until Tecpro answers)**
+
+- **Air needed:** 58 L/min of free air at 3 bar while the nozzle sprays. Our program sprays in 1-2 minute pulses every 10 minutes, so the nozzle is on at most about 20% of the time.
+- **Look for at least ~80-100 L/min of real air delivery (FAD)**, not the "displacement" figure on the box: FAD is usually 60-70% of displacement. A 2 HP "silent" unit (displacement ~130-150 L/min) fits. A 24 L / 1.5 HP unit is the bare minimum.
+- **Tank 40 L or more.** It covers a 2-minute pulse with the motor running only part of the time, so the compressor runs roughly 10% of the day. That's within the 50% duty rating of ordinary oil-free "silent" units; no industrial continuous-duty machine needed.
+- **Oil-free and "silent" (twin-motor, low rpm):** about 60-65 dB(A) at 1 m, like a normal conversation. A cheap single-motor oil-free unit is 85-95 dB(A); avoid those.
+
+| Option | Example | Size | Noise | Price (approx.) |
+|---|---|---|---|---|
+| Budget trade "silent" 40 L, 2 HP, oil-free | Vyking Force VFAC240L, Unimac ACM-400s | ~730 × 300 × 700 mm, ~30 kg | ~62-64 dB(A) | **$380-700** |
+| Industrial oil-free, made for long runs | Atlas Copco LFx 0.7 or 1.0 (0.55-0.75 kW, Class 0 oil-free), 20 L trolley | ~520 × 440 × 824 mm, ~44 kg | 62-64 dB(A) | **~$3,000-4,500 (estimate, quote needed)** |
+
+Plus, either way:
+
+| Item | Approx. |
+|---|---|
+| Water separator + coalescing filter + regulator (FRL), and an auto-drain on the tank | $200-350 |
+| 10 mm nylon/PU air hose, push-fit fittings, ball valve | $60-100 |
+| Pressure switch on the air line to a spare LOGO! input (I10), for a "no air" fog alarm | ~$50 |
+| Vented, roofed box or lean-to on a paver base (DIY), and a weatherproof 10 A outlet (electrician) | $200-400 |
+
+**Totals:** budget unit about **$900-1,600**; industrial unit about **$3,500-5,400**.
+
+**Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the LOGO! only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
 - **Running cost:** the compressor uses more power than the high-pressure pump. At 2-6 h of fog a day that's about 1.5-6 kWh a day (~$0.50-2/day), much of it in daylight on solar.
 - **Fits our controls:** one controller relay switches the AKIMist solenoid valve. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
 - **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. The 100 L tank, filter and UV may simplify; confirm how the nozzle reservoir is fed.
