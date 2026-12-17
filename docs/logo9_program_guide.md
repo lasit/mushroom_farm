@@ -18,6 +18,20 @@
 - [ ] New project → choose **LOGO! 9**, base **12/24RCE**.
 - [ ] Add the expansion modules in this order: **DM8 12/24R**, **AM4 AI/AQ**, **AM4 AI/AQ**, **AM4 AI/AQ** (the third is spare: AI5-AI6, AQ5-AQ6).
 - [ ] **Base analogue inputs: set to 0.** The 12/24RCE can use I1, I2, I7 and I8 as 0-10 V analogue inputs. We need all eight as digital inputs, so turn that off. The AM4 inputs then become **AI1-AI4** and their outputs **AQ1-AQ4**. Check this in the hardware or project properties: look for the number of analogue inputs used on the base module.
+- [ ] **Security wizard** (it opens when you add the LOGO! 9). Only what we use is switched on:
+
+  | Setting | Choice | Why |
+  |---|---|---|
+  | Program password | **Set one**, and keep it with the program file | Stops anyone changing the program |
+  | Allow S7 access | **Off** | Not used (port 102 is unsecured) |
+  | Allow LOGO! Communication | **On** (default) | The secure link between LOGO! 9 devices, such as the TDE display |
+  | Allow Modbus access | **On** | Home Assistant reads and writes over Modbus TCP (Stage 9). Open port 502 only |
+  | Allow Web server access | **Off** | Home Assistant and the TDE cover it. If you want it later: HTTPS only, never HTTP |
+  | Allow unauthorized IP setting | **Off** | Set the fixed IP in the project instead |
+  | Accept batch clock setting | **Off** | The clock comes from NTP |
+  | Dynamic server IP filter | **Only your PC and the Home Assistant box** | Nothing else on the network can talk to it |
+
+  All of this can be changed later in the project; it only goes to the LOGO! when you download the program.
 - [ ] Set each AM4 input to **4-20 mA** (or 0-20 mA if that's the only current choice; see 1.2) and each output to **0-10 V**.
 
 ### 0.2 Units used everywhere
@@ -387,7 +401,7 @@ What to expose:
 
 - **Settings:** replace the numbers in `TGT` and `PSP` with **network analogue inputs**, and I9 with a **network digital input**. Keep sensible defaults in case Home Assistant hasn't written anything yet.
 - **Purge** (control_sequences §8): a network digital input → a pulse of 10 min ("interval time-delay relay" / wiping relay) → OR it with CO2HI into the `E` switch. That runs the fans at 100 % for 10 min before you go in.
-- **Security:** keep the LOGO! on the home network only, never forward its ports, and change the default web-server password.
+- **Security:** keep the LOGO! on the home network only and never forward its ports. Modbus access on, port 502, with the IP filter limited to Home Assistant and your PC (see 0.1).
 
 The Modbus screens changed between versions, so set this up with the V9 help open. I can help with the Home Assistant side (the `modbus:` configuration) once you can see the VM mapping screen.
 
