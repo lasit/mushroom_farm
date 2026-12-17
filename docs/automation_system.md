@@ -1357,7 +1357,7 @@ SPLIT + COOLBOT — independent system, no wires to the controller:
 | DIN end stops, earth terminals, ferrules + crimper | 1 lot | $60 | $60 |
 | **Subtotal** | | | **$2,227** |
 
-*The LOGO!, modules, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety). Siemens prices from RS Australia, inc GST (Dec 2026). Optional, not included: LOGO! TDE door display for LOGO! 9 (6ED1055-4MH08-0BA3), about $600.*
+*The LOGO!, modules, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety). Siemens prices from RS Australia, inc GST (Dec 2026). Optional, not included: LOGO! 9 TDE 4.3" touch door display (6ED1055-4MH08-0BA3, RS 838-500), $421.73.*
 
 ### Sensors
 
