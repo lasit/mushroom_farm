@@ -117,6 +117,11 @@ Plus, either way:
 | Pressure switch on the air line to a spare LOGO! input (I10), for a "no air" fog alarm | ~$50 |
 | Vented, roofed box or lean-to on a paver base (DIY), and a weatherproof 10 A outlet (electrician) | $200-400 |
 
+**Where to buy the budget unit (Dec 2026, check stock before going):**
+- [ToolPRO Air 40 L 2.5 HP silenced oil-free](https://www.supercheapauto.com.au/p/toolpro-air-toolpro-air-40l-2.5hp-silenced-oil-free-air-compressor/723468.html), Supercheap Auto (Darwin stores, click and collect). 150 L/min free air, 2-year warranty. First choice: buy and return locally.
+- [Vyking Force VFAC240LU 40 L 2 HP quiet oil-free, upright](https://autopro.com.au/ab/Autopro-Category/Brands/Vyking-Force/Vyking-Force-1500W-Oil-Free-Quiet-Upright-Air-Compressor-2HP-40L---VFAC240LU/p/141820), Autopro, about $349. 130 L/min, ~64 dB(A). The upright version takes less floor space in the box.
+- Not suitable: the Ozito 40 L at Bunnings (oil-free but not silenced, loud) and the AEG 30 L "silenced" (still up to 85 dB).
+
 **Totals:** budget unit about **$900-1,600**; industrial unit about **$3,500-5,400**.
 
 **Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the LOGO! only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
