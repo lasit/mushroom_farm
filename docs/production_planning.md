@@ -481,6 +481,8 @@ At a 16°C pre-con setpoint, the room only holds 20°C at very light bag loads. 
 
 #### Step 1: Measure the real bag heat (before accepting a cooling quote)
 
+> **Do the box test first (Dec 2026):** a sealed esky with 1-3 bags and a CO₂ logger gives the same answer weeks earlier, with your first bags, at each growth stage: [bag heat test](./sop_bag_heat_test.md). The whole-room method below then confirms it once the room is running full.
+
 Use the built fruiting room with a full load of bags at peak fruiting:
 
 1. Close the room and stop all ventilation for 20-30 minutes.

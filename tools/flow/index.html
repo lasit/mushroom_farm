@@ -139,6 +139,22 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 <h2>Rack schedule</h2>
 <details><summary class="note">Show every batch</summary><div class="scroll" id="batches"></div></details>
 
+<h2>Bag heat test</h2>
+<p class="note">Enter a sealed-box test (<a id="soplink" href="../../docs/sop_bag_heat_test.md">how to do it</a>): CO₂ at the start and end, the minutes, the box and the bags. It works out the CO₂ and heat per bag at 20 °C and compares them with the room model's bag (2.75 W). "Use this result" puts it into the parameters, and the room through the year updates.</p>
+<div class="params" id="bt" style="padding:0">
+  <label class="param"><span>Box inside volume</span><input type="number" step="any" data-k="boxL" value="80"><span class="u">litres (L × W × H in cm ÷ 1000)</span></label>
+  <label class="param"><span>Volume of one bag</span><input type="number" step="any" data-k="bagL" value="8"><span class="u">litres (a 5 kg bag is about 8 L)</span></label>
+  <label class="param"><span>Bags in the box</span><input type="number" step="any" data-k="bags" value="1"><span class="u">bags, all at the same stage</span></label>
+  <label class="param"><span>CO₂ at the start</span><input type="number" step="any" data-k="ppmStart" value="500"><span class="u">ppm</span></label>
+  <label class="param"><span>CO₂ at the end</span><input type="number" step="any" data-k="ppmEnd" value="1700"><span class="u">ppm (stop before 5,000)</span></label>
+  <label class="param"><span>Minutes between the two</span><input type="number" step="any" data-k="minutes" value="12"><span class="u">minutes (10-15 is ideal)</span></label>
+  <label class="param"><span>Air temperature in the box</span><input type="number" step="any" data-k="tempC" value="22"><span class="u">°C (scaled to 20 °C)</span></label>
+  <label class="param" style="grid-template-columns:minmax(0,1fr) 130px"><span>Stage of the bags</span><select data-k="stage" style="width:130px">
+    <option value="bagHeatScale">Colonised</option><option value="respPinning">Pinning</option><option value="respFlush">Flush</option><option value="respRest">Resting</option><option value="respSpent">Spent</option></select><span class="u">Colonised sets the bag heat factor; the others set that stage's factor</span></label>
+</div>
+<p id="btOut"></p>
+<button id="btUse">Use this result</button> <span class="note" id="btDone"></span>
+
 <h2>Parameters</h2>
 <p class="note">Changed values are outlined. They are kept in this browser; use Export to keep a copy or share a preset.</p>
 <div id="params"></div>
@@ -403,6 +419,28 @@ function dayView() {
 let dayTimer = null;
 $('day').oninput = () => { if (X) { X.climate.rows = []; dayView(); } clearTimeout(dayTimer); dayTimer = setTimeout(() => { if (R) { X = window.FarmLink.run(R, { keepRows: Number($('day').value) }); dayView(); } }, 400); };
 
+// ---------------------------------------------------------------- bag heat test calculator
+const btInputs = () => Object.fromEntries([...$('bt').querySelectorAll('[data-k]')].map(el => [el.dataset.k, el.value]));
+let btLast = null;
+function bagTest() {
+  const t = btInputs(); store.set('flow.bagtest', t);
+  const r = window.FarmLink.bagTest(t); btLast = r.error ? null : r;
+  $('btUse').disabled = !!r.error;
+  $('btOut').innerHTML = r.error ? `<span class="flag">${esc(r.error)}</span>` :
+    `<b>${fmt(r.lhPerBag, 2)} L/h</b> of CO₂ per bag = <b>${fmt(r.w, 2)} W</b> at ${fmt(Number(t.tempC), 1)} °C = <b>${fmt(r.w20, 2)} W at 20 °C</b>. ` +
+    `That is <b>${fmt(r.factor, 2)} ×</b> the room model's bag (${fmt(r.modelW, 2)} W).` + (r.warning ? ` <span class="flag">${esc(r.warning)}</span>` : '');
+}
+{ const saved = store.get('flow.bagtest', null); if (saved) for (const el of $('bt').querySelectorAll('[data-k]')) if (saved[el.dataset.k] != null) el.value = saved[el.dataset.k]; }
+$('bt').addEventListener('input', bagTest);
+$('btUse').onclick = () => {
+  if (!btLast) return;
+  const k = btInputs().stage, p = params();
+  const v = k === 'bagHeatScale' ? btLast.factor : btLast.factor / (p.bagHeatScale || 1);
+  current[k] = Math.round(v * 100) / 100; save(); buildParams(); recalc();
+  const label = F.meta().find(m => m.key === k).label;
+  $('btDone').textContent = `Set "${label}" to ${current[k]}.`;
+};
+
 let R = null, timer = null;
 function recalc() {
   clearTimeout(timer);
@@ -422,8 +460,8 @@ function recalc() {
   }, 60);
 }
 $('wk').oninput = () => R && calendar(R);
-if (location.hostname.endsWith('github.io')) $('doclink').href = '../../#production-model';
-fillPresets(''); buildParams(); recalc();
+if (location.hostname.endsWith('github.io')) { $('doclink').href = '../../#production-model'; $('soplink').href = '../../#sop-bag-heat-test'; }
+fillPresets(''); buildParams(); bagTest(); recalc();
 </script>
 </body>
 </html>

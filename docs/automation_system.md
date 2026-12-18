@@ -1416,8 +1416,9 @@ EXISTING BOARD (under the stairs) ── battery-backed side
 | Temperature transmitter 4-20 mA, pre-con room (Pt100 + transmitter) | 1 | $150 | $150 |
 | Door Switch (NC) | 2 | $20 | $40 |
 | Leak / drain overflow float switch (UI12) | 1 | $40 | $40 |
+| CO₂ logger 0-9,999 ppm (Aranet4 Home): bag heat test, then the CO₂ cross-check | 1 | $295 | $295 |
 | Wi-Fi/Zigbee temp/RH sensors for Home Assistant (fruiting room, pre-con room, shed, incubation) | 4 | $40 | $160 |
-| **Subtotal** | | | **$1,590** |
+| **Subtotal** | | | **$1,885** |
 
 ### Actuators
 
@@ -1539,7 +1540,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Category | Cost (AUD) |
 |----------|------------|
 | Controller & Infrastructure | $1,789 |
-| Sensors | $1,590 |
+| Sensors | $1,885 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $3,330 |
 | Humidification System | $2,370 |
 | Wiring & Accessories | $460 |
@@ -1549,9 +1550,9 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Fog Pump Installation | $330 |
 | Backup Sensors & Spares | $1,100 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$16,278** |
-| Contingency (15%) | $2,442 |
-| **GRAND TOTAL** | **$18,720** |
+| **TOTAL** | **$16,573** |
+| Contingency (15%) | $2,486 |
+| **GRAND TOTAL** | **$19,059** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 

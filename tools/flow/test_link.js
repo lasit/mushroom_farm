@@ -65,5 +65,22 @@ const X = L.run(R);
   check('season follows the start month', L.seasonOf({ startMonth: 7 }, 0) === 'dry' && L.seasonOf({ startMonth: 1 }, 0) === 'wet');
 }
 
+// ---- bag heat test (docs/sop_bag_heat_test.md worked example)
+{
+  const t = L.bagTest({ boxL: 80, bagL: 8, bags: 1, ppmStart: 500, ppmEnd: 1700, minutes: 12, tempC: 22 });
+  near('air in the box', t.airM3, 0.072, 1e-12);
+  near('rise per hour', t.ppmPerH, 6000, 1e-9);
+  near('CO₂ per bag', t.lhPerBag, 0.432, 1e-12);
+  near('heat per bag', t.w, 0.432 * 5.4, 1e-12);
+  near('at 20 °C', t.w20, 0.432 * 5.4 * Math.pow(2, -0.2), 1e-12);
+  near("the climate model's bag", t.modelW, 2.75, 1e-12);
+  near('factor ≈ 0.74', t.factor, 0.738, 0.001);
+  near('two bags, twice the rise -> same per bag', L.bagTest({ boxL: 80, bagL: 8, bags: 2, ppmStart: 500, ppmEnd: 500 + 2 * 1200 * 72 / 64, minutes: 12, tempC: 22 }).lhPerBag, 0.432, 1e-9);
+  check('at 20 °C nothing is scaled', L.bagTest({ boxL: 80, bagL: 8, bags: 1, ppmStart: 500, ppmEnd: 1700, minutes: 12, tempC: 20 }).w20 === L.bagTest({ boxL: 80, bagL: 8, bags: 1, ppmStart: 500, ppmEnd: 1700, minutes: 12, tempC: 20 }).w);
+  check('falling CO₂ is an error', !!L.bagTest({ boxL: 80, bagL: 8, bags: 1, ppmStart: 900, ppmEnd: 800, minutes: 10, tempC: 20 }).error);
+  check('too many bags is an error', !!L.bagTest({ boxL: 20, bagL: 8, bags: 3, ppmStart: 500, ppmEnd: 900, minutes: 10, tempC: 20 }).error);
+  check('warns above 5,000 ppm', !!L.bagTest({ boxL: 80, bagL: 8, bags: 1, ppmStart: 500, ppmEnd: 6000, minutes: 10, tempC: 20 }).warning);
+}
+
 console.log(`${checks} checks, ${fails} failed`);
 process.exit(fails ? 1 : 0);

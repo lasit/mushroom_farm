@@ -58,7 +58,7 @@
 | ☐ | Time each job once (filling a grow bag, inoculating, harvesting a kg, packing a kg, cleaning a rack) and enter them in the simulator | [Production model](./production_model.md) |
 | ☐ | Steaming capacity for 50 kg a week: a second steaming day, or one 50-bag batch filling a rack and a half? | [Production model §3](./production_model.md#3-what-it-shows-with-these-figures-oyster-only) |
 | ☐ | Weekday harvest time: about 19-20 h a week needed at 50 kg against 16 h available | Same |
-| ☐ | **Measure the heat and CO₂ of a 5 kg Master's Mix bag** (the joined model: at 2× the climate model's bag, CO₂ passes 1000 ppm ~10 h a week and ~15 % of the yield is lost) | [Production model §5](./production_model.md#5-the-fruiting-room-through-the-year-flow-joined-to-climate) |
+| ☐ | **Measure the heat and CO₂ of a 5 kg Master's Mix bag** at each stage, with the sealed-box test, and enter it in the simulator's calculator (the joined model: at 2× the climate model's bag, CO₂ passes 1000 ppm ~10 h a week and ~15 % of the yield is lost) | [Bag heat test](./sop_bag_heat_test.md), [production model §5](./production_model.md#5-the-fruiting-room-through-the-year-flow-joined-to-climate) |
 | ☐ | Dry season at light load: raise the pre-con setpoint a degree or two while few racks are in the room (the room runs ~2.5 °C under target) | Same |
 | ☐ | Re-run the climate scenarios for 4 full racks (128 bags instead of 108) | [Production model §4](./production_model.md#4-the-fruiting-room-with-4-full-racks-128-bags) |
 | ☐ | Check the bag core reaches 95-100 °C in the steamer (probe), for Master's Mix | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
