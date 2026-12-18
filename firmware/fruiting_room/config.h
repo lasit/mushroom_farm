@@ -79,6 +79,10 @@ enum InputReg : uint16_t {
   IR_INPUT_BITS,    // bit 0 = UI05 ... bit 7 = UI12, 1 = contact closed
   IR_CO2_DEMAND, IR_TEMP_DEMAND, IR_RH_DEMAND,
   IR_UPTIME_H, IR_VERSION, IR_HEARTBEAT,   // heartbeat: counts up every second
+  // why, for the logic view and Home Assistant (FarmLogic.h: FanReason, FogReason)
+  IR_FAN_REASON, IR_FOG_REASON,
+  IR_POWER_UP_LEFT_S, IR_DOOR_RULE_LEFT_S, IR_FOG_LOCK_LEFT_S, IR_FOG_LOCKOUT_LEFT_S,
+  IR_NEXT_PROVE_S, IR_TEMP_INTEGRAL,       // temperature loop memory, % × 10
   IR_COUNT
 };
 // Holding registers (read/write). Written values are checked and clamped by the program.

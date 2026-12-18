@@ -200,6 +200,16 @@ static void publish(const farm::Inputs& in, const farm::Outputs& o) {
   modbus.inputRegisterWrite(IR_UPTIME_H, (uint16_t)min(65535.0, ctrl.uptime_s() / 3600));   // hours: 7 years
   modbus.inputRegisterWrite(IR_VERSION, PROGRAM_VERSION);
   modbus.inputRegisterWrite(IR_HEARTBEAT, (uint16_t)heartbeat);
+  const farm::Status st = ctrl.status();
+  auto secs = [](double v) { return (uint16_t)constrain(lround(v), 0L, 65535L); };
+  modbus.inputRegisterWrite(IR_FAN_REASON, o.fan_reason);
+  modbus.inputRegisterWrite(IR_FOG_REASON, o.fog_reason);
+  modbus.inputRegisterWrite(IR_POWER_UP_LEFT_S, secs(st.power_up_left_s));
+  modbus.inputRegisterWrite(IR_DOOR_RULE_LEFT_S, secs(st.door_rule_left_s));
+  modbus.inputRegisterWrite(IR_FOG_LOCK_LEFT_S, secs(st.fog_lock_left_s));
+  modbus.inputRegisterWrite(IR_FOG_LOCKOUT_LEFT_S, secs(st.fog_lockout_left_s));
+  modbus.inputRegisterWrite(IR_NEXT_PROVE_S, secs(st.next_prove_s));
+  modbus.inputRegisterWrite(IR_TEMP_INTEGRAL, (uint16_t)x10(st.temp_integral_pct));
 }
 
 static void write_settings_registers() {

@@ -58,7 +58,7 @@ svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .log{max-height:220px;overflow:auto;font-size:13px;font-variant-numeric:tabular-nums;background:var(--panel);border-radius:8px;padding:6px 10px}
 .log div{padding:1px 0;border-bottom:1px solid var(--line)}
-.log .a{color:var(--crit)}.log .c{color:var(--good)}
+.log .a{color:var(--crit)}.log .c{color:var(--good)}.log .w{color:var(--soft)}
 @media (max-width:700px){.bar{position:static}}
 </style>
 </head>
@@ -107,6 +107,10 @@ svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
 <h2>What the Opta sees and does</h2>
 <div class="panel opta" id="opta"></div>
 
+<h2 id="logic-view">Logic view: what the program is deciding, and why</h2>
+<p class="note">The program's rules as live logic: what it reads (left), each rule (middle) and what it drives (right). The rule in charge of each output is outlined, timers count down, and alarm bars fill up to their delay. Every value, reason and number here comes from the program itself, so it always matches the C++ that goes on the Opta.</p>
+<div id="logic"></div>
+
 <h2>Live curves</h2>
 <label class="note">Show the last <select id="win"><option value="360">6 h</option><option value="1440" selected>24 h</option><option value="4320">3 days</option></select></label>
 <div class="legend"><span><i style="background:var(--s2)"></i>Room °C</span><span><i style="background:var(--s1)"></i>Pre-con °C</span><span><i style="background:var(--s6)"></i>Outside (shed) °C</span><span><i style="background:var(--ink)"></i>Target ± 2 °C</span></div>
@@ -125,9 +129,11 @@ svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
 <script src="../model/climate_sim.js"></script>
 <script src="../model/scenarios.js"></script>
 <script src="farm_program.js"></script>
+<script src="logic_view.js"></script>
 <script>
 'use strict';
 const Sim = window.ClimateSim, Sc = window.Scenarios, $ = id => document.getElementById(id);
+window.LogicView.style(document);
 const H = 1 / 240;   // 15-s steps, as everywhere else
 const fmt = (x, d = 0) => (x == null || isNaN(x)) ? '–' : x.toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: d });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -193,7 +199,7 @@ async function restart() {
   stopRecording('Recording stopped: the room was restarted. Start a new recording.');
   S = Object.assign(Sim.init(), { season: $('season').value, variety: $('variety').value, bags: Number($('bags').value), hot: Number($('hot').value) || 0, unit: 'cool35', tod: 0 });
   S.setp = Number($('setp').value); S.Tp = S.setp; S.Tr = Sim.targetOf(S);
-  hist = []; events = []; lastAlarms = new Set(); kwh = 0; $('log').innerHTML = ''; log.alarmsSeen = [];
+  hist = []; events = []; lastAlarms = new Set(); kwh = 0; whyFan = whyFog = whyFanCand = null; $('log').innerHTML = ''; log.alarmsSeen = [];
   ctrl = await window.FarmProgram.climateController({ warm: true });
   S.ctrl = ctrl;
   // warm-up: two quiet days, so the room starts settled
@@ -217,6 +223,7 @@ function stepOnce() {
   S.shed = w; Sim.step(S, H);
   kwh += Sc.power(S, w.T).total * H / 1000;
   const o = ctrl.last;
+  if (o && S.power) whyLog(o);
   if (o && S.power) {
     const now = new Set(o.alarmList);
     for (const a of now) if (!lastAlarms.has(a)) log('ALARM: ' + a, 'a');
@@ -293,6 +300,23 @@ $('imp').onclick = () => {
   } catch (e) { alert('That file is not a scenario.'); } }; r.readAsText(i.files[0]); }; i.click();
 };
 
+// ---------------------------------------------------------------- "why" lines in the event log
+// The program's own reasons: a change of the rule in charge of the fans, or of why the fog is on/off.
+// The everyday demands (CO2, temperature, humidity) take turns often, so a swap between them is logged
+// once it has lasted 15 minutes; everything else is logged at once.
+const EVERYDAY = new Set(['CO2 demand', 'temperature loop', 'humidity demand']);
+let whyFan = null, whyFanCand = null, whyFanSince = 0, whyFog = null;
+function whyLog(o) {
+  const f = o.fanReasonName;
+  if (f !== whyFan) {
+    if (f !== whyFanCand) { whyFanCand = f; whyFanSince = S.t; }
+    const settled = !EVERYDAY.has(f) || !EVERYDAY.has(whyFan) || S.t - whyFanSince >= 0.25 - 1e-9;
+    if (settled) { if (whyFan !== null) log(`Fans ${Math.round(o.exhaust)} %: ${f}`, 'w'); whyFan = f; whyFanCand = null; }
+  } else whyFanCand = null;
+  const g = o.fogReasonName.split(':')[0] + (o.fogReasonName.includes('door') ? ' door' : o.fogReasonName.includes('tank') ? ' tank' : o.fogReasonName.includes('leak') ? ' leak' : o.fogReasonName.includes('locked') ? ' lock' : o.fogReasonName.includes('fault') ? ' fault' : '');
+  if (g !== whyFog) { if (whyFog !== null) log(`Fog ${o.fog ? 'on' : 'off'}: ${o.fogReasonName.replace(/^(on|off): /, '')}`, 'w'); whyFog = g; }
+}
+
 // ---------------------------------------------------------------- event log
 function log(text, cls) {
   if (!S) return;
@@ -330,7 +354,7 @@ function optaPanel() {
     ${row('', 'I1', 'UI01 CO₂', on ? fmt(meas.co2, 1) + ' mA' : '–')}${row('', 'I2', 'UI02 Room temp', on ? fmt(meas.room, 1) + ' mA' : '–')}
     ${row('', 'I3', 'UI03 RH', on ? fmt(meas.rh, 1) + ' mA' : '–')}${row('', 'I4', 'UI04 Pre-con temp', on ? fmt(meas.pre, 1) + ' mA' : '–')}
     ${row('', 'O1', 'UO01 Exhaust', on ? fmt(S.ex / 10, 2) + ' V' : '–')}${row('', 'O2', 'UO02 Supply', on ? fmt(S.su / 10, 2) + ' V' : '–')}</div>
-    <h3 style="margin-top:8px">A0602 #2</h3><div class="io">${row('', 'O1', 'UO09 Recirculation', on ? fmt(50 / 10, 2) + ' V' : '–')}</div></div>
+    <h3 style="margin-top:8px">A0602 #2</h3><div class="io">${row('', 'O1', 'UO09 Recirculation', on ? fmt(S.rec / 10, 2) + ' V' : '–')}</div></div>
   <div><h3>Relays</h3><div class="io">
     ${row(on && o && o.fog ? 'on' : '', '1', 'UO05 Fog (via floats + 30-min timer)', '')}${row(on && o && o.lights ? 'on' : '', '2', 'UO07 Lights', '')}
     ${row(on && o && o.alarmRelay ? 'on' : 'red', '3', 'UO08 Alarm relay (on = healthy)', '')}${row('', '4', 'spare', '')}</div>
@@ -395,7 +419,12 @@ function charts() {
   lineChart('cRH', rows, [['RH', 'var(--s3)', 2.5]], rlo, 100, 180, (x, y, ih) => strips(rows, 'fog', 'var(--s8)', M.t + ih - 8, 8)(x) + [85, 95].map(v => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`).join(''), 'Relative humidity, %, with the 85-95 % band and fog on');
   lineChart('cF', rows, [['su', 'var(--s2)', 2], ['ex', 'var(--s1)', 2.5]], 0, 105, 180, (x, y, ih) => strips(rows, 'door', 'var(--band)', M.t, ih)(x) + strips(rows, 'alarm', 'var(--crit)', M.t + ih - 6, 6)(x), 'Exhaust and supply fan speed, %, with door open and alarm relay open');
 }
-function draw() { if (!S) return; tiles(); optaPanel(); schematic(); charts(); }
+function logicPanel() {
+  if (!ctrl || !ctrl.lastIn) return;
+  const p = ctrl.program;
+  $('logic').innerHTML = window.LogicView.html(p, { power: S.power, input: ctrl.lastIn, o: ctrl.last, st: p.status(), elapsed: p.alarmElapsed() });
+}
+function draw() { if (!S) return; tiles(); optaPanel(); schematic(); logicPanel(); charts(); }
 
 // ---------------------------------------------------------------- controls
 $('play').onclick = () => { running = !running; $('play').textContent = running ? '❚❚ Pause' : '▶ Play'; };

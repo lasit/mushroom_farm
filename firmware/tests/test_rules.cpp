@@ -496,6 +496,67 @@ TEST(heartbeat_at_uneven_steps) {                // a slow loop must not hide th
   CHECK(worst > 0 && worst <= 125);              // well under Home Assistant's 5-min limit
 }
 
+// ===== the program explains itself (logic view, Home Assistant) =====
+TEST(fan_reason_names_the_rule_in_charge) {
+  Controller c = running(); Inputs in = normal();
+  CHECK(run(c, in, 1).fan_reason == FR_CO2);
+  in.co2_ppm = 0; CHECK(run(c, in, 1).fan_reason == FR_CO2_FAULT);
+  in = normal(); in.co2_ppm = 1990; CHECK(run(c, in, 1).fan_reason == FR_CO2_OVER);
+  Controller t = running(); in = normal(); in.co2_ppm = 600; in.room_c = 21.5;
+  CHECK(run(t, in, 60).fan_reason == FR_TEMP);
+  Controller r = running(); in = normal(); in.co2_ppm = 600; in.room_c = 19; in.rh_pct = 98.5;
+  CHECK(run(r, in, 1).fan_reason == FR_RH);
+  Controller e = running(); in = normal(); in.room_c = 27; in.precon_c = 14;
+  CHECK(run(e, in, 1).fan_reason == FR_EMERGENCY);
+  Controller b; b.set_settings(Settings::defaults(OYSTER, WET)); in = normal(); in.co2_ppm = 1100;
+  CHECK(b.tick(in, 1).fan_reason == FR_POWER_UP);
+  in.co2_ppm = 600; CHECK(b.tick(in, 1).fan_reason == FR_CO2);   // under the cap: CO2 is still in charge
+  Controller d = running(); in = normal(); in.door_open = true; CHECK(run(d, in, 1).fan_reason == FR_DOOR);
+  Controller pg = running(); pg.request_purge(5); CHECK(run(pg, normal(), 1).fan_reason == FR_PURGE);
+  Controller pv = running(); in = normal(); in.co2_ppm = 600; Fans f; bool saw = false;
+  for (int i = 0; i < 4000 && !saw; i++) { Outputs o = step_real(pv, in, f); if (o.fan_proving) saw = o.fan_reason == FR_PROVING; }
+  CHECK(saw);
+  for (int r2 = 0; r2 < FR_COUNT; r2++) CHECK(fan_reason_name((FanReason)r2)[0] != '?');
+}
+TEST(fog_reason_names_why) {
+  Controller c = running(); Inputs in = normal(); in.rh_pct = 80;
+  CHECK(run(c, in, 1).fog_reason == GR_ON_LOW_RH);
+  in.rh_pct = 90; CHECK(run(c, in, 1).fog_reason == GR_HOLD_ON);
+  in.rh_pct = 95; CHECK(run(c, in, 1).fog_reason == GR_OFF_HIGH_RH);
+  in.rh_pct = 90; CHECK(run(c, in, 1).fog_reason == GR_HOLD_OFF);
+  in.door_open = true; CHECK(run(c, in, 1).fog_reason == GR_DOOR);
+  in.door_open = false; CHECK(run(c, in, 1).fog_reason == GR_DOOR_LOCK);
+  run(c, in, 130); in.tank_ok = false; CHECK(run(c, in, 1).fog_reason == GR_TANK);
+  in.tank_ok = true; in.leak_input = false; CHECK(run(c, in, 1).fog_reason == GR_LEAK);
+  in.leak_input = true; in.rh_pct = 0; Outputs o = run(c, in, 1);
+  CHECK(o.fog_reason == (o.fog ? GR_FAULT_ON : GR_FAULT_OFF));
+  Controller l = running(); in = normal(); in.rh_pct = 50; run(l, in, 1802);
+  CHECK(run(l, in, 1).fog_reason == GR_LOCKOUT);
+  for (int r = 0; r < GR_COUNT; r++) CHECK(fog_reason_name((FogReason)r)[0] != '?');
+}
+TEST(status_timers) {
+  Controller c; c.set_settings(Settings::defaults(OYSTER, WET));
+  Inputs in = normal(); run(c, in, 100);
+  NEAR(c.status().power_up_left_s, 200, 1e-9);
+  in.door_open = true; run(c, in, 300);
+  NEAR(c.status().door_rule_left_s, 900, 1e-9);
+  NEAR(c.alarm_elapsed_s(A_DOOR_OPEN_LONG), 300, 1e-9);
+  NEAR(alarm_delay_s(A_DOOR_OPEN_LONG), 1200, 0);
+  in.door_open = false; run(c, in, 30);
+  NEAR(c.status().fog_lock_left_s, 90, 1e-9);
+  c.request_purge(2); NEAR(c.status().purge_left_s, 120, 1e-9);
+  NEAR(alarm_delay_s(A_ROOM_WARM), 7200, 0); NEAR(alarm_delay_s(A_TANK_LOW), 0, 0);
+}
+TEST(parameter_table_matches_the_constants) {
+  int n = 0; const Param* p = params(&n);
+  CHECK(n > 50);
+  double v = 0;
+  CHECK(param("CO2_FULL", &v)); NEAR(v, Controller::CO2_FULL, 0);
+  CHECK(param("PROVE_EXHAUST_PCT", &v)); NEAR(v, Controller::PROVE_EXHAUST_PCT, 0);
+  CHECK(!param("NOT_A_PARAM", &v));
+  for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) CHECK(std::string(p[i].key) != p[j].key);   // unique keys
+}
+
 int main() {
   for (auto& t : tests()) { g_test = t.name; t.fn(); }
   std::printf("%zu tests, %d checks, %d failed\n", tests().size(), g_checks, g_fail);

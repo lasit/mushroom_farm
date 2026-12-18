@@ -32,7 +32,27 @@ firmware/lib/FarmLogic  (the rules, C++)
 
 **The 2D animation and the 3D model** now run on the real program too. Their **Real Opta program** button is on by default; turn it off to use the room model's own copy of the rules (which gives identical results).
 
-## 3. Your own scenarios become tests
+<a id="logic-view"></a>
+## 3. The logic view: what the program decides, and why
+
+Below the Opta panel, the **logic view** draws the program the way the LOGO! simulator did, but with one block per rule instead of dozens of small function blocks:
+
+- **Five lanes,** one per output: fresh-air fans, fog, lights, recirculation fan, alarms. Each reads left to right: what the program reads → its rules → what it drives.
+- **The rule in charge is outlined.** For the fans that is the program's own answer to "why are the fans at 5 %?" (door rule, purge, power-up limit, CO₂ demand…), not a guess made by the page. The same answer appears under the outputs ("In charge: door rule"; "Why: off: tank low").
+- **The priority ladder** (control sequences §4) sits on top, with the winning row highlighted, and a **state** line: normal, door open, purge, power-up, emergency, degraded.
+- **Timers count down:** door rule left, power-up limit left, fog wait after the door, fog lock-out, next fan-proving bump, purge left.
+- **Alarm bars fill up to their delay,** for example "room warm: 47 min / 2 h", so you can see an alarm coming before it fires.
+- **The event log** adds a line each time the rule in charge changes ("Fans 5 %: door rule", "Fog off: tank low").
+
+**How it stays in step with the program.** The view decides nothing:
+1. **Every number in its text** (600 → 1,100 ppm, 20 min, 45 %…) is read from the program's own table of settings (`params()` in `FarmLogic.cpp`). Change a number in the C++ and the view shows the new one, with no other edit.
+2. **Every reason and alarm** is named by the program (`fan_reason_name`, `fog_reason_name`, `alarm_name`). If a rule is added or renamed, `tools/live/test_logic_view.js` fails in CI and says what the view is missing. Nothing merges until the view draws it.
+3. **The same test plays every scenario** with the real program and checks, every simulated hour, that the outlined rule is the one the program says is in charge.
+4. **The same reasons and timers go to Home Assistant** (Modbus registers 17-24, [Opta program §6](./opta_program.md#6-home-assistant-the-modbus-register-map)), and the test checks that list against the program too. Later, the same view can be fed from the real Opta on your home network instead of the simulation.
+
+To change a rule: change the C++ and its rule test, run `firmware/wasm/build.sh`, and fix whatever `test_logic_view.js` lists, if anything. CI does the rest.
+
+## 4. Your own scenarios become tests
 
 1. On the simulator, press **Record my switches**, play out what you want to check (e.g. "power cut at night, then I open the door straight away"), and press **Stop**.
 2. **Export as a scenario.** It saves a small file with the starting conditions, every switch with its time, and some expectations taken from your run:
@@ -68,7 +88,7 @@ Two are saved already:
 | **Blackout, then purge before going in** | After 4 h off, CO₂ is about 9,700 ppm and the fans go straight to 100 %. A purge at 02:05 brings it to about 650 ppm by 02:20, so opening the door then drops the fans to 5 % as usual |
 | **Heatwave with a half-blocked filter** | The filter alarm fires at once and the room stays under 24 °C (with a "room warm" alarm) |
 
-## 4. What it can and can't tell you
+## 5. What it can and can't tell you
 
 - **It proves:** the program's decisions in every situation you can set up, before any hardware exists, and that the browser, PC and Opta builds share the same rules.
 - **It doesn't prove:**
@@ -76,7 +96,7 @@ Two are saved already:
   - **The wiring and the real sensors:** the bench test and commissioning cover those.
   - **The room's exact physics:** the model is simplified until real data calibrates it, starting with the [bag heat test](./sop_bag_heat_test.md).
 
-## 5. Rebuilding the browser copy
+## 6. Rebuilding the browser copy
 
 Only needed after changing the rules in `firmware/lib/FarmLogic` (Claude does this as part of any rule change):
 
