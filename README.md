@@ -14,6 +14,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 ### Start here
 | Document | Description |
 |----------|-------------|
+| [Project Status](./docs/project_status.md) | **Waypoint, 18 Dec 2026:** where the project stands, decisions made, what's next, and how to carry on in one Claude session from any account |
 | [Project Overview](./docs/PROJECT_OVERVIEW.md) | Vision, strategy, infrastructure status, and business plan |
 | [Build Order Checklist](./docs/build_order_checklist.md) | The whole build in order, from quotes to the first crop, with who does each step |
 | [Open Questions](./docs/open_questions.md) | **Everything still to ask, decide or measure**: supplier questions, decisions, site checks |
