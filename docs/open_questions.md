@@ -56,7 +56,7 @@
 | ☐ | What | Detail |
 |---|---|---|
 | ☐ | **Register as a food business with NT Health** before the first sale (apply at least 30 days ahead; confirm the rules for farm-gate mushrooms) | [Farm management plan §6](./farm_management_plan.md#6-food-safety-and-the-law-check-with-nt-health) |
-| ☐ | Before the first inoculation: lot code (`YYWW-R#`), grain-bag layout rule, rack card and private spreadsheet, culture library sheet | [Farm management plan §7](./farm_management_plan.md#7-what-must-be-ready-and-when) |
+| ☐ | Before the first inoculation: lot code (`YYWW-R#`) and bag addresses (`S#-P#`, decided: position-based tracking, no per-bag labels), grain-bag layout rule, rack card and private spreadsheet, culture library sheet | [Farm management plan §7](./farm_management_plan.md#7-what-must-be-ready-and-when) |
 | ☐ | Time each job once (filling a grow bag, inoculating, harvesting a kg, packing a kg, cleaning a rack) and enter them in the simulator | [Production model](./production_model.md) |
 | ☐ | Steaming capacity for 50 kg a week: a second steaming day, or one 50-bag batch filling a rack and a half? | [Production model §3](./production_model.md#3-what-it-shows-with-these-figures-oyster-only) |
 | ☐ | Weekday harvest time: about 19-20 h a week needed at 50 kg against 16 h available | Same |
