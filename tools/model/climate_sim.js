@@ -25,8 +25,10 @@
   // Heat storage: the bags hold ~50× more heat than the air, and they make the heat. Two parts:
   //   bags: m × 3.5 kJ/kg·K (wet substrate), coupled to the air at ~1 W/K a bag (an estimate: ~0.25 m² of
   //   bag surface in gentle air), so a fruiting bag runs ~3.5 °C above the air;
-  //   air: the room air (~21 kJ/K) plus the shelving and the panels' inner skins, ~60 kJ/K in all.
-  const CP_BAG = 3500, UA_PER_BAG = 1.0, C_AIR = 60000;
+  //   air: the room air (~21 kJ/K) plus what follows it within minutes: the panels' inner steel skins
+  //   (~46 m² × 0.5 mm ≈ 180 kg ≈ 90 kJ/K) and the steel racks (~40 kJ/K), ~150 kJ/K in all. (With only the air,
+  //   each fog burst would swing the room by a degree and the humidity overshoots, which real rooms don't do.)
+  const CP_BAG = 3500, UA_PER_BAG = 1.0, C_AIR = 150000;
   const W_PER_LH = 5.4;                  // W of heat per L/h of CO2 (glucose respiration)
   const BAG_LATENT = 0.3;                // share of bag heat that leaves as water evaporating from bags
   const FOG_LH = 2.0;                    // fog output while the pump runs, L/h (all evaporates)
@@ -233,7 +235,8 @@
       P.bump = Math.max(0, P.bump - h * 60); P.sinceAttempt += h * 60;
     }
     // the controller is off with no power: its delay timers start again from zero when it boots
-    if (!on) { S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0; S.prove = newProve(); }
+    // (as the Opta's boot(): delay timers, the temperature loop's memory, fog timers and fan proving all restart)
+    if (!on) { S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0; S.prove = newProve(); S.tI = 0; S.fogT = 0; S.fogTrip = 0; S.fogLock = 0; }
     if (S.tod != null) S.tod = (S.tod + h) % 24;
     S.t += h;
   }
