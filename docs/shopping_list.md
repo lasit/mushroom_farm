@@ -23,7 +23,7 @@ The program is written and tested first (by the AI agent, in this repo, against 
 | ☐ | Signal generator: DFRobot FIT0778 handheld (0-22 mA, ±10 V) | 1 | Bench-test and commission every analogue input and output without the real sensors | **[Core Electronics](https://core-electronics.com.au/high-precision-handheld-signal-generator.html)** (~$45; also at [Little Bird](https://littlebirdelectronics.com.au/products/high-precision-handheld-signal-generator)) | $100 |
 | ☐ | Cat6 cable and RJ45 plugs, or a small DIN Ethernet switch | 1 lot | Network link to the router (the Opta RS485 has Ethernet, no Wi-Fi). A switch in the box lets you plug the laptop in beside it, and is needed if you add a door panel | Cable: Bunnings or a wholesaler. Switch: [Brainboxes SW-505, RS 124-0646](https://au.rs-online.com/web/p/network-hubs/1240646) (~$169, 5-30 V DC, DIN rail) | $80 |
 | ☐ | Fused terminals for the 24 V sensor supply (4), with 5×20 mm 500 mA slow-blow fuses ([RS 563-633](https://au.rs-online.com/web/p/cartridge-fuses/0563633), pack of 10) | 1 lot | One per sensor feed. A shorted sensor cable blows its own fuse, not the whole controller | [Phoenix Contact PT 4-HESILED 24, RS 708-1699](https://au.rs-online.com/web/p/din-rail-terminal-blocks/7081699) (~$33 each, LED shows a blown fuse), or a wholesaler | $40 |
-| ☐ | DIN rail 1 m (cut into two ~35 cm rows), end stops, earth terminals, ferrules + crimper | 1 lot | Neat, reliable wiring | RS: [DIN rail 1 m, 467-416](https://au.rs-online.com/web/p/din-rails/0467416), [end clamps E/UK, 10-pack, 101-2723](https://au.rs-online.com/web/p/din-rail-terminal-accessories/1012723), [earth terminal UT 4-MTD-PE/S, 804-3257](https://au.rs-online.com/web/p/din-rail-terminal-blocks/8043257) (2). **Core Electronics:** [4-point ferrule crimper](https://core-electronics.com.au/4-point-crimping-tool-for-bootlace-ferrules.html) (~$36) + a ferrule assortment 0.5-1.5 mm² | $60 |
+| ☐ | DIN rail 1 m (cut into two ~35 cm rows), end stops, earth terminals, ferrules + crimper | 1 lot | Neat, reliable wiring | RS: [DIN rail 1 m, 467-416](https://au.rs-online.com/web/p/din-rails/0467416), [end clamps E/UK, 10-pack, 101-2723](https://au.rs-online.com/web/p/din-rail-terminal-accessories/1012723), [earth terminal UT 4-MTD-PE/S, 804-3257](https://au.rs-online.com/web/p/din-rail-terminal-blocks/8043257) (2). **Core Electronics:** [4-point ferrule crimper](https://core-electronics.com.au/4-point-crimping-tool-for-bootlace-ferrules.html) (~$36) + a ferrule assortment 0.5-1.5 mm², **only if you wire the box yourself** (the electrician has one) | $60 |
 
 No software to buy: the program is built with free tools (arduino-cli), and uploaded with a USB-C cable (any data cable, ~$15).
 
@@ -139,11 +139,10 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 |---|---|
 | **Core Electronics** (online) | Opta RS485, 2 × A0602, D1608E, signal generator (DFRobot FIT0778), ferrule crimper + ferrules |
 | **element14 AU** (online) | Finder 78 series 24 V power supply |
-| **RS Australia** (online) | 3 relays, fused terminals + fuses, earth terminals, end stops, DIN rail, Ethernet switch |
+| **RS Australia** (online, one cart) | 3 Finder relays, fused terminals + fuses, earth terminals, end stops, DIN rail, Ethernet switch, 4 × QBM81-3 pressure switches, IP68 glands, float switch. **Remove the old LOGO! parts** from the cart: 12/24RCE base, DM8, 3 × AM4, Soft Comfort licence, TDE display. The LOGO!Power 24 V supply can stay if you prefer it to the Finder one (it works with the Opta; $205 vs $154) |
 | **Electrical wholesaler** (Rexel, L&H or similar) | Cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
 | **Blauberg stockist** | Centro EC 200 |
-| **RS Australia** (online) | 4 × QBM81-3 pressure switches, IP68 glands, float switch |
 | **element14 / Control Store / ESIS** (online) | CO₂ sensor, HMT120 + spare probe, pre-con temperature transmitter |
 | **Fog kit supplier** (Tecpro, Coolmist or Mistafog, by quote) | Fog kit, line, spare nozzles |
 | **Water filter supplier** | Sediment filter, UV sterilizer, spare lamp |
