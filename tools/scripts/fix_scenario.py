@@ -5,7 +5,7 @@ Fix the Scenario Planner sheet - correct all cell references
 from openpyxl import load_workbook
 from openpyxl.styles import PatternFill, Border, Side
 
-wb = load_workbook('C:/Users/xavie/Documents/mushroom_farm/mushroom_calculator.xlsx')
+wb = load_workbook('../mushroom_calculator.xlsx')
 ws = wb['Scenario Planner']
 
 money_fill = PatternFill(start_color="DDEBF7", end_color="DDEBF7", fill_type="solid")
@@ -82,7 +82,7 @@ for row in range(17, 24):
     ws.cell(row=row, column=6).number_format = '$#,##0'
     ws.cell(row=row, column=6).fill = money_fill
 
-wb.save('C:/Users/xavie/Documents/mushroom_farm/mushroom_calculator.xlsx')
+wb.save('../mushroom_calculator.xlsx')
 print("\nFixed all references:")
 print("  B32 -> B26 (yield per bag)")
 print("  B33 -> B27 (cycle length)")

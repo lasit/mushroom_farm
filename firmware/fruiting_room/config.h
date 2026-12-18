@@ -35,14 +35,15 @@ static const uint8_t LED_RELAY[4] = {LED_D0, LED_D1, LED_D2, LED_D3};
 static const uint8_t EXP_A0602_1 = 0;
 static const uint8_t EXP_A0602_2 = 1;
 static const uint8_t EXP_D1608E = 2;          // spare I/O, not used yet
-// A0602 channels: I1-I6 = 0-5, O1 = 6, O2 = 7
+// A0602 channel numbers (Arduino Opta user manual, analog expansion pin map):
+// I1=0, I2=1, I3=2, I4=3, O1=4, I5=5, I6=6, O2=7. O1 is channel 4, not 6.
 static const uint8_t CH_UI01_CO2 = 0;         // A0602 #1 I1, 4-20 mA, 0-2000 ppm
 static const uint8_t CH_UI02_ROOM = 1;        // A0602 #1 I2, 4-20 mA, 0-50 °C
 static const uint8_t CH_UI03_RH = 2;          // A0602 #1 I3, 4-20 mA, 0-100 %
 static const uint8_t CH_UI04_PRECON = 3;      // A0602 #1 I4, 4-20 mA, 0-50 °C
-static const uint8_t CH_UO01_EXHAUST = 6;     // A0602 #1 O1, 0-10 V
+static const uint8_t CH_UO01_EXHAUST = 4;     // A0602 #1 O1, 0-10 V
 static const uint8_t CH_UO02_SUPPLY = 7;      // A0602 #1 O2, 0-10 V
-static const uint8_t CH_UO09_RECIRC = 6;      // A0602 #2 O1, 0-10 V
+static const uint8_t CH_UO09_RECIRC = 4;      // A0602 #2 O1, 0-10 V
 
 // Sensor ranges (4 mA .. 20 mA)
 static const float CO2_LO = 0, CO2_HI = 2000;

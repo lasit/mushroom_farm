@@ -4,7 +4,7 @@ Check the Scenario Planner sheet for errors
 
 from openpyxl import load_workbook
 
-wb = load_workbook('C:/Users/xavie/Documents/mushroom_farm/mushroom_calculator.xlsx')
+wb = load_workbook('../mushroom_calculator.xlsx')
 
 ws = wb['Scenario Planner']
 
