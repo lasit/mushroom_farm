@@ -66,8 +66,8 @@
     const RHm = S.rhDead ? 0 : S.RH, Trm = S.tempDead ? 0 : S.Tr + S.tempOffset, Tpm = S.preDead ? 0 : S.Tp;
     S.tFault = Trm < 2 || Trm > 48; S.pFault = Tpm < 2 || Tpm > 48;     // a dead 4-20 mA loop reads 0
     S.co2Fault = Cm < 300;                                                  // below range = dead sensor or broken wire
-    S.co2Over = Cm >= 2000;                                                 // above the 0-2000 ppm range: treat as full demand
-    S.rhFault = RHm < 20;
+    S.co2Over = !S.co2Fault && Cm >= 1960;                                  // top of the 0-2000 ppm range (98 %): treat as full demand
+    S.rhFault = !(RHm >= 20 && RHm <= 103);                                // dead loop (0 mA) or failed high
     // fan pressure switches: closed only while the fan really turns at 25 % or more (at the 12 % baseline the
     // supply and exhaust fans make only a few pascals, below any affordable switch)
     const sw = [!S.supplyFail && S.su >= 25, !S.exhaustFail && S.ex >= 25, !S.recircFail && S.rec >= 25];
@@ -117,12 +117,12 @@
     S.doorHold = S.door && S.doorMin <= 20 && Cm < 1500 && !S.co2Over;
     if (S.doorHold) S.ex = 5;
     // fan proving: if the supply or exhaust switch hasn't been checked for an hour (or every 10 min while a fan
-    // failure is latched), bump the exhaust to 40 % (supply ~31 %) for 90 s. Not during the door rule.
+    // failure is latched), bump the exhaust to 45 % (supply ~34 %) for 90 s. Not during the door rule.
     const P = S.prove;
     const due = (P.since[0] > 60 || P.since[1] > 60 || P.failed[0] || P.failed[1]) && P.sinceAttempt > 10;
     if (P.bump <= 0 && !S.doorHold && due) { P.bump = 1.5; P.sinceAttempt = 0; }
     S.proving = P.bump > 0 && !S.doorHold;
-    if (S.proving) S.ex = Math.max(S.ex, 40);
+    if (S.proving) S.ex = Math.max(S.ex, 45);
     S.su = S.doorHold ? 5 : S.ex * (0.83 - clamp((S.ex - 12) / 88, 0, 1) * 0.18);
     }
     // ---- what the fans actually do ----
@@ -176,11 +176,11 @@
     // the door rule lasts 20 min at most (a broken switch wire must not stop the fog for good either)
     const doorRule = S.door && S.doorMin <= 20;
     if (doorRule) S.fogLock = 2; else S.fogLock = Math.max(0, S.fogLock - h * 60);
-    const fogOK = on && !doorRule && S.fogLock <= 0 && !S.tankEmpty && !S.leak;
     S.fogT = (S.fogT + h * 60) % 10;                // fallback timer: 10-minute cycle
     S.fogRun = S.fog ? S.fogRun + h * 60 : 0;
-    if (S.fogRun > 30) S.fogTrip = 60;                              // hard-wired 30-min run timer trips (alarm shown for an hour)
+    if (S.fogRun > 30) S.fogTrip = 60;                              // ran 30 min non-stop: fog locked out for an hour (alarm shown)
     S.fogTrip = Math.max(0, (S.fogTrip || 0) - h * 60);
+    const fogOK = on && !doorRule && S.fogLock <= 0 && !S.tankEmpty && !S.leak && S.fogTrip <= 0;
     if (S.ctrl) S.fog = on && !!S.fogCmd && !S.tankEmpty && !S.leak && S.fogRun <= 30;   // hard-wired floats and 30-min timer after the relay
     else if (!fogOK || S.fogRun > 30) S.fog = false;
     else if (S.rhFault) S.fog = S.fogT < (S.season === 'dry' ? 2 : 1);

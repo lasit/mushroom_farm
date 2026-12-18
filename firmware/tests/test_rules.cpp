@@ -197,8 +197,17 @@ TEST(t20_fog_run_timer) {
   Outputs o = run(c, in, 1800);
   CHECK(o.fog); CHECK(!has(o, A_FOG_RUN_TIMER));
   o = run(c, in, 2);
-  CHECK(has(o, A_FOG_RUN_TIMER));
-  o = run(c, in, 3500); CHECK(has(o, A_FOG_RUN_TIMER));          // shown for an hour
+  CHECK(has(o, A_FOG_RUN_TIMER)); CHECK(!o.fog);
+  o = run(c, in, 3500); CHECK(has(o, A_FOG_RUN_TIMER)); CHECK(!o.fog);   // locked out and shown for an hour
+  o = run(c, in, 120); CHECK(!has(o, A_FOG_RUN_TIMER)); CHECK(o.fog);   // then it may run again
+}
+TEST(fog_lockout_limits_a_stuck_sensor) {
+  // a sensor stuck at a believable low reading: at most 30 min on in every 90 min
+  Controller c = running(); Inputs in = normal(); in.rh_pct = 50;
+  double on_s = 0; const int N = 6 * 3600;
+  for (int i = 0; i < N; i++) on_s += c.tick(in, 1).fog;
+  CHECK(on_s / N < 0.35);
+  CHECK(on_s / N > 0.30);
 }
 TEST(t22_rh_sensor_fault_fog_timer) {
   for (int season = 0; season < 2; season++) {
@@ -279,13 +288,13 @@ TEST(t15_fan_failure_names_the_fan_at_speed) {
 }
 TEST(fan_proving_no_false_alarm_at_baseline) {
   // healthy fans at the 12-30 % baseline: the switches drop out, but nothing alarms; the fans are
-  // bumped to 40 % for 90 s about once an hour to prove them
+  // bumped to 45 % for 90 s about once an hour to prove them
   Controller c = running(); Inputs in = normal(); in.co2_ppm = 600;     // exhaust 12 %
   Fans f; int bumps = 0; bool was = false; double bump_s = 0; Outputs o;
   for (int i = 0; i < 6 * 3600; i++) {
     o = step_real(c, in, f);
     CHECK(!has(o, A_SUPPLY_FAN) && !has(o, A_EXHAUST_FAN) && !has(o, A_RECIRC_FAN));
-    if (o.fan_proving) { bump_s++; if (!was) bumps++; CHECK(o.exhaust_pct >= 40 - 1e-9); CHECK(o.supply_pct >= 30); }
+    if (o.fan_proving) { bump_s++; if (!was) bumps++; CHECK(o.exhaust_pct >= 45 - 1e-9); CHECK(o.supply_pct >= 33); }
     was = o.fan_proving;
   }
   CHECK(bumps >= 5 && bumps <= 7);              // about one an hour
@@ -309,13 +318,26 @@ TEST(fan_proving_finds_a_dead_fan_within_the_hour) {
   CHECK(cleared);
 }
 TEST(t16_no_fan_alarm_or_bump_during_door_rule) {
-  Controller c = running(); Inputs in = normal(); in.door_open = true;
-  Fans f; f.supply_dead = true; Outputs o;
-  for (int i = 0; i < 1200; i++) {               // the whole 20-min door rule, with a bump due part-way
+  Controller c = running(); Inputs in = normal();
+  Fans f; Outputs o;
+  for (int i = 0; i < 2700; i++) o = step_real(c, in, f);   // healthy; the next bump is due ~5 min into the door rule
+  CHECK(!o.fan_proving);
+  f.supply_dead = true; in.door_open = true;
+  for (int i = 0; i < 1200; i++) {               // the whole 20-min door rule
     o = step_real(c, in, f);
     CHECK(!o.fan_proving); NEAR(o.exhaust_pct, 5, 0);
   }
   CHECK(!has(o, A_SUPPLY_FAN));
+  bool bumped = false;                           // the rule ends after 20 min: the overdue bump runs
+  for (int i = 0; i < 30 && !bumped; i++) bumped = step_real(c, in, f).fan_proving;
+  CHECK(bumped);
+}
+TEST(recirc_fan_alarm_still_works_during_door_rule) {
+  Controller c = running(); Inputs in = normal(); in.door_open = true;
+  Fans f; f.recirc_dead = true;
+  double t = -1;
+  for (int i = 1; i <= 300 && t < 0; i++) if (has(step_real(c, in, f), A_RECIRC_FAN)) t = i;
+  NEAR(t, 61, 2);                                // §7: the recirculation fan keeps running at 50 %
 }
 TEST(t24_split_short_guard) {
   Controller c = running(); Inputs in = normal(); in.room_c = 22;
@@ -417,6 +439,61 @@ TEST(purge_runs_fans_full_for_the_time_asked) {
   in.door_open = true; o = run(c, in, 60); NEAR(o.exhaust_pct, 100, 0);   // also with the door open
   in.door_open = false; o = run(c, in, 600 - 61); NEAR(o.exhaust_pct, 100, 0);
   o = run(c, in, 2); NEAR(o.exhaust_pct, 29.6, 0.01); CHECK(!o.purge);
+}
+
+// ===== review fixes: bad readings, priorities =====
+TEST(co2_over_range_from_98_percent_of_scale) {
+  Controller c = running(); Inputs in = normal();
+  in.co2_ppm = 1990; Outputs o = run(c, in, 1); CHECK(o.co2_over); CHECK(has(o, A_CO2_OVER_RANGE));
+  in.co2_ppm = 1950; o = run(c, in, 1); CHECK(!o.co2_over);
+}
+TEST(nan_readings_are_faults_and_the_loop_recovers) {
+  Controller c = running(); Inputs in = normal();
+  in.room_c = NAN; in.co2_ppm = NAN; in.rh_pct = NAN; in.precon_c = NAN;
+  Outputs o = run(c, in, 600);
+  CHECK(o.room_fault); CHECK(o.co2_fault); CHECK(o.rh_fault); CHECK(o.precon_fault);
+  NEAR(o.exhaust_pct, 40, 0);                    // the CO2-fault speed
+  CHECK(has(o, A_ROOM_SENSOR) && has(o, A_CO2_SENSOR) && has(o, A_RH_SENSOR) && has(o, A_PRECON_SENSOR));
+  in = normal(); in.room_c = 23;                 // readings come back, room 3 °C over target
+  o = run(c, in, 600);
+  CHECK(o.temp_demand == o.temp_demand); CHECK(o.temp_demand > 50);
+}
+TEST(rh_sensor_failed_high_is_a_fault) {
+  Controller c = running(); Inputs in = normal();
+  in.rh_pct = scale_4_20ma(21, 0, 100);          // 106 %
+  Outputs o = run(c, in, 1); CHECK(o.rh_fault); CHECK(has(o, A_RH_SENSOR));
+  in.rh_pct = 100; o = run(c, in, 1); CHECK(!o.rh_fault);
+}
+TEST(power_up_limit_wins_over_emergency) {        // §4: the split restarts first
+  Controller c; c.set_settings(Settings::defaults(OYSTER, WET));
+  Inputs in = normal(); in.room_c = 27.5; in.precon_c = 14;
+  Outputs o = c.tick(in, 1);
+  CHECK(o.emergency); NEAR(o.exhaust_pct, 40, 0); CHECK(o.power_up_limit);
+}
+TEST(purge_wins_over_power_up_limit) {           // §4: a purge the operator asked for
+  Controller c; c.set_settings(Settings::defaults(OYSTER, WET));
+  c.request_purge(5);
+  Outputs o = c.tick(normal(), 1);
+  NEAR(o.exhaust_pct, 100, 0); CHECK(!o.power_up_limit); CHECK(o.purge);
+}
+TEST(door_with_high_co2_keeps_fans_but_stops_fog) {   // §3.2: fog off while the door is open
+  Controller c = running(); Inputs in = normal(); in.co2_ppm = 1600; in.rh_pct = 80; in.door_open = true;
+  Outputs o = run(c, in, 10);
+  NEAR(o.exhaust_pct, 100, 0); CHECK(!o.door_rule); CHECK(!o.fog);
+}
+TEST(lights_on_until_the_clock_is_set) {
+  Controller c = running(); Inputs in = normal(); in.hour_of_day = -1;
+  CHECK(run(c, in, 1).lights);
+  in.hour_of_day = 22; CHECK(!run(c, in, 1).lights);
+}
+TEST(heartbeat_at_uneven_steps) {                // a slow loop must not hide the pulse for long
+  Controller c = running(); Inputs in = normal();
+  double t = 0, last_gap = 0, worst = 0;
+  for (int i = 0; i < 3600; i++) {
+    Outputs o = c.tick(in, 1.004); t += 1.004;
+    if (!o.alarm_relay) { if (last_gap > 0) worst = std::fmax(worst, t - last_gap); last_gap = t; }
+  }
+  CHECK(worst > 0 && worst <= 125);              // well under Home Assistant's 5-min limit
 }
 
 int main() {

@@ -21,9 +21,9 @@ The short version:
 
 | Point | What | Signal | Normal | Fault reading |
 |---|---|---|---|---|
-| UI01 | CO₂, fruiting room | 4-20 mA, 0-2000 ppm (0-5000 if the sensor allows, see §8) | 600-1000 ppm | < 300 ppm = dead sensor or broken wire. At the top of the range = over range |
+| UI01 | CO₂, fruiting room | 4-20 mA, 0-2000 ppm (0-5000 if the sensor allows, see §8) | 600-1000 ppm | < 300 ppm = dead sensor or broken wire. ≥ 1960 ppm (98% of the range, so a transmitter that saturates just under 20 mA still counts) = over range |
 | UI02 | Temperature, fruiting room | 4-20 mA, 0-50 °C | target ±2 °C | < 2 °C or > 48 °C = fault |
-| UI03 | RH, fruiting room | 4-20 mA, 0-100% | 87-93% | < 20% = fault |
+| UI03 | RH, fruiting room | 4-20 mA, 0-100% | 87-93% | < 20% (dead loop) or > 103% (failed high) = fault |
 | UI04 | Temperature, pre-con room | 4-20 mA, 0-50 °C | setpoint ±1 °C | < 2 °C or > 48 °C = fault |
 | UI05 | Intake filter dirty (pressure switch across the filter box) | Dry contact, NO | open | closed = dirty |
 | UI06 | Fruiting room door | Dry contact, NC | closed | open = door open (or a broken wire) |
@@ -49,7 +49,7 @@ The short version:
 
 ### Hard-wired protection (works even if the controller fails)
 
-- **Fog pump:** the fog relay's 24 V coil is fed through the tank-low float, the leak float and a DIN timer relay ("maximum on", 30 min). The same float contacts feed I4 and I8, so the controller still sees them. No float carries 240 V. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the controller hangs with the relay closed. About $60 of parts.
+- **Fog pump:** the fog relay's 24 V coil is fed through the tank-low float, the leak float and a DIN timer relay ("maximum on", 30 min). The same float contacts feed I4 and I8, so the controller still sees them. No float carries 240 V. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the controller hangs with the relay closed. (This kind of timer resets as soon as its supply drops, so it only stops one long run. Stopping repeated runs is the controller's job: after a 30-minute run it keeps the fog off for an hour, see §3.2.) About $60 of parts.
 - **Alarm relay fails safe:** a dead or unpowered controller lets UO08 open, which Home Assistant reads as an alarm. The heartbeat pulse catches a controller that is powered but hung (Home Assistant alerts if no pulse for 5 min).
 - **EC fans:** if a fan has a minimum-speed setting (many EC fans have a trim pot), set it to about 10%. A dead 0-10 V output then leaves the fan turning slowly instead of stopped. Check this when buying.
 
@@ -84,7 +84,7 @@ Every 15 seconds or faster:
 ```
 CO2 demand   = 12% + 88% × (CO2 - 600) / 500        limited 12-100%
                CO2 sensor fault (< 300 ppm)  → 40%
-               CO2 over range                → 100%
+               CO2 over range (≥ 1960 ppm)   → 100%
 Temp demand  = 12% + PI(room temp - target)          limited 12-100%
                P: 88% per 1.5 °C over target; I: about 2.2 % per minute per °C over target
                Only above target. Frozen and wound down while:
@@ -99,11 +99,11 @@ Power-up     = for 5 min after power returns, at most 40% (the split is still re
                unless CO2 is 1500 ppm or more
 Door         = 5% while the door is open, for 20 min at most, and only while CO2 is under 1500 ppm
 Supply       = Exhaust × ratio, ratio 0.83 at 12% falling to 0.65 at 100% (straight line); 5% with the door rule
-Fan proving  = if the supply or exhaust fan hasn't been proven for 1 hour: exhaust at least 40% (supply ~31%)
+Fan proving  = if the supply or exhaust fan hasn't been proven for 1 hour: exhaust at least 45% (supply ~34%)
                for 90 s. While a fan failure is latched: every 10 min. Never during the door rule
 ```
 
-**Fan proving.** The fan-failure pressure switches (UI09-UI11) only see a fan that runs at about 25% or more: at the 12% baseline the supply and exhaust fans make only a few pascals, below any affordable switch. So the controller **trusts a fan's switch only while that fan runs at 30% or more**. On a busy day the fans are above that most of the time and every switch is checked continuously. On a quiet day the controller **bumps the fans for 90 s once an hour** (exhaust 40%, supply follows at ~31%) to prove them: a few watts, and the room barely notices. The recirculation fan runs at 50%, so its switch is always trusted.
+**Fan proving.** The fan-failure pressure switches (UI09-UI11) only see a fan that runs at about 25% or more: at the 12% baseline the supply and exhaust fans make only a few pascals, below any affordable switch. So the controller **trusts a fan's switch only while that fan runs at 30% or more**. On a busy day the fans are above that most of the time and every switch is checked continuously. On a quiet day the controller **bumps the fans for 90 s once an hour** (exhaust 45%, supply follows at ~34%, a safe margin over the 30% trust level) to prove them: a few watts, and the room barely notices. The recirculation fan runs at 50%, so its switch is always trusted.
 
 | Exhaust | Supply | Exhaust flow (approx., to check against the real fans) |
 |---|---|---|
@@ -120,11 +120,14 @@ The supply always runs slower than the exhaust, so the fruiting room stays sligh
 Fog ON  when RH < 87%
 Fog OFF when RH > 93%
 Fog is forced OFF while any of these is true:
-  - the fruiting room door rule is active (door open, up to 20 min), and for 2 minutes after it ends
+  - the fruiting room door is open (first 20 min, even while high CO2 keeps the fans at 100%),
+    and for 2 minutes after
   - tank low (UI08)          - also hard-wired
   - leak (UI12)              - also hard-wired
-  - it has run 30 min non-stop - hard-wired timer relay; alarm
-RH sensor fault (< 20%): fixed timer, 10-minute cycle
+  - it has run 30 min non-stop: then off for 1 hour; alarm. So a sensor stuck at a believable
+    low reading can run the fog at most 30 min in every 90. (The hard-wired 30-min timer relay
+    is the backup if the controller hangs.)
+RH sensor fault (< 20% or > 103%): fixed timer, 10-minute cycle
   - wet season: 1 min on, 9 min off
   - dry season: 2 min on, 8 min off
 ```
@@ -150,12 +153,13 @@ When two rules want different things, the higher one wins:
 | Priority | Rule | Fans | Fog |
 |---|---|---|---|
 | 1 | No power | off | off |
-| 2 | CO₂ over range, or ≥ 1500 ppm | **100%** (also with the door open) | normal |
+| 2 | CO₂ over range, or ≥ 1500 ppm | **100%** (also with the door open) | normal (off while the door is open) |
+| 2a | Purge asked from Home Assistant (§8) | **100%** for the minutes asked (also with the door open, and during the power-up limit) | normal |
 | 3 | Door open (UI06), first 20 min | **5%** | off (+2 min after) |
-| 3a | Fan proving bump (90 s, see §3.1) | at least **40%** | normal |
-| 4 | Tank low, leak, fog run timer | (no change) | **off** |
-| 5 | Emergency high temperature (see §3.1 for the conditions) | **100%** | normal |
-| 6 | Power-up, first 5 min | at most **40%** | normal |
+| 3a | Fan proving bump (90 s, see §3.1) | at least **45%** | normal |
+| 4 | Tank low, leak, fog run limit | (no change) | **off** |
+| 5 | Power-up, first 5 min | at most **40%** (also in an emergency: the split restarts first) | normal |
+| 6 | Emergency high temperature (see §3.1 for the conditions) | **100%** | normal |
 | 7 | CO₂ sensor fault (< 300 ppm) | **40%** floor (temperature may add more) | normal |
 | 8 | Normal: MAX(CO₂, temperature, RH demand) | 12-100% | 87/93% |
 
@@ -267,7 +271,7 @@ Every alarm opens UO08 → Shelly → Home Assistant → phone. The controller's
 | Alarm | Rule | Priority | What to do |
 |---|---|---|---|
 | CO₂ high | > 1500 ppm for 10 min | HIGH | Check the fans and the sock. **Air the room out before you go in** (§8) |
-| CO₂ over range | at the top of the sensor range | HIGH | As above: fans already at 100% |
+| CO₂ over range | ≥ 1960 ppm (98% of the 0-2000 range) | HIGH | As above: fans already at 100% |
 | CO₂ sensor fault | < 300 ppm | HIGH | Replace or reconnect the sensor (keep a spare) |
 | Room hot | > target + 4 °C for 30 min | HIGH | Check the split, the fans and the filter |
 | Room warm | > target + 2 °C for 2 h | MEDIUM | Usually a dirty filter, or the setpoint too warm for the season |
@@ -275,8 +279,8 @@ Every alarm opens UO08 → Shelly → Home Assistant → phone. The controller's
 | Room temperature sensor fault | UI02 < 2 °C or > 48 °C | HIGH | Replace the sensor |
 | RH low | < 75% for 15 min | MEDIUM | Tank, pump, nozzles, door |
 | RH high | > 98% for 30 min | MEDIUM | Fog stuck on, the split has stopped, or a wet sensor |
-| RH sensor fault | < 20% | HIGH | Replace the sensor; fog is on the timer |
-| Fog ran 30 min | hard-wired timer tripped | HIGH | RH sensor reading wrong (wet or stuck), or the pump relay stuck |
+| RH sensor fault | < 20% or > 103% | HIGH | Replace the sensor; fog is on the timer |
+| Fog ran 30 min | fog on 30 min non-stop; the fog then stays off for 1 hour (alarm shown for that hour) | HIGH | RH sensor reading wrong (wet or stuck), or the pump relay stuck |
 | Pre-con warm | > setpoint + 4 °C for 30 min | HIGH | Split failed or short. Check the CoolBot app |
 | Pre-con cold | < setpoint − 3 °C for 10 min | MEDIUM | CoolBot setpoint wrong, or icing |
 | Pre-con off setpoint | more than 1.5 °C from the controller setpoint for 2 h | LOW | The CoolBot and controller setpoints differ, or the split is short |
@@ -486,11 +490,11 @@ Run these with the rooms empty first, then again with the first small batch. Che
 | 13 | Door switch wire | Disconnect the UI06 wire | Same as test 11 |
 | 14 | Pre-con door | Leave it open 21 min | Alarm at 20 min |
 | 15 | Fan failure | Unplug each fan in turn: first with CO₂ forced to 1000 ppm (fans > 30%), then at the 12% baseline | Above 30%: alarm within 1-2 min, naming the right fan; for supply and exhaust the temperature loop stops adding air. At the baseline: alarm at the next proving bump (within the hour) |
-| 16 | Fan switches at low speed | Run the fans at 12% for 2 hours, and open the door (5%) | No false fan alarm. The fans bump to 40% for 90 s about once an hour (not while the door rule is on) |
+| 16 | Fan switches at low speed | Run the fans at 12% for 2 hours, and open the door (5%) | No false fan alarm. The fans bump to 45% for 90 s about once an hour (not while the door rule is on) |
 | 17 | Filter switch | Cover half the filter face, or blow into the high-pressure tube | Alarm |
 | 18 | Tank low | Lift the float, also while the fog is running and during the RH-fault timer | Fog off at once (hard-wired), alarm |
 | 19 | Leak | Lift the leak float | Fog off at once (hard-wired), alarm |
-| 20 | Fog run timer | Override UI03 to 50% and hold for 31 min | Timer relay stops the pump at 30 min; alarm |
+| 20 | Fog run limit | Override UI03 to 50% and hold for 95 min | The controller stops the fog at 30 min (alarm) and keeps it off for 1 hour, then it may run again. Then, with the controller's fog relay forced on, the timer relay stops the pump at 30 min |
 | 21 | CO₂ sensor fault | Unplug the CO₂ sensor | Fans to 40%, alarm |
 | 22 | RH sensor fault | Unplug the RH sensor, in each season setting | Fog on the season's timer (1/9 or 2/8), alarm |
 | 23 | Temperature probe faults | Unplug UI02, then UI04 | Alarm each; temperature loop off (UI02); no emergency |
