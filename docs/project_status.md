@@ -67,3 +67,17 @@ These are also in CLAUDE.md:
 - A new doc shows in the website menu only if it's listed in the README tables.
 - **Public repo:** no address, phone or email of the owner, or anyone else's, in any file.
 - Plain, short language: the owner is learning as the project goes.
+
+## 7. Loose ends and traps (from the controller session)
+
+**Loose ends:**
+- **Privacy in old git history.** The owner's full name (old `mushroom_calculator.xlsx` metadata) and a Windows username (old paths in `tools/scripts`) were removed from the files in Dec 2026 (PR #84), but they are still in the **git history** of this public repo. Rewriting the history is the owner's decision: not decided yet.
+- **Bench test, two extra checks** (compile-tested only so far): the Opta serving **3 Modbus clients at once** (5-min idle drop; a 4th connection replaces the idlest), and the new **input registers 17-24** (fan and fog reason codes, timers).
+- **Farm management plan facts** (NT food registration rules and fees, Open Food Network fees, label durability) came from search summaries only. Check them at the source before acting.
+
+**Traps when changing the program:**
+- Change the FarmLogic C++ **and** the room model's reference controller (`tools/model/climate_sim.js`) together: `closed_loop.js` and `test_program.js` compare every 5-min sample and every alarm **exactly**.
+- Then run `firmware/wasm/build.sh` and **commit `tools/live/farm_program.js`**. CI rebuilds it with pinned clang 18 (ubuntu-24.04) and fails on any byte difference.
+- Adding or renaming a fan/fog reason, alarm or parameter breaks `tools/live/test_logic_view.js`: update FAN, FOG, LADDER, ALARM_GROUPS and ALARM_RULE in `tools/live/logic_view.js`, and the reason-code lists for registers 17/18 in [opta_program.md](./opta_program.md). Numbers in the logic view come from `params()` automatically.
+- The flow model's default demand is **30 kg/week** (first year); `test_flow` and `test_link` pin 50 for the full-capacity checks.
+- The website deploy (`site.yml`) runs quick tests first: **a red test blocks publishing.**
