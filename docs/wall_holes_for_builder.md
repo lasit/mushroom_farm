@@ -29,7 +29,7 @@ The pre-con room has no wall of its own against the fruiting room. It uses the f
 | No. | For | Size | Horizontal | Height |
 |---|---|---|---|---|
 | P8a | Low-voltage control cables from the controller box (sensors, fans 0-10 V, door and leak switches) | 25 mm conduit | 1550 mm from the fruiting room wall | 1400* |
-| P8b | 240 V power from the controller box (fog pump, supply fan) | 25 mm conduit | 1700 mm from the fruiting room wall | 1400* |
+| P8b | 240 V power from the controller box to the pre-con room's outlets (UV sterilizer; fog pump on the high-pressure option. The AKIMist's valve is 24 V and goes through P8a) | 25 mm conduit | 1700 mm from the fruiting room wall | 1400* |
 | P10 | **AKIMist only:** compressed-air line in from the compressor outside (10 mm tube) | 20 mm | 200 mm from the fruiting room wall | 1900* |
 
 P8a and P8b sit behind the controller enclosure (outside, right of the pre-con door), so the cables come straight out of the back of the box. The door is 600 × 1700, 600 mm from the fruiting room wall.

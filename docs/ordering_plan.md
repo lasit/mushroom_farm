@@ -71,7 +71,7 @@ No quote needed: it is an online cart. Check stock of all four Opta parts before
 
 | When | Do |
 |---|---|
-| Now | The AI agent writes the program and its tests; check they pass in simulation (GitHub Actions). Check Opta stock at Core Electronics. Ask for fog-kit quotes. Ask for filter-box quotes. Send the installer brief. |
+| Now | The program and its tests are written and pass in simulation (done: [Opta program](./opta_program.md)). Check Opta stock at Core Electronics. Ask for fog-kit quotes. Ask for filter-box quotes. Send the installer brief. |
 | Room builder booked | Order the interstate items in section 1: the Opta set (once the program passes its tests), fans, pressure switches, sensors, filter box, fog kit, UV. |
 | Installer picks the split model | Order the CoolBot Pro. |
 | Parts arrive | Bench test: power up the Opta, upload the program, read each sensor, run each fan on 0-10 V, trip each pressure switch by hand. Return anything faulty now. |

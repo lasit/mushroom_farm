@@ -1,6 +1,6 @@
 # LOGO! 9 Program Guide: Building the Fruiting Room Program
 
-> **Reference only (Dec 2026).** The controller is now an **Arduino Opta RS485**, programmed in C++ by an AI agent ([why](./controller_ai_options.md), [Opta system](./opta_system.md)); the LOGO! was never ordered. Stages 1-6 below were built and tested in the Soft Comfort simulator. They stay as a checked record of the rules, and their test tables become automatic tests of the Opta program.
+> **Archived (Dec 2026). Replaced by the [Opta program](./opta_program.md).** The controller is now an **Arduino Opta RS485** ([why](./controller_ai_options.md)); the LOGO! was never ordered. Stages 1-5 were built and tested in the Soft Comfort simulator and Stage 6 was started; the build then stopped. Its commissioning tests now live in `firmware/tests/test_rules.cpp`. Two rules differ on the Opta (the temperature PI loop winds down instead of being reset, and the supply uses the exact curve instead of two straight lines: see [control sequences §11](./control_sequences.md#11-programming-notes-for-the-opta-program)), so the test values in this guide are **not** the current spec. If this guide and [control_sequences.md](./control_sequences.md) disagree, control_sequences.md wins.
 
 *Dec 2026. A step-by-step guide to building the program in **LOGO! Soft Comfort V9** (demo or licensed) and testing it in the simulator. Every rule comes from [control_sequences.md](./control_sequences.md); if this guide and that document disagree, that document wins. Hardware and terminals: [automation_system.md](./automation_system.md#io-configuration).*
 
@@ -9,9 +9,7 @@
 - Run the stage's tests in the simulator and tick them before starting the next. A mistake found in stage 2 is easy to fix; the same mistake found after stage 8 is hard to trace.
 - Save after every stage under a new name (`fruiting_v1_stage1.lsc`, `…stage2.lsc`) so you can always go back.
 
-> **Paused (18 Dec 2026) after Stage 5.** Stages 1-5 are built and tested in the simulator. The build is on hold until the controller is chosen: see [controller options](./controller_ai_options.md). If another controller is picked, the test tables here become its automated tests.
-
-**Words and screens.** Stages 0 to 4.1 have been built and tested in Soft Comfort V9 (Dec 2026), and this guide uses the names you see on screen there: **Aq, Ax, P1-P4, `V1=B60`**. Section **0.7** explains them. Later stages haven't been built yet, so a dialog may still differ slightly. Soft Comfort's own help (F1 on a selected block) describes each block. **If something doesn't behave as described, stop and tell me what you see** rather than working around it.
+**Words and screens.** This guide uses the names you see on screen in Soft Comfort V9: **Aq, Ax, P1-P4, `V1=B60`**. Section **0.7** explains them. Stages 7-9 were never built, so their dialogs may differ slightly. Soft Comfort's own help (F1 on a selected block) describes each block. **If something doesn't behave as described, stop and tell me what you see** rather than working around it.
 
 ---
 

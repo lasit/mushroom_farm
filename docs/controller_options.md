@@ -1,5 +1,7 @@
 # Controller Options: Innotech Omni C-Zero vs Siemens LOGO!
 
+> **Archived (Dec 2026). Replaced by [Why the Opta](./controller_ai_options.md)** (the farm now uses an Arduino Opta RS485). Kept as the record of the LOGO! decision; nothing on this page is the current plan.
+
 *Dec 2026. Innotech has confirmed the Omni C20 and C40 are no longer available. Their replacement is the **Omni C-Zero (OMC0)** with SKIA Local Expansion Modules (LEMs) for the I/O. Innotech also said the Focus licence for programming it is now limited to Innotech staff and partners, so the owner couldn't program it. This note compares it with a **Siemens LOGO! 8** programmed by the owner, and checks the LOGO! against every rule in [control_sequences.md](./control_sequences.md).*
 
 > **Superseded (Dec 2026):** the farm now uses an **Arduino Opta RS485**, so the program can be written and tested as text by an AI agent: [controller options for AI-written code](./controller_ai_options.md), [Opta control system](./opta_system.md). This page is kept as the record of the LOGO! decision.
@@ -10,7 +12,7 @@
 
 | | **Innotech Omni C-Zero + LEMs** | **Siemens LOGO! 8.4 + expansion modules** |
 |---|---|---|
-| Who programs it | An Innotech partner only. In the NT: Chiller Services, Howard Springs (George Van Der Meulen, 0418 894 959) | **You**, with LOGO!Soft Comfort (~$205 at DigiKey AU, one licence) |
+| Who programs it | An Innotech partner only. In the NT: Chiller Services, Howard Springs | **You**, with LOGO!Soft Comfort (~$205 at DigiKey AU, one licence) |
 | Changes later (new rule, new season logic) | Call the partner, pay each time | Edit, test in the simulator, download |
 | Can you test before buying? | No | **Yes**: LOGO!Soft Comfort simulates the whole program on a PC, with no hardware |
 | I/O | SKIA LEMs with 8, 18 or 32 points, universal I/O, up to 5 LEMs | Base: 8 DI + 4 relay outputs. Add-ons: AM2 (2 analogue inputs, 0/4-20 mA or 0-10 V), AM2 AQ (2 analogue outputs, 0-10 V or 0/4-20 mA), DM8 (4 DI + 4 DO). Up to 24 DI, 20 DO, 8 AI, 8 AO in total |
@@ -133,7 +135,7 @@ Saves about **$1,400** on the old C20 section ($3,700), with more spare I/O. Sie
 
 ## 6. Next steps
 
-1. **Download the Soft Comfort V9 demo** (done). Build the program stage by stage with the [program guide](./logo9_program_guide.md) and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
+1. **Download the Soft Comfort V9 demo** (done). Build the program stage by stage with the [program guide](./logo9_program_guide.md) (archived) and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
 2. **Ask RS Australia for one quote** for the whole set ([where to buy](./ordering_plan.md)), then buy the licence and the hardware.
 3. **Bench-test** the LOGO! with the sensors and fans on arrival ([ordering plan §4](./ordering_plan.md#4-bench-test-on-arrival-one-afternoon)).
-4. A call to George at Chiller Services (0418 894 959) is still worth it as a local contact for sensors and commissioning, even though the OMC0 isn't the choice.
+4. A call to Chiller Services (Howard Springs) is still worth it as a local contact for sensors and commissioning, even though the OMC0 isn't the choice.

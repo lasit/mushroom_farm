@@ -1,6 +1,6 @@
 # Opta Control System: Controllers, Modules and Testing
 
-*Dec 2026. **Decision (owner, Dec 2026): the farm's controllers are Arduino Opta RS485 units ("Opta Plus"), programmed in C++ that an AI agent writes and tests in this repo.** One runs the fruiting room now; a second one will run pasteurisation and the lab equipment later. This page covers the whole system: which Opta, every expansion module that exists, screens, more I/O, useful extras, simulation and testing, and the pasteurisation controller. Why the Opta and not the LOGO! 9 or another controller: [controller options for AI-written code](./controller_ai_options.md). Fruiting-room I/O map and wiring: [automation system](./automation_system.md#io-configuration). Prices: [shopping list](./shopping_list.md#1-controller-arduino-opta-rs485-1879).*
+*Dec 2026. **Decision (owner, Dec 2026): the farm's controllers are Arduino Opta RS485 units ("Opta Plus"), programmed in C++ that an AI agent writes and tests in this repo.** One runs the fruiting room now; a second one will run pasteurisation and the lab equipment later. This page covers the whole system: which Opta, every expansion module that exists, screens, more I/O, useful extras, simulation and testing, and the pasteurisation controller. Why the Opta and not the LOGO! 9 or another controller: [controller options for AI-written code](./controller_ai_options.md). Fruiting-room I/O map and wiring: [automation system](./automation_system.md#io-configuration). Prices: [shopping list](./shopping_list.md#1-controller-arduino-opta-rs485-1857).*
 
 Specifications below come from Arduino's own documentation source (docs-content repo, Dec 2026) and the Arduino_Opta_Blueprint library (v0.2.9). Prices are Core Electronics, inc GST, from Dec 2026 listings: check before ordering. *(verify)* marks points the documentation doesn't settle.
 
@@ -131,34 +131,39 @@ Levels 1-3 are the "simulator" the LOGO! had, but automatic: every change is tes
 
 ## 9. The pasteurisation controller (later)
 
-The pasteurisation and sterilisation equipment is "ready" ([project overview](./PROJECT_OVERVIEW.md)) but not described yet, so this is a starting design. The I/O gets fixed once the equipment is listed (open question below).
+**The equipment** ([production model](./production_model.md)): a big stainless steel tub with the grow bags on a rack above the water, and steam from an **automated boiler**. One batch is 50 bags of Master's Mix, steamed for 18 h, then 6 h to cool. Grain is done separately in a pressure cooker: 4 × 2 kg grain bags per 2-hour cycle.
+
+**The boiler controls itself.** It has its own burner or element control, pressure and water-level controls, and its own safety devices. The second Opta does not run the heat. Its main job is to **watch, time and record** each batch, and to raise an alarm.
+
+**Target to verify:** this is long steaming at atmospheric pressure, so the bag core should reach about **95-100 °C** and stay there for the whole cycle. Check it with a probe in the first batches (the coldest bag, in the middle of the stack): [open questions](./open_questions.md).
 
 **What it would do:**
-- Read substrate or water temperature at 2-4 points.
-- Run the heating to a setpoint and hold it for the cycle time (e.g. 60-80 °C for a set number of hours).
-- Count the hold time only while **every** probe is above the minimum.
-- Log each batch (start, time at temperature, lowest probe) for traceability.
-- Alarm on slow heat-up, over-temperature or a probe fault.
-- **Monitor** pressure cookers / the steriliser (temperature, pressure, cycle time): watch and record only.
+- Read temperature at 3 points: the steam space in the tub, and the core of 2 bags (one in the middle of the stack, one near the coldest corner).
+- Count the time at temperature only while **both** bag cores are above the target (e.g. 95 °C), and show when the batch has had its full time.
+- Read the boiler's **running** and **fault** signals, so a boiler that stops or trips during the 18 h is caught.
+- Log each batch: start, time to reach temperature, time above target, lowest bag-core temperature, any boiler fault.
+- Alarm (and tell Home Assistant) on: slow heat-up, the bag core dropping below target, a boiler fault or stop, a probe fault.
+- **Optional:** start and stop the boiler through its own remote-enable terminals (e.g. a timed start so the batch is ready in the morning). Only if the boiler has such terminals.
+- **Optional:** log a probe in the grain pressure cooker (temperature and cycle time). Watch and record only.
 
 | Part | Job | Price |
 |---|---|---|
-| Opta RS485 (AFX00001) | Relays: heater contactor, circulation pump or fan, alarm, spare. Inputs: lid/door, start button, contactor feedback | $294.95 |
-| A0602 (AFX00007) | 2 × 3-wire PT100 (channels I1, I2), up to 4 more PT100s (2-wire) or 4-20 mA pressure transmitters | $394.95 |
-| D1608E (when needed) | More inputs and relays (valves, a second heater) | $269.95 |
-| PT100 probes, 3-wire, stainless sheath, rated 150 °C+ | Substrate / water temperature | ~$60-100 each |
-| Finder 22 series contactor | Switches the heater (the Opta relay drives its coil) | ~$90 |
-| **Independent over-temperature cut-out** | Hard-wired thermostat in the heater circuit: cuts the heat whatever the program does | ~$150 |
-| Finder 78 24 V supply, IP66 box, DIN rail, terminals | As for the fruiting room | ~$400 |
-| Optional: ADAM-4118 thermocouple module on RS485 | Gas burner or steam temperatures above PT100 range | ~$380 |
+| Opta RS485 (AFX00001) | Inputs: boiler running, boiler fault, start-batch button. Relays: boiler enable (optional), alarm beacon, spare | $294.95 |
+| A0602 (AFX00007) | 2 × 3-wire PT100 (channels I1, I2) for the bag cores; the tub probe on a 4-20 mA input; spare channels | $394.95 |
+| 2 × PT100 spike probes, 3-wire, stainless, rated 150 °C+ | Pushed into the core of 2 bags | ~$90 each |
+| PT100 with a 4-20 mA head transmitter | Steam space in the tub | ~$120 |
+| 2 × interface relays (Finder 38 series) | Only if the boiler's running and fault signals are 240 V: they turn them into clean contacts for the Opta | ~$60 |
+| 24 V alarm beacon or buzzer | Batch finished, or a fault | ~$50 |
+| Finder 78 24 V supply, IP66 box, DIN rail, terminals | As for the fruiting room | ~$394 |
 
-**About $1,500** for the basic set. Shopping list: [section 10](./shopping_list.md#10-later-pasteurisation-controller-1484).
+**About $1,500** for the set. Shopping list: [section 10](./shopping_list.md#10-later-pasteurisation-controller-1494).
 
-**Safety rule for pressure vessels:** the controller may monitor, log, time and switch heating through a contactor. It is **never** the pressure safety: the cooker's or steriliser's own relief valve and a hard-wired over-temperature cut-out stay in place and independent of any software, as with the fruiting room's fog interlocks. No controller output should be able to stop a relief valve working.
+**Safety rule:** the boiler's own controls are the safety: its relief valve, low-water cut-out and over-temperature limit. They stay in place and work without the Opta. The Opta's enable contact goes **in series with** the boiler's own controls, so it can only stop the boiler, never bypass them. The same for the pressure cooker: its own relief valve is the safety, and the Opta only watches. No controller output should be able to stop a relief valve working.
 
 ## 10. Open questions
 
-- [ ] List the pasteurisation and sterilisation equipment (type, heating: electric, gas or steam; volumes; how temperature is read now). This fixes the second controller's I/O.
+- [ ] Check the boiler's manual: does it have remote-enable terminals, and running and fault outputs? At what voltage? This fixes the second controller's I/O.
+- [ ] Probe the bag core in the first batches: does it reach 95-100 °C and hold it for the cycle?
 - [ ] Is a door panel wanted on the fruiting-room box, or is Home Assistant enough? (Weintek 7" ~$1,000)
 - [ ] Bench test: do the A0602 current inputs read the sensors correctly as externally powered loops, and do the expansions work on the Zephyr board package yet?
 - [ ] First build-up season: box temperature log (limit 50 °C).

@@ -1,7 +1,7 @@
 # Mushroom Farm Project Overview
 
 > Location: Darwin, Australia
-> Scale: 20-50kg/week (starting at 5kg/week)
+> Scale: 20-50kg/week (starting at about 10kg/week, ramping to 50: see the [production model](./production_model.md))
 > Philosophy: "Small Giants" - intentionally small, excellence over growth
 
 ---
@@ -34,7 +34,9 @@ Staying intentionally small until systems are dialed in. Not chasing growth for 
 | Lab | Ready |
 | Sterilization equipment | Ready |
 | Pasteurization equipment | Ready |
-| Fruiting room (3m x 3m) | Built |
+| Incubation room | Beside the lab, behind a curtain; no climate control needed |
+| Racks | 6 racks on wheels, 4 shelves × 8 bags = 32 bags each |
+| Fruiting room (3m x 3m) | Built; holds 4 racks = 128 bags (5 kg Master's Mix bags) |
 | Pre-conditioning room (2.0 × 1.2 × 2.0 m, 4.8 m³) | Design final, getting quotes (Dec 2026) |
 
 ### Fruiting Room Specifications
@@ -42,6 +44,8 @@ Staying intentionally small until systems are dialed in. Not chasing growth for 
 - **Size**: 3m x 3m (9 sqm) - correctly sized for 20-50kg/week target
 - **Climate Control**: Full management of temperature, humidity, and CO2
 - **Design Priority**: Easy to clean and operate solo
+- **Controller**: an Arduino Opta RS485, with a program written and tested in this repo ([Opta control system](./opta_system.md), [Opta program](./opta_program.md))
+- **Simulators**: try the room and the whole growing flow before building: [live farm simulator](../tools/live/index.html), [production flow simulator](../tools/flow/index.html), [scenario simulations](../tools/scenarios.html)
 
 ### Why Climate Control Matters in Darwin
 
@@ -89,7 +93,7 @@ Begin with **pink oyster and regular oyster** varieties. These tolerate Darwin's
 
 - Retail direct: $25-30/kg
 - Wholesale (avoided): $12-15/kg
-- Starting at 5kg/week = ~$125-150/week initial revenue (validation phase)
+- Starting at about 10kg/week = ~$250-300/week initial revenue (validation phase)
 
 ### Customer Acquisition Strategy
 
@@ -124,7 +128,7 @@ Target: Build to 20-30 regular customers who check availability weekly, then the
 One-person operation works until illness, injury, or burnout. Mitigations:
 - Documented SOPs so someone else *could* step in
 - Build relationship with one trusted person for emergency coverage
-- Batch scheduling that ensures at least one full day off per week
+- Batch scheduling that keeps the work to set hours: the production model plans Friday 6 h, Saturday 3 h, Sunday 3 h and 1 h a day Monday-Thursday (16 h a week). There is no full day off yet, so plan for one
 
 ### Contamination
 
@@ -141,9 +145,9 @@ Lion's mane and other cool-weather varieties will require significant cooling. M
 
 ## Next Steps
 
-1. **Immediate**: Measure bag heat in the fruiting room (CO2 rise test), then choose the cooling system and build the pre-conditioning room. Set up phone alerts and power backup before the first crop
+1. **Immediate**: Build the pre-conditioning room and fit the cooling (chosen: a 3.5 kW inverter split with a CoolBot, see the [build order checklist](./build_order_checklist.md)). Measure a grow bag's heat and CO₂ with the [bag heat test](./sop_bag_heat_test.md) and enter it in the simulator. Set up phone alerts and power backup before the first crop
 2. **Pre-launch**: Set up simple website with availability updates
-3. **Launch**: Start with 5kg/week, validate demand and refine process
+3. **Launch**: Start at about 10kg/week, validate demand and refine process
 4. **Document**: Begin video SOPs as you establish routines
 5. **Scale gradually**: Only increase production once sales rhythm is proven
 
