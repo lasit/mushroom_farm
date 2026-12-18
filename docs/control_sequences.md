@@ -2,7 +2,7 @@
 
 **Status:** spec for the Arduino Opta RS485 program (C++, written and tested by an AI agent in this repo) and for commissioning (Dec 2026). The controller changed from the discontinued Omni C20 to a Siemens LOGO! 9, then to the Opta so the program can be written and tested as text: see [controller options for AI-written code](./controller_ai_options.md) and the [Opta control system](./opta_system.md). Every rule and test here becomes an automatic test of the program. Revised after an independent review ([section 12](#12-independent-review)).
 **Source of truth.** If another document disagrees with this one, this one wins. Change this document first, then the others.
-**Tested:** every rule here runs in the simulation (`tools/model/climate_sim.js`). There are 22 scenarios, each run for wet/dry season × oyster/lion's mane (`tools/model/scenarios.js`). The results are in [section 9](#9-simulation-results). Charts are in the dashboard ([tools/scenarios.html](../tools/scenarios.html)).
+**Tested:** every rule here runs in the simulation (`tools/model/climate_sim.js`). There are 23 scenarios, each run for wet/dry season × oyster/lion's mane (`tools/model/scenarios.js`). The results are in [section 9](#9-simulation-results). Charts are in the dashboard ([tools/scenarios.html](../tools/scenarios.html)).
 
 The short version:
 
@@ -99,7 +99,11 @@ Power-up     = for 5 min after power returns, at most 40% (the split is still re
                unless CO2 is 1500 ppm or more
 Door         = 5% while the door is open, for 20 min at most, and only while CO2 is under 1500 ppm
 Supply       = Exhaust × ratio, ratio 0.83 at 12% falling to 0.65 at 100% (straight line); 5% with the door rule
+Fan proving  = if the supply or exhaust fan hasn't been proven for 1 hour: exhaust at least 40% (supply ~31%)
+               for 90 s. While a fan failure is latched: every 10 min. Never during the door rule
 ```
+
+**Fan proving.** The fan-failure pressure switches (UI09-UI11) only see a fan that runs at about 25% or more: at the 12% baseline the supply and exhaust fans make only a few pascals, below any affordable switch. So the controller **trusts a fan's switch only while that fan runs at 30% or more**. On a busy day the fans are above that most of the time and every switch is checked continuously. On a quiet day the controller **bumps the fans for 90 s once an hour** (exhaust 40%, supply follows at ~31%) to prove them: a few watts, and the room barely notices. The recirculation fan runs at 50%, so its switch is always trusted.
 
 | Exhaust | Supply | Exhaust flow (approx., to check against the real fans) |
 |---|---|---|
@@ -148,6 +152,7 @@ When two rules want different things, the higher one wins:
 | 1 | No power | off | off |
 | 2 | CO₂ over range, or ≥ 1500 ppm | **100%** (also with the door open) | normal |
 | 3 | Door open (UI06), first 20 min | **5%** | off (+2 min after) |
+| 3a | Fan proving bump (90 s, see §3.1) | at least **40%** | normal |
 | 4 | Tank low, leak, fog run timer | (no change) | **off** |
 | 5 | Emergency high temperature (see §3.1 for the conditions) | **100%** | normal |
 | 6 | Power-up, first 5 min | at most **40%** | normal |
@@ -226,8 +231,9 @@ The figures come from the simulation: wet season, oyster, 108 bags, unless the r
 | Scenario | Trigger | Actions | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
 | **Split fails** (6 h) | UI04 rises | Temperature loop backs off as soon as pre-con > setpoint + 1 °C (more air would only add heat) | Pre-con to 32 °C; room to **30 °C** (wet) / 23 °C (dry) | ~2 h after the fix | **pre-con warm at 36 min**; room hot at ~75 min; CoolBot's own Wi-Fi alert |
-| **Supply fan fails** (6 h) | UI09 opens | Temperature loop and emergency rule off; CO₂ alone sets the exhaust | The exhaust pulls warm shed air in through the leaks: room to **25.7 °C** (wet) / 21.9 °C (dry). CO₂ stays under 940 | 1-1.5 h | **"supply fan" at 1 min**; room hot ~2.5 h |
+| **Supply fan fails** (6 h) | UI09 opens | Temperature loop and emergency rule off; CO₂ alone sets the exhaust | The exhaust pulls warm shed air in through the leaks: room to **25.7 °C** (wet) / 21.9 °C (dry). CO₂ stays under 940 | 1-1.5 h | **"supply fan" at 1 min** (fans above 30%; at the baseline, at the next hourly bump); room hot ~2.5 h |
 | **Exhaust fan fails** (6 h) | UI11 opens | As above | The supply pushes air out through the leaks: room +1 °C, CO₂ to 980 | ~1 h | **"exhaust fan" at 1 min** |
+| **Supply fan fails at the baseline** (6 h, 20 bags, night) | UI09 opens while the fans sit near 12% | Nothing at first: the switch can't see a fan at 12%. The next hourly proving bump finds it | Room up to 23.4 °C (wet oyster); CO₂ stays under 700 | 1-1.5 h | **"supply fan" within the hour** (38-61 min in the runs) |
 | **Recirculation fan fails** (6 h) | UI10 opens | Alarm only | Fresh air still flows. The room mixes less, with cold spots near the sock and drier corners (not modelled) | - | **"recirculation fan" at 1 min** |
 | **Intake filter half blocked** | UI05 closes | No control change | Less cold air: room **20.7-22.5 °C** (wet oyster), 19.7-21.6 °C (wet lion's mane). Without the filter switch this went unnoticed in the first run | after the filter change | **filter dirty, at once**; room warm (lion's mane) after 2 h |
 | **Fog tank empty** (6 h) | UI08 opens | Fog off | RH falls to 72% (wet) / 54% (dry) within an hour | 15-45 min after refill | **tank low at once**; RH low after ~1 h |
@@ -275,7 +281,7 @@ Every alarm opens UO08 → Shelly → Home Assistant → phone. The controller's
 | Pre-con cold | < setpoint − 3 °C for 10 min | MEDIUM | CoolBot setpoint wrong, or icing |
 | Pre-con off setpoint | more than 1.5 °C from the controller setpoint for 2 h | LOW | The CoolBot and controller setpoints differ, or the split is short |
 | Pre-con probe fault | UI04 < 2 °C or > 48 °C | MEDIUM | Replace the probe |
-| Supply / recirculation / exhaust fan | UI09 / UI10 / UI11 open for 1 min (not while the door rule is active) | HIGH | The alarm names the fan |
+| Supply / recirculation / exhaust fan | UI09 / UI10 / UI11 open for 1 min **while the fan runs at 30% or more** (§3.1: hourly 90-s proving bump at low speed; never during the door rule). Stays on until the fan is proven again (re-checked every 10 min) | HIGH | The alarm names the fan |
 | Filter dirty | UI05 closed | LOW | Change the F7 (and G4) this week |
 | Tank low | UI08 open | MEDIUM | Check the mains water and the float valve |
 | Leak | UI12 open (UI08 closed) | HIGH | Find the water: drain, tank, fog line |
@@ -339,7 +345,7 @@ From the scenario runs and the independent review:
 | Normal day | 18.1-19.3 | 835 | 87-94 | 14.0 | 0 / 0 / 0 | - | none | 18.1 |
 | Harvest: door open twice | 18.1-21.4 | 835 | 87-100 | 14.3 | 0 / 0 / 0.4 | 60 min | none | 18.1 |
 | CO₂ surge: pinning peak | 18.1-19.6 | 980 | 87-95 | 14.0 | 0 / 0 / 0 | 220 min | none | 21.9 |
-| CO₂ low: few bags | 18.3-20.2 | 641 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 8.3 |
+| CO₂ low: few bags | 18.3-20.1 | 641 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 8.4 |
 | Heatwave | 18.4-19.5 | 835 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 21.6 |
 | Fruiting door left open | 18.1-23.1 | 835 | 87-99 | 14.1 | 0.3 / 0 / 0.3 | 90 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 18.2 |
 | Door switch wire breaks | 18.1-20.0 | 1493 | 86-95 | 14.0 | 0 / 0.3 / 0 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 18 |
@@ -347,6 +353,7 @@ From the scenario runs and the independent review:
 | Split fails | 18.1-30.2 | 835 | 87-100 | 32.4 | 6.1 / 0 / 0.8 | 125 min | 14:36 Pre-con room more than 4 °C over its setpoint for 30 minutes (+4 more) | 14.4 |
 | Supply fan fails | 18.1-25.7 | 937 | 87-95 | 14.8 | 5.6 / 0 / 0 | 95 min | 10:01 Fan failure: supply (UI09) (+2 more) | 16.1 |
 | Exhaust fan fails | 18.1-20.4 | 980 | 87-95 | 14.0 | 0 / 0 / 0 | 75 min | 10:01 Fan failure: exhaust (UI11) | 17.2 |
+| Supply fan fails at the baseline | 18.5-23.4 | 681 | 87-95 | 14.0 | 2.5 / 0 / 0 | not within the run | 02:38 Fan failure: supply (UI09) (+1 more) | 8.1 |
 | Intake filter half blocked | 20.7-22.5 | 713 | 87-95 | 14.0 | 6.8 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 18.7 |
 | Fog tank empty | 18.1-20.6 | 835 | 72-95 | 14.0 | 0 / 0 / 5.8 | 15 min | 11:00 Fog tank low (UI08) (+1 more) | 19.9 |
 | Water leak | 18.1-20.6 | 835 | 72-95 | 14.0 | 0 / 0 / 2.8 | 10 min | 11:00 Water leak (UI12) (+1 more) | 18.8 |
@@ -366,7 +373,7 @@ From the scenario runs and the independent review:
 | Normal day | 16.4-17.6 | 835 | 87-95 | 12.0 | 0 / 0 / 0 | - | none | 21.1 |
 | Harvest: door open twice | 16.4-20.3 | 835 | 87-100 | 13.1 | 0.3 / 0 / 0.4 | 70 min | none | 21.3 |
 | CO₂ surge: pinning peak | 16.4-17.9 | 980 | 87-95 | 12.0 | 0 / 0 / 0 | 5 min | none | 25.6 |
-| CO₂ low: few bags | 16.8-18.2 | 641 | 87-95 | 12.0 | 0 / 0 / 0.1 | - | none | 9.9 |
+| CO₂ low: few bags | 16.8-18.2 | 641 | 87-95 | 12.0 | 0 / 0 / 0 | - | none | 9.9 |
 | Heatwave | 16.7-17.9 | 835 | 87-95 | 12.0 | 0 / 0 / 0 | - | none | 25 |
 | Fruiting door left open | 16.4-22.1 | 835 | 87-100 | 13.0 | 0.6 / 0 / 0.3 | 85 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 21.3 |
 | Door switch wire breaks | 16.4-18.3 | 1493 | 87-94 | 12.4 | 0 / 0.3 / 0 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 21 |
@@ -374,6 +381,7 @@ From the scenario runs and the independent review:
 | Split fails | 16.4-30.1 | 835 | 87-100 | 32.3 | 6.4 / 0 / 0.9 | 120 min | 14:34 Humidity above 98% for 30 minutes (+4 more) | 16.7 |
 | Supply fan fails | 16.4-25.1 | 937 | 87-95 | 13.1 | 6.3 / 0 / 0 | 120 min | 10:01 Fan failure: supply (UI09) (+2 more) | 18.7 |
 | Exhaust fan fails | 16.4-18.8 | 980 | 87-95 | 12.0 | 0 / 0 / 0 | 75 min | 10:01 Fan failure: exhaust (UI11) | 20 |
+| Supply fan fails at the baseline | 17.0-22.8 | 680 | 87-95 | 12.5 | 4.4 / 0 / 0 | not within the run | 02:39 Fan failure: supply (UI09) (+2 more) | 9.7 |
 | Intake filter half blocked | 19.7-21.6 | 713 | 87-95 | 12.0 | 21.3 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) (+1 more) | 21.5 |
 | Fog tank empty | 16.4-18.6 | 835 | 72-95 | 12.1 | 0 / 0 / 5.9 | 35 min | 11:00 Fog tank low (UI08) (+1 more) | 23.8 |
 | Water leak | 16.4-18.6 | 835 | 72-94 | 12.1 | 0 / 0 / 2.9 | 15 min | 11:00 Water leak (UI12) (+1 more) | 22.3 |
@@ -393,7 +401,7 @@ From the scenario runs and the independent review:
 | Normal day | 18.0-19.5 | 835 | 87-95 | 18.0 | 0.5 / 0 / 0 | - | none | 6 |
 | Harvest: door open twice | 18.0-21.4 | 835 | 71-94 | 18.0 | 0.5 / 0 / 0.6 | 30 min | none | 5.9 |
 | CO₂ surge: pinning peak | 18.0-19.9 | 980 | 87-94 | 18.0 | 0.5 / 0 / 0 | 5 min | none | 7.1 |
-| CO₂ low: few bags | 17.5-20.2 | 641 | 87-95 | 18.0 | 4.2 / 0 / 0 | - | none | 3.8 |
+| CO₂ low: few bags | 17.4-20.2 | 641 | 87-95 | 18.0 | 4.7 / 0 / 0 | - | none | 3.8 |
 | Heatwave | 18.3-19.8 | 835 | 87-95 | 18.0 | 0 / 0 / 0 | - | none | 7.8 |
 | Fruiting door left open | 18.0-21.9 | 835 | 62-94 | 18.0 | 0.5 / 0 / 0.5 | 30 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes (+1 more) | 6 |
 | Door switch wire breaks | 18.0-20.2 | 1493 | 84-94 | 18.0 | 0.5 / 0.3 / 0.1 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 5.9 |
@@ -401,6 +409,7 @@ From the scenario runs and the independent review:
 | Split fails | 18.0-23.4 | 835 | 87-94 | 32.3 | 5.2 / 0 / 0 | 125 min | 14:38 Pre-con room more than 4 °C over its setpoint for 30 minutes (+2 more) | 5 |
 | Supply fan fails | 18.0-21.9 | 937 | 87-95 | 18.0 | 0.5 / 0 / 0 | 50 min | 10:01 Fan failure: supply (UI09) | 5.6 |
 | Exhaust fan fails | 18.0-20.6 | 980 | 87-94 | 18.0 | 0.5 / 0 / 0 | 25 min | 10:01 Fan failure: exhaust (UI11) | 5.8 |
+| Supply fan fails at the baseline | 17.6-20.2 | 681 | 87-95 | 18.0 | 2.9 / 0 / 0 | not within the run | 02:38 Fan failure: supply (UI09) | 3.8 |
 | Intake filter half blocked | 18.3-20.5 | 889 | 86-95 | 18.0 | 0 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 5.9 |
 | Fog tank empty | 18.0-22.5 | 835 | 54-94 | 18.0 | 4.8 / 0 / 6.1 | 15 min | 11:00 Fog tank low (UI08) (+2 more) | 6.8 |
 | Water leak | 18.0-22.4 | 835 | 54-94 | 18.0 | 1.8 / 0 / 3.1 | 50 min | 11:00 Water leak (UI12) (+1 more) | 6.3 |
@@ -408,7 +417,7 @@ From the scenario runs and the independent review:
 | Blackout, battery flat (4 h) | 18.0-27.1 | 9694 | 73-95 | 19.2 | 3.6 / 4.2 / 3.7 | 170 min | 22:00 Power cut (+1 more) | 5 |
 | Blackout, then straight in | 18.0-27.1 | 9694 | 65-95 | 19.2 | 3.8 / 4.2 / 4.1 | 100 min | 22:00 Power cut (+2 more) | 5 |
 | CO₂ sensor dies | 18.0-20.3 | 978 | 87-94 | 18.0 | 0.5 / 0 / 0 | until fixed | 09:00 CO₂ sensor fault | 5.4 |
-| CO₂ sensor reads 300 ppm low | 19.1-20.3 | 1038 | 87-95 | 18.0 | 0 / 15.4 / 0 | - | none | 5.2 |
+| CO₂ sensor reads 300 ppm low | 19.1-20.3 | 1038 | 87-95 | 18.0 | 0 / 15.3 / 0 | - | none | 5.2 |
 | Room temperature sensor dies | 18.0-19.5 | 835 | 87-95 | 18.0 | 0.5 / 0 / 0 | until fixed | 09:00 Room temperature sensor fault | 6 |
 | Recirculation fan fails | 18.0-19.5 | 835 | 87-95 | 18.0 | 0.5 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 5.9 |
 | Humidity sensor dies | 18.0-20.4 | 835 | 73-96 | 18.0 | 0.5 / 0 / 9.5 | until fixed | 09:00 Humidity sensor fault | 6.1 |
@@ -428,6 +437,7 @@ From the scenario runs and the independent review:
 | Split fails | 16.6-23.5 | 835 | 86-95 | 32.2 | 5.5 / 0 / 0 | 85 min | 14:36 Pre-con room more than 4 °C over its setpoint for 30 minutes (+3 more) | 6.1 |
 | Supply fan fails | 16.6-21.2 | 937 | 87-95 | 14.0 | 4.3 / 0 / 0 | 60 min | 10:01 Fan failure: supply (UI09) (+1 more) | 6.9 |
 | Exhaust fan fails | 16.6-19.4 | 980 | 87-95 | 14.0 | 0 / 0 / 0 | 45 min | 10:01 Fan failure: exhaust (UI11) | 7.2 |
+| Supply fan fails at the baseline | 16.6-18.3 | 682 | 87-95 | 14.0 | 0 / 0 / 0 | not within the run | 03:01 Fan failure: supply (UI09) | 4.6 |
 | Intake filter half blocked | 17.4-18.9 | 889 | 87-95 | 14.0 | 0 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 8.1 |
 | Fog tank empty | 16.6-18.9 | 835 | 67-95 | 14.0 | 0 / 0 / 6 | 45 min | 11:00 Fog tank low (UI08) (+1 more) | 8.7 |
 | Water leak | 16.6-18.9 | 835 | 68-95 | 14.0 | 0 / 0 / 3 | 10 min | 11:00 Water leak (UI12) (+1 more) | 8 |
@@ -475,8 +485,8 @@ Run these with the rooms empty first, then again with the first small batch. Che
 | 12 | Door with high CO₂ | Override UI01 to 1600 ppm, open the door | Fans stay at 100% |
 | 13 | Door switch wire | Disconnect the UI06 wire | Same as test 11 |
 | 14 | Pre-con door | Leave it open 21 min | Alarm at 20 min |
-| 15 | Fan failure | Unplug each fan in turn | Alarm within 1-2 min, naming the right fan; for supply and exhaust the temperature loop stops adding air |
-| 16 | Fan switches at low speed | Run each fan at 12% for an hour, and open the door (5%) | No false fan alarm |
+| 15 | Fan failure | Unplug each fan in turn: first with CO₂ forced to 1000 ppm (fans > 30%), then at the 12% baseline | Above 30%: alarm within 1-2 min, naming the right fan; for supply and exhaust the temperature loop stops adding air. At the baseline: alarm at the next proving bump (within the hour) |
+| 16 | Fan switches at low speed | Run the fans at 12% for 2 hours, and open the door (5%) | No false fan alarm. The fans bump to 40% for 90 s about once an hour (not while the door rule is on) |
 | 17 | Filter switch | Cover half the filter face, or blow into the high-pressure tube | Alarm |
 | 18 | Tank low | Lift the float, also while the fog is running and during the RH-fault timer | Fog off at once (hard-wired), alarm |
 | 19 | Leak | Lift the leak float | Fog off at once (hard-wired), alarm |

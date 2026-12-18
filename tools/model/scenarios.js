@@ -34,6 +34,8 @@
       events: [[10, { supplyFail: true }], [16, { supplyFail: false }]] },
     { id: 'exhaustfail', group: 'Equipment', title: 'Exhaust fan fails', what: 'Exhaust fan stops 10:00-16:00. Only the supply moves air; the room goes slightly positive.',
       events: [[10, { exhaustFail: true }], [16, { exhaustFail: false }]] },
+    { id: 'supplyfaillow', group: 'Equipment', title: 'Supply fan fails at the baseline', what: 'Only 20 bags, so the fans sit near 12 %, where the pressure switches can\'t see them. The supply fan stops at 02:00 and is fixed at 08:00. The next hourly proving bump (exhaust 40 %, supply ~31 % for 90 s) finds it.', bags: 20,
+      events: [[2, { supplyFail: true }], [8, { supplyFail: false }]] },
     { id: 'filterclog', group: 'Equipment', title: 'Intake filter half blocked', what: 'A loaded F7 filter cuts the supply airflow by half all day; the difference leaks in as shed air.', set: { filterClog: 0.5 }, events: [] },
     { id: 'tankempty', group: 'Equipment', title: 'Fog tank empty', what: 'Mains water off: the tank runs low at 11:00 and is refilled at 17:00.',
       events: [[11, { tankEmpty: true }], [17, { tankEmpty: false }]] },

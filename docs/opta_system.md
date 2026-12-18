@@ -123,7 +123,7 @@ That's normal for controllers and doesn't matter, because the program is written
 | 4. **Hardware in the loop** (optional) | The spare Opta + A0602 plays the room: it feeds 4-20 mA "sensor" signals into the real controller and reads its 0-10 V fan outputs, driven by the room model on a laptop | Bench | Before install, before big changes |
 | 5. **Bench test** | Signal generator on each input, meter on each output, every relay clicked | Bench | On arrival |
 
-Levels 1-3 are the "simulator" the LOGO! had, but automatic: every change is tested against every scenario before you see it. They are built and running: [Opta program](./opta_program.md) (38 rule tests; 88 of 88 simulation runs the same as the design).
+Levels 1-3 are the "simulator" the LOGO! had, but automatic: every change is tested against every scenario before you see it. They are built and running: [Opta program](./opta_program.md) (40 rule tests; 92 of 92 simulation runs the same as the design).
 
 **Board package:** Arduino's older Mbed-based package for the Opta is being phased out (Mbed OS reached end of life in July 2026). The new Zephyr-based package reached 1.0 in Sep 2026 and supports the Opta. The expansion library is being prepared for it, but whether the expansion modules work on Zephyr isn't confirmed. **Plan:** ship on the Mbed package with pinned versions, build on Zephyr in CI as well, and switch once the expansions are proven on the bench.
 

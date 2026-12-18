@@ -25,12 +25,25 @@ static Inputs normal() {          // a healthy room at target: CO2 700, 20 °C, 
   in.co2_ppm = 700; in.room_c = 20; in.rh_pct = 90; in.precon_c = 14; in.hour_of_day = 12;
   return in;
 }
-// A controller that has been running for an hour (past the power-up limit)
+// A controller that has been running for an hour (past the power-up limit). It ends with 10 min at
+// the normal CO2 after 50 min at high CO2, so the fans were proven 10 min ago and no proving bump is
+// due for another 50 min.
 static Controller running(const Settings& s = Settings::defaults(OYSTER, WET)) {
   Controller c; c.set_settings(s);
-  Inputs in = normal();
-  for (int i = 0; i < 3600; i++) c.tick(in, 1);
+  Inputs in = normal(); in.co2_ppm = 1100;
+  for (int i = 0; i < 3000; i++) c.tick(in, 1);
+  in = normal();
+  for (int i = 0; i < 600; i++) c.tick(in, 1);
   return c;
+}
+// Real pressure switches: closed only while the fan turned at 25 % or more on the previous step
+struct Fans { bool supply_dead = false, exhaust_dead = false, recirc_dead = false; Outputs last; };
+static Outputs step_real(Controller& c, Inputs in, Fans& f, double dt = 1) {
+  in.supply_ok = !f.supply_dead && f.last.supply_pct >= 25;
+  in.exhaust_ok = !f.exhaust_dead && f.last.exhaust_pct >= 25;
+  in.recirc_ok = !f.recirc_dead && f.last.recirc_pct >= 25;
+  f.last = c.tick(in, dt);
+  return f.last;
 }
 // Run for a number of seconds with the same inputs; return the last outputs
 static Outputs run(Controller& c, const Inputs& in, double seconds, double dt = 1) {
@@ -248,21 +261,60 @@ TEST(t14_precon_door) {
 }
 
 // ===== §4 guards and §7 fan alarms =====
-TEST(t15_fan_failure_names_the_fan) {
-  struct { bool Inputs::*sw; Alarm a; bool guards; } cases[] = {
-      {&Inputs::supply_ok, A_SUPPLY_FAN, true}, {&Inputs::exhaust_ok, A_EXHAUST_FAN, true},
-      {&Inputs::recirc_ok, A_RECIRC_FAN, false}};
+TEST(t15_fan_failure_names_the_fan_at_speed) {
+  // fans above 30 %: the switch is trusted, the alarm comes after 1 minute and names the fan
+  struct { bool Fans::*dead; Alarm a; bool guards; } cases[] = {
+      {&Fans::supply_dead, A_SUPPLY_FAN, true}, {&Fans::exhaust_dead, A_EXHAUST_FAN, true},
+      {&Fans::recirc_dead, A_RECIRC_FAN, false}};
   for (auto& k : cases) {
-    Controller c = running(); Inputs in = normal(); in.room_c = 21.5; in.*(k.sw) = false;
-    double t = time_to_alarm(c, in, k.a, 300);
-    CHECK(t > 60 && t <= 62);                     // after 1 minute
-    Outputs o = run(c, in, 1);
+    Controller c = running(); Inputs in = normal(); in.co2_ppm = 1000;   // exhaust 82 %, supply ~61 %
+    Fans f; for (int i = 0; i < 30; i++) step_real(c, in, f);
+    f.*(k.dead) = true;
+    double t = -1;
+    for (int i = 1; i <= 300 && t < 0; i++) if (has(step_real(c, in, f), k.a)) t = i;
+    CHECK(t > 60 && t <= 63);
+    Outputs o = step_real(c, in, f);
     CHECK(o.temp_guard == k.guards);              // supply/exhaust stop the temperature loop; recirc doesn't
   }
 }
-TEST(t16_no_fan_alarm_during_door_rule) {
-  Controller c = running(); Inputs in = normal(); in.door_open = true; in.supply_ok = false;
-  Outputs o = run(c, in, 600);
+TEST(fan_proving_no_false_alarm_at_baseline) {
+  // healthy fans at the 12-30 % baseline: the switches drop out, but nothing alarms; the fans are
+  // bumped to 40 % for 90 s about once an hour to prove them
+  Controller c = running(); Inputs in = normal(); in.co2_ppm = 600;     // exhaust 12 %
+  Fans f; int bumps = 0; bool was = false; double bump_s = 0; Outputs o;
+  for (int i = 0; i < 6 * 3600; i++) {
+    o = step_real(c, in, f);
+    CHECK(!has(o, A_SUPPLY_FAN) && !has(o, A_EXHAUST_FAN) && !has(o, A_RECIRC_FAN));
+    if (o.fan_proving) { bump_s++; if (!was) bumps++; CHECK(o.exhaust_pct >= 40 - 1e-9); CHECK(o.supply_pct >= 30); }
+    was = o.fan_proving;
+  }
+  CHECK(bumps >= 5 && bumps <= 7);              // about one an hour
+  NEAR(bump_s / bumps, 90, 1);                  // 90 s each
+}
+TEST(fan_proving_finds_a_dead_fan_within_the_hour) {
+  Controller c = running(); Inputs in = normal(); in.co2_ppm = 600;
+  Fans f; f.exhaust_dead = true;
+  double t = -1; Outputs o;
+  for (int i = 1; i <= 2 * 3600 && t < 0; i++) { o = step_real(c, in, f); if (has(o, A_EXHAUST_FAN)) t = i; }
+  CHECK(t > 0 && t <= 3600);                    // the next proving bump finds it
+  o = step_real(c, in, f);
+  CHECK(o.temp_guard);                          // from the next step, the temperature loop backs off
+  // latched: still alarmed after the bump ends and the fans drop back
+  for (int i = 0; i < 300; i++) o = step_real(c, in, f);
+  CHECK(has(o, A_EXHAUST_FAN)); NEAR(o.exhaust_pct, 12, 0.01);
+  // re-checked every 10 min; once fixed, the next check clears it
+  f.exhaust_dead = false;
+  bool cleared = false;
+  for (int i = 0; i < 900 && !cleared; i++) cleared = !has(step_real(c, in, f), A_EXHAUST_FAN);
+  CHECK(cleared);
+}
+TEST(t16_no_fan_alarm_or_bump_during_door_rule) {
+  Controller c = running(); Inputs in = normal(); in.door_open = true;
+  Fans f; f.supply_dead = true; Outputs o;
+  for (int i = 0; i < 1200; i++) {               // the whole 20-min door rule, with a bump due part-way
+    o = step_real(c, in, f);
+    CHECK(!o.fan_proving); NEAR(o.exhaust_pct, 5, 0);
+  }
   CHECK(!has(o, A_SUPPLY_FAN));
 }
 TEST(t24_split_short_guard) {
