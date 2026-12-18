@@ -117,6 +117,9 @@ Either way the text under the target changes, e.g. from `V1=0` to **`V1=B60`**, 
 
 - **Normally-closed inputs start "open" in the simulator.** At the start of every simulation, switch **I2, I3, I5, I6 and I7 ON** (doors closed, fans running). Otherwise the program sees open doors and failed fans.
 - **Long timers:** to test a 20-minute or 2-hour timer, temporarily set it to the same number of **seconds**, test, then set it back. Note each one you change.
+- **Timer format:** with time base **s** the value is **seconds : hundredths**, so 30 seconds is **30:00 s** (00:30 s is 0.3 s). With base **m** it's minutes : seconds (5 min = 05:00 m); with **h**, hours : minutes.
+- **Point = 0 on every analog block.** "Point" is the number of decimal places shown. With Point = 1, typing 400.0 stores **4000**.
+- **The AQ1 box** in the simulator bar shows the exhaust fan output with one decimal (472.0 = 472).
 - The startup flag **M8** is 1 only for the first cycle, so stop and restart the simulation to test startup behaviour.
 - **Line colours:** in the simulator a digital line is **red when it is 1** and **blue when it is 0**. Easiest way to see a flag without opening anything.
 - **hi** (Status 1) is a constant, not a function block: place one next to each block that needs it rather than running long wires.
@@ -302,7 +305,7 @@ Each switch takes the one before it, so a later one always wins (control_sequenc
 | `PU40` | Threshold on E1 | On 400, Off 399 | |
 | `PUAND` | AND | PU, PU40 | |
 | `E2` | switch | S1 + S2 = PUAND · **P1** = ref E1 · **P4** = **400** | Power-up: at most 40 % |
-| `HOT6` | Threshold on DTR | On 60, Off 50 | Room > target + 6 °C |
+| `HOT6` | Threshold on **DTR** (not TR: its yellow box must show 0 with the room on target) | On 60, Off 50 | Room > target + 6 °C |
 | `COOLAIR` | Threshold on DRP | On 19, Off 15 | Pre-con at least 2 °C cooler than the room |
 | `HEALTHY` | NOR | ROOMFAULT, PREFAULT, FANSE | Both probes fine, supply and exhaust running |
 | `EMG` | AND | HOT6, COOLAIR, HEALTHY | Emergency rule |
@@ -323,6 +326,8 @@ Raw simulator values: CO2 800 = AI1 **520** (1100 = 640, 1300 = 720, 1600 = 840,
 - [ ] CO2 250 (fault) → `E` = 400.
 - [ ] TR 265, TP 140 → `E` = 1000 (emergency). Then I7 off for 1 min → `E` falls back to 472: no emergency, and the guard stops the temperature loop.
 - [ ] I2 off → `E` = 50. With CO2 1600 → 1000.
+
+All passed in the V9 simulator (Dec 2026), with PU at 30 s. **Set PU back to 05:00 m after testing.**
 
 ---
 
