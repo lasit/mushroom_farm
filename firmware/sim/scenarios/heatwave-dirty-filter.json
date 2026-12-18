@@ -2,8 +2,24 @@
  "id": "heatwave-dirty-filter",
  "title": "Heatwave with a half-blocked filter",
  "what": "Outside 4 °C hotter than usual all day and the intake filter half blocked. The filter switch alarms at once; the room should stay below 24 °C.",
- "season": "wet", "variety": "oyster", "bags": 108, "hot": 4,
- "set": {"filterClog": 0.5},
+ "season": "wet",
+ "variety": "oyster",
+ "bags": 108,
+ "hot": 4,
+ "set": {
+  "filterClog": 0.5
+ },
  "events": [],
- "expect": {"alarms": ["Filter dirty"], "maxRoomC": 24, "maxCO2": 1000}
+ "expect": {
+  "alarms": [
+   "Filter dirty"
+  ],
+  "maxRoomC": 23.3,
+  "maxCO2": 1000,
+  "alarmTimes": {
+   "Filter dirty": 0,
+   "Room warm": 11.62
+  },
+  "minRoomC": 21.1
+ }
 }

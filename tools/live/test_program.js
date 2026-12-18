@@ -40,9 +40,10 @@ const check = (name, cond, info) => { checks++; if (!cond) { fails++; console.lo
       let d = 0;
       ref.rows.forEach((a, i) => { const b = prog.rows[i]; d = Math.max(d, Math.abs(a.Tr - b.Tr), Math.abs(a.C - b.C), Math.abs(a.RH - b.RH), Math.abs(a.ex - b.ex), Math.abs(a.fog - b.fog)); });
       maxDiff = Math.max(maxDiff, d); runs++;
-      const ra = ref.summary.alarms.map(a => a.t.toFixed(2)).join(), pa = prog.summary.alarms.map(a => a.t.toFixed(2)).join();
-      check(`${sc.id} ${season}/${variety}: same room every 5 min`, d === 0, d);
-      check(`${sc.id} ${season}/${variety}: alarms at the same times`, ra === pa, [ra, pa]);
+      // every field of every 5-min sample, and every alarm (which one and when)
+      const rowDiff = CL.compareRows(ref.rows, prog.rows), alarmDiff = CL.compareAlarms(ref.summary.alarms, prog.summary.alarms);
+      check(`${sc.id} ${season}/${variety}: same room every 5 min`, rowDiff.length === 0, rowDiff);
+      check(`${sc.id} ${season}/${variety}: same alarms at the same times`, alarmDiff.length === 0, alarmDiff);
     }
   }
   console.log(`${runs} scenario runs with the WebAssembly program, largest difference from the design: ${maxDiff}`);
