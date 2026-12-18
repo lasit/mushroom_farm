@@ -7,6 +7,8 @@
 - Run the stage's tests in the simulator and tick them before starting the next. A mistake found in stage 2 is easy to fix; the same mistake found after stage 8 is hard to trace.
 - Save after every stage under a new name (`fruiting_v1_stage1.lsc`, `…stage2.lsc`) so you can always go back.
 
+> **Paused (18 Dec 2026) after Stage 5.** Stages 1-5 are built and tested in the simulator. The build is on hold until the controller is chosen: see [controller options](./controller_ai_options.md). If another controller is picked, the test tables here become its automated tests.
+
 **Words and screens.** Stages 0 to 4.1 have been built and tested in Soft Comfort V9 (Dec 2026), and this guide uses the names you see on screen there: **Aq, Ax, P1-P4, `V1=B60`**. Section **0.7** explains them. Later stages haven't been built yet, so a dialog may still differ slightly. Soft Comfort's own help (F1 on a selected block) describes each block. **If something doesn't behave as described, stop and tell me what you see** rather than working around it.
 
 ---
