@@ -7,7 +7,7 @@
 - Run the stage's tests in the simulator and tick them before starting the next. A mistake found in stage 2 is easy to fix; the same mistake found after stage 8 is hard to trace.
 - Save after every stage under a new name (`fruiting_v1_stage1.lsc`, `…stage2.lsc`) so you can always go back.
 
-**A caution.** This guide uses the LOGO! function blocks as they work in LOGO! 8, which LOGO! 9 keeps. I haven't used the V9 screens myself. Block names, dialog layouts and menu paths may differ slightly. Each block's behaviour is stated below so you can check it against Soft Comfort's own help (F1 on a selected block). **If something doesn't behave as described, stop and tell me what you see** rather than working around it.
+**Words and screens.** Stages 0 to 4.1 have been built and tested in Soft Comfort V9 (Dec 2026), and this guide uses the names you see on screen there: **Aq, Ax, P1-P4, `V1=B60`**. Section **0.7** explains them. Later stages haven't been built yet, so a dialog may still differ slightly. Soft Comfort's own help (F1 on a selected block) describes each block. **If something doesn't behave as described, stop and tell me what you see** rather than working around it.
 
 ---
 
@@ -63,9 +63,9 @@ Soft Comfort numbers blocks B001, B002… Give **every block a comment** with th
 |---|---|---|
 | **Analog amplifier** | Out = In × Gain + Offset | Gain has 2 decimals, range about ±10 |
 | **Analog threshold trigger** | Q = 1 when In > **On**; Q = 0 when In ≤ **Off** (with On > Off; the gap is a hysteresis) | That On/Off work this way round |
-| **Analog comparator** | Q = 1 when (Ax − Ay) > On; Q = 0 when (Ax − Ay) ≤ Off | |
-| **Analog multiplexer** | Outputs one of four values V1-V4, chosen by inputs S1 and S2. **En must be 1** or the output is 0 | That V1-V4 can be set to "the actual value of another block" (a reference) |
-| **Analog math** | V1 op V2 op V3 op V4 (+ − × ÷), each V a number or a reference | |
+| **Analog comparator** | Q = 1 when (Ax − Ay) > On; Q = 0 when (Ax − Ay) ≤ Off. Ax and Ay are **input pins** (wire them). In the simulator the yellow box shows Ax − Ay | |
+| **Analog multiplexer** | Outputs one of four values (panel rows **P1-P4**), chosen by inputs S1 and S2. **En must be 1** or the output is 0 | Each P row takes a number or a reference (0.7) |
+| **Mathematic instruction** (analog math) | P1 op P2 op P3 op P4 (+ − × ÷), each a number or a reference. Operators set in its dialog | |
 | **PI controller** | Holds a measured value (PV) at a setpoint (SP); output 0-1000. A/M = 1 automatic, 0 manual (output = Mq). Retentive (Rem=on, greyed out): it keeps its output through a power cut or a simulator restart | Checked in V9: **Direction "Downwards (−)" = cooling** (output rises when PV > SP) |
 | **On-delay** | Q turns on T after the input turns on; off at once | |
 | **Off-delay** | Q turns on with the input; turns off T after the input turns off | |
@@ -77,11 +77,41 @@ Soft Comfort numbers blocks B001, B002… Give **every block a comment** with th
 
 Most of the program is choosing between two values ("use this value unless a condition is true, then use that one"). Always build it the same way, so it works whatever S1/S2 order the multiplexer uses:
 
-> **Analog multiplexer** · En = **hi** (constant 1) · **S1 and S2 both wired to the condition** · **V1 = the value when the condition is 0** · **V2 = V3 = V4 = the value when the condition is 1**
+> **Analog multiplexer** · En = **hi** · **S1 and S2 both wired to the condition** · **P1 = the value when the condition is 0** · **P4 = the value when the condition is 1** (P2 and P3 don't matter; leave them at 0)
 
-With S1 = S2 = 0 the block outputs V1; with S1 = S2 = 1 it outputs V4. Wiring only S1 to the condition (S2 left empty) also works, because V2 = V3 = V4: tested in V9. This guide calls it a **switch**, written like this:
+With S1 = S2 = 0 the block outputs P1; with S1 = S2 = 1 it outputs P4. (Wiring only S1 and setting P2 = P3 = P4 to the same value also works: tested in V9.) The text under the block then reads e.g. `V1=B55`, `V4=1000`: Soft Comfort calls the rows **P1-P4** in the panel and **V1-V4** in the text under the block. They are the same thing.
 
-`E2 = switch(PUAND: 0 → ref E1, 1 → 400)`
+This guide writes a switch like this:
+
+`E2`: switch · S1 + S2 = `PUAND` · **P1** = ref `E1` · **P4** = 400
+
+### 0.7 What you see in Soft Comfort V9
+
+**The panel.** Click the small **+** under a block to open its value panel; **−** closes it (a closed panel can show as a small coloured square). The rows:
+
+| Row | On which blocks | What it is |
+|---|---|---|
+| **Aq** | Multiplexer, Mathematic instruction, PI | The block's **output value** |
+| **Ax** | Amplifier | Also the **output value** (the amplified result, not the raw input) |
+| **P1-P4** | Multiplexer, Mathematic instruction | The four values. **P1 = V1, P2 = V2…** (the text under the block says V1-V4) |
+| **SP, Mq** | PI | Setpoint and manual value |
+
+**"ref X" = a reference to block X's output value.** Two ways to make one:
+1. **Drag:** open both panels. Drag from X's **Aq** row (or **Ax** for an amplifier) onto the target's **P** row. Start the drag on the row or its little black stub, in empty space: if a wire runs over the stub, move the block first.
+2. **Dialog (easiest when blocks are far apart):** double-click the target block. Next to the value (V1, V4, SP…) click the small **square reference button**, choose block X from the list, then OK.
+
+Either way the text under the target changes, e.g. from `V1=0` to **`V1=B60`**, and a grey line joins the two panels.
+
+**A reference never comes from an output pin.** Dragging a block's output wire onto a P row doesn't work. Wires (black lines) go into input pins (Ax, Ay, S1, S2, En, Trg, PV…); references (grey lines) go into P rows.
+
+**Where blocks are** (toolbar groups):
+- **Co** (constants and connectors): inputs **I**, analog inputs **AI**, analog outputs **AQ**, flags **M**, and **hi**. `hi` is a constant, not a function block, so use as many as you like.
+- **GF** (general functions): AND, OR, NOT, NOR…
+- **SF** (special functions): amplifier, threshold trigger, comparator, multiplexer, Mathematic instruction, PI, timers.
+
+**Flag M8 (startup flag)** is 1 for the first cycle only, after power-up or when the simulation starts. Place it from **Co** as a flag **M**, double-click it and set the number to **8**. Use its **output** only. Leave its input unconnected: LOGO! sets M8 itself.
+
+**Page size.** The drawing is laid out in print pages (the big grey number is the page number). The page size comes from the Windows printer: **File → Page Setup → Legal, Landscape** gives more room than A4. For A3, make **Microsoft Print to PDF** the default Windows printer first (untested).
 
 ### 0.6 Simulator tips
 
@@ -132,7 +162,7 @@ The simulator's AI box takes the **raw value (0-1000), not mA**: raw = mA × 50 
 
 ### 2.1 Settings (one place each)
 
-Make each setting an **Analog multiplexer** with **En = hi** (the Status 1 constant), S1/S2 left unconnected, and all of V1-V4 set to the same number. Other blocks refer to these. Later, Home Assistant will change them (stage 9).
+Make each setting an **Analog multiplexer** with **En = hi** (the Status 1 constant), S1/S2 left unconnected, and all of **P1-P4** set to the same number. Other blocks refer to these. Later, Home Assistant will change them (stage 9).
 
 | Name | Value now | Meaning |
 |---|---|---|
@@ -143,13 +173,13 @@ Make each setting an **Analog multiplexer** with **En = hi** (the Status 1 const
 
 ### 2.2 Differences used by many rules (analog math)
 
-In Soft Comfort V9 the analog math block is called **Mathematic instruction** (not "Float Calculation"). **"ref X" = a parameter reference:** click the **+** under both blocks, then drag from block X's value (Ax/Aq) to the parameter (P1 = V1, P2 = V2…). The text under the block then reads e.g. `V1=B2`. Set the operators in the block's settings, and connect **hi** to En.
+In Soft Comfort V9 the analog math block is called **Mathematic instruction**. Put the references in **P1** and **P2** (see 0.7), set the operator between them to **−** in the block's dialog (the others stay +, with P3 = P4 = 0), and connect **hi** to En. The text under the block then reads e.g. `V1=B2+`, `V2=B5`, and its formula `((B2-B5)+0)+0`.
 
 | Name | Formula | Meaning |
 |---|---|---|
-| `DTR` | ref TR − ref TGT | Room above target (0.1 °C) |
-| `DPRE` | ref TP − ref PSP | Pre-con above its setpoint |
-| `DRP` | ref TR − ref TP | Room warmer than the pre-con air |
+| `DTR` | **P1** = ref TR, **P2** = ref TGT (P1 − P2) | Room above target (0.1 °C) |
+| `DPRE` | **P1** = ref TP, **P2** = ref PSP | Pre-con above its setpoint |
+| `DRP` | **P1** = ref TR, **P2** = ref TP | Room warmer than the pre-con air |
 
 ### 2.3 Fault flags (threshold triggers + logic)
 
@@ -204,14 +234,14 @@ All passed in the V9 simulator (Dec 2026). **Set DOOR20 back to 20:00 min after 
 | Name | Block | Settings | Result |
 |---|---|---|---|
 | `DCO2` | Amplifier on CO2 | Gain **1.76**, Offset **−936** | 120 at 600 ppm, 1000 at 1100 ppm (straight line; goes below 120 and above 1000 outside that, which is fixed later) |
-| `DCO2F` | switch | CO2FAULT: 0 → ref DCO2, 1 → **400** | 40 % when the CO₂ sensor has failed |
+| `DCO2F` | switch | S1 + S2 = CO2FAULT · **P1** = ref DCO2 · **P4** = **400** | 40 % when the CO₂ sensor has failed |
 
 ### 3.2 Temperature demand (PI)
 
 | Name | Block | Settings |
 |---|---|---|
 | `GUARD` | OR | FANSE, SPLITSHORT, ROOMFAULT |
-| `PI` | PI controller | PV = TR. SP = ref TGT (or 200). **A/M = NOT GUARD** (auto when healthy, manual when a guard is on). Mq = 0. KC and TI: see below. Direction: the one that makes the output **rise when the room is warmer than SP** (cooling) |
+| `PI` | PI controller | PV pin = TR. SP = ref TGT (pick B005 TGT in the SP box of the dialog). **A/M = NOT GUARD** (auto when healthy, manual when a guard is on). Mq = 0. KC and TI: see below. Direction: the one that makes the output **rise when the room is warmer than SP** (cooling) |
 | `DT` | Amplifier on PI | Gain **0.88**, Offset **120** |
 
 `DT` = 12 % + up to 88 % from the PI. While a guard is active, the PI is in manual at 0, so `DT` = 120 and CO₂ sets the fans. That's the LOGO! version of "frozen and wound down" (control_sequences §3.1).
@@ -228,7 +258,7 @@ All passed in the V9 simulator (Dec 2026). **Set DOOR20 back to 20:00 min after 
 |---|---|---|---|
 | `DRH0` | Amplifier on RH | Gain **9.33**, Offset **−8837** | 120 at 96 %, 400 at 99 % (negative below about 95 %, which is fine: the MAX ignores it) |
 | `RHCAP` | Threshold on DRH0 | On 400, Off 399 | DRH0 above 40 % |
-| `DRH` | switch | RHCAP: 0 → ref DRH0, 1 → **400** | RH demand capped at 40 % |
+| `DRH` | switch | S1 + S2 = RHCAP · **P1** = ref DRH0 · **P4** = **400** | RH demand capped at 40 % |
 
 ### 3.4 Tests
 
@@ -253,12 +283,12 @@ All passed in the V9 simulator (Dec 2026).
 
 | Name | Block | Settings |
 |---|---|---|
-| `CMP1` | Comparator | Ax = DCO2F, Ay = DT, On 0, Off 0 |
-| `MAX1` | switch | CMP1: 0 → ref DT, 1 → ref DCO2F |
-| `CMP2` | Comparator | Ax = MAX1, Ay = DRH, On 0, Off 0 |
-| `MAX2` | switch | CMP2: 0 → ref DRH, 1 → ref MAX1 |
+| `CMP1` | Comparator | Wire DCO2F's output to the **Ax** pin and DT's output to the **Ay** pin. On 0, Off 0 |
+| `MAX1` | switch | S1 + S2 = CMP1 · **P1** = ref DT · **P4** = ref DCO2F |
+| `CMP2` | Comparator | Wire MAX1 → **Ax**, DRH → **Ay**. On 0, Off 0 |
+| `MAX2` | switch | S1 + S2 = CMP2 · **P1** = ref DRH · **P4** = ref MAX1 |
 | `CAP` | Threshold on MAX2 | On 1000, Off 999 |
-| `E1` | switch | CAP: 0 → ref MAX2, 1 → **1000** |
+| `E1` | switch | S1 + S2 = CAP · **P1** = ref MAX2 · **P4** = **1000** |
 
 `DT` is never below 120, so the result is never below 12 %. No separate minimum is needed.
 
@@ -268,21 +298,23 @@ Each switch takes the one before it, so a later one always wins (control_sequenc
 
 | Name | Block | Settings | Rule |
 |---|---|---|---|
-| `PU` | Off-delay | Trg = **M8** (startup flag), 5:00 min | First 5 min after power-up |
+| `PU` | Off-delay | Trg = flag **M8** (startup flag, see 0.7), 5:00 min (30 s while testing) | First 5 min after power-up |
 | `PU40` | Threshold on E1 | On 400, Off 399 | |
 | `PUAND` | AND | PU, PU40 | |
-| `E2` | switch | PUAND: 0 → ref E1, 1 → **400** | Power-up: at most 40 % |
+| `E2` | switch | S1 + S2 = PUAND · **P1** = ref E1 · **P4** = **400** | Power-up: at most 40 % |
 | `HOT6` | Threshold on DTR | On 60, Off 50 | Room > target + 6 °C |
 | `COOLAIR` | Threshold on DRP | On 19, Off 15 | Pre-con at least 2 °C cooler than the room |
 | `HEALTHY` | NOR | ROOMFAULT, PREFAULT, FANSE | Both probes fine, supply and exhaust running |
 | `EMG` | AND | HOT6, COOLAIR, HEALTHY | Emergency rule |
-| `E3` | switch | EMG: 0 → ref E2, 1 → **1000** | Emergency: 100 % |
-| `E4` | switch | DOORRULE: 0 → ref E3, 1 → **50** | Door: 5 % |
-| `E` | switch | CO2HI: 0 → ref E4, 1 → **1000** | CO₂ ≥ 1500 or over range: 100 % |
+| `E3` | switch | S1 + S2 = EMG · **P1** = ref E2 · **P4** = **1000** | Emergency: 100 % |
+| `E4` | switch | S1 + S2 = DOORRULE · **P1** = ref E3 · **P4** = **50** | Door: 5 % |
+| `E` | switch | S1 + S2 = CO2HI · **P1** = ref E4 · **P4** = **1000** | CO₂ ≥ 1500 or over range: 100 % |
 
 **Output:** wire `E` to **AQ1** (exhaust fan, UO01).
 
 ### 4.3 Tests (CO2 800, TR 200, RH 900, TP 140 unless stated)
+
+Raw simulator values: CO2 800 = AI1 **520** (1100 = 640, 1300 = 720, 1600 = 840, 500 = 400, 250 = 300) · TR 200 = AI2 **519** (265 = 622) · RH 900 = AI3 **920** (975 = 980) · TP 140 = AI4 **424**. I2, I5, I6, I7 on. Until `E` is built, check 4.1 on `E1`.
 
 - [ ] Restart the simulation: `E` = 400 for 5 min (CO2 800 asks 472), then 472.
 - [ ] Restart with CO2 1600: `E` = 1000 at once.
@@ -303,8 +335,8 @@ The supply runs at a falling share of the exhaust: 0.83 at 12 % down to 0.65 at 
 | `SLO` | Amplifier on E | Gain **0.74**, Offset **11** |
 | `SHI` | Amplifier on E | Gain **0.54**, Offset **110** |
 | `S500` | Threshold on E | On 500, Off 499 |
-| `SUP` | switch | S500: 0 → ref SLO, 1 → ref SHI |
-| `REC` | switch | En = hi, S1/S2 unconnected, V1-V4 = **500** |
+| `SUP` | switch | S1 + S2 = S500 · **P1** = ref SLO · **P4** = ref SHI |
+| `REC` | Multiplexer | En = hi, S1/S2 unconnected, P1-P4 = **500** |
 
 **Outputs:** `SUP` → **AQ2** (supply fan, UO02). `REC` → **AQ3** (recirculation fan, UO09). AQ4 is spare.
 
