@@ -210,55 +210,55 @@ The alarm relay (UO08) is separate from the states. Any alarm rule opens it, in 
 
 ## 6. Scenarios: trigger → actions → recovery → alarm
 
-The figures come from the simulation: wet season, oyster, 108 bags, unless the row says otherwise.
+The figures come from the simulation: wet season, oyster, a full room (128 bags of 5 kg), unless the row says otherwise.
 
 ### 6.1 Everyday
 
 | Scenario | Trigger | What the controller does, and when | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
-| **Normal day** | none | Fans follow CO₂, mostly 40-60%. Fog cycles about every 10-20 min. Lights 06-18 | Room 18.1-19.3 °C, CO₂ ≤ 835 ppm, RH 87-94% | - | none |
-| **Harvest** (door 15 min + 10 min) | UI06 opens | 0 s: fans → 5%, fog off. Door closes: fans back to CO₂ demand at once; fog waits 2 min | Room warms by up to 2 °C. RH briefly hits 100% when warm air meets the cold air (wet season); in the dry season it dips to ~70% | 30-70 min to normal | none (under 20 min) |
-| **Pinning CO₂ surge** (bags × 2) | CO₂ rises | Fans ramp with CO₂, up to ~85% | CO₂ peaks at 980 ppm, under 1000 | 5 min to 3.5 h after the surge ends | none |
-| **Low load** (20 bags) | - | Fans sit near 12% | Room 18.3-20.2 °C, CO₂ ≤ 641 ppm. Dry-season oyster: up to 4 h a day 2-2.5 °C under target (raise the setpoint a degree) | - | none |
-| **Heatwave** (+4 °C outside) | - | Fans a little higher; the split works harder | Room 18.4-19.5 °C; +3.5 kWh/day | - | none |
+| **Normal day** | none | Fans follow CO₂, mostly 70-85%. Fog cycles about every 10-20 min. Lights 06-18 | Room 18.6-19.7 °C, CO₂ ≤ 998 ppm (right at the 1000 ppm line, see §9), RH 87-95% | - | none |
+| **Harvest** (door 15 min + 10 min) | UI06 opens | 0 s: fans → 5%, fog off. Door closes: fans back to CO₂ demand at once; fog waits 2 min | Room warms by up to 3.5 °C. In the dry season RH dips to ~63% | 10-50 min to normal | none (under 20 min) |
+| **Pinning CO₂ surge** (whole room × 2) | CO₂ rises | Fans to 100% | **CO₂ peaks at 1,370 ppm and stays over 1000 for the 12 hours**: the fans (250 m³/h) are at full speed. Wet lion's mane: the split falls behind too (pre-con 14.7 °C) and the room runs ~3 °C warm | 30 min to 2 h after the surge ends | lion's mane, wet: pre-con off setpoint |
+| **Low load** (20 bags) | - | Fans sit near 12% | Room 17.9-19.6 °C, CO₂ ≤ 691 ppm. Dry-season oyster: about 5 h a day 2-2.5 °C under target (raise the setpoint a degree) | - | none |
+| **Heatwave** (+4 °C outside) | - | Fans a little higher; the split works harder | Room 18.8-19.9 °C; +5 kWh/day | - | none |
 
 ### 6.2 People
 
 | Scenario | Trigger | Actions | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
-| **Fruiting door left open** (30 min) | UI06 open | Fans 5%, fog off for 20 min; then normal control with the door still open | Room up to 23.1 °C (wet) / 21.9 °C (dry); RH down to 62% in the dry season | 20-90 min | **at 20 min** (HIGH) |
-| **Door switch wire breaks** | UI06 reads open, door actually shut | Fans 5% and fog off for 20 min, then normal control | CO₂ climbs to ~1,490 ppm in those 20 minutes, then clears. The room stays in range | until the wire is fixed | **at 20 min**: "door open or switch fault" |
-| **Pre-con door open** (20 min) | UI07 open | Nothing changes (the split copes) | Pre-con +0-1 °C | 5-10 min | at 20 min (only if longer) |
+| **Fruiting door left open** (30 min) | UI06 open | Fans 5%, fog off for 20 min; then normal control with the door still open | Room up to 24.5 °C (wet) / 23.5 °C (dry); RH down to ~60% in the dry season | 5-90 min | **at 20 min** (HIGH) |
+| **Door switch wire breaks** | UI06 reads open, door actually shut | Fans 5% and fog off for 20 min, then normal control | CO₂ climbs to ~1,520 ppm in those 20 minutes, then clears. The room stays within 1.5 °C | until the wire is fixed | **at 20 min**: "door open or switch fault" |
+| **Pre-con door open** (20 min) | UI07 open | Nothing changes (the split copes) | Pre-con +2 °C, room +0.6 °C | 5-50 min | at 20 min (only if longer) |
 
 ### 6.3 Equipment
 
 | Scenario | Trigger | Actions | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
-| **Split fails** (6 h) | UI04 rises | Temperature loop backs off as soon as pre-con > setpoint + 1 °C (more air would only add heat) | Pre-con to 32 °C; room to **30 °C** (wet) / 23 °C (dry) | ~2 h after the fix | **pre-con warm at 36 min**; room hot at ~75 min; CoolBot's own Wi-Fi alert |
-| **Supply fan fails** (6 h) | UI09 opens | Temperature loop and emergency rule off; CO₂ alone sets the exhaust | The exhaust pulls warm shed air in through the leaks: room to **25.7 °C** (wet) / 21.9 °C (dry). CO₂ stays under 940 | 1-1.5 h | **"supply fan" at 1 min** (fans above 30%; at the baseline, at the next hourly bump); room hot ~2.5 h |
-| **Exhaust fan fails** (6 h) | UI11 opens | As above | The supply pushes air out through the leaks: room +1 °C, CO₂ to 980 | ~1 h | **"exhaust fan" at 1 min** |
-| **Supply fan fails at the baseline** (6 h, 20 bags, night) | UI09 opens while the fans sit near 12% | Nothing at first: the switch can't see a fan at 12%. The next hourly proving bump finds it | Room up to 23.4 °C (wet oyster); CO₂ stays under 700 | 1-1.5 h | **"supply fan" within the hour** (38-61 min in the runs) |
+| **Split fails** (6 h) | UI04 rises | Temperature loop backs off as soon as pre-con > setpoint + 1 °C (more air would only add heat) | Pre-con to 31-32 °C; room to **28.6 °C** (wet) / 23 °C (dry) | 1.5-4 h after the fix | **pre-con warm at 34 min**; room hot at ~55 min (wet); CoolBot's own Wi-Fi alert |
+| **Supply fan fails** (6 h) | UI09 opens | Temperature loop and emergency rule off; CO₂ alone sets the exhaust | The exhaust pulls warm shed air in through the leaks: room to **25.2 °C** (wet) / 22.3 °C (dry). CO₂ to ~1,210 | 1-4 h | **"supply fan" at 1 min** (fans above 30%; at the baseline, at the next hourly bump); room warm at ~2.5 h, hot at ~4.5 h (wet) |
+| **Exhaust fan fails** (6 h) | UI11 opens | As above | The supply pushes air out through the leaks: room +1.5 °C, CO₂ to ~1,370 | ~1 h | **"exhaust fan" at 1 min** |
+| **Supply fan fails at the baseline** (6 h, 20 bags, night) | UI09 opens while the fans sit near 12% | Nothing at first: the switch can't see a fan at 12%. The next hourly proving bump finds it | Room up to 23.5 °C (wet oyster); CO₂ stays under 750 | 1-1.5 h | **"supply fan" within the hour** (16-61 min in the runs) |
 | **Recirculation fan fails** (6 h) | UI10 opens | Alarm only | Fresh air still flows. The room mixes less, with cold spots near the sock and drier corners (not modelled) | - | **"recirculation fan" at 1 min** |
-| **Intake filter half blocked** | UI05 closes | No control change | Less cold air: room **20.7-22.5 °C** (wet oyster), 19.7-21.6 °C (wet lion's mane). Without the filter switch this went unnoticed in the first run | after the filter change | **filter dirty, at once**; room warm (lion's mane) after 2 h |
-| **Fog tank empty** (6 h) | UI08 opens | Fog off | RH falls to 72% (wet) / 54% (dry) within an hour | 15-45 min after refill | **tank low at once**; RH low after ~1 h |
-| **Water leak** (3 h) | UI12 opens | Fog off | As above | 10-50 min | **leak at once** |
+| **Intake filter half blocked** | UI05 closes | No control change | Less cold air: room **22.3-24.0 °C** (wet oyster), 21.4-23.1 °C (wet lion's mane), CO₂ ~1,050. Without the filter switch this went unnoticed in the first run | after the filter change | **filter dirty, at once**; room warm after 2 h (wet season) |
+| **Fog tank empty** (6 h) | UI08 opens | Fog off | RH falls to 72% (wet) / 55% (dry) within an hour | 5-50 min after refill | **tank low at once**; RH low after ~1 h |
+| **Water leak** (3 h) | UI12 opens | Fog off | As above | 10-25 min | **leak at once** |
 
 ### 6.4 Power
 
 | Scenario | Trigger | Actions | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
-| **Power cut, battery takes over** (30 s) | mains lost | Everything stops for 30 s. On return: fans at most 40% for 5 min; split restarts after ~4 min | Pre-con up to +1.9 °C, room +0.3 °C, CO₂ to ~900 | 10-35 min | Home Assistant, from the inverter |
-| **Blackout, battery flat** (4 h, night) | everything off | Nothing (no power). On return: CO₂ over range → fans 100%; split after 4 min | **CO₂ to ~9,700 ppm, room to 26-29 °C, RH to ~70%** | about 2-3 h | During the outage only Home Assistant can warn you, and only if it still has power (§8). The controller's delay timers restart at boot: CO₂ over range alarms at once; room hot alarms only if it is still hot 30 min later |
+| **Power cut, battery takes over** (30 s) | mains lost | Everything stops for 30 s. On return: fans at most 40% for 5 min; split restarts after ~4 min | Pre-con up to +1.7 °C, room +0.6 °C, CO₂ to ~1,250 | 15-35 min | Home Assistant, from the inverter |
+| **Blackout, battery flat** (4 h, night) | everything off | Nothing (no power). On return: CO₂ over range → fans 100%; split after 4 min | **CO₂ to ~20,000 ppm, room air to 26-28 °C, RH to ~80%** | about 3-5 h | During the outage only Home Assistant can warn you, and only if it still has power (§8). The controller's delay timers restart at boot: CO₂ over range alarms at once; room hot alarms only if it is still hot 30 min later |
 | **Blackout, then straight in** (door opened 5 min after power returns) | as above, then UI06 opens | CO₂ is over range, so the fans **stay at 100% with the door open** | The room airs out faster with the door open | 1.5-2.5 h | as above |
 
 ### 6.5 Sensors
 
 | Scenario | Trigger | Actions | What happens | Recovery | Alarm |
 |---|---|---|---|---|---|
-| **CO₂ sensor dies** | UI01 < 300 ppm | Fans to a fixed 40% floor (temperature can add more) | Real CO₂ peaks at 978 ppm. OK for a day or two, not for a pinning surge | until the sensor is replaced | **CO₂ sensor fault at once** |
-| **CO₂ sensor reads 300 ppm low** (drift) | none: the controller can't see it | Fans run too slow | **CO₂ above 1000 ppm for 6-16 h a day.** Long stems, small caps | - | **none** (see §8) |
+| **CO₂ sensor dies** | UI01 < 300 ppm | Fans to a fixed 40% floor (temperature can add more) | Real CO₂ peaks at ~1,540 ppm with a full room (40% is not enough for 128 bags): **replace it the same day** | until the sensor is replaced | **CO₂ sensor fault at once** |
+| **CO₂ sensor reads 300 ppm low** (drift) | none: the controller can't see it | Fans run too slow | **CO₂ above 1000 ppm for 18-24 h a day.** Long stems, small caps | - | **none** (see §8) |
 | **Room temperature sensor dies** | UI02 < 2 °C | Temperature loop and emergency rule off; CO₂ alone sets the fans | No change on a normal day: CO₂ air does the cooling anyway | until replaced | **at once** |
-| **RH sensor dies** | UI03 < 20% | Fog on the timer: 1 on / 9 off (wet), 2 on / 8 off (dry) | RH 82-94% (wet), 73-96% (dry): good enough for a day | until replaced | **at once** |
+| **RH sensor dies** | UI03 < 20% | Fog on the timer: 1 on / 9 off (wet), 2 on / 8 off (dry) | RH 77-95% (wet), 66-95% (dry): good enough for a day | until replaced | **at once** |
 
 The pre-con probe failing (UI04 < 2 °C) turns off the split-short guard, the emergency rule and the pre-con alarms, and raises its own alarm. The CoolBot keeps running the split.
 
@@ -337,135 +337,140 @@ From the scenario runs and the independent review:
 
 **How to read these tables.**
 - **Simplified physics:** compare the scenarios with each other; don't read the numbers as exact predictions.
-- **The runs:** each is a 24-hour day, or at least 6 h past the last event. It starts from a two-day warm-up, with 108 bags and 15-second steps.
+- **The runs:** each is a 24-hour day, or at least 6 h past the last event. It starts from a two-day warm-up, with a full room (128 bags of 5 kg, 5 W each) and 15-second steps. The bags and the room air are two separate heat stores (the bags hold ~50× more heat).
 - **"Hours off target":** time the room was more than 2 °C off target, CO₂ was at 1000 ppm or more, or RH was outside 85-95%.
 - **"Back to normal":** time after the last event until temperature, CO₂ and RH are back within 0.5 °C, 50 ppm and 3% of a normal day at the same hour.
 - **To re-run:** `node tools/model/run_scenarios.js --short`.
 
-#### Wet season, oyster (target 20 °C, pre-con 14 °C), 108 bags
+#### Wet season, oyster (target 20 °C, pre-con 14 °C), 128 bags of 5 kg
 
 | Scenario | Room °C (min-max) | CO₂ ppm max | RH % (min-max) | Pre-con °C max | Hours off target (°C / CO₂ / RH) | Back to normal | Alarms | kWh/day |
 |---|---|---|---|---|---|---|---|---|
-| Normal day | 18.1-19.3 | 835 | 87-94 | 14.0 | 0 / 0 / 0 | - | none | 18.1 |
-| Harvest: door open twice | 18.1-21.4 | 835 | 87-100 | 14.3 | 0 / 0 / 0.4 | 60 min | none | 18.1 |
-| CO₂ surge: pinning peak | 18.1-19.6 | 980 | 87-95 | 14.0 | 0 / 0 / 0 | 220 min | none | 21.9 |
-| CO₂ low: few bags | 18.3-20.1 | 641 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 8.4 |
-| Heatwave | 18.4-19.5 | 835 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 21.6 |
-| Fruiting door left open | 18.1-23.1 | 835 | 87-99 | 14.1 | 0.3 / 0 / 0.3 | 90 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 18.2 |
-| Door switch wire breaks | 18.1-20.0 | 1493 | 86-95 | 14.0 | 0 / 0.3 / 0 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 18 |
-| Pre-con door open | 18.1-19.3 | 835 | 87-94 | 14.0 | 0 / 0 / 0 | 5 min | none | 18.3 |
-| Split fails | 18.1-30.2 | 835 | 87-100 | 32.4 | 6.1 / 0 / 0.8 | 125 min | 14:36 Pre-con room more than 4 °C over its setpoint for 30 minutes (+4 more) | 14.4 |
-| Supply fan fails | 18.1-25.7 | 937 | 87-95 | 14.8 | 5.6 / 0 / 0 | 95 min | 10:01 Fan failure: supply (UI09) (+2 more) | 16.1 |
-| Exhaust fan fails | 18.1-20.4 | 980 | 87-95 | 14.0 | 0 / 0 / 0 | 75 min | 10:01 Fan failure: exhaust (UI11) | 17.2 |
-| Supply fan fails at the baseline | 18.5-23.4 | 681 | 87-95 | 14.0 | 2.5 / 0 / 0 | not within the run | 02:38 Fan failure: supply (UI09) (+1 more) | 8.1 |
-| Intake filter half blocked | 20.7-22.5 | 713 | 87-95 | 14.0 | 6.8 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 18.7 |
-| Fog tank empty | 18.1-20.6 | 835 | 72-95 | 14.0 | 0 / 0 / 5.8 | 15 min | 11:00 Fog tank low (UI08) (+1 more) | 19.9 |
-| Water leak | 18.1-20.6 | 835 | 72-95 | 14.0 | 0 / 0 / 2.8 | 10 min | 11:00 Water leak (UI12) (+1 more) | 18.8 |
-| Power cut, battery takes over | 18.1-19.6 | 901 | 87-97 | 15.7 | 0 / 0 / 0.1 | 15 min | 15:00 Power cut | 18.1 |
-| Blackout, battery flat (4 h) | 18.1-29.2 | 9694 | 71-94 | 21.7 | 3.3 / 4.2 / 3.1 | 135 min | 22:00 Power cut (+1 more) | 15.7 |
-| Blackout, then straight in | 18.1-29.2 | 9694 | 71-94 | 21.7 | 3.6 / 4.2 / 3.3 | 120 min | 22:00 Power cut (+1 more) | 15.7 |
-| CO₂ sensor dies | 18.1-20.3 | 978 | 87-95 | 14.0 | 0 / 0 / 0 | until fixed | 09:00 CO₂ sensor fault | 15.6 |
-| CO₂ sensor reads 300 ppm low | 19.4-20.3 | 1038 | 87-94 | 14.0 | 0 / 15.7 / 0 | - | none | 13.9 |
-| Room temperature sensor dies | 18.1-19.3 | 835 | 87-94 | 14.0 | 0 / 0 / 0 | until fixed | 09:00 Room temperature sensor fault | 18.1 |
-| Recirculation fan fails | 18.1-19.3 | 835 | 87-94 | 14.0 | 0 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 18 |
-| Humidity sensor dies | 18.1-19.9 | 835 | 82-94 | 14.0 | 0 / 0 / 7.6 | until fixed | 09:00 Humidity sensor fault | 18 |
+| Normal day | 18.6-19.7 | 998 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 27 |
+| Harvest: door open twice | 18.6-23.5 | 998 | 87-95 | 14.2 | 0.4 / 0 / 0 | 50 min | none | 26.7 |
+| CO₂ surge: pinning peak | 18.6-21.4 | 1368 | 87-95 | 14.7 | 0 / 12.1 / 0 | 30 min | none | 29.5 |
+| CO₂ low: few bags | 17.9-19.6 | 691 | 87-95 | 14.0 | 0.8 / 0 / 0.1 | - | none | 10.8 |
+| Heatwave | 18.8-19.9 | 998 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 32.3 |
+| Fruiting door left open | 18.6-24.5 | 998 | 87-95 | 14.0 | 0.5 / 0 / 0 | 35 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 26.8 |
+| Door switch wire breaks | 18.6-21.2 | 1523 | 81-95 | 14.0 | 0 / 0.5 / 0.3 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 26.8 |
+| Pre-con door open | 18.6-20.3 | 998 | 87-95 | 16.2 | 0 / 0 / 0 | 50 min | none | 27.1 |
+| Split fails | 18.6-28.6 | 998 | 86-97 | 31.3 | 6.3 / 0 / 0.4 | not within the run | 14:34 Pre-con room more than 4 °C over its setpoint for 30 minutes (+3 more) | 21.2 |
+| Supply fan fails | 18.6-25.2 | 1210 | 87-95 | 14.5 | 5.8 / 6 / 0 | 240 min | 10:01 Fan failure: supply (UI09) (+2 more) | 23.5 |
+| Exhaust fan fails | 18.6-21.3 | 1368 | 87-95 | 14.2 | 0 / 6.2 / 0 | 55 min | 10:01 Fan failure: exhaust (UI11) | 24.7 |
+| Supply fan fails at the baseline | 17.9-23.5 | 748 | 87-95 | 14.0 | 3.6 / 0 / 0.4 | not within the run | 02:38 Fan failure: supply (UI09) | 10.1 |
+| Intake filter half blocked | 22.3-24.0 | 1052 | 87-95 | 14.0 | 24 / 24 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) (+1 more) | 19.2 |
+| Fog tank empty | 18.6-20.9 | 998 | 72-95 | 14.4 | 0 / 0 / 6 | 50 min | 11:00 Fog tank low (UI08) (+1 more) | 28 |
+| Water leak | 18.6-20.6 | 998 | 73-95 | 14.3 | 0 / 0 / 3 | 10 min | 11:00 Water leak (UI12) (+1 more) | 27.4 |
+| Power cut, battery takes over | 18.6-20.3 | 1250 | 87-95 | 15.7 | 0 / 0.3 / 0 | 19 min | 15:00 Power cut | 26.9 |
+| Blackout, battery flat (4 h) | 18.6-27.8 | 20245 | 82-100 | 21.7 | 4.1 / 4.3 / 3.3 | 320 min | 22:00 Power cut (+2 more) | 23.3 |
+| Blackout, then straight in | 18.6-27.8 | 20245 | 82-100 | 21.7 | 4.3 / 4.2 / 3.3 | 295 min | 22:00 Power cut (+1 more) | 23.2 |
+| CO₂ sensor dies | 18.6-20.6 | 1544 | 87-95 | 14.0 | 0 / 15 / 0 | until fixed | 09:00 CO₂ sensor fault | 23.7 |
+| CO₂ sensor reads 300 ppm low | 19.5-20.4 | 1184 | 87-95 | 14.0 | 0 / 24 / 0.1 | - | none | 22.8 |
+| Room temperature sensor dies | 18.6-19.7 | 998 | 87-95 | 14.0 | 0 / 0 / 0 | until fixed | 09:00 Room temperature sensor fault | 27 |
+| Recirculation fan fails | 18.6-19.7 | 998 | 87-95 | 14.0 | 0 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 26.9 |
+| Humidity sensor dies | 18.6-20.4 | 998 | 77-95 | 14.3 | 0 / 0 / 14.7 | until fixed | 09:00 Humidity sensor fault | 27.9 |
 
-#### Wet season, lion's mane (target 18 °C, pre-con 12 °C), 108 bags
-
-| Scenario | Room °C (min-max) | CO₂ ppm max | RH % (min-max) | Pre-con °C max | Hours off target (°C / CO₂ / RH) | Back to normal | Alarms | kWh/day |
-|---|---|---|---|---|---|---|---|---|
-| Normal day | 16.4-17.6 | 835 | 87-95 | 12.0 | 0 / 0 / 0 | - | none | 21.1 |
-| Harvest: door open twice | 16.4-20.3 | 835 | 87-100 | 13.1 | 0.3 / 0 / 0.4 | 70 min | none | 21.3 |
-| CO₂ surge: pinning peak | 16.4-17.9 | 980 | 87-95 | 12.0 | 0 / 0 / 0 | 5 min | none | 25.6 |
-| CO₂ low: few bags | 16.8-18.2 | 641 | 87-95 | 12.0 | 0 / 0 / 0 | - | none | 9.9 |
-| Heatwave | 16.7-17.9 | 835 | 87-95 | 12.0 | 0 / 0 / 0 | - | none | 25 |
-| Fruiting door left open | 16.4-22.1 | 835 | 87-100 | 13.0 | 0.6 / 0 / 0.3 | 85 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 21.3 |
-| Door switch wire breaks | 16.4-18.3 | 1493 | 87-94 | 12.4 | 0 / 0.3 / 0 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 21 |
-| Pre-con door open | 16.4-17.6 | 835 | 87-95 | 12.9 | 0 / 0 / 0 | 10 min | none | 21.3 |
-| Split fails | 16.4-30.1 | 835 | 87-100 | 32.3 | 6.4 / 0 / 0.9 | 120 min | 14:34 Humidity above 98% for 30 minutes (+4 more) | 16.7 |
-| Supply fan fails | 16.4-25.1 | 937 | 87-95 | 13.1 | 6.3 / 0 / 0 | 120 min | 10:01 Fan failure: supply (UI09) (+2 more) | 18.7 |
-| Exhaust fan fails | 16.4-18.8 | 980 | 87-95 | 12.0 | 0 / 0 / 0 | 75 min | 10:01 Fan failure: exhaust (UI11) | 20 |
-| Supply fan fails at the baseline | 17.0-22.8 | 680 | 87-95 | 12.5 | 4.4 / 0 / 0 | not within the run | 02:39 Fan failure: supply (UI09) (+2 more) | 9.7 |
-| Intake filter half blocked | 19.7-21.6 | 713 | 87-95 | 12.0 | 21.3 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) (+1 more) | 21.5 |
-| Fog tank empty | 16.4-18.6 | 835 | 72-95 | 12.1 | 0 / 0 / 5.9 | 35 min | 11:00 Fog tank low (UI08) (+1 more) | 23.8 |
-| Water leak | 16.4-18.6 | 835 | 72-94 | 12.1 | 0 / 0 / 2.9 | 15 min | 11:00 Water leak (UI12) (+1 more) | 22.3 |
-| Power cut, battery takes over | 16.4-18.0 | 901 | 87-96 | 13.9 | 0 / 0 / 0.1 | 34 min | 15:00 Power cut | 21.1 |
-| Blackout, battery flat (4 h) | 16.4-28.3 | 9694 | 69-95 | 21.0 | 3.8 / 4.2 / 3.5 | 165 min | 22:00 Power cut (+1 more) | 18.4 |
-| Blackout, then straight in | 16.4-28.3 | 9694 | 69-95 | 21.0 | 3.9 / 4.2 / 3.8 | 130 min | 22:00 Power cut (+2 more) | 18.4 |
-| CO₂ sensor dies | 16.4-18.3 | 978 | 87-95 | 12.0 | 0 / 0 / 0 | until fixed | 09:00 CO₂ sensor fault | 18.7 |
-| CO₂ sensor reads 300 ppm low | 17.7-18.3 | 1037 | 87-95 | 12.0 | 0 / 7.8 / 0 | - | none | 17.2 |
-| Room temperature sensor dies | 16.4-17.6 | 835 | 87-95 | 12.0 | 0 / 0 / 0 | until fixed | 09:00 Room temperature sensor fault | 21.1 |
-| Recirculation fan fails | 16.4-17.6 | 835 | 87-95 | 12.0 | 0 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 21.1 |
-| Humidity sensor dies | 16.4-18.3 | 835 | 81-94 | 12.0 | 0 / 0 / 7.8 | until fixed | 09:00 Humidity sensor fault | 21.1 |
-
-#### Dry season, oyster (target 20 °C, pre-con 18 °C), 108 bags
+#### Wet season, lion's mane (target 18 °C, pre-con 12 °C), 128 bags of 5 kg
 
 | Scenario | Room °C (min-max) | CO₂ ppm max | RH % (min-max) | Pre-con °C max | Hours off target (°C / CO₂ / RH) | Back to normal | Alarms | kWh/day |
 |---|---|---|---|---|---|---|---|---|
-| Normal day | 18.0-19.5 | 835 | 87-95 | 18.0 | 0.5 / 0 / 0 | - | none | 6 |
-| Harvest: door open twice | 18.0-21.4 | 835 | 71-94 | 18.0 | 0.5 / 0 / 0.6 | 30 min | none | 5.9 |
-| CO₂ surge: pinning peak | 18.0-19.9 | 980 | 87-94 | 18.0 | 0.5 / 0 / 0 | 5 min | none | 7.1 |
-| CO₂ low: few bags | 17.4-20.2 | 641 | 87-95 | 18.0 | 4.7 / 0 / 0 | - | none | 3.8 |
-| Heatwave | 18.3-19.8 | 835 | 87-95 | 18.0 | 0 / 0 / 0 | - | none | 7.8 |
-| Fruiting door left open | 18.0-21.9 | 835 | 62-94 | 18.0 | 0.5 / 0 / 0.5 | 30 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes (+1 more) | 6 |
-| Door switch wire breaks | 18.0-20.2 | 1493 | 84-94 | 18.0 | 0.5 / 0.3 / 0.1 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 5.9 |
-| Pre-con door open | 18.0-19.5 | 835 | 87-95 | 18.0 | 0.5 / 0 / 0 | 5 min | none | 6 |
-| Split fails | 18.0-23.4 | 835 | 87-94 | 32.3 | 5.2 / 0 / 0 | 125 min | 14:38 Pre-con room more than 4 °C over its setpoint for 30 minutes (+2 more) | 5 |
-| Supply fan fails | 18.0-21.9 | 937 | 87-95 | 18.0 | 0.5 / 0 / 0 | 50 min | 10:01 Fan failure: supply (UI09) | 5.6 |
-| Exhaust fan fails | 18.0-20.6 | 980 | 87-94 | 18.0 | 0.5 / 0 / 0 | 25 min | 10:01 Fan failure: exhaust (UI11) | 5.8 |
-| Supply fan fails at the baseline | 17.6-20.2 | 681 | 87-95 | 18.0 | 2.9 / 0 / 0 | not within the run | 02:38 Fan failure: supply (UI09) | 3.8 |
-| Intake filter half blocked | 18.3-20.5 | 889 | 86-95 | 18.0 | 0 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 5.9 |
-| Fog tank empty | 18.0-22.5 | 835 | 54-94 | 18.0 | 4.8 / 0 / 6.1 | 15 min | 11:00 Fog tank low (UI08) (+2 more) | 6.8 |
-| Water leak | 18.0-22.4 | 835 | 54-94 | 18.0 | 1.8 / 0 / 3.1 | 50 min | 11:00 Water leak (UI12) (+1 more) | 6.3 |
-| Power cut, battery takes over | 18.0-19.5 | 901 | 87-94 | 19.3 | 0.5 / 0 / 0 | 15 min | 15:00 Power cut | 6 |
-| Blackout, battery flat (4 h) | 18.0-27.1 | 9694 | 73-95 | 19.2 | 3.6 / 4.2 / 3.7 | 170 min | 22:00 Power cut (+1 more) | 5 |
-| Blackout, then straight in | 18.0-27.1 | 9694 | 65-95 | 19.2 | 3.8 / 4.2 / 4.1 | 100 min | 22:00 Power cut (+2 more) | 5 |
-| CO₂ sensor dies | 18.0-20.3 | 978 | 87-94 | 18.0 | 0.5 / 0 / 0 | until fixed | 09:00 CO₂ sensor fault | 5.4 |
-| CO₂ sensor reads 300 ppm low | 19.1-20.3 | 1038 | 87-95 | 18.0 | 0 / 15.3 / 0 | - | none | 5.2 |
-| Room temperature sensor dies | 18.0-19.5 | 835 | 87-95 | 18.0 | 0.5 / 0 / 0 | until fixed | 09:00 Room temperature sensor fault | 6 |
-| Recirculation fan fails | 18.0-19.5 | 835 | 87-95 | 18.0 | 0.5 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 5.9 |
-| Humidity sensor dies | 18.0-20.4 | 835 | 73-96 | 18.0 | 0.5 / 0 / 9.5 | until fixed | 09:00 Humidity sensor fault | 6.1 |
+| Normal day | 16.9-18.1 | 998 | 87-95 | 12.0 | 0 / 0 / 0.3 | - | none | 31.6 |
+| Harvest: door open twice | 16.9-22.3 | 998 | 87-96 | 13.1 | 0.6 / 0 / 0.3 | 40 min | none | 31.2 |
+| CO₂ surge: pinning peak | 16.9-20.9 | 1368 | 86-95 | 14.7 | 6.8 / 12.1 / 0.3 | 130 min | 12:53 Pre-con room more than 1.5 °C off its setpoint for 2 hours (+1 more) | 32.4 |
+| CO₂ low: few bags | 16.2-18.1 | 691 | 87-95 | 12.0 | 0 / 0 / 0.4 | - | none | 12.4 |
+| Heatwave | 17.1-18.7 | 998 | 87-95 | 13.1 | 0 / 0 / 0 | - | none | 36.9 |
+| Fruiting door left open | 16.9-23.3 | 998 | 87-95 | 13.0 | 0.7 / 0 / 0.6 | 90 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 31.3 |
+| Door switch wire breaks | 16.9-19.4 | 1523 | 82-95 | 13.3 | 0 / 0.5 / 0.4 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 31.4 |
+| Pre-con door open | 16.9-19.0 | 998 | 87-95 | 16.3 | 0 / 0 / 0.3 | 25 min | none | 31.6 |
+| Split fails | 16.9-28.3 | 998 | 86-100 | 31.2 | 7 / 0 / 2.3 | not within the run | 14:34 Pre-con room more than 4 °C over its setpoint for 30 minutes (+4 more) | 24.9 |
+| Supply fan fails | 16.9-24.3 | 1210 | 86-95 | 13.1 | 6.3 / 6.1 / 0.3 | 370 min | 10:01 Fan failure: supply (UI09) (+2 more) | 27.5 |
+| Exhaust fan fails | 16.9-19.7 | 1368 | 87-95 | 13.3 | 0 / 6.2 / 0.3 | 45 min | 10:01 Fan failure: exhaust (UI11) | 28.8 |
+| Supply fan fails at the baseline | 16.5-22.7 | 747 | 87-95 | 12.4 | 5 / 0 / 0.1 | not within the run | 02:30 Fan failure: supply (UI09) (+1 more) | 11.8 |
+| Intake filter half blocked | 21.4-23.1 | 1052 | 87-95 | 12.0 | 24 / 24 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) (+2 more) | 22 |
+| Fog tank empty | 16.9-19.9 | 998 | 72-95 | 13.1 | 0 / 0 / 6.2 | 5 min | 11:00 Fog tank low (UI08) (+1 more) | 31.5 |
+| Water leak | 16.9-19.5 | 998 | 73-95 | 13.1 | 0 / 0 / 3.3 | 10 min | 11:00 Water leak (UI12) (+1 more) | 31.6 |
+| Power cut, battery takes over | 16.9-18.8 | 1250 | 87-95 | 13.9 | 0 / 0.3 / 0.3 | 25 min | 15:00 Power cut | 31.5 |
+| Blackout, battery flat (4 h) | 16.9-27.1 | 20245 | 83-100 | 21.0 | 4.3 / 4.3 / 3.6 | 290 min | 22:00 Power cut (+2 more) | 27.6 |
+| Blackout, then straight in | 16.9-27.1 | 20245 | 83-100 | 21.0 | 4.5 / 4.2 / 3.8 | 275 min | 22:00 Power cut (+2 more) | 27.6 |
+| CO₂ sensor dies | 16.9-18.6 | 1463 | 87-95 | 13.0 | 0 / 13.1 / 0.3 | until fixed | 09:00 CO₂ sensor fault | 29.5 |
+| CO₂ sensor reads 300 ppm low | 17.5-18.4 | 1157 | 87-95 | 13.1 | 0 / 20.8 / 0.1 | - | none | 29 |
+| Room temperature sensor dies | 16.9-18.1 | 998 | 87-95 | 12.0 | 0 / 0 / 0.3 | until fixed | 09:00 Room temperature sensor fault | 31.6 |
+| Recirculation fan fails | 16.9-18.1 | 998 | 87-95 | 12.0 | 0 / 0 / 0.3 | 0 min | 10:01 Fan failure: recirculation (UI10) | 31.5 |
+| Humidity sensor dies | 16.9-19.2 | 998 | 78-95 | 13.1 | 0 / 0 / 15.1 | until fixed | 09:00 Humidity sensor fault | 32.5 |
 
-#### Dry season, lion's mane (target 18 °C, pre-con 14 °C), 108 bags
+#### Dry season, oyster (target 20 °C, pre-con 18 °C), 128 bags of 5 kg
 
 | Scenario | Room °C (min-max) | CO₂ ppm max | RH % (min-max) | Pre-con °C max | Hours off target (°C / CO₂ / RH) | Back to normal | Alarms | kWh/day |
 |---|---|---|---|---|---|---|---|---|
-| Normal day | 16.6-18.2 | 835 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 7.4 |
-| Harvest: door open twice | 16.6-20.6 | 835 | 70-95 | 14.0 | 0.1 / 0 / 0.4 | 40 min | none | 7.4 |
-| CO₂ surge: pinning peak | 16.6-18.4 | 980 | 87-95 | 14.0 | 0 / 0 / 0 | 5 min | none | 9 |
-| CO₂ low: few bags | 16.3-18.2 | 641 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 4.6 |
-| Heatwave | 16.9-18.3 | 835 | 87-95 | 14.0 | 0 / 0 / 0 | - | none | 9.8 |
-| Fruiting door left open | 16.6-21.0 | 835 | 64-95 | 14.0 | 0.3 / 0 / 0.5 | 20 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes (+1 more) | 7.4 |
-| Door switch wire breaks | 16.6-18.8 | 1493 | 85-95 | 14.0 | 0 / 0.3 / 0.1 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 7.3 |
-| Pre-con door open | 16.6-18.2 | 835 | 87-95 | 14.0 | 0 / 0 / 0 | 5 min | none | 7.4 |
-| Split fails | 16.6-23.5 | 835 | 86-95 | 32.2 | 5.5 / 0 / 0 | 85 min | 14:36 Pre-con room more than 4 °C over its setpoint for 30 minutes (+3 more) | 6.1 |
-| Supply fan fails | 16.6-21.2 | 937 | 87-95 | 14.0 | 4.3 / 0 / 0 | 60 min | 10:01 Fan failure: supply (UI09) (+1 more) | 6.9 |
-| Exhaust fan fails | 16.6-19.4 | 980 | 87-95 | 14.0 | 0 / 0 / 0 | 45 min | 10:01 Fan failure: exhaust (UI11) | 7.2 |
-| Supply fan fails at the baseline | 16.6-18.3 | 682 | 87-95 | 14.0 | 0 / 0 / 0 | not within the run | 03:01 Fan failure: supply (UI09) | 4.6 |
-| Intake filter half blocked | 17.4-18.9 | 889 | 87-95 | 14.0 | 0 / 0 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 8.1 |
-| Fog tank empty | 16.6-18.9 | 835 | 67-95 | 14.0 | 0 / 0 / 6 | 45 min | 11:00 Fog tank low (UI08) (+1 more) | 8.7 |
-| Water leak | 16.6-18.9 | 835 | 68-95 | 14.0 | 0 / 0 / 3 | 10 min | 11:00 Water leak (UI12) (+1 more) | 8 |
-| Power cut, battery takes over | 16.6-18.2 | 901 | 87-95 | 15.9 | 0 / 0 / 0 | 10 min | 15:00 Power cut | 7.4 |
-| Blackout, battery flat (4 h) | 16.6-26.0 | 9694 | 75-95 | 17.6 | 3.4 / 4.2 / 2.8 | 105 min | 22:00 Power cut (+1 more) | 6.2 |
-| Blackout, then straight in | 16.6-26.0 | 9694 | 67-95 | 17.6 | 3.5 / 4.2 / 3.2 | 140 min | 22:00 Power cut (+1 more) | 6.2 |
-| CO₂ sensor dies | 16.6-18.4 | 977 | 87-95 | 14.0 | 0 / 0 / 0 | until fixed | 09:00 CO₂ sensor fault | 7.1 |
-| CO₂ sensor reads 300 ppm low | 17.7-18.3 | 1037 | 87-95 | 14.0 | 0 / 6 / 0 | - | none | 6.9 |
-| Room temperature sensor dies | 16.6-18.2 | 835 | 87-95 | 14.0 | 0 / 0 / 0 | until fixed | 09:00 Room temperature sensor fault | 7.4 |
-| Recirculation fan fails | 16.6-18.2 | 835 | 87-95 | 14.0 | 0 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 7.3 |
-| Humidity sensor dies | 15.0-17.7 | 835 | 87-98 | 14.0 | 3.3 / 0 / 8.8 | until fixed | 09:00 Humidity sensor fault | 7.6 |
+| Normal day | 18.7-20.0 | 998 | 86-95 | 18.0 | 0 / 0 / 0 | - | none | 8.5 |
+| Harvest: door open twice | 18.7-23.6 | 998 | 63-95 | 18.0 | 0.2 / 0 / 0.6 | 10 min | none | 8.4 |
+| CO₂ surge: pinning peak | 18.7-21.4 | 1368 | 86-95 | 18.0 | 0 / 12.1 / 0 | 30 min | none | 9.4 |
+| CO₂ low: few bags | 17.4-19.8 | 691 | 87-96 | 18.0 | 4.8 / 0 / 0.3 | - | none | 4.3 |
+| Heatwave | 18.9-20.2 | 998 | 86-95 | 18.0 | 0 / 0 / 0 | - | none | 11.2 |
+| Fruiting door left open | 18.7-23.5 | 998 | 59-95 | 18.0 | 0.3 / 0 / 0.5 | 5 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes (+1 more) | 8.4 |
+| Door switch wire breaks | 18.7-21.7 | 1523 | 76-95 | 18.0 | 0 / 0.5 / 0.3 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 8.4 |
+| Pre-con door open | 18.7-20.0 | 998 | 86-95 | 18.0 | 0 / 0 / 0 | 5 min | none | 8.5 |
+| Split fails | 18.7-23.0 | 998 | 86-95 | 32.0 | 4.8 / 0 / 0 | 80 min | 14:35 Pre-con room more than 4 °C over its setpoint for 30 minutes (+2 more) | 6.9 |
+| Supply fan fails | 18.7-22.3 | 1210 | 86-95 | 18.0 | 0.4 / 6 / 0 | 45 min | 10:01 Fan failure: supply (UI09) | 7.8 |
+| Exhaust fan fails | 18.7-21.5 | 1368 | 86-95 | 18.0 | 0 / 6.2 / 0 | 20 min | 10:01 Fan failure: exhaust (UI11) | 8 |
+| Supply fan fails at the baseline | 17.5-19.8 | 748 | 87-95 | 18.0 | 2.8 / 0 / 0.3 | not within the run | 02:38 Fan failure: supply (UI09) | 4.2 |
+| Intake filter half blocked | 19.3-21.4 | 1078 | 86-95 | 18.0 | 0 / 24 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 8.1 |
+| Fog tank empty | 18.7-23.0 | 998 | 55-95 | 18.0 | 4.5 / 0 / 6.1 | 20 min | 11:00 Fog tank low (UI08) (+2 more) | 8.5 |
+| Water leak | 18.7-22.4 | 998 | 57-95 | 18.0 | 1.5 / 0 / 3.1 | 15 min | 11:00 Water leak (UI12) (+1 more) | 8.5 |
+| Power cut, battery takes over | 18.7-20.1 | 1250 | 86-95 | 19.5 | 0 / 0.3 / 0 | 10 min | 15:00 Power cut | 8.4 |
+| Blackout, battery flat (4 h) | 18.7-26.9 | 20245 | 81-100 | 19.2 | 4 / 4.3 / 3.1 | 220 min | 22:00 Power cut (+2 more) | 7.1 |
+| Blackout, then straight in | 18.7-26.9 | 20245 | 75-100 | 19.2 | 4 / 4.2 / 3.3 | 305 min | 22:00 Power cut (+1 more) | 7.1 |
+| CO₂ sensor dies | 18.7-20.7 | 1525 | 86-95 | 18.0 | 0 / 15 / 0 | until fixed | 09:00 CO₂ sensor fault | 7.7 |
+| CO₂ sensor reads 300 ppm low | 19.5-20.5 | 1185 | 86-95 | 18.0 | 0 / 24 / 0 | - | none | 7.7 |
+| Room temperature sensor dies | 18.7-20.0 | 998 | 86-95 | 18.0 | 0 / 0 / 0 | until fixed | 09:00 Room temperature sensor fault | 8.5 |
+| Recirculation fan fails | 18.7-20.0 | 998 | 86-95 | 18.0 | 0 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 8.4 |
+| Humidity sensor dies | 18.7-21.7 | 998 | 66-95 | 18.0 | 0 / 0 / 14.8 | until fixed | 09:00 Humidity sensor fault | 8.9 |
+
+#### Dry season, lion's mane (target 18 °C, pre-con 14 °C), 128 bags of 5 kg
+
+| Scenario | Room °C (min-max) | CO₂ ppm max | RH % (min-max) | Pre-con °C max | Hours off target (°C / CO₂ / RH) | Back to normal | Alarms | kWh/day |
+|---|---|---|---|---|---|---|---|---|
+| Normal day | 17.4-18.5 | 998 | 86-95 | 14.0 | 0 / 0 / 0 | - | none | 10.8 |
+| Harvest: door open twice | 17.4-22.3 | 998 | 65-95 | 14.0 | 0.3 / 0 / 0.6 | 20 min | none | 10.8 |
+| CO₂ surge: pinning peak | 17.4-20.1 | 1368 | 86-95 | 14.0 | 0.4 / 12.1 / 0 | 30 min | none | 11.8 |
+| CO₂ low: few bags | 16.1-18.3 | 691 | 87-95 | 14.0 | 0 / 0 / 0.3 | - | none | 5.2 |
+| Heatwave | 17.5-18.5 | 998 | 86-95 | 14.0 | 0 / 0 / 0 | - | none | 14.5 |
+| Fruiting door left open | 17.4-22.7 | 998 | 60-95 | 14.0 | 0.4 / 0 / 0.5 | 15 min | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes (+1 more) | 10.8 |
+| Door switch wire breaks | 17.4-20.1 | 1523 | 78-95 | 14.0 | 0.1 / 0.5 / 0.4 | until fixed | 10:20 Fruiting room door open (or its switch faulty) for more than 20 minutes | 10.8 |
+| Pre-con door open | 17.4-18.5 | 998 | 86-95 | 14.0 | 0 / 0 / 0 | 5 min | none | 10.8 |
+| Split fails | 17.4-22.6 | 998 | 86-95 | 31.9 | 5.8 / 0 / 0 | 255 min | 14:34 Pre-con room more than 4 °C over its setpoint for 30 minutes (+2 more) | 8.6 |
+| Supply fan fails | 17.4-21.4 | 1210 | 86-95 | 14.0 | 4.8 / 6 / 0 | 50 min | 10:01 Fan failure: supply (UI09) (+1 more) | 9.9 |
+| Exhaust fan fails | 17.4-20.3 | 1368 | 87-95 | 14.0 | 0.8 / 6.1 / 0 | 45 min | 10:01 Fan failure: exhaust (UI11) | 10.1 |
+| Supply fan fails at the baseline | 16.3-18.5 | 747 | 87-95 | 14.0 | 0 / 0 / 0.3 | not within the run | 02:31 Fan failure: supply (UI09) | 5.1 |
+| Intake filter half blocked | 18.3-20.5 | 1052 | 86-95 | 14.0 | 3.9 / 24 / 0 | - | 00:00 Intake filter dirty (filter pressure switch, UI05) | 9.6 |
+| Fog tank empty | 17.4-20.2 | 998 | 66-95 | 14.0 | 2 / 0 / 6.1 | 20 min | 11:00 Fog tank low (UI08) (+1 more) | 11.1 |
+| Water leak | 17.4-19.9 | 998 | 67-95 | 14.0 | 0 / 0 / 3.1 | 10 min | 11:00 Water leak (UI12) (+1 more) | 11 |
+| Power cut, battery takes over | 17.4-18.7 | 1214 | 87-95 | 15.6 | 0 / 0.3 / 0 | 19 min | 15:00 Power cut | 10.7 |
+| Blackout, battery flat (4 h) | 17.4-26.4 | 20245 | 84-100 | 17.6 | 4.2 / 4.3 / 2.9 | not within the run | 22:00 Power cut (+2 more) | 9.2 |
+| Blackout, then straight in | 17.4-26.4 | 20245 | 78-100 | 17.6 | 4.2 / 4.2 / 3.1 | not within the run | 22:00 Power cut (+1 more) | 9.2 |
+| CO₂ sensor dies | 17.4-18.7 | 1201 | 87-95 | 14.0 | 0 / 4.7 / 0.1 | until fixed | 09:00 CO₂ sensor fault | 10.7 |
+| CO₂ sensor reads 300 ppm low | 17.6-18.5 | 1091 | 87-95 | 14.0 | 0 / 11.3 / 0 | - | none | 10.7 |
+| Room temperature sensor dies | 17.4-18.7 | 998 | 87-95 | 14.0 | 0 / 0 / 0.1 | until fixed | 09:00 Room temperature sensor fault | 10.5 |
+| Recirculation fan fails | 17.4-18.5 | 998 | 86-95 | 14.0 | 0 / 0 / 0 | 0 min | 10:01 Fan failure: recirculation (UI10) | 10.7 |
+| Humidity sensor dies | 17.4-18.8 | 998 | 80-95 | 14.0 | 0 / 0 / 9.3 | until fixed | 09:00 Humidity sensor fault | 11.3 |
 
 ### What the results say
 
-- **Normal days hold every target** in all four season × variety combinations: CO₂ ≤ 835 ppm, room within 2 °C, RH 87-95%. The exception is the dry-season oyster room: in the coolest hour it sits just over 2 °C under target for about half an hour a day.
-- **The split is the single point of failure** in the wet season: the room reaches 30 °C within 6 hours. The alarm comes in at 36 minutes, which leaves time to act (move bags, call the installer).
-- **Fan failure is caught in 1 minute, and the alarm names the fan.** If the supply fan stops, the room still warms by 4-6 °C over 6 hours, because the exhaust pulls in warm air. Fix it the same day.
-- **Water problems (tank, leak) dry the room fast** in the dry season: RH 54% within an hour. The alarm is immediate.
-- **A 4-hour blackout is the worst case** for CO₂ and temperature.
-  - The farm recovers by itself in 2-3 hours once power is back.
-  - The bags would survive one night; a repeat would hurt the crop.
+These runs use the farm's real load since Dec 2026: a full room of 128 bags of 5 kg (before, 108 bags of 2.75 kg, under half the substrate), and bags that store heat.
+- **Normal days hold the temperature and humidity** in all four season × variety combinations: room within 2 °C, RH 86-95%.
+- **CO₂ sits right at the 1000 ppm line with a full room.** The fan rule (600 ppm → 12%, 1,100 ppm → 100%) settles at ~1000 ppm with 128 bags, so any busier day goes over. In the [year run](./production_model.md#5-the-fruiting-room-through-the-year-flow-joined-to-climate) this costs about 13% of the crop (each hour at 1000 ppm or more during pinning and picking counts as lost yield). **Proposed change (not applied yet):** reach full fan speed at 1,000 ppm instead of 1,100. In the year run that brings the loss down to under 1% for about 6% more electricity. It is a one-line change to §3.1, the program and the tests.
+- **A whole-room pinning surge is beyond the fans.** If every bag doubles its respiration at once, the fans run at 100% (250 m³/h) and CO₂ still reaches ~1,370 ppm. With racks moved in a week apart (the production plan), only one rack pins at a time, so this is the worst case, not a normal day.
+- **The split is the single point of failure** in the wet season: the room reaches ~28.6 °C within 6 hours. The alarm comes in at 34 minutes, which leaves time to act (move bags, call the installer).
+- **Fan failure is caught in 1 minute, and the alarm names the fan.** If the supply fan stops, the room still warms by 5-6 °C over 6 hours, because the exhaust pulls in warm air. Fix it the same day.
+- **A dead CO₂ sensor is more urgent with a full room:** the fixed 40% fan speed lets CO₂ reach ~1,500 ppm. Keep a spare.
+- **Water problems (tank, leak) dry the room fast** in the dry season: RH 55% within an hour. The alarm is immediate.
+- **A 4-hour blackout is the worst case** for CO₂ (~20,000 ppm) and temperature.
+  - The farm recovers by itself in 3-5 hours once power is back.
+  - The bags warm slowly (they hold the heat); it is the room air that reaches 26-28 °C.
   - Opening the door then is safe for the room (the fans stay at 100%), but air it out first for yourself.
-- **A broken door-switch wire** now costs a 20-minute CO₂ bump and an alarm. Before the review it stopped the ventilation for good.
-- **Electricity:** 18-21 kWh/day in the wet season and 6-7.5 kWh/day in the dry season. That is close to the estimate in [automation_system.md](./automation_system.md#electricity-use).
+- **A broken door-switch wire** costs a 20-minute CO₂ bump and an alarm.
+- **Electricity:** 27-32 kWh/day in the wet season and 8.5-11 kWh/day in the dry season with a full room (the room is lighter while the farm ramps up: see the [year run](./production_model.md#5-the-fruiting-room-through-the-year-flow-joined-to-climate)).
+- **The cooling unit:** 3.5 kW holds a full room on a normal wet-season day (pre-con at setpoint). It falls behind on a wet-season lion's mane pinning peak (pre-con 14.7 °C against 12). See [cooling and ventilation design](./cooling_ventilation_design.md#control).
 
 ---
 
@@ -526,7 +531,7 @@ The program is C++ in this repo (`firmware/`), written and maintained by an AI a
 | Settings | Target temperature, pre-con setpoint, season, variety: kept through power cuts, written by Home Assistant over Modbus TCP, **always clamped to safe limits** |
 | Watchdog | The Opta's hardware watchdog restarts it if the main loop ever stops; the heartbeat on UO08 stops too, so Home Assistant alerts |
 
-The LOGO! version of these rules, built and tested stage by stage in the Soft Comfort simulator, stays as a reference: [LOGO! 9 program guide](./logo9_program_guide.md). Its test tables carry over to the automatic tests.
+The earlier LOGO! version of these rules is archived ([LOGO! 9 program guide](./logo9_program_guide.md)). Its commissioning tests now live in `firmware/tests/test_rules.cpp`; its own test values are not the spec (two rules differ, see above).
 
 ---
 

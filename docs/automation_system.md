@@ -945,9 +945,9 @@ Estimates from the simulation (`tools/model/climate_sim.js`) over a 24-hour day:
 |---|---|---|---|
 | Wet season (Oct-Apr) | 40 | 8.7 kWh/day | 10.4 kWh/day |
 | | 75 | 12.4 kWh/day | 14.8 kWh/day |
-| | 108 (full) | **15.2 kWh/day** | **18.2 kWh/day** |
+| | 108 × 2.75 kg (earlier estimate) | **15.2 kWh/day** | **18.2 kWh/day** |
 | Dry season (May-Sep) | 40 | 2.6 kWh/day | 3.3 kWh/day |
-| | 108 (full) | 4.4 kWh/day | 5.4 kWh/day |
+| | 108 × 2.75 kg (earlier estimate) | 4.4 kWh/day | 5.4 kWh/day |
 
 Most of it goes into drying the humid wet-season shed air, not cooling it. The dry season is cheap because the shed air is dry.
 
@@ -965,12 +965,13 @@ Most of it goes into drying the humid wet-season shed air, not cooling it. The d
 
 | | kWh/day | Average draw |
 |---|---|---|
-| Wet season, full room of oyster | about 18 | 0.75 kW |
-| Wet season, full room of lion's mane | about 21 | 0.85 kW |
-| Dry season, full room | about 7-8 | 0.3 kW |
-| **Year, full room of oyster** | **about 4,600-5,000 kWh** | |
+| Wet season, full room of oyster (128 bags of 5 kg) | about 27 | 1.1 kW |
+| Wet season, full room of lion's mane | about 32 | 1.3 kW |
+| Dry season, full room | about 8.5-11 | 0.4 kW |
+| **Year, full room of oyster all year** | **about 6,500 kWh** | |
+| First year, ramping up (production model) | about 4,100 kWh | |
 
-At about 30 c/kWh that is roughly **$1,400-1,500 a year**, less whatever the solar covers (the load is highest on hot wet-season afternoons, when the panels produce most). Check against your own tariff. Not included: the lab's split.
+Figures from [control sequences §9](./control_sequences.md#9-simulation-results) (Dec 2026, a full room of 5 kg bags; earlier figures used 108 lighter bags). At about 30 c/kWh a full room all year is roughly **$1,950 a year**, less whatever the solar covers (the load is highest on hot wet-season afternoons, when the panels produce most). Check against your own tariff. Not included: the lab's split.
 
 **Ways to cut it:**
 - **Raise the pre-con setpoint in the dry season** (e.g. 16-18 °C): the fruiting room runs 17-18 °C there anyway, below the oyster target. The CoolBot Pro's app lets you change it remotely.

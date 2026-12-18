@@ -109,7 +109,7 @@
     ['tWeekly', 'Labour', 'Weekly cleaning, checks and admin (on the first steaming day)', 'min/week', 90, 'Assumption'],
     // the room climate model, driven by the racks in the fruiting room (tools/flow/farm_link.js)
     ['startMonth', 'Room climate', 'Month of week 0 (1 Jan … 12 Dec)', 'month', 1, 'Wet season Nov-Apr, dry May-Oct'],
-    ['bagHeatScale', 'Room climate', "A 5 kg Master's Mix bag's heat and CO₂, vs the climate model's bag", '×', 1, 'Unknown until measured: production_planning.md, cooling capacity'],
+    ['bagHeatScale', 'Room climate', "Bag heat factor: a 5 kg bag's heat and CO₂ vs the model's 5 W bag (1 W/kg)", '×', 1, 'Unknown until measured: the bag heat test (sop_bag_heat_test.md)'],
     ['respSettle', 'Room climate', 'Respiration: rack just moved in', '×', 1, 'Assumption'],
     ['respPinning', 'Room climate', 'Respiration: pinning (days before a flush)', '×', 1.6, 'Assumption; the pinning-surge scenario uses ×2'],
     ['respFlush', 'Room climate', 'Respiration: flush being picked', '×', 1.3, 'Assumption'],

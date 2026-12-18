@@ -48,13 +48,13 @@ Do oyster first. Repeat for lion's mane when you grow it.
 3. CO₂ made per bag (L/h) = rise × air in the box ÷ 1000 ÷ bags
 4. Heat per bag (W) = CO₂ per bag × 5.4
 5. **At 20 °C:** bags breathe about twice as hard for every 10 °C warmer. A test at 25 °C reads about 40 % high, so the calculator scales it back to the room's 20 °C: × 2^((20 − box °C) ÷ 10).
-6. **Compared with the model:** the room model's bag gives off **2.75 W** (0.51 L/h of CO₂). The ratio is the **bag heat factor**.
+6. **Compared with the model:** the room model's bag (a 5 kg bag at 1 W/kg) gives off **5 W** (0.93 L/h of CO₂). The ratio is the **bag heat factor**.
 
 **Worked example:**
 - An 80 L esky with one bag: 72 L of air = 0.072 m³.
 - CO₂ climbs from 500 to 1,700 ppm in 12 minutes = 6,000 ppm per hour.
 - 6,000 × 0.072 ÷ 1000 = **0.43 L/h** of CO₂ = **2.3 W** at 22 °C = **2.0 W at 20 °C**.
-- Factor: 2.0 ÷ 2.75 = **0.74**. The bag gives off a bit less than the model assumes.
+- Factor: 2.0 ÷ 5 = **0.41**. This bag gives off well under half what the model assumes, so the room would need less air and cooling than the design shows.
 
 ## 5. Putting the results in
 
