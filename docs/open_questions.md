@@ -14,7 +14,7 @@
 | ☐ | Decision | Depends on | What it changes |
 |---|---|---|---|
 | ☐ | **Fog system: high-pressure pump or AKIMist** | Section 1 | Fog relay load, compressor and its outside outlet, holes B4 and P10, when to place the RS order |
-| ☐ | **Controller: LOGO! 9 or Arduino Opta** (AI-written code) | [Controller options](./controller_ai_options.md) | The whole program and how it's tested, the RS order, the I/O wiring. **LOGO! build paused at Stage 6 (Stages 1-5 tested) until this is decided** |
+| ☑ | **Controller: Arduino Opta RS485** (decided Dec 2026; AI-written code) | [Controller options](./controller_ai_options.md) | Done: every doc, the shopping list and the wiring now use the Opta ([Opta system](./opta_system.md)). The LOGO! build stopped at Stage 6 (Stages 1-5 tested) and is kept as a reference |
 | ☐ | Enclosure: from the electrician or a Darwin wholesaler | Electrician quote | IP66, about 500 × 400 × 200 with mounting plate ([shopping list](./shopping_list.md)) |
 
 ## 3. Ask before buying
@@ -60,5 +60,5 @@
 | ☐ | Modbus register list for Home Assistant, then the Home Assistant `modbus:` set-up | [Automation system](./automation_system.md#remote-alerts-home-assistant) |
 | ☐ | Door panel on the box (Weintek 7", ~$1,000) or Home Assistant only? | [Screens](./opta_system.md#5-screens) |
 | ☐ | List the pasteurisation and sterilisation equipment, to fix the second Opta's I/O | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
-| ☑ | LOGO! program built to Stage 6 in Soft Comfort (Dec 2026): kept as a tested reference for the Opta program | [Program guide](./logo9_program_guide.md) |
+| ☑ | LOGO! program: Stages 1-5 built and tested in Soft Comfort, Stage 6 started (Dec 2026); kept as a tested reference for the Opta program | [Program guide](./logo9_program_guide.md) |
 
