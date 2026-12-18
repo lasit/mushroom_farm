@@ -4,24 +4,24 @@
 
 ## 1. In one paragraph
 
-The rules (fans, fog, lights, alarms) are a small piece of plain C++ that knows nothing about the Opta. On a PC, the same rules are checked two ways: **38 rule tests** (one or more per commissioning test in control_sequences §10), and a **closed-loop simulation** where the program is the controller of the room model, for all **22 scenarios × wet/dry season × oyster/lion's mane = 88 runs**. Today the program gives **exactly the same results as the design** in every run. A thin hardware layer then connects the rules to the Opta's terminals, Home Assistant and the clock. GitHub runs all of this on every change, and builds the program for the Opta.
+The rules (fans, fog, lights, alarms) are a small piece of plain C++ that knows nothing about the Opta. On a PC, the same rules are checked two ways: **40 rule tests** (one or more per commissioning test in control_sequences §10), and a **closed-loop simulation** where the program is the controller of the room model, for all **23 scenarios × wet/dry season × oyster/lion's mane = 92 runs**. Today the program gives **exactly the same results as the design** in every run. A thin hardware layer then connects the rules to the Opta's terminals, Home Assistant and the clock. GitHub runs all of this on every change, and builds the program for the Opta.
 
 ## 2. What is where
 
 | Part | Folder | What it does |
 |---|---|---|
 | **Rules** | `firmware/lib/FarmLogic/` | Every rule in control_sequences.md: CO₂, temperature PI, RH, emergency, power-up, door, fog, lights, alarms, purge. Inputs in, outputs out, once a second. No hardware calls |
-| **Rule tests** | `firmware/tests/test_rules.cpp` | 38 tests named after the commissioning tests (`t10_door`, `t20_fog_run_timer`…). Each sets inputs, runs the clock forward and checks the outputs and alarm times |
+| **Rule tests** | `firmware/tests/test_rules.cpp` | 40 tests named after the commissioning tests (`t10_door`, `t20_fog_run_timer`…). Each sets inputs, runs the clock forward and checks the outputs and alarm times |
 | **Closed-loop simulation** | `firmware/sim/` | Runs the program as the controller of the room model (`tools/model/climate_sim.js`, the same model as the [3D model](../tools/model/index.html) and the [scenario dashboard](../tools/scenarios.html)) and compares every run with the design |
 | **Opta program** | `firmware/fruiting_room/` | Reads the terminals, runs the rules each second, writes the outputs. Also Home Assistant (Modbus TCP), saved settings, network time, watchdog. Terminals and network: `config.h` |
-| **Automatic checks** | `.github/workflows/firmware.yml` | On every change: rule tests, all 88 simulation runs, and a build for the Opta. The result is shown on each pull request |
+| **Automatic checks** | `.github/workflows/firmware.yml` | On every change: rule tests, all 92 simulation runs, and a build for the Opta. The result is shown on each pull request |
 
 ## 3. How it is tested
 
 | Level | What | Where | Status (Dec 2026) |
 |---|---|---|---|
-| 1. Rule tests | Each rule and alarm delay, with exact numbers: CO₂ 850 ppm → exhaust 56 %; door → 5 % and fog off, fog back 2 min after; fan alarm at 1 min naming the fan; room hot alarm at 30 min; boot restarts the delays; settings clamped… | GitHub (Linux) and any PC: `make -C firmware test` | **38 tests, 145 checks pass** |
-| 2. Closed loop | Whole days in the room model, the program in charge: every scenario in [control_sequences §6](./control_sequences.md#6-scenarios-trigger--actions--recovery--alarm) for both seasons and varieties. Compares room temperature, CO₂, RH, hours off target, energy, and **which alarms fire and when**, with the design | GitHub and any PC: `make -C firmware sim` (about 80 s) | **88 of 88 runs the same as the design**: zero difference in every 5-minute sample |
+| 1. Rule tests | Each rule and alarm delay, with exact numbers: CO₂ 850 ppm → exhaust 56 %; door → 5 % and fog off, fog back 2 min after; fan alarm at 1 min naming the fan; room hot alarm at 30 min; boot restarts the delays; settings clamped… | GitHub (Linux) and any PC: `make -C firmware test` | **40 tests, 25,232 checks pass** |
+| 2. Closed loop | Whole days in the room model, the program in charge: every scenario in [control_sequences §6](./control_sequences.md#6-scenarios-trigger--actions--recovery--alarm) for both seasons and varieties. Compares room temperature, CO₂, RH, hours off target, energy, and **which alarms fire and when**, with the design | GitHub and any PC: `make -C firmware sim` (about 60 s) | **92 of 92 runs the same as the design**: zero difference in every 5-minute sample |
 | 3. Build for the Opta | `arduino-cli` builds the real program for the Opta, with pinned versions: board package arduino:mbed_opta 4.6.0, Arduino_Opta_Blueprint 0.2.9, ArduinoModbus 1.0.9, ArduinoRS485 1.1.1 | GitHub | **Builds**: 13 % of program memory, 13 % of RAM |
 | 4. Bench test | The real Opta, the signal generator on the inputs, a meter on the outputs ([ordering plan §4](./ordering_plan.md#4-bench-test-on-arrival-one-afternoon)) | Your bench | When the parts arrive |
 
@@ -31,7 +31,7 @@ The rules (fans, fog, lights, alarms) are a small piece of plain C++ that knows 
 
 1. **Change the spec first**: [control_sequences.md](./control_sequences.md) is the source of truth.
 2. Ask the AI agent to change the program to match. It edits the rules, adds or changes a test, and updates the room model's reference controller (`tools/model/climate_sim.js`) so the website and the simulation show the new behaviour too.
-3. It opens a pull request. GitHub runs the tests, the 88 simulation runs and the Opta build. The pull request shows the result and a table of every scenario.
+3. It opens a pull request. GitHub runs the tests, the 92 simulation runs and the Opta build. The pull request shows the result and a table of every scenario.
 4. You read the plain-language summary and merge.
 5. **Upload** to the Opta from a laptop (below) and run the related commissioning tests.
 

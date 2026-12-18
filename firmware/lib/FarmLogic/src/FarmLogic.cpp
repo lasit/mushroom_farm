@@ -53,6 +53,9 @@ void Controller::boot() {
   purge_s_ = 0;
   fog_ = false;
   clock_s_ = 0;
+  for (int i = 0; i < 3; i++) { since_proven_s_[i] = 0; fan_failed_[i] = false; last_cmd_[i] = 0; }
+  prove_s_ = 0;
+  since_attempt_s_ = 0;
   reset_alarm_timers();
 }
 
@@ -88,7 +91,7 @@ Outputs Controller::tick(const Inputs& in, double dt) {
   // (about 2.2 % per minute per °C). Wound down while a supply/exhaust fan has failed, the split
   // is short (pre-con > setpoint + 1 °C) or the room probe has a fault ----
   const bool split_short = !o.precon_fault && in.precon_c > setp + 1;
-  const bool fan_failed = min_(T_SUPPLY) > 1 || min_(T_EXHAUST) > 1;   // the fan alarm, from the last step
+  const bool fan_failed = fan_failed_[0] || fan_failed_[1];             // supply or exhaust, from the last step
   o.temp_guard = split_short || fan_failed || o.room_fault;
   if (o.temp_guard) {
     integral_ = maxd(0, integral_ - h * 1.5);
@@ -121,6 +124,15 @@ Outputs Controller::tick(const Inputs& in, double dt) {
   // ---- door (§3.1, §4): 5 % while open, for 20 min at most, only while CO2 < 1500 ----
   o.door_rule = in.door_open && door_s_ <= DOOR_RULE_S && !co2_high && !o.purge;
   if (o.door_rule) ex = FAN_DOOR;
+
+  // ---- fan proving (§3.1): bump the fans if the supply or exhaust switch hasn't been checked for an
+  // hour, or every 10 min while a fan failure is latched. Not during the door rule ----
+  // (a fan that has failed stays unproven, so the 10-min gap between attempts also stops a non-stop bump)
+  const bool prove_due = (since_proven_s_[0] > PROVE_EVERY_S || since_proven_s_[1] > PROVE_EVERY_S ||
+                          fan_failed_[0] || fan_failed_[1]) && since_attempt_s_ > PROVE_RETRY_S;
+  if (prove_s_ <= 0 && !o.door_rule && prove_due) { prove_s_ = PROVE_RUN_S; since_attempt_s_ = 0; }
+  o.fan_proving = prove_s_ > 0 && !o.door_rule;
+  if (o.fan_proving) ex = maxd(ex, PROVE_EXHAUST_PCT);
 
   o.exhaust_pct = ex;
   // supply = exhaust × ratio, 0.83 at 12 % falling to 0.65 at 100 % (§3.1)
@@ -158,10 +170,23 @@ Outputs Controller::tick(const Inputs& in, double dt) {
   hold(T_PRE_HI, !o.precon_fault && in.precon_c > setp + 4, dt);
   hold(T_PRE_LO, !o.precon_fault && in.precon_c < setp - 3, dt);
   hold(T_PRE_OFF, !o.precon_fault && fabs(in.precon_c - setp) > 1.5, dt);
-  // fan switches: not while the door rule holds the fans at 5 % (they may drop out at low speed)
-  hold(T_SUPPLY, !o.door_rule && !in.supply_ok, dt);
-  hold(T_EXHAUST, !o.door_rule && !in.exhaust_ok, dt);
-  hold(T_RECIRC, !o.door_rule && !in.recirc_ok, dt);
+  // fan switches (§3.1, §7): trusted only while the fan ran at 30 % or more when the switch was read.
+  // Open for 1 min while trusted = failed (latched). Closed while trusted = proven, clears the failure.
+  {
+    const double cmd[3] = {o.supply_pct, o.exhaust_pct, o.recirc_pct};
+    const bool ok[3] = {in.supply_ok, in.exhaust_ok, in.recirc_ok};
+    const Timer tm[3] = {T_SUPPLY, T_EXHAUST, T_RECIRC};
+    for (int i = 0; i < 3; i++) {
+      const bool trusted = last_cmd_[i] >= PROVE_TRUST_PCT;
+      if (trusted && ok[i]) { fan_failed_[i] = false; since_proven_s_[i] = 0; }
+      else since_proven_s_[i] += dt;
+      hold(tm[i], trusted && !ok[i], dt);
+      if (timer_s_[tm[i]] > FAN_ALARM_S) fan_failed_[i] = true;
+      last_cmd_[i] = cmd[i];
+    }
+    prove_s_ = maxd(0, prove_s_ - dt);
+    since_attempt_s_ += dt;
+  }
 
   uint32_t a = 0;
   auto set = [&a](Alarm id, bool on) { if (on) a |= (1UL << id); };
@@ -182,9 +207,9 @@ Outputs Controller::tick(const Inputs& in, double dt) {
   set(A_PRECON_WARM, pre_hot);
   set(A_PRECON_COLD, pre_cold);
   set(A_PRECON_OFF_SETPOINT, !pre_cold && !pre_hot && min_(T_PRE_OFF) > 120);
-  set(A_SUPPLY_FAN, min_(T_SUPPLY) > 1);
-  set(A_EXHAUST_FAN, min_(T_EXHAUST) > 1);
-  set(A_RECIRC_FAN, min_(T_RECIRC) > 1);
+  set(A_SUPPLY_FAN, fan_failed_[0]);
+  set(A_EXHAUST_FAN, fan_failed_[1]);
+  set(A_RECIRC_FAN, fan_failed_[2]);
   set(A_FOG_RUN_TIMER, fog_trip_s_ > 0);
   set(A_TANK_LOW, tank_low);
   set(A_LEAK, leak);

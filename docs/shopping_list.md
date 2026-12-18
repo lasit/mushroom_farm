@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $16,308** before contingency. With 15% contingency: **$18,754**. The future pasteurisation controller (section 10, ~$1,484) is not in this total.
+**Total: $16,278** before contingency. With 15% contingency: **$18,720**. The future pasteurisation controller (section 10, ~$1,484) is not in this total.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
@@ -43,13 +43,15 @@ No software to buy: the program is built with free tools (arduino-cli), and uplo
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
 
-## 3. Fans, ducts and air ($3,907)
+## 3. Fans, ducts and air ($3,877)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
 | ☐ | Fantech Jetline EcoWatt 150 (JETLINE-150ECO) | 2 | Exhaust fan, and supply fan (in the shed, pushing into the pre-con room), EC, 0-10 V | [SCHNAP](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) or [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008); compare prices, they vary | $1,900 |
 | ☐ | Blauberg Centro EC 200, IP55 | 1 | Recirculation fan | [Blauberg Australia](https://blaubergventilation.com.au/): ask for the nearest stockist | $600 |
-| ☐ | Air pressure switch, 20-300 Pa: **Dwyer ADPS-08-2-N-C** (with tubing and duct probes) | 4 | 3 for fan failure (UI09 supply, UI10 recirculation, UI11 exhaust), 1 across the intake filter box (UI05, dirty filter, set ~150 Pa). Same range as the Siemens QBM81-3 it replaces, at a quarter of the price. Not sold by RS Australia; if you'd rather keep one RS cart, the S+S Regeltechnik DS-205 F (20-300 Pa, RS 283-5362, ~$110-140) also works | [Dwyer Omega Australia](https://au.omega.com/pptst/ADPS-SERIES.html) (~$42.50 + GST, ~3 weeks) or [element14 AU](https://au.element14.com/dwyer/adps-08-2-n-c/pressure-sw-spdt-1-2inch-h2o-m20x1/dp/4575193) | $220 |
+| ☐ | Air pressure switch, **Dwyer ADPS-03-2-N** (50-500 Pa) | 1 | Intake filter box (UI05, dirty filter, set ~150 Pa) | [Dwyer Omega Australia](https://au.omega.com/pptst/ADPS-SERIES.html) (AUD 32.63, made to order, ~2 weeks) | $36 |
+| ☐ | Air pressure switch, **Dwyer ADPS-04-2-N** (30-400 Pa) | 3 | Fan failure: UI09 supply, UI10 recirculation, UI11 exhaust. The supply and exhaust fans make too little pressure at their 12 % baseline for any switch, so the program checks them above 30 % and bumps them for 90 s once an hour ([fan proving](./control_sequences.md#31-fresh-air-fans-uo01-exhaust-uo02-supply)). The "-C" kit versions and the lower-range ADPS-08 were 22 weeks; the plain "-N" switches are the same, without tubing (next line) | [Dwyer Omega Australia](https://au.omega.com/pptst/ADPS-SERIES.html) (AUD 37.29 each, ~2 weeks) | $126 |
+| ☐ | Tubing and pressure taps for the 4 switches: ~10 m of **6 mm inside-diameter** silicone or PVC tube, 8 straight barbed connectors for 6 mm tube | 1 lot | What the "-C" kit would have had. How to make them: [below](#pressure-switch-tubes-how-to-make-them) | Bunnings, Supercheap Auto (fuel/vacuum line), a hydroponics or aquarium shop | $28 |
 | ☐ | Resistor 2.2 kΩ 1 W (wetting resistor) | 4 | One from each pressure-switch input (I1, I5, I6, I7) to 0 V: the switch contacts need at least 10 mA, more than an Opta input draws (~2.7 mA) | Jaycar or Core Electronics | ~$4 (counted in the terminals lot) |
 | ☐ | Backdraft flap 150 mm (Fantech RSK150 or SJK150) | 3 | Intake (after the supply fan), supply (at P1), exhaust. Choose the light, low-resistance type (SJK150) | [Rexel](https://www.rexel.com.au/), [CNW](https://shop.cnw.com.au/) or [iSupply](https://www.isupplyelectrical.com.au/) | $150 |
 | ☐ | 200 mm Y-junction with 150 mm branch, room-air grille, closed-cell insulation (Armaflex sheet + tape) | 1 set | Mixing point before the recirculation fan | Y and grille: ventilation shop (Pure Ventilation, Universal Fans) or Bunnings. Armaflex: refrigeration wholesaler (e.g. Actrol) | $120 |
@@ -60,6 +62,29 @@ No software to buy: the program is built with free tools (arduino-cli), and uplo
 | ☐ | 150 mm elbow, 0.6 m insulated flex, small grille | 1 lot | Pre-con side of P4: turns the fresh air up a short insulated riser so it is released high, under the split (condensation fix) | Pure Ventilation, Universal Fans or Bunnings | $45 |
 | ☐ | Duct clamps 150 mm, aluminium tape, wall flanges/grilles | 1 lot |  | Bunnings | $75 |
 | ☐ | Intake filter box, **HEPA-ready**: one 592 × 287 frame (stood upright), deep slot (~300 mm) for an F7 bag now (F9 or H13 later), separate G4 slot, gasketed seal, pressure taps, 150 mm round outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. See [fog and filter options](./fog_and_filter_options.md#part-2-intake-filter) | [Camfil](https://www.camfil.com/en-au/) (ducted housings), [AES Environmental](https://www.aesenvironmental.com.au/product-showcase/air-filtration/) or [Filter Makers](https://filtermakers.com.au/), by quote | $400 |
+
+### Pressure-switch tubes: how to make them
+
+Each switch has two barbed ports, **+** (high pressure) and **−** (low pressure), and needs one tube to each side of what it watches. 4 switches = 8 tubes and 8 taps.
+
+**Buy** (hardware, auto-parts, hydroponics or aquarium shop):
+- About 10 m of **6 mm inside-diameter** tube. Silicone stays soft in the heat; clear PVC is fine. Push it onto a switch port in the shop, or bring the switch: it should grip firmly. Not the "1/4 inch" micro-irrigation tube: that is only 4 mm inside.
+- 8 **straight barbed connectors** for 6 mm tube (nylon or brass). These become the pressure taps.
+- Neutral-cure silicone (already in section 8) and a few cable ties or P-clips.
+
+**Make and fit:**
+1. **Mount each switch** on the wall or a bracket beside its fan, not on the fan casing (vibration). Fit it the way the leaflet in the box shows (ports pointing down).
+2. **Taps:** drill a hole just big enough for the connector's barb (about 6 mm) through the duct or the filter-box wall. Where possible, keep it about 150 mm from a bend or the fan's mouth, where the air is calmer. Push a connector in until one barb is inside, then seal around it outside with silicone and let it cure.
+3. **Which side goes where:**
+   | Switch | **+** tube to | **−** tube to |
+   |---|---|---|
+   | Fans (UI09 supply, UI10 recirculation, UI11 exhaust) | the fan's **outlet** side | the fan's **inlet** side |
+   | Filter (UI05) | **before** the filter (shed side) | **after** the filter (between the filter and the supply fan) |
+4. **Tubes:** as short as practical, no kinks. Run them **downhill from the switch to the taps**, with no low loops, so any condensation drains back into the duct instead of sitting in the tube.
+5. **Check and set:**
+   - **Fans:** with the fan off, the contact is open. At 40 % it should close; watch the Opta input light or use a multimeter. Turn the dial up until the contact opens at 40 %, then back down to about half that reading.
+   - **Filter:** set about 150 Pa, or twice the reading across a clean filter at 100 % fan.
+   - Commissioning tests 15-17 then prove all four ([control sequences §10](./control_sequences.md#10-commissioning-tests)).
 
 ## 4. Fog and water ($2,780)
 
@@ -138,7 +163,8 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | Shop | What |
 |---|---|
 | **Core Electronics** (online) | Opta RS485, 2 × A0602, D1608E, signal generator (DFRobot FIT0778), ferrule crimper + ferrules |
-| **element14 AU** (online) | Finder 78 series 24 V power supply, 4 × Dwyer ADPS-08-2-N-C pressure switches (or Dwyer Omega Australia) |
+| **element14 AU** (online) | Finder 78 series 24 V power supply |
+| **Dwyer Omega Australia** (online) | 1 × ADPS-03-2-N, 3 × ADPS-04-2-N pressure switches |
 | **RS Australia** (online, one cart) | 3 Finder relays, fused terminals + fuses, earth terminals, end stops, DIN rail, Ethernet switch, IP68 glands, float switch. **Remove the old LOGO! parts** from the cart: 12/24RCE base, DM8, 3 × AM4, Soft Comfort licence, TDE display. The LOGO!Power 24 V supply can stay if you prefer it to the Finder one (it works with the Opta; $205 vs $154) |
 | **Electrical wholesaler** (Rexel, L&H or similar) | Cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |

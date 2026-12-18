@@ -70,6 +70,7 @@ struct Outputs {
   // Diagnostics (for Home Assistant and the tests)
   double co2_demand = 0, temp_demand = 0, rh_demand = 0;
   bool door_rule = false;    // fans held at 5 % for the door
+  bool fan_proving = false;  // fans bumped to prove the supply/exhaust pressure switches (§3.1)
   bool emergency = false, power_up_limit = false, temp_guard = false, purge = false;
   bool co2_fault = false, co2_over = false, room_fault = false, precon_fault = false, rh_fault = false;
 };
@@ -96,6 +97,11 @@ class Controller {
   static constexpr double FAN_MIN = 12, FAN_DOOR = 5, FAN_CO2_FAULT = 40, FAN_POWER_UP = 40, RECIRC = 50;
   static constexpr double FOG_ON_BELOW = 87, FOG_OFF_ABOVE = 93;
   static constexpr double POWER_UP_S = 300, DOOR_RULE_S = 1200, FOG_LOCK_S = 120, FOG_MAX_RUN_S = 1800;
+  // Fan proving (§3.1): a fan's pressure switch is only trusted while the fan runs at 30 % or more.
+  // If the supply or exhaust fan hasn't been proven for an hour, the fans are bumped (exhaust 40 %,
+  // supply then ~31 %) for 90 s. A failed fan is re-checked every 10 min until it is proven again.
+  static constexpr double PROVE_TRUST_PCT = 30, PROVE_EXHAUST_PCT = 40, PROVE_EVERY_S = 3600,
+                          PROVE_RETRY_S = 600, PROVE_RUN_S = 90, FAN_ALARM_S = 60;
 
  private:
   enum Timer : uint8_t { T_CO2_HI, T_ROOM_HOT, T_ROOM_WARM, T_ROOM_COLD, T_RH_LO, T_RH_HI,
@@ -114,6 +120,11 @@ class Controller {
   double purge_s_ = 0;
   bool fog_ = false;
   double clock_s_ = 0;         // for the heartbeat
+  // fan proving, per fan: 0 supply, 1 exhaust, 2 recirculation
+  double since_proven_s_[3] = {0, 0, 0};
+  bool fan_failed_[3] = {false, false, false};   // latched until the fan is proven again
+  double last_cmd_[3] = {0, 0, 0};               // the speed the fan had when its switch was read
+  double prove_s_ = 0, since_attempt_s_ = 0;
   double timer_s_[T_COUNT];
 };
 

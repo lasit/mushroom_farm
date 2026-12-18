@@ -52,8 +52,10 @@
     tod: null,                // hour of day, for the light schedule; null = lights ignored (50 W fixed load)
     // internal timers and outputs
     splitDelay: 0, fogLock: 0, fogT: 0, fogRun: 0, boot: 0, doorHold: false, lights: false, Qsup: 28, Qinf: 0, co2Fault: false, rhFault: false, rhd: 12,
-    tmr: {}
+    tmr: {}, prove: newProve()
   });
+  // fan proving state (docs/control_sequences.md §3.1): 0 supply, 1 exhaust, 2 recirculation; minutes
+  const newProve = () => ({ since: [0, 0, 0], failed: [false, false, false], lastCmd: [0, 0, 0], bump: 0, sinceAttempt: 0 });
   // time-on-condition timers, in minutes
   const hold = (S, k, cond, h) => (S.tmr[k] = cond ? (S.tmr[k] || 0) + h * 60 : 0);
 
@@ -66,6 +68,9 @@
     S.co2Fault = Cm < 300;                                                  // below range = dead sensor or broken wire
     S.co2Over = Cm >= 2000;                                                 // above the 0-2000 ppm range: treat as full demand
     S.rhFault = RHm < 20;
+    // fan pressure switches: closed only while the fan really turns at 25 % or more (at the 12 % baseline the
+    // supply and exhaust fans make only a few pascals, below any affordable switch)
+    const sw = [!S.supplyFail && S.su >= 25, !S.exhaustFail && S.ex >= 25, !S.recircFail && S.rec >= 25];
     const err = Trm - target;
     const on = S.power;
     // ---- external controller (optional): the real Opta program, run by firmware/sim/closed_loop.js.
@@ -76,7 +81,7 @@
         const o = S.ctrl.tick({
           co2: Cm, room: Trm, rh: RHm, precon: Tpm, filterDirty: S.filterClog >= 0.3, door: S.door, pdoor: S.pdoor,
           tankOk: !S.tankEmpty, leakIn: !S.tankEmpty && !S.leak,               // the leak float is fed through the tank float
-          supplyOk: !S.supplyFail, recircOk: !S.recircFail, exhaustOk: !S.exhaustFail,
+          supplyOk: sw[0], recircOk: sw[2], exhaustOk: sw[1],
           hour: S.tod == null ? -1 : S.tod % 24
         }, h);
         Object.assign(S, { ex: o.ex, su: o.su, doorHold: o.doorRule, co2d: o.co2d, tmpd: o.tmpd, rhd: o.rhd, fogCmd: o.fog, lightsCmd: o.lights, ctrlAlarms: o.alarms });
@@ -92,7 +97,7 @@
     S.unitShort = !S.pFault && Tpm > S.tcs + 1;
     // supply or exhaust failed (UI09/UI11): more air for temperature would only pull in warm shed air, so CO2 sets the fans.
     // A recirculation fan failure (UI10) only raises the alarm.
-    S.fanAlarm = (S.tmr.fan || 0) > 1;
+    S.fanAlarm = S.prove.failed[0] || S.prove.failed[1];
     if (S.unitShort || S.fanAlarm || S.tFault) { S.tI = Math.max(0, S.tI - h * 1.5); S.tmpd = 12 + 88 * S.tI; }
     else {
       const raw = 88 * (err / 1.5) + 88 * S.tI;
@@ -111,6 +116,13 @@
     // and only for 20 min (a broken switch wire must not stop the ventilation for good)
     S.doorHold = S.door && S.doorMin <= 20 && Cm < 1500 && !S.co2Over;
     if (S.doorHold) S.ex = 5;
+    // fan proving: if the supply or exhaust switch hasn't been checked for an hour (or every 10 min while a fan
+    // failure is latched), bump the exhaust to 40 % (supply ~31 %) for 90 s. Not during the door rule.
+    const P = S.prove;
+    const due = (P.since[0] > 60 || P.since[1] > 60 || P.failed[0] || P.failed[1]) && P.sinceAttempt > 10;
+    if (P.bump <= 0 && !S.doorHold && due) { P.bump = 1.5; P.sinceAttempt = 0; }
+    S.proving = P.bump > 0 && !S.doorHold;
+    if (S.proving) S.ex = Math.max(S.ex, 40);
     S.su = S.doorHold ? 5 : S.ex * (0.83 - clamp((S.ex - 12) / 88, 0, 1) * 0.18);
     }
     // ---- what the fans actually do ----
@@ -187,9 +199,21 @@
     hold(S, 'rhLo', !S.rhFault && RHm < 75, h); hold(S, 'rhHi', RHm > 98, h);
     hold(S, 'tpHi', !S.pFault && Tpm > S.tcs + 4, h); hold(S, 'tpLo', !S.pFault && Tpm < S.tcs - 3, h);
     hold(S, 'tpOff', !S.pFault && Math.abs(Tpm - S.tcs) > 1.5, h);
-    hold(S, 'fan', on && !S.doorHold && (S.supplyFail || S.exhaustFail), h); hold(S, 'rfan', on && S.recircFail, h);
+    // fan switches: trusted only while the fan ran at 30 % or more when read; open 1 min while trusted = failed
+    // (latched until proven again). The reference controller only; the external program keeps its own.
+    if (on && !S.ctrl) {
+      const P = S.prove, cmd = [S.su, S.ex, 50];
+      for (let i = 0; i < 3; i++) {
+        const trusted = P.lastCmd[i] >= 30;
+        if (trusted && sw[i]) { P.failed[i] = false; P.since[i] = 0; } else P.since[i] += h * 60;
+        hold(S, 'fan' + i, trusted && !sw[i], h);
+        if (S.tmr['fan' + i] > 1) P.failed[i] = true;
+        P.lastCmd[i] = cmd[i];
+      }
+      P.bump = Math.max(0, P.bump - h * 60); P.sinceAttempt += h * 60;
+    }
     // the controller is off with no power: its delay timers start again from zero when it boots
-    if (!on) { S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0; }
+    if (!on) { S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0; S.prove = newProve(); }
     if (S.tod != null) S.tod = (S.tod + h) % 24;
     S.t += h;
   }
@@ -214,8 +238,9 @@
     if (T.tpHi > 30) a.push('Pre-con room more than 4 °C over its setpoint for 30 minutes: split short or failed.');
     if (T.tpLo > 10) a.push('Pre-con room more than 3 °C under its setpoint: CoolBot setpoint wrong or icing.');
     else if (T.tpOff > 120 && !(T.tpHi > 30)) a.push('Pre-con room more than 1.5 °C off its setpoint for 2 hours: check the CoolBot and controller setpoints match.');
-    if (T.fan > 1) a.push(`Fan failure: ${S.supplyFail ? 'supply (UI09)' : 'exhaust (UI11)'}.`);
-    if (T.rfan > 1) a.push('Fan failure: recirculation (UI10).');
+    if (S.prove.failed[0]) a.push('Fan failure: supply (UI09).');
+    if (S.prove.failed[1]) a.push('Fan failure: exhaust (UI11).');
+    if (S.prove.failed[2]) a.push('Fan failure: recirculation (UI10).');
     if (S.fogTrip > 0) a.push('Fog ran 30 minutes non-stop: the run timer stopped it. Check the RH sensor and the pump.');
     if (S.tankEmpty) a.push('Fog tank low (UI08): fog stopped.');
     if (S.leak) a.push('Water leak (UI12): fog stopped.');
