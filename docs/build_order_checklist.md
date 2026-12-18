@@ -10,7 +10,7 @@ Why this order:
 - The **holes** must exist before anything goes through them, and must be marked once the panels are up.
 - The **split** goes in before the ducts and fog gear crowd the pre-con room.
 - The **electrician** comes twice: first fix (circuits and conduits, before the equipment), then final connections (after it).
-- The **LOGO! 9 program is written and simulated first** (Soft Comfort V9, free demo), then bench-tested, then installed once everything is wired.
+- The **Opta program is written and tested first** (C++ written by the AI agent; every rule and scenario tested automatically against the room model), then bench-tested on the real Opta, then installed once everything is wired.
 - **Run the rooms empty first.** Problems are cheap to fix with no mushrooms at stake.
 
 ---
@@ -18,8 +18,8 @@ Why this order:
 ## Phase 0: Plan, quotes and orders (2-6 weeks before building)
 
 - [ ] **O** Read the [design note](./cooling_ventilation_design.md) and this list once, start to finish.
-- [ ] **O** Download the **LOGO! Soft Comfort V9 demo**, write the program from [control_sequences.md](./control_sequences.md) with the [program guide](./logo9_program_guide.md) and run every scenario in the simulator ([automation_system.md](./automation_system.md#programming)). Check the block count.
-- [ ] **O** Ask RS Australia for a quote for the LOGO! 9 set ([where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy)).
+- [ ] **O** Have the AI agent write the **Opta program** and its tests from [control_sequences.md](./control_sequences.md) (the [LOGO! program guide](./logo9_program_guide.md) test tables carry over), and check every scenario passes in simulation ([automation_system.md](./automation_system.md#programming), [Opta system](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible)).
+- [ ] **O** Check stock of the Opta set at Core Electronics ([where to buy](./ordering_plan.md#arduino-opta-where-to-buy)). Decide on the door panel (optional) and the spare Opta test rig (optional).
 - [ ] **O** Ask your **solar installer**: are the farm circuits on the battery-backed (essential loads) side? Can the inverter supply ~1.5 kW continuous? How many hours does the battery last at 0.6-1.2 kW?
 - [ ] **O** Get quotes from:
   - [ ] **B** builder: pre-con room (**2.0 long × 1.2 deep × 2.0 m high** inside, 100 mm PIR panels or 150 mm EPS, coolroom door and seals, no floor insulation), plus cutting the holes. Give them [wall_holes_for_builder.md](./wall_holes_for_builder.md), the [method](./sop_wall_holes_method.md) and drawing sheet 2.
@@ -35,7 +35,7 @@ Why this order:
   - [ ] 4 × QBM81-3 pressure switches (3 fans + intake filter)
   - [ ] CO₂ sensor (ABC can be turned off), Vaisala HMT120 temp/RH + spare probe, pre-con temperature transmitter
   - [ ] Intake filter box, HEPA-ready (592 × 287 face, deep slot, 150 mm outlet) + G4/F7 filters
-  - [ ] Siemens LOGO! 9 set from RS Australia: 12/24RCE, DM8 12/24R, 3 × AM4, LOGO!Power 24 V, Soft Comfort V9 licence, lights relay, fog relay + a spare relay, fused terminals + fuses, DIN rail, Ethernet switch, TDE display (optional). From Core Electronics: signal generator and ferrule crimper
+  - [ ] Opta set from Core Electronics: Opta RS485, 2 × A0602, D1608E, plus the signal generator and ferrule crimper. Finder 78 24 V supply (element14). From RS Australia: lights relay, fog relay + a spare relay, fused terminals + fuses, DIN rail, Ethernet switch
 - [ ] **O** Order everything else from the [shopping list](./shopping_list.md) so it's on site before each phase needs it.
 
 ## Phase 1: Site preparation (1-2 days)
@@ -65,7 +65,7 @@ Why this order:
 ## Phase 3: Electrical first fix (electrician, 1-2 days)
 
 - [ ] **E** Sub-main from the **battery-backed side** of the existing board (under the stairs; no free spaces) to a new **farm sub-board** on the pre-con front wall, left of the door. Main switch "FARM: ALL OFF" and RCBOs: split (with lockable isolator at the outdoor unit), farm controls (controller box), compressor outlet outside (AKIMist only), spare. See the [electrician brief](./electrician_brief.md).
-- [ ] **E** Mount the IP66 controller box (about 500 × 400 × 200, with mounting plate) on the pre-con front wall, right of the door: breakers, two DIN rails of about 35 cm, cut-out for the TDE display in the door. The LOGO! 9 and modules, power supply, 3 relays, fused terminals and Ethernet switch are ours (RS order). Run a Cat6 cable from the router to the box.
+- [ ] **E** Mount the IP66 controller box (about 500 × 400 × 200, with mounting plate) on the pre-con front wall, right of the door: breakers, two DIN rails of about 35 cm, no door cut-out for now (a 7" panel may be added later). The Opta and modules, power supply, 3 relays, fused terminals and Ethernet switch are ours. Run a Cat6 cable from the router to the box.
 - [ ] **E** Fit the conduits through P8a/P8b and P3a/P3b, 240 V and low voltage kept separate.
 - [ ] **E** IP65 outlets: pre-con room (fog pump, high up), fruiting room as needed.
 - [ ] **E** Manual override panel (fans, fog, all-off).
@@ -122,9 +122,9 @@ Fan-failure switches:
   - [ ] Door switches on both doors (UI06, UI07).
   - [ ] CO₂ sensor: turn its automatic self-calibration (ABC) **off** before use.
   - [ ] Temp/RH probe (HMT120) mounted horizontally or pointing down, away from the fog nozzles.
-- [ ] **E** Final connections: sensors, fan 0-10 V cables, interface relays (fog, lights), the LOGO! and its modules, the alarm relay (Q3) to the Shelly input, and the LOGO!'s Ethernet cable to the router.
-- [ ] **O** Download the simulated program to the LOGO! from Soft Comfort; set the AM4 ranges (4-20 mA in, 0-10 V out) and turn on NTP time ([control logic](./automation_system.md#control-logic), [design note](./cooling_ventilation_design.md#control)).
-- [ ] **O** Home Assistant: add the LOGO! (Modbus TCP integration), the Shelly input, the 4 room sensors and the solar inverter. Make the phone alerts, plus a "sensor stopped reporting" alert.
+- [ ] **E** Final connections: sensors, fan 0-10 V cables, interface relays (fog, lights), the Opta and its modules (each with its own 24 V feed), the alarm relay (relay 3) to the Shelly input, and the Opta's Ethernet cable to the router.
+- [ ] **O** Upload the tested program to the Opta over USB-C (tag the version in git); check each A0602 input reads 4-20 mA and each output gives 0-10 V, and that the clock has network time ([control logic](./automation_system.md#control-logic), [design note](./cooling_ventilation_design.md#control)).
+- [ ] **O** Home Assistant: add the Opta (Modbus TCP integration), the Shelly input, the 4 room sensors and the solar inverter. Make the phone alerts, plus a "sensor stopped reporting" alert.
 
 ## Phase 8: Seal and test (1 day)
 
@@ -143,7 +143,7 @@ Run everything for several days with no bags.
 - [ ] Fans: check the lowest speed gives about 28 m³/h, not much more. Set the supply slightly below the exhaust.
 - [ ] Check each sensor against a handheld meter (temperature, RH, CO₂).
 
-**Program the LOGO! from [control_sequences.md](./control_sequences.md)**, then run its commissioning tests (section 10 there): one test per scenario, with what should happen and when.
+**The Opta program follows [control_sequences.md](./control_sequences.md)** and passes all its tests in simulation first; then run its commissioning tests (section 10 there): one test per scenario, with what should happen and when.
 
 **Test every alarm** and check the phone alert arrives through Home Assistant:
 - [ ] Fruiting room door open > 20 min
@@ -160,7 +160,7 @@ Run everything for several days with no bags.
 
 **Test a power cut:**
 - [ ] Switch the farm supply off at the board for 1 minute (or let the solar system switch over), then on.
-- [ ] Check the LOGO!, fans and fog restart by themselves.
+- [ ] Check the Opta, fans and fog restart by themselves.
 - [ ] Check the split restarts by itself after its 3-5 minute delay.
 
 ## Phase 10: Clean, then the first crop

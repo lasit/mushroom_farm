@@ -2,7 +2,9 @@
 
 *Dec 2026. Innotech has confirmed the Omni C20 and C40 are no longer available. Their replacement is the **Omni C-Zero (OMC0)** with SKIA Local Expansion Modules (LEMs) for the I/O. Innotech also said the Focus licence for programming it is now limited to Innotech staff and partners, so the owner couldn't program it. This note compares it with a **Siemens LOGO! 8** programmed by the owner, and checks the LOGO! against every rule in [control_sequences.md](./control_sequences.md).*
 
-> **Decision (owner, Dec 2026): Siemens LOGO! 9**, programmed by the owner in Soft Comfort V9. Parts: 12/24RCE base + DM8 12/24R + 3 × AM4 AI/AQ (one spare) + LOGO!Power 24 V: **$1,948** with the software at RS Australia prices, $2,317 with relays, a loop calibrator and wiring accessories ([§5a](#5a-logo-9-parts-list-chosen)). All docs, drawings and models now use it. Where to buy: [ordering plan](./ordering_plan.md#siemens-logo-9-where-to-buy). The comparison below was written against the LOGO! 8.4; everything in it holds for the LOGO! 9, which has twice the blocks.
+> **Superseded (Dec 2026):** the farm now uses an **Arduino Opta RS485**, so the program can be written and tested as text by an AI agent: [controller options for AI-written code](./controller_ai_options.md), [Opta control system](./opta_system.md). This page is kept as the record of the LOGO! decision.
+>
+> **Earlier decision (owner, Dec 2026): Siemens LOGO! 9**, programmed by the owner in Soft Comfort V9. Parts: 12/24RCE base + DM8 12/24R + 3 × AM4 AI/AQ (one spare) + LOGO!Power 24 V: **$1,948** with the software at RS Australia prices, $2,317 with relays, a loop calibrator and wiring accessories ([§5a](#5a-logo-9-parts-list-chosen)). All docs, drawings and models now use it. Where to buy: [ordering plan](./ordering_plan.md). The comparison below was written against the LOGO! 8.4; everything in it holds for the LOGO! 9, which has twice the blocks.
 
 ## 1. Side by side
 
@@ -132,6 +134,6 @@ Saves about **$1,400** on the old C20 section ($3,700), with more spare I/O. Sie
 ## 6. Next steps
 
 1. **Download the Soft Comfort V9 demo** (done). Build the program stage by stage with the [program guide](./logo9_program_guide.md) and run it in the simulator against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
-2. **Ask RS Australia for one quote** for the whole set ([where to buy](./ordering_plan.md#siemens-logo-9-where-to-buy)), then buy the licence and the hardware.
+2. **Ask RS Australia for one quote** for the whole set ([where to buy](./ordering_plan.md)), then buy the licence and the hardware.
 3. **Bench-test** the LOGO! with the sensors and fans on arrival ([ordering plan §4](./ordering_plan.md#4-bench-test-on-arrival-one-afternoon)).
 4. A call to George at Chiller Services (0418 894 959) is still worth it as a local contact for sensors and commissioning, even though the OMC0 isn't the choice.

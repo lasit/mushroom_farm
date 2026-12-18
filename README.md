@@ -34,18 +34,19 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | Document | Description |
 |----------|-------------|
 | [Cooling & Ventilation Design](./docs/cooling_ventilation_design.md) | One mode, fresh air only: CO₂ sets the airflow, the pre-con room is held at 12-14 °C, fan plan, bag heat, sizing |
-| [Automation System](./docs/automation_system.md) | Siemens LOGO! 9 controller (I/O map), sensors, wiring, power distribution, humidity/climate control, and BOM |
+| [Automation System](./docs/automation_system.md) | Arduino Opta RS485 controller (I/O map), sensors, wiring, power distribution, humidity/climate control, and BOM |
 | [Fog and Filter Options](./docs/fog_and_filter_options.md) | Fog types, quotes received, the compressor, and the HEPA-ready intake filter |
-| [Controller Options](./docs/controller_options.md) | Why the LOGO! 9 (vs Innotech's Omni C-Zero): rule-by-rule check, parts and cost |
-| [Controller Options for AI-Written Code](./docs/controller_ai_options.md) | **To decide**: about 20 controllers compared for a program an AI writes and tests as text (Arduino Opta recommended), testing, and a learning AI agent |
+| [Controller Options (earlier)](./docs/controller_options.md) | The earlier LOGO! 9 decision (vs Innotech's Omni C-Zero): rule-by-rule check, parts and cost. Superseded by the Opta |
+| [Controller Options for AI-Written Code](./docs/controller_ai_options.md) | Why the Arduino Opta: about 20 controllers compared for a program an AI writes and tests as text, testing, and a learning AI agent |
 | [3D Climate System Model](./tools/model/index.html) | Interactive 3D model of both rooms in the garage, with live simulation |
 | [3D Model Plan](./docs/3d_model_plan.md) | Plan, open questions and layout data for the 3D model |
 
 ### Controller program
 | Document | Description |
 |----------|-------------|
+| [Opta Control System](./docs/opta_system.md) | Both Opta controllers (fruiting room now, pasteurisation later): every expansion module, screens, more I/O, extras, simulation and testing |
 | [Control Sequences](./docs/control_sequences.md) | What every fan, the fog and the lights do, and when: setpoints, priorities, scenarios, alarms, commissioning tests |
-| [LOGO! 9 Program Guide](./docs/logo9_program_guide.md) | Step-by-step build of the program in Soft Comfort V9, with simulator tests for each stage |
+| [LOGO! 9 Program Guide](./docs/logo9_program_guide.md) | Reference only: the rules as built and tested stage by stage in the LOGO! simulator (stages 1-6), before the move to the Opta |
 
 ### Buying
 | Document | Description |

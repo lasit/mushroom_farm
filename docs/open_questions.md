@@ -20,12 +20,12 @@
 
 | ☐ | Supplier | Question | Why | Detail |
 |---|---|---|---|---|
-| ☐ | **Fantech** (Jetline EcoWatt 150 ×2) | How do I set it to the external 0-10 V signal instead of its internal speed pot? Is the control 0 V (GND) isolated from mains, so it can be joined to the controller's 0 V? | The LOGO! drives it with 0-10 V | [Compatibility check](./automation_system.md#logo-9-compatibility-check-dec-2026) |
-| ☐ | **Blauberg** (Centro EC 200) | The same two questions, and what speed it runs at with 0 V | Same | [Compatibility check](./automation_system.md#logo-9-compatibility-check-dec-2026) |
-| ☐ | **CO₂ sensor** (element14 / Dwyer CDT) | Order the 4-20 mA output, 24 V DC powered version; self-calibration (ABC) can be turned off | AM4 input set to 4-20 mA | [Sensors](./automation_system.md#co2-sensor) |
+| ☐ | **Fantech** (Jetline EcoWatt 150 ×2) | How do I set it to the external 0-10 V signal instead of its internal speed pot? Is the control 0 V (GND) isolated from mains, so it can be joined to the controller's 0 V? | The Opta (A0602) drives it with 0-10 V | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
+| ☐ | **Blauberg** (Centro EC 200) | The same two questions, and what speed it runs at with 0 V | Same | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
+| ☐ | **CO₂ sensor** (element14 / Dwyer CDT) | Order the 4-20 mA output, 24 V DC powered version; self-calibration (ABC) can be turned off | A0602 channel set to 4-20 mA input | [Sensors](./automation_system.md#co2-sensor) |
 | ☐ | **ESIS** (Vaisala HMT120) | 2-wire 4-20 mA version for temperature and RH, plus a spare HMP110 probe | Fruiting room sensor | [Sensors](./automation_system.md#temperature--humidity-sensor) |
-| ☐ | **Pre-con temperature** | Pt100 **with** a 4-20 mA head or DIN transmitter (the AM4 can't read a bare Pt100) | UI04 | [Compatibility check](./automation_system.md#logo-9-compatibility-check-dec-2026) |
-| ☐ | **Floats** (tank low, leak) | Single contact, closed when OK, rated for 24 V DC at low current (reed type is fine) | 24 V fog interlock | [Compatibility check](./automation_system.md#logo-9-compatibility-check-dec-2026) |
+| ☐ | **Pre-con temperature** | Pt100 **with** a 4-20 mA head or DIN transmitter (the A0602 could read a bare 3-wire Pt100, but the transmitter is more robust over the cable run) | UI04 | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
+| ☐ | **Floats** (tank low, leak) | Single contact, closed when OK, rated for 24 V DC at low current (reed type is fine) | 24 V fog interlock | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
 | ☐ | **CoolBot** | Is the chosen split model on CoolBot's current compatible list? | Cooling | [Cooling unit brief](./cooling_unit_contractor_brief.md) |
 
 ## 4. For the electrician and solar installer
@@ -50,9 +50,14 @@
 | ☐ | Exact position of the steel prop beside the fruiting room's right wall | [3D model plan](./3d_model_plan.md) |
 | ☐ | Mark every position flagged * in the briefs (sub-board, controller box, holes) on the wall before each trade's visit | [Contractor packs](./contractor_packs.md) |
 
-## 7. Programming (Soft Comfort V9)
+## 7. Programming (Opta)
 
 | ☐ | What | Detail |
 |---|---|---|
-| ☑ | Does the AM4 input offer 4-20 mA? **Yes**: the Analog Amplifier has a "4 … 20 mA" sensor choice (Dec 2026). TR/TP need offset −127 by hand | [Program guide 1.1](./logo9_program_guide.md) |
-| ☐ | Modbus / VM mapping screen in V9, then the Home Assistant `modbus:` set-up | [Program guide, Stage 9](./logo9_program_guide.md) |
+| ☐ | Set up the program in the repo: rules, tests, room-model simulation, Opta build, all in GitHub Actions | [Opta system §8](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible) |
+| ☐ | Bench: do the A0602 current inputs read the sensors as externally powered loops? Do the expansions work on Arduino's new Zephyr board package yet? | [Opta system §10](./opta_system.md#10-open-questions) |
+| ☐ | Modbus register list for Home Assistant, then the Home Assistant `modbus:` set-up | [Automation system](./automation_system.md#remote-alerts-home-assistant) |
+| ☐ | Door panel on the box (Weintek 7", ~$1,000) or Home Assistant only? | [Screens](./opta_system.md#5-screens) |
+| ☐ | List the pasteurisation and sterilisation equipment, to fix the second Opta's I/O | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
+| ☑ | LOGO! program built to Stage 6 in Soft Comfort (Dec 2026): kept as a tested reference for the Opta program | [Program guide](./logo9_program_guide.md) |
+

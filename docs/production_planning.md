@@ -288,7 +288,7 @@ This room functions as a pure air conditioning plenum.
 - G4/F7 intake filter
 - Fog system: 100L tank, 5μm filter, UV sterilizer, fog pump (along the walls, clear of the air path)
 - CoolBot room and fin probes
-- Temperature probe (LOGO! 9 monitoring)
+- Temperature probe (controller monitoring)
 
 **Equipment relocated outside pre-con room:**
 - Cooling outdoor unit: on a brick wall ~3 m away (copper pipes and condensate line run ~3 m)

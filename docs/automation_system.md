@@ -1,63 +1,64 @@
 # Mushroom Farm Automation System
 
-Comprehensive automation design for the fruiting room climate control using a **Siemens LOGO! 9** logic controller, programmed by the owner.
+Comprehensive automation design for the fruiting room climate control using an **Arduino Opta RS485** controller ("Opta Plus"), programmed in C++ that an AI agent writes and tests in this repo.
 
 ## System Overview
 
 ### Controller Selection
 
-**Siemens LOGO! 9** *(Dec 2026: Innotech discontinued the Omni C20 and C40, and its replacement can only be programmed by Innotech partners. Comparison and rule-by-rule check: [controller_options.md](./controller_options.md))*
+**Arduino Opta RS485 (Finder "Opta Plus")** *(decision, Dec 2026. It replaces the Siemens LOGO! 9, which was never ordered: a LOGO! program can only be drawn by hand, never written and tested as text. Why: [controller options for AI-written code](./controller_ai_options.md). Every module, screens, simulation and the second controller for pasteurisation: [Opta control system](./opta_system.md))*
 
-| Part | Order number | What it gives |
+| Part | Order code | What it gives |
 |------|--------------|---------------|
-| LOGO! 9 12/24RCE base module (display, Ethernet, 800 blocks) | 6ED1052-1MD08-0BA3 | 8 digital inputs (I1-I8), 4 relay outputs (Q1-Q4) |
-| DM8 12/24R expansion | 6ED1055-1MB00-0BA3 | 4 digital inputs (I9-I12) + 4 relays (Q5-Q8): all spare |
-| AM4 AI/AQ expansion, × 3 | 6ED1055-1MF00-0BA3 | Each: 2 analogue inputs (set to 4-20 mA) + 2 analogue outputs (set to 0-10 V). The third is spare |
-| LOGO!Power 24 V 2.5 A | 6EP3332-6SB00-0AY0 (or any DIN 24 V DC supply ≥ 2.5 A) | Powers the LOGO!, modules and sensors |
-| LOGO! Soft Comfort V9 | 6ED1058-0BA08-0YA3 (RS 838-503; download-only version 6ED1058-0BA10-0YA3) | Programming and full simulation on a PC (free demo first) |
+| Arduino Opta RS485 (Ethernet, RS485, real-time clock) | AFX00001 | 8 inputs (I1-I8, 24 V digital), 4 relays (1-4, 10 A 250 V AC) |
+| Opta Analog Expansion A0602, × 2 | AFX00007 | Each: 8 channels, each set in the program as a 4-20 mA input, 0-10 V input or output, or PT100 input; plus 4 PWM outputs. **No more than 2 outputs per module**, so the 3 fans need two |
+| Opta Digital Expansion D1608E | AFX00005 | 16 inputs + 8 relays (6 A): all spare |
+| Finder 78 series 24 V DC 2.5 A DIN supply | 78.60.1.230.2402 (or any DIN 24 V DC supply ≥ 2.5 A) | Powers the Opta, modules and sensors |
+| Software | arduino-cli / PlatformIO, free | The program is C++ in this repo, built and tested automatically on every change |
 
 | Specification | Value |
 |---------------|-------|
 | Points used | 8 DI, 4 AI, 3 AO, 3 relays |
-| Spares | 4 DI (I9-I12), 5 relays (Q4-Q8), 2 analogue inputs (AI5-AI6), 3 analogue outputs (AQ4-AQ6) |
-| Growth | Up to 16 expansion modules: 64 DI, 60 DO, 16 AI, 16 AO |
-| Program size | 800 function blocks; this job needs about 150-250 |
-| Communication | Ethernet: Modbus TCP (Home Assistant), MQTT, web server, NTP clock |
-| Power | 24 V DC |
-| Operating temperature | 0 to 55 °C, IP20 (inside the IP65 enclosure) |
-| Cost | $1,948 for the Siemens parts and software (RS Australia, Dec 2026), $2,317 with the relays, test tool and wiring accessories (AUD inc GST; see [shopping list](./shopping_list.md#1-controller-siemens-logo-9-2317)) |
+| Spares | Relay 4; A0602 #1 I5-I6; A0602 #2: 6 channels (1 more output) + 4 PWM; D1608E: 16 inputs, 8 relays; 2 free module slots |
+| Growth | Up to 5 expansion modules; then Modbus RTU (RS485) or Modbus TCP remote I/O, or another Opta |
+| Program size | No practical limit for this job (1 MB RAM, 16 MB flash) |
+| Communication | Ethernet: Modbus TCP (Home Assistant), network time. RS485: Modbus RTU (energy meters, thermocouple modules, remote I/O) |
+| Power | 12-24 V DC (24 V here); each module has its own 24 V feed |
+| Operating temperature | **−20 to 50 °C**, IP20 (inside the IP66 enclosure) |
+| Cost | $1,509 for the Opta, modules and power supply (Core Electronics and element14, Dec 2026), $1,879 with the relays, test tool and wiring accessories (AUD inc GST; see [shopping list](./shopping_list.md#1-controller-arduino-opta-rs485-1879)) |
 
-Manufacturer page: https://www.siemens.com/global/en/products/automation/systems/industrial/plc/logo.html
+Manufacturer pages: https://docs.arduino.cc/hardware/opta/ and https://opta.findernet.com/
 
-**LOGO! 9 can't use LOGO! 8 expansion modules** (Siemens: digital and analogue modules must be LOGO! 9 versions, order numbers ending -0BA3). Don't buy cheaper LOGO! 8 AM2 or DM8 modules for it.
+### Why this Opta set-up
 
-### Why this LOGO! 9 set-up
-
-- **The owner programs it.** Soft Comfort V9 simulates the whole program on a PC, so it can be written and tested against [control_sequences.md](./control_sequences.md) before buying hardware. No partner or training needed; the program file is yours.
-- **Every rule fits** (checked rule by rule in [controller_options.md](./controller_options.md#2-does-the-logo-do-everything-we-need-rule-by-rule)). 800 blocks leaves plenty of room.
-- **Two AM4 modules give exactly the 4 sensor inputs and 3 fan outputs.** A **third AM4** keeps 2 analogue inputs and 3 outputs spare for later (e.g. a shed sensor, a second CO₂ sensor, a dimmable light).
-- **The DM8 is cheap insurance**: 4 spare inputs (e.g. a purge button, a second leak float) and 4 spare relays.
-- **Split + CoolBot for cooling.** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it. The LOGO! never switches the split.
+- **An AI agent writes, tests and maintains the program** as text in this repo. Every rule in [control_sequences.md](./control_sequences.md) becomes an automatic test, and the whole program runs against the room model on every change, before anything is uploaded ([testing](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible)).
+- **RS485 model, not the Lite:** the RS485 port is the way to grow later (energy meters, thermocouple modules, remote I/O over Modbus RTU).
+- **Two A0602 modules** give the 4 sensor inputs and 3 fan outputs (2 outputs per module at most), with 8 spare channels: a shed sensor, a second CO₂ sensor, a PT100, one more fan.
+- **The D1608E is cheap insurance**: 16 spare inputs (purge button, second leak float, AKIMist air switch) and 8 spare relays.
+- **One controller per area.** Pasteurisation and lab equipment get their own Opta later, so a change there can never stop the fruiting room ([Opta system](./opta_system.md#9-the-pasteurisation-controller-later)).
+- **Split + CoolBot for cooling.** A split has no fault output; the pre-con probe (UI04) and the CoolBot's Wi-Fi alerts cover it. The controller never switches the split.
 - **No UPS input.** The solar battery takes over 30 s after a power cut, and Home Assistant already knows when the grid is down.
-- **Alarms go to Home Assistant** two ways: the fail-safe alarm relay (UO08, held closed when healthy, so a dead LOGO! also alarms) and every value over Modbus TCP.
+- **Alarms go to Home Assistant** two ways: the fail-safe alarm relay (UO08, held closed when healthy, so a dead controller also alarms) and every value over Modbus TCP.
 - **No motorised fresh-air damper.** A gravity backdraft flap on the intake does the job.
 - **One fan-failure input per fan** (UI09 supply, UI10 recirculation, UI11 exhaust), so the alarm names the fan.
 - **Lights are on/off only (UO07).**
 - **UI05 is a filter pressure switch** across the intake filter box (a half-blocked filter warmed the room 1-3 °C in the simulations).
+- **No screen on the box at first.** Home Assistant shows everything; a 7" Modbus TCP panel can go in the door later ([screens](./opta_system.md#5-screens)).
 - **Nice-to-have monitoring stays off the controller**: shed temperature, incubation room and energy use go to Home Assistant from cheap Wi-Fi sensors.
 
 ### Signal names
 
-The point names from the original design (UI01-UI12, UO01-UO09) are kept as **signal tags** in every document, drawing and simulation. The LOGO! terminal for each is in the [I/O Configuration](#io-configuration).
+The point names from the original design (UI01-UI12, UO01-UO09) are kept as **signal tags** in every document, drawing and simulation. The Opta terminal for each is in the [I/O Configuration](#io-configuration).
 
 ### Future Expansion Strategy
 
 | Scenario | Solution | Additional Cost |
 |----------|----------|-----------------|
-| More inputs or relays on this room | Already spare on the DM8; then another DM8 or DM16 | ~$200-300 |
-| More sensors (shed, incubation) on the controller | 2 spare inputs on the third AM4; then another AM4 | ~$337 |
-| Second fruiting room | A second LOGO! 9 set (they can share data over Ethernet), or extra modules on this one | ~$1,500 |
-| Several rooms on one controller | Step up to a SIMATIC S7-1200 | ~$3,000+ |
+| More inputs or relays on this room | Already spare on the D1608E; then another D1608E (2 slots free) | ~$270 |
+| More sensors (shed, incubation) on the controller | 6 spare channels on A0602 #2, 2 on A0602 #1; then another A0602 | ~$395 |
+| Energy metering, thermocouples, far-away equipment | Modbus RTU devices on the RS485 port | ~$150-600 each |
+| Pasteurisation and lab equipment | A second Opta RS485 ([plan](./opta_system.md#9-the-pasteurisation-controller-later)) | ~$1,500 |
+| Second fruiting room | A third Opta set with the same program (they share data over Ethernet) | ~$1,500 |
 
 ### Room Specifications
 
@@ -163,10 +164,12 @@ This approach provides:
 
 ### Programming
 
-No training course is needed. Use **LOGO! Soft Comfort V9**:
-- Start with Siemens' free demo version: write the whole program and run it in the simulator, following the step-by-step [program guide](./logo9_program_guide.md).
-- Test it against the scenarios in [control_sequences.md](./control_sequences.md) §6 and §10, and check the block count.
-- Then buy the licence (6ED1058-0BA08-0YA3, RS 838-503) and the hardware.
+The program is **C++ written and maintained by an AI agent** in this repo, not drawn by hand:
+- The control rules are plain C++ with no hardware calls, so they run on a PC as well as on the Opta.
+- Every rule and scenario in [control_sequences.md](./control_sequences.md) (§6 and §10) is an automatic test, and the whole program runs against the room model for whole days. GitHub Actions does all of this on every change, then builds the program for the Opta.
+- No hardware is needed for any of that: the program is written and proven first, then the parts are ordered.
+- The finished program is uploaded from a laptop over USB-C (`arduino-cli upload`). Each upload is a tagged version in git.
+- Details, including why there is no Opta emulator and why that doesn't matter: [Opta system §8](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible). The rules as first built in the LOGO! simulator are kept as a reference: [LOGO! 9 program guide](./logo9_program_guide.md).
 
 ---
 
@@ -174,12 +177,12 @@ No training course is needed. Use **LOGO! Soft Comfort V9**:
 
 ### Input Summary
 
-| Tag | LOGO! terminal | Type | Description | Signal | Range |
+| Tag | Opta terminal | Type | Description | Signal | Range |
 |-------|------|------|-------------|--------|-------|
-| UI01 | AM4 #1 AI1 | AI | CO2 sensor - fruiting room | 4-20mA | 0-2000 ppm |
-| UI02 | AM4 #1 AI2 | AI | Temperature - fruiting room | 4-20mA | 0-50°C |
-| UI03 | AM4 #2 AI1 | AI | Humidity - fruiting room | 4-20mA | 0-100% RH |
-| UI04 | AM4 #2 AI2 | AI | Temperature - pre-con room (air leaving the cooling unit) | 4-20mA | 0-50°C |
+| UI01 | A0602 #1 I1 | AI | CO2 sensor - fruiting room | 4-20mA | 0-2000 ppm |
+| UI02 | A0602 #1 I2 | AI | Temperature - fruiting room | 4-20mA | 0-50°C |
+| UI03 | A0602 #1 I3 | AI | Humidity - fruiting room | 4-20mA | 0-100% RH |
+| UI04 | A0602 #1 I4 | AI | Temperature - pre-con room (air leaving the cooling unit) | 4-20mA | 0-50°C |
 | UI05 | I1 | DI | Intake filter dirty: air-pressure switch across the G4/F7 filter box (set ~150 Pa) | Dry contact | NO |
 | UI06 | I2 | DI | Door switch - fruiting room | Dry contact | NC |
 | UI07 | I3 | DI | Door switch - pre-con room | Dry contact | NC |
@@ -194,29 +197,30 @@ The old supply-duct temperature probe is not needed: the pre-con probe UI04 read
 
 ### Output Summary
 
-| Tag | LOGO! terminal | Type | Description | Signal | Load |
+| Tag | Opta terminal | Type | Description | Signal | Load |
 |-------|------|------|-------------|--------|------|
-| UO01 | AM4 #1 AQ1 | AO | Exhaust fan speed | 0-10V | EC fan |
-| UO02 | AM4 #1 AQ2 | AO | Supply fan speed | 0-10V | EC fan |
-| UO05 | Q1 | Relay | Humidifier control | 24 V through both floats → Q1 → 30-min timer → interface relay coil; relay contact → 240V | Fog unit (pump, or AKIMist valve + compressor) |
-| UO07 | Q2 | Relay | Lights on/off | Q2 → interface relay → 240V | LED lights |
-| UO08 | Q3 | Relay | Alarm output | Q3 dry contact | Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant |
-| UO09 | AM4 #2 AQ1 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
+| UO01 | A0602 #1 O1 | AO | Exhaust fan speed | 0-10V | EC fan |
+| UO02 | A0602 #1 O2 | AO | Supply fan speed | 0-10V | EC fan |
+| UO05 | Relay 1 | Relay | Humidifier control | 24 V through both floats → relay 1 → 30-min timer → interface relay coil; relay contact → 240V | Fog unit (pump, or AKIMist valve + compressor) |
+| UO07 | Relay 2 | Relay | Lights on/off | Relay 2 → interface relay → 240V | LED lights |
+| UO08 | Relay 3 | Relay | Alarm output | Relay 3 dry contact | Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant |
+| UO09 | A0602 #2 O1 | AO | Recirculation fan speed | 0-10V | EC fan (fruiting room) |
 | | | | **Total outputs: 6** (3 analogue, 3 relay) | | |
 
-**Note:** The LOGO! relay outputs are volt-free contacts (rated up to 10 A resistive, much less for motors). The fog unit and lights still go through a **24 V DC DIN interface relay** each: it protects the LOGO! contacts. The fog relay's 24 V coil is fed through the tank and leak floats and the hard-wired 30-min timer, so no float ever carries 240 V ([compatibility check](#logo-9-compatibility-check-dec-2026)). The alarm (Q3) is a low-current dry contact straight to the Wi-Fi input. The split is not switched by the controller: it has its own 240V circuit with a lockable isolator at the outdoor unit.
+**Note:** The Opta relay outputs are volt-free normally-open contacts (10 A 250 V AC resistive, much less for motors). The fog unit and lights still go through a **24 V DC DIN interface relay** each: it protects the Opta contacts and keeps 240 V out of the controller. The fog relay's 24 V coil is fed through the tank and leak floats and the hard-wired 30-min timer, so no float ever carries 240 V ([compatibility check](#opta-compatibility-check-dec-2026)). The alarm (relay 3) is a low-current dry contact straight to the Wi-Fi input. The split is not switched by the controller: it has its own 240V circuit with a lockable isolator at the outdoor unit.
 
-**Analogue settings:** set each AM4 input to 4-20 mA and each output to 0-10 V in Soft Comfort. The 4-20 mA sensors are powered from the same 24 V DC supply.
+**Analogue settings:** the program sets each A0602 channel: I1-I4 as **4-20 mA inputs reading an externally powered loop**, O1/O2 as **0-10 V outputs**. The 4-20 mA sensors are powered from the same 24 V DC supply through the fused terminals. (The A0602 can also power a loop itself; the bench test confirms which works best.)
 
-**Module order on the DIN rail:** base → DM8 → AM4 #1 → AM4 #2 → AM4 #3 (check the order the LOGO! 9 manual recommends). Leave room on the rail for 2-3 more modules.
+**Module order on the DIN rail:** Opta → A0602 #1 → A0602 #2 → D1608E, joined by the side connector (plug and clips come with each module). Each module also needs its own 24 V and 0 V wires. Leave room on the rail for 2 more modules.
 
-**Network:** the LOGO! 9 has an Ethernet port and no Wi-Fi. Run a Cat6 cable to the router or a switch (best), or use a Wi-Fi-to-Ethernet bridge beside the box on the battery-backed circuit. Give it a fixed IP address.
+**Network:** the Opta RS485 has an Ethernet port and no Wi-Fi. Run a Cat6 cable to the router or a switch (best), or use a Wi-Fi-to-Ethernet bridge beside the box on the battery-backed circuit. Give it a fixed IP address. The RS485 terminals stay free for Modbus RTU devices later.
 
 ### Point Utilization
 
 ```
-Used:      8 DI (I1-I8), 4 AI, 3 AO, 3 relays (Q1-Q3)
-Spare:     I9-I12, Q4-Q8, AM4 #2 AQ2, AM4 #3 (AI5-AI6, AQ5-AQ6)
+Used:      8 DI (Opta I1-I8), 4 AI (A0602 #1 I1-I4), 3 AO (A0602 #1 O1-O2, #2 O1), 3 relays (Opta 1-3)
+Spare:     Opta relay 4; A0602 #1 I5-I6; A0602 #2 I1-I6, O2 (one more output) + 4 PWM;
+           D1608E: 16 inputs, 8 relays; 2 free module slots; RS485 port
 Old tags not used: UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was cooling on/off)
 ```
 
@@ -224,7 +228,7 @@ Old tags not used: UO03 (was fresh-air damper), UO04 (light dimming), UO06 (was 
 
 ## Control Logic
 
-> **The full rules, every scenario and the simulation results are in [control_sequences.md](./control_sequences.md) (Dec 2026).** That document is the one to program the LOGO! from. The sections below explain the reasoning; where they differ, control_sequences.md wins.
+> **The full rules, every scenario and the simulation results are in [control_sequences.md](./control_sequences.md) (Dec 2026).** That document is the one the program and its tests are written from. The sections below explain the reasoning; where they differ, control_sequences.md wins.
 
 ### 1. CO2-Based Ventilation
 
@@ -282,7 +286,7 @@ Supply fan always runs slower than exhaust, so the fruiting room stays slightly 
 
 ### 2. Temperature Control
 
-**Two controllers, no link between them.** The pre-con room is cooled by a **3.5 kW inverter wall split with a CoolBot** (decision, Dec 2026). The CoolBot is the split's thermostat: it holds the pre-con room at a fixed setpoint, protects the coil from icing and restarts the split by itself after a power cut. The LOGO! does not switch or set the split. It only watches the pre-con temperature and alarms.
+**Two controllers, no link between them.** The pre-con room is cooled by a **3.5 kW inverter wall split with a CoolBot** (decision, Dec 2026). The CoolBot is the split's thermostat: it holds the pre-con room at a fixed setpoint, protects the coil from icing and restarts the split by itself after a power cut. The controller does not switch or set the split. It only watches the pre-con temperature and alarms.
 
 ```
 SPLIT + COOLBOT (independent):
@@ -291,12 +295,12 @@ SPLIT + COOLBOT (independent):
   Split's own controls → compressor protection, restart delay, inverter speed
   CoolBot Pro Wi-Fi  → its own alerts and temperature log (app)
 
-LOGO! 9 (watches only):
+OPTA CONTROLLER (watches only):
   UI04 pre-con temperature  → alarm if the room runs warm (split short or failed)
   UI02 fruiting room temp   → fans + alarm
 ```
 
-**Why two controllers:** the LOGO! runs the room, not a refrigeration cycle. The split and CoolBot handle compressor timing and defrost themselves. If the LOGO! stops, the cooling keeps going.
+**Why two controllers:** the Opta runs the room, not a refrigeration cycle. The split and CoolBot handle compressor timing and defrost themselves. If the Opta stops, the cooling keeps going.
 
 #### Split + CoolBot Settings (set by the owner)
 
@@ -512,7 +516,7 @@ FANS OFF (Problem):
 
 #### Fan Minimum Speed Configuration
 
-In LOGO! Soft Comfort (analogue amplifier block, gain and offset):
+In the program (a straight line between the two points):
 
 ```
 CO2 Input:     600 ppm (minimum) → 1100 ppm (maximum)
@@ -613,51 +617,51 @@ Recirc fan   = constant (e.g. 40-60%), never off
 - Mount at the ceiling near the shared wall, accessible for cleaning. Oyster spores coat everything: add fan + sock cleaning to the maintenance schedule.
 - **Fabric sock:** washable fabric duct or cheap replaceable perforated poly tube, 150-200mm diameter, running the length of the room. Size holes so the sock stays gently inflated.
 
-### LOGO! 9 compatibility check (Dec 2026)
+### Opta compatibility check (Dec 2026)
 
-Every device was first chosen for the Innotech C20. This is the same check for the LOGO! 9 parts (base 12/24RCE, DM8, AM4). **All of them work with it**, with one wiring change and one small addition, and three points to confirm when buying.
+Every device was first chosen for the Innotech C20, then checked for the LOGO! 9. This is the same check for the Opta RS485, A0602 and D1608E. **All of them work with it**, with the same wiring change and small addition as before, and three points to confirm when buying.
 
-**What the LOGO! 9 gives**
+**What the Opta gives**
 
 | Part | What it accepts or drives |
 |---|---|
-| Base 12/24RCE (I1-I8) | 24 V DC digital inputs: a contact between 24 V and the input. Q1-Q4: volt-free relays, 10 A resistive, 3 A inductive, not short-circuit protected (fuse them) |
-| AM4 (×3) | 2 inputs, each 0-10 V or 0/4-20 mA; 2 outputs, each 0-10 V or 0/4-20 mA; 24 V DC, about 85 mA |
-| DM8 | 4 more 24 V inputs, 4 more relays (spare) |
+| Opta RS485 (I1-I8) | 0-24 V inputs, 8.9 kΩ (about 2.7 mA at 24 V): a contact between 24 V and the input. Relays 1-4: volt-free, normally open, 10 A 250 V AC, not short-circuit protected (fuse them) |
+| A0602 (×2) | 8 channels, each a 0-25 mA input (from a loop it powers or an outside one), 0-10 V input, 0-11 V output, 0-25 mA output or PT100 input. No more than 2 outputs per module. 24 V DC, under 2 W |
+| D1608E | 16 more 0-24 V inputs, 8 more relays, 6 A (spare) |
 
 **Device by device**
 
-| Tag | Device | Signal | Works with the LOGO! 9? |
+| Tag | Device | Signal | Works with the Opta? |
 |---|---|---|---|
-| UI01 | CO₂ transmitter (Dwyer CDT or similar, ABC off) | 4-20 mA, powered 16-35 V DC, drives up to 500 Ω | **Yes.** Set the AM4 input to 4-20 mA. Buy the DC-powered 4-20 mA version. It draws up to ~160 mA at 24 V (lamp peaks) |
-| UI02, UI03 | Vaisala HMT120 (temp + RH) | 2 × 4-20 mA, loop-powered: needs 20-30 V when the loop load is under 500 Ω | **Yes.** 24 V from the LOGO!Power, through the AM4 input. Keep the supply at 24 V (not lower) |
-| UI04 | Pt100 + 4-20 mA head transmitter | 4-20 mA, loop-powered | **Yes.** Don't wire a bare Pt100: the AM4 has no RTD input |
+| UI01 | CO₂ transmitter (Dwyer CDT or similar, ABC off) | 4-20 mA, powered 16-35 V DC, drives up to 500 Ω | **Yes.** A0602 channel as a current input. Buy the DC-powered 4-20 mA version. It draws up to ~160 mA at 24 V (lamp peaks) |
+| UI02, UI03 | Vaisala HMT120 (temp + RH) | 2 × 4-20 mA, loop-powered: needs 20-30 V when the loop load is under 500 Ω | **Yes.** 24 V from the fused terminals, through the A0602 current input. Keep the supply at 24 V (not lower) |
+| UI04 | Pt100 + 4-20 mA head transmitter | 4-20 mA, loop-powered | **Yes.** (The A0602 can also read a bare 3-wire PT100 on I1/I2, but the transmitter is more robust over the cable run: keep it) |
 | UI05, UI09-UI11 | Siemens QBM81-3 pressure switches | Dry contact, rated **at least 10 mA** at 24 V | **Yes, with a 2.2 kΩ 1 W resistor** from each input to 0 V (see below) |
 | UI06, UI07 | Door reed switches | Dry contact | **Yes** |
-| UI08, UI12 | Tank-low and leak floats | Dry contact | **Yes**, now wired at 24 V only (see the fog interlock below) |
-| UO01, UO02 | Fantech Jetline EcoWatt 150 | 0-10 V input, 10-100 % speed | **Yes.** Confirm with Fantech how to set the fan to the external signal instead of its internal pot, and that its 0 V (GND) may be joined to the LOGO! 0 V |
+| UI08, UI12 | Tank-low and leak floats | Dry contact | **Yes**, wired at 24 V only (see the fog interlock below) |
+| UO01, UO02 | Fantech Jetline EcoWatt 150 | 0-10 V input, 10-100 % speed | **Yes.** Confirm with Fantech how to set the fan to the external signal instead of its internal pot, and that its 0 V (GND) may be joined to the controller's 0 V |
 | UO09 | Blauberg Centro EC 200 | 0-10 V input (CTR terminal) | **Yes.** Same two questions for Blauberg |
-| UO05, UO07 | Finder 38.51 interface relays, 24 V DC coil | ~7 mA coil | **Yes,** switched by Q1 and Q2 |
+| UO05, UO07 | Finder 38.51 interface relays, 24 V DC coil | ~7 mA coil | **Yes,** switched by Opta relays 1 and 2 |
 | UO08 | Alarm to a Shelly dry-contact input | Dry contact, held closed | **Yes.** A very small current through a relay contact can, over years, make it read open: that gives a false alarm, never a missed one |
-| — | LOGO! TDE display, Brainboxes SW-505 switch | Ethernet, 24 V | **Yes** (LOGO! 9 family, -0BA3) |
+| — | Brainboxes SW-505 Ethernet switch; optional Weintek 7" panel | Ethernet, 24 V | **Yes** |
 
-**Why the pressure-switch resistor.** The QBM81-3 contact is rated for at least 10 mA at 24 V. A LOGO! input only draws a few mA, less on I7/I8, so over time the contact can stop making clean contact. A 2.2 kΩ 1 W resistor from the input terminal to 0 V makes about 11 mA flow through the switch whenever it is closed (0.26 W each). It doesn't change how the LOGO! reads the input. Four resistors: I1, I5, I6, I7.
+**Why the pressure-switch resistor.** The QBM81-3 contact is rated for at least 10 mA at 24 V. An Opta input only draws about 2.7 mA, so over time the contact can stop making clean contact. A 2.2 kΩ 1 W resistor from the input terminal to 0 V makes about 11 mA flow through the switch whenever it is closed (0.26 W each). It doesn't change how the Opta reads the input. Four resistors: I1, I5, I6, I7.
 
-**Fog interlock: floats at 24 V only (changed).** The old idea put one changeover float contact in the 240 V fog supply and the other on a 24 V LOGO! input. That puts mains and the 24 V control wiring on the same switch, which isn't safe. Now the floats and the timer are in the **24 V coil circuit of the fog relay**:
+**Fog interlock: floats at 24 V only (changed).** The old idea put one changeover float contact in the 240 V fog supply and the other on a 24 V controller input. That puts mains and the 24 V control wiring on the same switch, which isn't safe. Now the floats and the timer are in the **24 V coil circuit of the fog relay**:
 
 ```
 24 V ─► tank-low float (closed = water OK) ─┬─► I4 (UI08)
                                             └─► leak float (closed = dry) ─┬─► I8 (UI12)
-                                                                           └─► Q1 ─► 30-min timer ─► fog relay coil ─► 0 V
+                                                                           └─► relay 1 ─► 30-min timer ─► fog relay coil ─► 0 V
 fog relay contact (6 A) ─► 240 V fog load
 ```
 
-If the tank runs low or the tray floods, the fog relay coil loses its 24 V whatever the LOGO! does. The LOGO! still sees each float: I4 off = tank low; I4 on and I8 off = leak. (With the tank low, a leak can't be told apart: the fog is stopped anyway.) Simple single-contact floats will do; no changeover contacts needed. Both inputs now read **on = OK**, so the program treats them as normally closed.
+If the tank runs low or the tray floods, the fog relay coil loses its 24 V whatever the controller does. The Opta still sees each float: I4 off = tank low; I4 on and I8 off = leak. (With the tank low, a leak can't be told apart: the fog is stopped anyway.) Simple single-contact floats will do; no changeover contacts needed. Both inputs now read **on = OK**, so the program treats them as normally closed.
 
-**Power budget (LOGO!Power 2.5 A):** base and DM8 ~0.2 A, three AM4 ~0.26 A, sensors ~0.2 A (CO₂ peaks), relays and timer ~0.05 A, TDE and switch ~0.3 A, pressure-switch resistors ~0.05 A. **About 1.1 A**, under half of what it can give.
+**Power budget (Finder 78 series, 2.5 A):** Opta ~0.15 A, two A0602 and the D1608E ~0.3 A, sensors ~0.2 A (CO₂ peaks), relays and timer ~0.05 A, Ethernet switch ~0.1 A, pressure-switch resistors ~0.05 A, optional 7" panel ~0.4 A. **About 1.25 A**, half of what it can give.
 
 **To confirm when buying:**
-1. **Fantech** (Jetline EcoWatt 150): how to switch it to the external 0-10 V signal, and that its control 0 V is isolated from mains so it can share the LOGO! 0 V.
+1. **Fantech** (Jetline EcoWatt 150): how to switch it to the external 0-10 V signal, and that its control 0 V is isolated from mains so it can share the controller's 0 V.
 2. **Blauberg** (Centro EC 200): the same, and its speed at 0 V.
 3. **CO₂ sensor**: the 4-20 mA, 24 V DC-powered version, with ABC turned off.
 
@@ -746,7 +750,7 @@ If the tank runs low or the tray floods, the fog relay coil loses its 24 V whate
 
 #### EC Inline Fans
 
-Three fans, all run by the LOGO! (AM4 outputs) with a 0-10 V speed signal. The split's own two fans (indoor and outdoor) are not on the controller.
+Three fans, all run by the Opta (A0602 outputs) with a 0-10 V speed signal. The split's own two fans (indoor and outdoor) are not on the controller.
 
 | | Exhaust (UO01) | Supply (UO02) | Recirculation (UO09) |
 |---|---|---|---|
@@ -879,9 +883,9 @@ High-pressure fog creates 5-15 micron droplets that evaporate before hitting sur
 - Install UV sterilizer inline before pump inlet
 - Use 5μm filter before UV (sediment blocks UV rays)
 - Anti-drip nozzles prevent dripping when pump stops
-- Connect pump power through the fog interface relay, driven by LOGO! output Q1 (UO05) through the hard-wired timer and floats
+- Connect pump power through the fog interface relay, driven by Opta relay 1 (UO05) through the hard-wired timer and floats
 
-**Integration with the LOGO!:**
+**Integration with the controller:**
 ```
 Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump Power
                                 ↓
@@ -900,7 +904,7 @@ Humidity Sensor (UI03) → PID Controller → Relay Output (UO05) → Fog Pump P
 | Number and power | 2 × about 20 W (40 W total) |
 | Colour | Daylight, 5,000-6,500 K |
 | Light level | About 500 lux at the shelves (two battens over the racks in a 3 × 3 m room) |
-| Control | On/off by the LOGO! (UO07 = Q2, interface relay). No dimming. |
+| Control | On/off by the Opta (UO07 = relay 2, interface relay). No dimming. |
 | Mounting | On the ceiling over each rack pair, clear of the sock and the fog nozzles; cable glands sealed (90% RH) |
 
 **Where to buy:** any electrical wholesaler (Rexel, L&H) or Bunnings: look for "IP65 LED batten" or "weatherproof LED batten". About $40-60 each.
@@ -992,7 +996,7 @@ Most of it goes into drying the humid wet-season shed air, not cooling it. The d
 | Fans: exhaust, supply, recirculation (EC, mostly at low speed) | about 1.0 kWh |
 | Fog pump, 180 W at ~10% duty | about 0.45 kWh |
 | UV sterilizer, on all the time | about 0.4 kWh |
-| LOGO!, sensors, CoolBot, Shelly | about 0.3 kWh |
+| Opta, sensors, CoolBot, Shelly | about 0.3 kWh |
 
 **Totals:**
 
@@ -1060,14 +1064,14 @@ At about 30 c/kWh that is roughly **$1,400-1,500 a year**, less whatever the sol
                                                                        (4-6 anti-drip stainless)
 ```
 
-**Control:** Humidity sensor (UI03, fruiting room) → LOGO! → Q1 (UO05) → interface relay → 240V to the fog unit. On below 87% RH, off above 93% RH.
+**Control:** Humidity sensor (UI03, fruiting room) → Opta → relay 1 (UO05) → interface relay → 240V to the fog unit. On below 87% RH, off above 93% RH.
 
 **Installation Notes:**
 - Wall-mount pump above tank for gravity drain-back
 - Vibration pads under pump recommended (~$20)
 - HP line runs up the pre-con wall and through the shared wall at ceiling height
 - Keep pump, filter and UV lamp reachable from the pre-con door
-- Connect pump power through the fog interface relay (LOGO! Q1, UO05)
+- Connect pump power through the fog interface relay (Opta relay 1, UO05)
 
 #### Ducting Materials
 
@@ -1202,7 +1206,7 @@ Mains -> [Isolation Valve] -> [Float Valve] -> [100L Tank] -> [5um Filter] -> [U
 
 #### Emergency Manual Overrides
 
-Backup controls if the LOGO! fails.
+Backup controls if the controller fails.
 
 | Override | Type | Function |
 |----------|------|----------|
@@ -1212,7 +1216,7 @@ Backup controls if the LOGO! fails.
 
 **Wiring Concept:**
 ```
-LOGO! relay ---+
+Opta relay ----+
                |----[3-pos Switch]---- Load (Fan/Pump/AC)
 Manual 240V ---+    OFF/AUTO/ON
 ```
@@ -1252,25 +1256,25 @@ Requirements for high-humidity environment (AS/NZS 3000 compliance).
 
 | Source | Path to Home Assistant | Covers |
 |--------|------------------------|--------|
-| LOGO! alarm relay (UO08 = Q3) | Relay contact → Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant | Every controller alarm: CO₂, temperature, humidity, doors, fans, low water, leak, pre-con warm |
-| Wi-Fi/Zigbee temp/RH sensors in the fruiting room and pre-con room | Direct to Home Assistant | Backup if the LOGO! itself stops or loses power |
+| Opta alarm relay (UO08 = relay 3) | Relay contact → Wi-Fi dry-contact input (e.g. Shelly) → Home Assistant | Every controller alarm: CO₂, temperature, humidity, doors, fans, low water, leak, pre-con warm |
+| Wi-Fi/Zigbee temp/RH sensors in the fruiting room and pre-con room | Direct to Home Assistant | Backup if the controller itself stops or loses power |
 | CoolBot Pro | Its own Wi-Fi app alerts | Split or CoolBot problems |
 | Solar inverter / battery | Usually already in Home Assistant | Power cut, battery low |
 | Home Assistant watchdog | Automation: alert if the Shelly input or the room sensors stop reporting | A dead link doesn't stay silent |
-| **Fail-safe alarm relay** | UO08 is held **closed while the LOGO! is healthy** and opens on an alarm, so a dead or unpowered LOGO! also reads as "alarm". The LOGO! also pulses UO08 open for 1 s every minute as a heartbeat; Home Assistant alerts if the pulses stop for 5 min (a hung program) | A failed C20 doesn't stay silent ([control_sequences.md](./control_sequences.md#7-alarms)) |
+| **Fail-safe alarm relay** | UO08 is held **closed while the Opta is healthy** and opens on an alarm, so a dead or unpowered Opta also reads as "alarm". The program also pulses UO08 open for 1 s every minute as a heartbeat; Home Assistant alerts if the pulses stop for 5 min (a hung program) | A failed controller doesn't stay silent ([control_sequences.md](./control_sequences.md#7-alarms)) |
 
-**All readings in Home Assistant:** the LOGO! 9 speaks **Modbus TCP** over Ethernet, and Home Assistant has a built-in Modbus integration. HA reads every sensor value, fan speed and alarm flag, and can write a few settings (season, variety, a purge request). Keep the LOGO! on the home LAN only, never open its ports to the internet, and change the default web-server password.
+**All readings in Home Assistant:** the Opta speaks **Modbus TCP** over Ethernet, and Home Assistant has a built-in Modbus integration. HA reads every sensor value, fan speed and alarm flag, and can write a few settings (season, variety, a purge request). Keep the Opta on the home LAN only and never open its ports to the internet. The program accepts settings only within safe limits, whoever writes them.
 
 **What happens in a power cut**
 
 | Time | What happens |
 |------|--------------|
-| 0-30 s | Everything stops: fans, split, fog, LOGO!. Harmless: CO₂ and temperature barely move in 30 s. |
-| ~30 s | Solar battery takes over. The LOGO! restarts with its stored program; fans and fog resume. |
+| 0-30 s | Everything stops: fans, split, fog, controller. Harmless: CO₂ and temperature barely move in 30 s. |
+| ~30 s | Solar battery takes over. The Opta restarts with its stored program and settings; fans and fog resume. |
 | ~3-5 min | The split's restart delay ends and it starts cooling again (auto-restart must be on). |
 | Hours | Runs on the battery. Farm draw is about 0.6-1.2 kW, so a 10 kWh battery lasts roughly 8-15 hours at night with no sun (estimate). |
 
-**Check with your electrician/solar installer:** the farm circuits (split, fans, fog pump, LOGO!, lights) must be on the battery-backed (essential loads) side of the inverter, along with the router and the Home Assistant server. The inverter must be able to supply about 1.5 kW continuous plus the fans' start-up.
+**Check with your electrician/solar installer:** the farm circuits (split, fans, fog pump, controller, lights) must be on the battery-backed (essential loads) side of the inverter, along with the router and the Home Assistant server. The inverter must be able to supply about 1.5 kW continuous plus the fans' start-up.
 
 #### Spore Management
 
@@ -1327,26 +1331,27 @@ Optimized for stainless steel racks on castors.
 
 ```
                     ┌──────────────────────────────────────────────────┐
-                    │  SIEMENS LOGO! 9  (DIN rail, IP65 enclosure)     │
-                    │  12/24RCE │ DM8 │ AM4 #1 │ AM4 #2 │ AM4 #3 (spare)  │
+                    │  ARDUINO OPTA RS485  (DIN rail, IP66 enclosure)  │
+                    │  Opta │ A0602 #1 │ A0602 #2 │ D1608E (spare)      │
    SENSORS          │  INPUTS                       OUTPUTS            │   ACTUATORS
                     │                                                  │
- CO2 4-20mA ───────►│ UI01  AM4#1 AI1      AM4#1 AQ1  UO01 (0-10V) ────┼──► Exhaust fan (EC)
- Room temp 4-20mA ─►│ UI02  AM4#1 AI2      AM4#1 AQ2  UO02 (0-10V) ────┼──► Supply fan (EC)
- Room RH 4-20mA ───►│ UI03  AM4#2 AI1      AM4#2 AQ1  UO09 (0-10V) ────┼──► Recirculation fan (EC)
- Pre-con temp ─────►│ UI04  AM4#2 AI2      AM4#2 AQ2  spare            │
+ CO2 4-20mA ───────►│ UI01  A0602#1 I1     A0602#1 O1  UO01 (0-10V) ───┼──► Exhaust fan (EC)
+ Room temp 4-20mA ─►│ UI02  A0602#1 I2     A0602#1 O2  UO02 (0-10V) ───┼──► Supply fan (EC)
+ Room RH 4-20mA ───►│ UI03  A0602#1 I3     A0602#2 O1  UO09 (0-10V) ───┼──► Recirculation fan (EC)
+ Pre-con temp ─────►│ UI04  A0602#1 I4     A0602#2: 6 channels spare   │
                     │                                                  │
- Filter ΔP switch ─►│ UI05  I1             Q1  UO05 ──[30-min timer]───┼──► [IR] ─► Fog unit (240V)
+ Filter ΔP switch ─►│ UI05  I1             Relay 1  UO05 ─[30-min timer]┼──► [IR] ─► Fog unit (240V)
  Door, fruiting ───►│ UI06  I2             (24 V fed via tank + leak floats)
- Door, pre-con ────►│ UI07  I3             Q2  UO07 ───────────────────┼──► [IR] ─► Lights (240V)
- Tank low float ───►│ UI08  I4             Q3  UO08 (dry contact) ─────┼──► Wi-Fi input → Home Assistant
- Fan ΔP supply ────►│ UI09  I5             Q4  spare                   │
- Fan ΔP recirc ────►│ UI10  I6             Q5-Q8 (DM8) spare           │
+ Door, pre-con ────►│ UI07  I3             Relay 2  UO07 ──────────────┼──► [IR] ─► Lights (240V)
+ Tank low float ───►│ UI08  I4             Relay 3  UO08 (dry contact) ┼──► Wi-Fi input → Home Assistant
+ Fan ΔP supply ────►│ UI09  I5             Relay 4  spare              │
+ Fan ΔP recirc ────►│ UI10  I6             D1608E: 8 relays spare      │
  Fan ΔP exhaust ───►│ UI11  I7                                         │
- Leak float ───────►│ UI12  I8             I9-I12 (DM8) spare          │
+ Leak float ───────►│ UI12  I8             D1608E: 16 inputs spare     │
                     │                                                  │
                     │  ETHERNET ◄── Modbus TCP ──► Home Assistant      │
-                    │  POWER: 24 V DC (LOGO!Power 2.5 A)               │
+                    │  RS485: free (Modbus RTU devices later)          │
+                    │  POWER: 24 V DC (Finder 78 series, 2.5 A)        │
                     │  [IR] = DIN interface relay, 24 V DC coil        │
                     └──────────────────────────────────────────────────┘
 
@@ -1373,8 +1378,8 @@ EXISTING BOARD (under the stairs) ── battery-backed side
    Main switch "FARM: ALL OFF", 30 mA RCBO per circuit
    ├── Split (16-20 A) ──► lockable isolator at the outdoor unit ──► indoor unit
    ├── Farm controls (10-16 A) ──► controller box (right of the door)
-   │       ├── 24 V DC supply (LOGO!Power 2.5 A) ──► LOGO! 9 + modules, sensors,
-   │       │                                        door switches, relays, Ethernet switch, TDE
+   │       ├── 24 V DC supply (Finder 78, 2.5 A) ──► Opta + modules, sensors,
+   │       │                                        door switches, relays, Ethernet switch
    │       ├── Fans: supply, exhaust, recirculation (EC, 240 V)
    │       └── Lights relay ──► LED battens · UV sterilizer · fog relay contact ──► fog (relay coil: 24 V via floats + 30-min timer)
    ├── Compressor outlet outside (16 A, AKIMist option only)
@@ -1389,18 +1394,17 @@ EXISTING BOARD (under the stairs) ── battery-backed side
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Siemens LOGO! 9 12/24RCE base (6ED1052-1MD08-0BA3) | 1 | $387 | $387 |
-| LOGO! 9 DM8 12/24R (6ED1055-1MB00-0BA3), spare I/O | 1 | $194 | $194 |
-| LOGO! 9 AM4 AI/AQ (6ED1055-1MF00-0BA3), third one spare | 3 | $337 | $1,011 |
-| LOGO!Power 24 V 2.5 A | 1 | $205 | $205 |
-| LOGO! Soft Comfort V9 licence | 1 | $150 | $150 |
+| Arduino Opta RS485 (AFX00001) | 1 | $295 | $295 |
+| Opta Analog Expansion A0602 (AFX00007) | 2 | $395 | $790 |
+| Opta Digital Expansion D1608E (AFX00005), spare I/O | 1 | $270 | $270 |
+| Finder 78 series 24 V 2.5 A DIN supply (78.60.1.230.2402) | 1 | $154 | $154 |
 | 4-20 mA loop calibrator (bench test and commissioning) | 1 | $100 | $100 |
 | Cat6 cable + plugs, or small DIN Ethernet switch | 1 lot | $80 | $80 |
 | Fused terminals for the 24 V sensor supply | 1 lot | $40 | $40 |
 | DIN end stops, earth terminals, ferrules + crimper | 1 lot | $60 | $60 |
-| **Subtotal** | | | **$2,227** |
+| **Subtotal** | | | **$1,789** |
 
-*The LOGO!, modules, power supply and relays go on the DIN rail inside the IP65 enclosure (under Infrastructure & Safety). Siemens prices from RS Australia, inc GST (Dec 2026). Optional, not included: LOGO! 9 TDE 4.3" touch door display (6ED1055-4MH08-0BA3, RS 838-500), $421.73.*
+*The Opta, modules, power supply and relays go on the DIN rail inside the IP66 enclosure (under Infrastructure & Safety). Opta prices from Core Electronics, power supply from element14 AU, inc GST (Dec 2026). The software is free. Optional, not included: a 7" Modbus TCP touch panel for the enclosure door (Weintek, ~$900-1,100 by quote; see [screens](./opta_system.md#5-screens)); a spare Opta + A0602 as a test rig and ready spare (~$690). The future pasteurisation controller is listed separately in the [shopping list](./shopping_list.md#10-later-pasteurisation-controller-1484).*
 
 ### Sensors
 
@@ -1510,7 +1514,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| Wi-Fi dry-contact input for the LOGO! alarm relay (e.g. Shelly) | 1 | $60 | $60 |
+| Wi-Fi dry-contact input for the controller alarm relay (e.g. Shelly) | 1 | $60 | $60 |
 | **Subtotal** | | | **$60** |
 
 *No UPS, 4G dialler or generator inlet: the owner's solar battery covers power cuts and Home Assistant sends the alerts. The room sensors for Home Assistant are under Sensors.*
@@ -1531,7 +1535,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Category | Cost (AUD) |
 |----------|------------|
-| Controller & Infrastructure | $2,227 |
+| Controller & Infrastructure | $1,789 |
 | Sensors | $1,590 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
 | Humidification System | $2,370 |
@@ -1542,7 +1546,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Fog Pump Installation | $330 |
 | Backup Sensors & Spares | $1,100 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,446** |
+| **TOTAL** | **$17,008** |
 | Contingency (15%) | $2,617 |
 | **GRAND TOTAL** | **$20,063** |
 
@@ -1556,16 +1560,16 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 ### Phase 1: Planning & Procurement (2-4 weeks)
 
-1. Write the program in LOGO! Soft Comfort V9 (demo) and simulate it, then order the LOGO! 9 parts (see the [ordering plan](./ordering_plan.md))
+1. Have the AI agent write the program and its tests, and run every scenario against the room model in CI; then order the Opta parts (see the [ordering plan](./ordering_plan.md))
 2. Order all sensors and actuators from Australian suppliers
 3. Design final wiring layout
 4. Prepare mounting locations in fruiting room
 
 ### Phase 2: Program and bench test (1-2 weeks)
 
-1. Buy the Soft Comfort V9 licence
-2. Finish the program; run every scenario in control_sequences.md in the simulator
-3. Bench-test the LOGO! and modules on the desk with the sensors before installing
+1. Finish the program; every scenario in control_sequences.md passes in CI
+2. Upload it to the Opta over USB-C
+3. Bench-test the Opta and modules on the desk with the sensors and the signal generator before installing
 
 ### Phase 3: Installation (1-2 weeks)
 
@@ -1580,7 +1584,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 ### Phase 4: Programming (1 week)
 
-1. Set the AM4 ranges (4-20 mA in, 0-10 V out) and name the I/O in Soft Comfort
+1. Check the A0602 channel set-up (4-20 mA in, 0-10 V out) reads and drives correctly on the real hardware
 2. Build control logic (CO2 → fans, etc.)
 3. Set up PID loops for temperature and humidity
 4. Create lighting schedule
@@ -1600,7 +1604,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 ### Phase 6: Documentation & Handover
 
 1. Document final configuration
-2. Back up the Soft Comfort program file (.lsc) in two places
+2. Tag the installed program version in git (the repo is the backup)
 3. Create operator guide
 4. Establish maintenance schedule
 
@@ -1650,8 +1654,10 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 ## References
 
-- [Siemens LOGO! logic modules](https://www.siemens.com/global/en/products/automation/systems/industrial/plc/logo.html)
-- [Controller options and LOGO! rule-by-rule check](./controller_options.md)
+- [Arduino Opta documentation](https://docs.arduino.cc/hardware/opta/)
+- [Opta control system: modules, screens, testing, pasteurisation](./opta_system.md)
+- [Controller options for AI-written code](./controller_ai_options.md)
+- [Earlier comparison: LOGO! 9 vs Innotech](./controller_options.md)
 - [ESIS Australia - Vaisala Sensors](https://www.esis.com.au/)
 - [Fantech Australia - EC Fans](https://www.fantech.com.au/)
 - [Control Store Australia - Actuators](https://www.controlstore.com.au/)

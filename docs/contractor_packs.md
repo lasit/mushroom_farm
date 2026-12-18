@@ -12,7 +12,7 @@
 | **Electrician** | Phase 3 (first fix) and Phase 7 (final fix) | [Electrician brief](./electrician_brief.md) and [services layout](./services_layout.md) | Sheets 1 and 2 |
 | **Plumber** (or owner) | Phase 6 | [Plumber brief](./plumber_brief.md) | Sheet 2 |
 | **Fog supplier** (Tecpro, Coolmist, Mistafog) | Phase 0 (quotes, now) | [Fog and filter options](./fog_and_filter_options.md); emails already sent are in [docs/emails](./emails/) | Sheet 3 (fruiting room) |
-| **Siemens / RS Australia** | Phase 0 (order now) | [Ordering plan](./ordering_plan.md#siemens-logo-9-where-to-buy) and the shopping list section 1 | — |
+| **Core Electronics** (Opta set) | Phase 0, once the program passes its tests | [Ordering plan](./ordering_plan.md#arduino-opta-where-to-buy) and the shopping list section 1 | — |
 
 ## Suggested order of contact
 

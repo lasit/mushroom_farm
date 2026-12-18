@@ -1300,7 +1300,7 @@
     },
     {
       "id": "controller",
-      "label": "Siemens LOGO! 9 in IP65 enclosure",
+      "label": "Arduino Opta in IP66 enclosure",
       "type": "box",
       "center": [
         4.7,
@@ -1316,7 +1316,7 @@
       "io": [
         "UO08"
       ],
-      "notes": "On the pre-con room's front wall, right of its door. IP66 polycarbonate box about 500 high × 400 wide × 200 deep, with mounting plate; TDE touch display in the door Siemens LOGO! 9 (12/24RCE base + DM8 + 3 × AM4): 8 DI, 4 AI, 3 AO and 3 relays used, with spares.",
+      "notes": "On the pre-con room's front wall, right of its door. IP66 polycarbonate box about 500 high × 400 wide × 200 deep, with mounting plate. Arduino Opta RS485 + 2 × A0602 + D1608E: 8 DI, 4 AI, 3 AO and 3 relays used, with spares. Room for a 7\" touch panel in the door later.",
       "assumed": true
     },
     {

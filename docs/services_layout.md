@@ -8,7 +8,7 @@ Everything that can live outside the cold, wet rooms does:
 
 | Outside the rooms (dry shed or yard) | Why it's there |
 |---|---|
-| Controller (LOGO! 9, IP65 box) and alarm relay, on the pre-con front wall | Dry and easy to reach. Every cable starts here. |
+| Controller (Arduino Opta, IP66 box) and alarm relay, on the pre-con front wall | Dry and easy to reach. Every cable starts here. |
 | Farm sub-board (main switch + RCBOs), on the pre-con front wall left of the door | Fed by the sub-main from the existing board under the stairs. Its cable to the controller box goes up and over the door head (about 1.9 m) in conduit, never across the doorway. |
 | Supply fan, filter box and flap, on the shed side of the pre-con far wall | Warm shed, so no condensation on the fan |
 | **Exhaust fan and its flap, in the duct near the front brick wall** | Already outside the fruiting room: no exhaust wiring inside |
