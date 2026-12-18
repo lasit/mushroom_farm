@@ -1,0 +1,66 @@
+name: Opta program (tests, simulation, build)
+
+# Runs on every change to the program or the room model, before anything can be uploaded to the Opta.
+# Docs: docs/opta_program.md
+on:
+  pull_request:
+    paths: ['firmware/**', 'tools/model/**', '.github/workflows/firmware.yml']
+  push:
+    branches: [main]
+    paths: ['firmware/**', 'tools/model/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Rule tests and closed-loop simulation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Rule tests (every rule in control_sequences.md)
+        run: make -C firmware test
+      - name: Closed loop (every scenario, the program as the room's controller)
+        run: |
+          make -C firmware build/sim_bridge
+          cd firmware && node sim/closed_loop.js --bridge build/sim_bridge --report build/closed_loop.md
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f firmware/build/closed_loop.md ]; then
+            echo "## Closed-loop simulation: the program vs the design" >> "$GITHUB_STEP_SUMMARY"
+            cat firmware/build/closed_loop.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build-opta:
+    name: Build for the Arduino Opta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install the Opta board package and libraries
+        run: |
+          arduino-cli core update-index
+          # pinned: the versions this program was built and tested with (update deliberately)
+          arduino-cli core install arduino:mbed_opta@4.6.0
+          arduino-cli lib install "Arduino_Opta_Blueprint@0.2.9" "ArduinoModbus@1.0.9" "ArduinoRS485@1.1.1"
+          echo "### Versions used" >> "$GITHUB_STEP_SUMMARY"
+          arduino-cli core list | tee -a "$GITHUB_STEP_SUMMARY"
+          arduino-cli lib list | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compile
+        run: |
+          arduino-cli compile --fqbn arduino:mbed_opta:opta \
+            --library firmware/lib/FarmLogic \
+            --output-dir firmware/build/opta \
+            --warnings default \
+            firmware/fruiting_room 2>&1 | tee compile.log
+          echo '### Opta build' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Sketch uses|Global variables" compile.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fruiting_room-opta-${{ github.sha }}
+          path: firmware/build/opta/

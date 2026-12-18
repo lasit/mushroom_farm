@@ -498,7 +498,7 @@ Run these with the rooms empty first, then again with the first small batch. Che
 
 ## 11. Programming notes for the Opta program
 
-The program is C++ in this repo, written and maintained by an AI agent. Testing and simulation: [Opta system §8](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible). How it is laid out:
+The program is C++ in this repo (`firmware/`), written and maintained by an AI agent. How it is built, tested and uploaded, and the Home Assistant register map: [Opta program](./opta_program.md). How it is laid out:
 
 | Part | What it does |
 |---|---|

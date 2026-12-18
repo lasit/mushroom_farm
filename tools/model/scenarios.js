@@ -74,11 +74,13 @@
     S.setp = o.setp != null ? o.setp : Sim.defaultSetp(o.variety, o.season);
     S.Tp = S.setp; S.Tr = Sim.targetOf(S); S.tod = 0;
     Object.assign(S, sc.set || {});
+    if (o.ctrl) S.ctrl = o.ctrl;                                     // the real program as the controller (firmware/sim)
     const h = 1 / 240, hot = sc.hot || 0;                            // 15 s steps
     const apply = ev => { const e = Object.assign({}, ev); if (e.bagsX != null) { S.bags = bags0 * e.bagsX; delete e.bagsX; } Object.assign(S, e); };
     // warm-up: two days with no events
     for (let i = 0; i < 48 / h; i++) { const w = weather(o.season, S.tod, hot); S.shed = w; Sim.step(S, h); }
     S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0;
+    if (S.ctrl) S.ctrl.resetTimers();
     const evs = sc.events.slice().sort((a, b) => a[0] - b[0]);
     const end = Math.max(24, ...evs.map(e => e[0] + 6));   // at least 6 h after the last event, to see the recovery
     const rows = [], alarmsSeen = [], target = Sim.targetOf(S);
@@ -88,7 +90,7 @@
       const w = weather(o.season, t % 24, hot); S.shed = w;
       Sim.step(S, h);
       const p = power(S, w.T); kwh += p.total * h / 1000;
-      const al = Sim.alarms(S);
+      const al = o.alarmsOf ? o.alarmsOf(S) : Sim.alarms(S);
       for (const a of al) if (!alarmsSeen.find(x => x.text === a)) alarmsSeen.push({ t: t + h, text: a });
       if (k % 20 === 19) rows.push({
         t: +(t + h).toFixed(4), out: +w.T.toFixed(2), Tr: +S.Tr.toFixed(2), RH: +S.RH.toFixed(1), C: Math.round(S.C), Cm: Math.round(S.Cm),
