@@ -185,6 +185,14 @@ a{color:var(--cold)}
 </script>
 <script src="climate_sim.js"></script>
 <script src="../live/farm_program.js"></script>
-<script type="module" src="scene.js"></script>
+<script>
+// If the 3D library (three.js, from cdn.jsdelivr.net) or the scene can't load, say so instead of "Loading…" forever
+function sceneFailed() {
+  const el = document.getElementById('loading');
+  if (el && /^Loading/.test(el.textContent)) el.textContent = 'The 3D model could not load: the 3D library (three.js, from cdn.jsdelivr.net) did not download. Check the internet connection, or a blocker on that site, and reload the page.';
+}
+setTimeout(sceneFailed, 30000);   // a very slow or stalled download
+</script>
+<script type="module" src="scene.js" onerror="sceneFailed()"></script>
 </body>
 </html>
