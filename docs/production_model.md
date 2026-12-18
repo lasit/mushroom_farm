@@ -111,7 +111,7 @@ The production model now drives the [room climate model](./control_sequences.md#
 | Yield lost to the climate | About **13 %**, almost all from those CO₂ hours during pinning and picking |
 | Alarms | None |
 
-**Why CO₂ matters most, and the fix proposed.** With a full room, the fan rule (full speed at 1,100 ppm) settles right at 1,000 ppm, so busy days sit just over the line this model counts as harmful. Reaching full fan speed at **1,000 ppm** instead keeps CO₂ under ~950: the loss drops to **under 1 %** for about **6 % more electricity** (4,340 kWh). It is a change to the control rules ([control sequences §9](./control_sequences.md#what-the-results-say)), waiting for your OK. The 13 % also depends on the loss rule (1 % per hour at 1000 ppm or more), which is an assumption until your own harvest records replace it.
+**Why CO₂ matters most, and the fix proposed.** With a full room, the fan rule (full speed at 1,100 ppm) settles right at 1,000 ppm, so busy days sit just over the line this model counts as harmful. Reaching full fan speed at **1,000 ppm** instead keeps CO₂ under ~950: the loss drops to **under 1 %** for about **6 % more electricity** (4,340 kWh). It is a change to the control rules ([control sequences §9](./control_sequences.md#what-the-results-say)), on hold until the bag heat test shows how hard the real bags breathe. The 13 % also depends on the loss rule (1 % per hour at 1000 ppm or more), which is an assumption until your own harvest records replace it.
 
 **What-ifs** (with today's fan rule):
 - **If a 5 kg bag gives off half the model's heat (0.5 W/kg):** CO₂ peaks at about 850 ppm, about 3,100 kWh a year, about 1 % lost (mostly brief humidity dips). The room runs cool more often (8 h a week) at light load.
