@@ -4,7 +4,7 @@
  "what": "From 10:00 the CO₂ sensor reads 900 ppm too high (a drifting or badly calibrated sensor). The program sees ~1,700 ppm, runs the fans at 100 % and raises 'CO2 high' after 10 minutes. The real room gets more fresh air than it needs and cools a little. This is the one scenario where the CO₂-high alarm fires, so it guards that rule's delay.",
  "season": "wet",
  "variety": "oyster",
- "bags": 108,
+ "bags": 128,
  "events": [
   [
    10,
@@ -34,7 +34,7 @@
    "CO2 high": 10.17
   },
   "maxCO2": 1000,
-  "minRoomC": 17,
-  "maxRoomC": 19.5
+  "minRoomC": 18,
+  "maxRoomC": 20.1
  }
 }

@@ -93,8 +93,8 @@ function get(id, se, v) {
   const k = key(id, se, v);
   if (!cache[k]) {
     const bk = se + '|' + v;
-    if (!bases[bk]) bases[bk] = run(SCENARIOS[0], { season: se, variety: v, bags: 108 });
-    cache[k] = id === 'normal' ? bases[bk] : run(SCENARIOS.find(s => s.id === id), { season: se, variety: v, bags: 108 }, bases[bk].rows);
+    if (!bases[bk]) bases[bk] = run(SCENARIOS[0], { season: se, variety: v, bags: Sim.FULL_BAGS });
+    cache[k] = id === 'normal' ? bases[bk] : run(SCENARIOS.find(s => s.id === id), { season: se, variety: v, bags: Sim.FULL_BAGS }, bases[bk].rows);
   }
   return cache[k];
 }
@@ -164,7 +164,7 @@ function draw() {
   $('sc').value = st.sc;
   const sc = SCENARIOS.find(s => s.id === st.sc), r = get(st.sc, st.season, st.variety), S = r.summary, rows = r.rows, end = r.end;
   const setp = Sim.defaultSetp(st.variety, st.season), tg = S.target;
-  $('what').textContent = sc.what + ` ${st.season === 'wet' ? 'Wet' : 'Dry'} season, ${st.variety === 'oyster' ? 'oyster' : "lion's mane"}: room target ${tg} °C, pre-con ${setp} °C, 108 bags.`;
+  $('what').textContent = sc.what + ` ${st.season === 'wet' ? 'Wet' : 'Dry'} season, ${st.variety === 'oyster' ? 'oyster' : "lion's mane"}: room target ${tg} °C, pre-con ${setp} °C, ${Sim.FULL_BAGS} bags of ${Sim.BAG_KG} kg (the room full).`;
   const tile = (k, v, s, ok) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s ${ok == null ? '' : ok ? 'ok' : 'bad'}">${s}</div></div>`;
   $('tiles').innerHTML =
     tile('Room temperature', `${f1(S.Tr[0])}-${f1(S.Tr[1])} °C`, S.hOutT ? `${S.hOutT} h outside ±2 °C` : 'within ±2 °C all day', !S.hOutT) +

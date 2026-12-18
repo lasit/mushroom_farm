@@ -34,9 +34,9 @@ const check = (name, cond, info) => { checks++; if (!cond) { fails++; console.lo
   let runs = 0, maxDiff = 0;
   for (const [season, variety] of combos) {
     for (const sc of CL.SCENARIOS) {
-      const ref = CL.run(sc, { season, variety, bags: 108 });
+      const ref = CL.run(sc, { season, variety, bags: CL.Sim.FULL_BAGS });
       const ctrl = await P.climateController({ warm: true });
-      const prog = CL.run(sc, { season, variety, bags: 108, ctrl, alarmsOf: CL.programAlarms });
+      const prog = CL.run(sc, { season, variety, bags: CL.Sim.FULL_BAGS, ctrl, alarmsOf: CL.programAlarms });
       let d = 0;
       ref.rows.forEach((a, i) => { const b = prog.rows[i]; d = Math.max(d, Math.abs(a.Tr - b.Tr), Math.abs(a.C - b.C), Math.abs(a.RH - b.RH), Math.abs(a.ex - b.ex), Math.abs(a.fog - b.fog)); });
       maxDiff = Math.max(maxDiff, d); runs++;

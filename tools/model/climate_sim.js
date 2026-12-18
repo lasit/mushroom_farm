@@ -18,11 +18,20 @@
   const UA_ROOM = 9;                     // W/K: 150 mm PIR panels ~46 m2, +30% joints/door/floor
   const UA_PRE = 4.4;                    // W/K: 100 mm panels on the 2.0 × 1.2 × 2.0 m pre-con room
   const ELEC = 50;                       // W: recirc fan, lights, sensors inside the fruiting room
-  const BAG_KG = 2.75, W_PER_KG = 1.0;   // typical respiration heat while fruiting (0.3-1.6 W/kg published)
+  // A 5 kg Master's Mix grow bag (the farm's bag, docs/production_model.md). Respiration heat while fruiting:
+  // 1.0 W per kg of wet substrate (0.3-1.6 W/kg published), so 5 W a bag. The bag heat test (docs/sop_bag_heat_test.md)
+  // measures the real figure; the production simulator's bag heat factor scales it.
+  const BAG_KG = 5, W_PER_KG = 1.0;
+  // Heat storage: the bags hold ~50× more heat than the air, and they make the heat. Two parts:
+  //   bags: m × 3.5 kJ/kg·K (wet substrate), coupled to the air at ~1 W/K a bag (an estimate: ~0.25 m² of
+  //   bag surface in gentle air), so a fruiting bag runs ~3.5 °C above the air;
+  //   air: the room air (~21 kJ/K) plus the shelving and the panels' inner skins, ~60 kJ/K in all.
+  const CP_BAG = 3500, UA_PER_BAG = 1.0, C_AIR = 60000;
   const W_PER_LH = 5.4;                  // W of heat per L/h of CO2 (glucose respiration)
   const BAG_LATENT = 0.3;                // share of bag heat that leaves as water evaporating from bags
   const FOG_LH = 2.0;                    // fog output while the pump runs, L/h (all evaporates)
-  const MAX_BAGS = 108;
+  const FULL_BAGS = 128;                 // 4 racks × 32 bags: the fruiting room full (production_model.md)
+  const MAX_BAGS = 160;                  // the pages' bag sliders go a little past full
   const es = T => 0.6108 * Math.exp(17.27 * T / (T + 237.3));
   const wOf = e => 0.622 * e / (P - e);
   const wSat = T => wOf(es(T));
@@ -40,7 +49,7 @@
   const init = () => ({
     season: 'wet', bags: 40, variety: 'oyster', setp: 14, unit: 'cool35',
     door: false, pdoor: false, fault: false, speed: 10, paused: false,
-    Tr: 20, wr: wSat(20) * 0.9, RH: 90, C: 700, Tp: 14, wp: wSat(14), fog: false,
+    Tr: 20, Tb: 20, wr: wSat(20) * 0.9, RH: 90, C: 700, Tp: 14, wp: wSat(14), fog: false,
     tI: 0, tcs: 14, t: 0, doorMin: 0, pdoorMin: 0, hotMin: 0,
     unitShort: false, ex: 12, su: 10, rec: 50, dmp: 12, co2d: 12, tmpd: 12, Qf: 28,
     cool: 0, comp: 0, cond: 0, load_kW: 0, heatIn: 0, heatAir: 0, heatFog: 0, heatOut: 0, fogAvg: 0,
@@ -134,7 +143,9 @@
     if (!on || (!exOn && !suOn)) { Qsup = 0; Qinf = 3; }                  // natural leakage only
     else if (!suOn) { Qsup = 0.3 * F; Qinf = 0.3 * F; }                  // exhaust pulls through the stopped supply fan and the room's leaks
     else if (!exOn) { Qsup = 0.5 * F; Qinf = 0; }                         // supply pushes; air escapes through leaks and the stopped exhaust
-    else { Qsup = F * (1 - S.filterClog); Qinf = 0.5 * F * S.filterClog; } // loaded filter: less supply, more shed air leaks in
+    else { Qsup = F * (1 - S.filterClog); Qinf = 0.5 * F * S.filterClog + F * (S.infil || 0); } // loaded filter: less supply, more shed air leaks in
+    // S.infil: shed air leaking in through the room's joints, as a share of the exhaust flow (default 0: the room is
+    // tight and slightly negative). Measure it at commissioning (CO2-decay test) and set it if it isn't small.
     if (S.doorHold && on) { Qsup = flow(S.ex); Qinf = 0; }             // door rule: both fans at the commanded speed (5 %)
     S.Qsup = Qsup; S.Qinf = Qinf;
     S.dmp = suOn ? S.su : 0;                        // intake backdraft flap: pushed open by the supply fan
@@ -160,15 +171,24 @@
     S.cool = cool; S.comp = cap ? cool / cap : 0;
     S.cond = cool > 0 ? (mc * (win - wcoil)) * 3600 : 0;                     // L/h
     const wsp = Math.min(win, wSat(S.tcs));
-    S.load_kW = (mc * (CP * (Tin - S.tcs) + (win - wsp) * LV) + UA_PRE * (sh.T - S.tcs) + 20) / 1000;
+    S.load_kW = (mc * (CP * (Tin - S.tcs) + (win - wsp) * LV) + mpd * (CP * (sh.T - S.tcs) + Math.max(0, sh.w - wsp) * LV)
+      + UA_PRE * (sh.T - S.tcs) + 20 + (S.fog ? 180 : 0)) / 1000;            // incl. the pre-con door and the fog pump
     // ---- fruiting room ----
     const Ts = S.Tp + 0.5, ws = S.wp, md = Qd * RHO / 3600, mi = Qinf * RHO / 3600;
     const H = bagHeat(S), Hs = H * (1 - BAG_LATENT), mb = H * BAG_LATENT / LV;
     const fogKg = S.fog ? FOG_LH / 3600 : 0;
     const wall = UA_ROOM * (sh.T - S.Tr), doorW = (md + mi) * CP * (sh.T - S.Tr);
     const air = mc * CP * (S.Tr - Ts), fogCool = fogKg * LV;
-    S.Tr += (Hs + elec + wall + doorW - air - fogCool) / 300000 * dt;
+    // the bags warm from their own respiration and pass the heat to the air
+    const toAir = S.bags * UA_PER_BAG * (S.Tb - S.Tr), Cb = Math.max(1, S.bags * BAG_KG * CP_BAG);
+    if (S.Tb == null) S.Tb = S.Tr;
+    S.Tb += (Hs - toAir) / Cb * dt;
+    S.Tr += (toAir + elec + wall + doorW - air - fogCool) / C_AIR * dt;
+    S.heatBags = toAir;
     S.wr += (mc * (ws - S.wr) + (md + mi) * (sh.w - S.wr) + mb + fogKg) / 100 * dt;   // ~5x the air's own moisture buffer
+    // over saturation: the excess condenses on the walls and bags and gives its latent heat to the room
+    const excess = S.wr - wSat(S.Tr);
+    if (excess > 0) { S.Tr += excess * 100 * LV / C_AIR; S.cond_room = (S.cond_room || 0) + excess * 100; }
     S.wr = clamp(S.wr, 0.002, wSat(S.Tr));
     S.RH = clamp(rhOf(S.Tr, S.wr) * 100, 0, 100);
     // ---- fog (UO05): on < 87%, off > 93%. Blocked while a door is open, for 2 min after it closes,
@@ -266,7 +286,7 @@
   }
 
   window.ClimateSim = {
-    SEASONS, UNITS, MAX_BAGS, SHED_BELOW_OUTSIDE,
+    SEASONS, UNITS, MAX_BAGS, FULL_BAGS, BAG_KG, SHED_BELOW_OUTSIDE,
     flow, clamp, init, step, alarms, status, targetOf, shedOf, bagHeat, bagCO2, defaultSetp
   };
 })();

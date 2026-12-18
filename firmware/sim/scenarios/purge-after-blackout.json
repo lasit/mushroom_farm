@@ -1,10 +1,10 @@
 {
  "id": "purge-after-blackout",
  "title": "Blackout, then purge before going in",
- "what": "Power off 22:00-02:00 (battery flat). When it returns, CO2 is over range (~9,700 ppm), so the fans go straight to 100 %. At 02:05 the owner presses purge in Home Assistant (fans 100 % for 10 min). By 02:20 CO2 is down to ~650 ppm, so when the door opens the fans drop to 5 % as usual; once it closes they go back up for the still-warm room.",
+ "what": "Power off 22:00-02:00 (battery flat), full room (128 bags). When it returns, CO2 is over range (~20,000 ppm), so the fans go straight to 100 %. At 02:05 the owner presses purge in Home Assistant (fans 100 % for 10 min). By 02:20 CO2 is down to ~1,040 ppm, so when the door opens the fans drop to 5 % as usual; once it closes they go back up for the still-warm room. 'CO2 high' fires at 02:10 (over 1500 ppm for 10 min since the restart).",
  "season": "wet",
  "variety": "oyster",
- "bags": 108,
+ "bags": 128,
  "events": [
   [
    22,
@@ -40,7 +40,8 @@
  "expect": {
   "alarms": [
    "Power cut",
-   "CO2 over range"
+   "CO2 over range",
+   "CO2 high"
   ],
   "noAlarmsExcept": [
    "Power cut",
@@ -53,11 +54,12 @@
    "Pre-con warm",
    "Pre-con off setpoint"
   ],
-  "maxRoomC": 29.4,
-  "maxCO2": 10500,
+  "maxRoomC": 28.5,
+  "maxCO2": 21000,
   "alarmTimes": {
    "Power cut": 22,
-   "CO2 over range": 26
+   "CO2 over range": 26,
+   "CO2 high": 26.17
   }
  }
 }
