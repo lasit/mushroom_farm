@@ -94,13 +94,16 @@ class Controller {
 
   // Constants from control_sequences.md
   static constexpr double CO2_LOW = 600, CO2_FULL = 1100, CO2_FAULT = 300, CO2_RANGE_TOP = 2000, CO2_HIGH = 1500;
+  // 'over range' from 98 % of the scale: a transmitter that saturates just under 20 mA still counts
+  static constexpr double CO2_OVER = 0.98 * CO2_RANGE_TOP, RH_FAULT_LOW = 20, RH_FAULT_HIGH = 103;
+  static constexpr double FOG_TRIP_LOCKOUT_S = 3600;   // after the 30-min run limit: fog off for an hour
   static constexpr double FAN_MIN = 12, FAN_DOOR = 5, FAN_CO2_FAULT = 40, FAN_POWER_UP = 40, RECIRC = 50;
   static constexpr double FOG_ON_BELOW = 87, FOG_OFF_ABOVE = 93;
   static constexpr double POWER_UP_S = 300, DOOR_RULE_S = 1200, FOG_LOCK_S = 120, FOG_MAX_RUN_S = 1800;
   // Fan proving (§3.1): a fan's pressure switch is only trusted while the fan runs at 30 % or more.
   // If the supply or exhaust fan hasn't been proven for an hour, the fans are bumped (exhaust 40 %,
   // supply then ~31 %) for 90 s. A failed fan is re-checked every 10 min until it is proven again.
-  static constexpr double PROVE_TRUST_PCT = 30, PROVE_EXHAUST_PCT = 40, PROVE_EVERY_S = 3600,
+  static constexpr double PROVE_TRUST_PCT = 30, PROVE_EXHAUST_PCT = 45, PROVE_EVERY_S = 3600,
                           PROVE_RETRY_S = 600, PROVE_RUN_S = 90, FAN_ALARM_S = 60;
 
  private:

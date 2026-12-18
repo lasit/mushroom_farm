@@ -72,11 +72,12 @@ Outputs Controller::tick(const Inputs& in, double dt) {
   const double target = st.target_c, setp = st.precon_setpoint_c;
 
   // ---- sensor faults (§1, §7) ----
-  o.room_fault = in.room_c < 2 || in.room_c > 48;
-  o.precon_fault = in.precon_c < 2 || in.precon_c > 48;
-  o.co2_fault = in.co2_ppm < CO2_FAULT;               // dead sensor or broken wire
-  o.co2_over = in.co2_ppm >= CO2_RANGE_TOP;           // top of the 0-2000 ppm range
-  o.rh_fault = in.rh_pct < 20;
+  // written as "not inside the healthy range" so that a NaN reading also counts as a fault
+  o.room_fault = !(in.room_c >= 2 && in.room_c <= 48);
+  o.precon_fault = !(in.precon_c >= 2 && in.precon_c <= 48);
+  o.co2_fault = !(in.co2_ppm >= CO2_FAULT);           // dead sensor or broken wire
+  o.co2_over = !o.co2_fault && in.co2_ppm >= CO2_OVER; // at the top of the 0-2000 ppm range
+  o.rh_fault = !(in.rh_pct >= RH_FAULT_LOW && in.rh_pct <= RH_FAULT_HIGH);   // dead (0 mA) or failed high (> 20.5 mA)
   const bool tank_low = !in.tank_ok;
   const bool leak = in.tank_ok && !in.leak_input;     // UI12 only means something while UI08 is closed
   const double err = in.room_c - target;
@@ -119,7 +120,7 @@ Outputs Controller::tick(const Inputs& in, double dt) {
 
   // ---- purge (§8): fans 100 % for the requested time, also with the door open ----
   o.purge = purge_s_ > 0;
-  if (o.purge) ex = 100;
+  if (o.purge) { ex = 100; o.power_up_limit = false; }      // a purge the operator asked for wins (§4)
 
   // ---- door (§3.1, §4): 5 % while open, for 20 min at most, only while CO2 < 1500 ----
   o.door_rule = in.door_open && door_s_ <= DOOR_RULE_S && !co2_high && !o.purge;
@@ -144,14 +145,15 @@ Outputs Controller::tick(const Inputs& in, double dt) {
   else { const double hr = fmod(in.hour_of_day, 24.0); o.lights = hr >= 6 && hr < 18; }
 
   // ---- fog (§3.2): on < 87 %, off > 93 %. Off with the door rule and 2 min after, tank low, leak,
-  // and after 30 min non-stop (the hard-wired timer). RH fault: 10-min cycle, 1 on (wet) / 2 on (dry) ----
+  // and after 30 min non-stop: then off for an hour (lock-out), so a sensor stuck at a believable low
+  // reading can't keep the fog running. RH fault: 10-min cycle, 1 on (wet) / 2 on (dry) ----
   const bool door_fog = in.door_open && door_s_ <= DOOR_RULE_S;
   if (door_fog) fog_lock_s_ = FOG_LOCK_S; else fog_lock_s_ = maxd(0, fog_lock_s_ - dt);
-  const bool fog_ok = !door_fog && fog_lock_s_ <= 0 && !tank_low && !leak;
   fog_cycle_s_ = fmod(fog_cycle_s_ + dt, 600.0);
   fog_on_s_ = fog_ ? fog_on_s_ + dt : 0;
-  if (fog_on_s_ > FOG_MAX_RUN_S) fog_trip_s_ = 3600;                     // the timer relay has tripped
+  if (fog_on_s_ > FOG_MAX_RUN_S) fog_trip_s_ = FOG_TRIP_LOCKOUT_S;       // ran 30 min non-stop
   fog_trip_s_ = maxd(0, fog_trip_s_ - dt);
+  const bool fog_ok = !door_fog && fog_lock_s_ <= 0 && !tank_low && !leak && fog_trip_s_ <= 0;
   if (!fog_ok || fog_on_s_ > FOG_MAX_RUN_S) fog_ = false;
   else if (o.rh_fault) fog_ = fog_cycle_s_ < (st.season == DRY ? 120 : 60);
   else if (in.rh_pct < FOG_ON_BELOW) fog_ = true;

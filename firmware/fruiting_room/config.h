@@ -11,7 +11,7 @@
 #define NET_DNS 192, 168, 1, 1
 #define NET_GATEWAY 192, 168, 1, 1
 #define NET_SUBNET 255, 255, 255, 0
-#define NTP_SERVER "pool.ntp.org"
+#define NTP_SERVER "pool.ntp.org"     // looked up once at start-up (before the watchdog starts)
 #define TZ_OFFSET_S (9 * 3600 + 1800)  // Darwin, UTC+9:30, no daylight saving
 
 // ---- Opta base: inputs I1-I8 (24 V = closed contact) ----
@@ -53,7 +53,11 @@ static const float RH_LO = 0, RH_HI = 100;
 // If the Opta stops talking to an A0602 for this long, the module sets its outputs to the
 // fallback below on its own: fans at 40 % (the CO2-fault speed), so the room keeps breathing.
 static const uint16_t A0602_FALLBACK_MS = 5000;
-static const float FAN_FALLBACK_PCT = 40;
+static const float FAN_FALLBACK_PCT = 40;           // exhaust and recirculation
+static const float SUPPLY_FALLBACK_PCT = 31;        // supply at the same ratio as normal (40 % × 0.77), room stays negative
+// A module that stops answering is treated as missing (readings 0 mA = sensor faults) until it has
+// answered again for this long
+static const uint32_t EXPANSION_RECOVER_MS = 10000;
 
 // ---- timing ----
 static const uint32_t CONTROL_PERIOD_MS = 1000;
@@ -65,11 +69,12 @@ static const uint32_t NTP_PERIOD_MS = 6UL * 3600 * 1000;
 enum InputReg : uint16_t {
   IR_CO2 = 0, IR_ROOM, IR_RH, IR_PRECON, IR_EXHAUST, IR_SUPPLY, IR_RECIRC,
   IR_OUTPUT_BITS,   // 1 fog, 2 lights, 4 alarm relay closed, 8 door rule, 16 emergency, 32 power-up limit,
-                    // 64 temperature guard, 128 purge, 256 clock set, 512 A0602 #1 ok, 1024 A0602 #2 ok
+                    // 64 temperature guard, 128 purge, 256 clock set, 512 A0602 #1 ok, 1024 A0602 #2 ok,
+                    // 2048 fan-proving bump running, 4096 last settings save to flash failed
   IR_ALARMS_LO, IR_ALARMS_HI,   // alarm bits, see FarmLogic.h (enum Alarm)
   IR_INPUT_BITS,    // bit 0 = UI05 ... bit 7 = UI12, 1 = contact closed
   IR_CO2_DEMAND, IR_TEMP_DEMAND, IR_RH_DEMAND,
-  IR_UPTIME_MIN, IR_VERSION, IR_HEARTBEAT,   // heartbeat: counts up every second
+  IR_UPTIME_H, IR_VERSION, IR_HEARTBEAT,   // heartbeat: counts up every second
   IR_COUNT
 };
 // Holding registers (read/write). Written values are checked and clamped by the program.
