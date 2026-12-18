@@ -84,7 +84,7 @@
           supplyOk: sw[0], recircOk: sw[2], exhaustOk: sw[1],
           hour: S.tod == null ? -1 : S.tod % 24
         }, h, S);
-        Object.assign(S, { ex: o.ex, su: o.su, doorHold: o.doorRule, co2d: o.co2d, tmpd: o.tmpd, rhd: o.rhd, fogCmd: o.fog, lightsCmd: o.lights, ctrlAlarms: o.alarms });
+        Object.assign(S, { ex: o.ex, su: o.su, doorHold: o.doorRule, co2d: o.co2d, tmpd: o.tmpd, rhd: o.rhd, fogCmd: o.fog, lightsCmd: o.lights, recCmd: o.rec, ctrlAlarms: o.alarms });
         S.tcs = S.setp; S.unitShort = !S.pFault && Tpm > S.tcs + 1;
       }
     } else {
@@ -128,14 +128,14 @@
     // ---- what the fans actually do ----
     const exOn = on && !S.exhaustFail, suOn = on && !S.supplyFail;
     if (!on) { S.ex = 0; S.su = 0; }
-    S.rec = on && !S.recircFail ? 50 : 0;
+    S.rec = on && !S.recircFail ? (S.ctrl ? S.recCmd : 50) : 0;      // the program's command, or the reference's fixed 50 %
     const F = flow(S.ex);
     let Qsup, Qinf;
     if (!on || (!exOn && !suOn)) { Qsup = 0; Qinf = 3; }                  // natural leakage only
     else if (!suOn) { Qsup = 0.3 * F; Qinf = 0.3 * F; }                  // exhaust pulls through the stopped supply fan and the room's leaks
     else if (!exOn) { Qsup = 0.5 * F; Qinf = 0; }                         // supply pushes; air escapes through leaks and the stopped exhaust
     else { Qsup = F * (1 - S.filterClog); Qinf = 0.5 * F * S.filterClog; } // loaded filter: less supply, more shed air leaks in
-    if (S.doorHold && on) { Qsup = flow(5); Qinf = 0; }
+    if (S.doorHold && on) { Qsup = flow(S.ex); Qinf = 0; }             // door rule: both fans at the commanded speed (5 %)
     S.Qsup = Qsup; S.Qinf = Qinf;
     S.dmp = suOn ? S.su : 0;                        // intake backdraft flap: pushed open by the supply fan
     const Qf = Qsup + Qinf, Qc = Qsup;

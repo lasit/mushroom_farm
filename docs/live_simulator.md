@@ -14,7 +14,7 @@ firmware/lib/FarmLogic  (the rules, C++)
 ```
 
 - **Same code everywhere.** The browser copy is the same C++ file compiled to WebAssembly, a format every browser can run. It isn't a JavaScript rewrite.
-- **Proven identical.** On every change, GitHub rebuilds it and runs it through all 23 scenarios in both seasons for both varieties (92 runs). The room it produces must match the design exactly, sample by sample, with the alarms at the same moments. Today the largest difference is **0**.
+- **Proven identical.** On every change, GitHub rebuilds it and runs it through all 23 scenarios in both seasons for both varieties (92 runs). The room it produces must match the design exactly, sample by sample, with the same alarms at the same moments. GitHub tests the very file this page loads, and fails if a fresh build from the sources differs from it by a single byte. Today the largest difference is **0**.
 - **It can't go stale.** The browser copy carries a fingerprint of its C++ sources. If someone changes the rules without rebuilding it, the check fails.
 
 ## 2. What you can do on the page

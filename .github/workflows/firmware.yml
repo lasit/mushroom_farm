@@ -16,7 +16,8 @@ permissions:
 jobs:
   test:
     name: Rule tests and closed-loop simulation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04          # pinned: its clang 18 builds the same WebAssembly bytes as the committed copy
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,10 +31,15 @@ jobs:
           cd firmware && node sim/closed_loop.js --bridge build/sim_bridge --report build/closed_loop.md
       - name: Browser copy of the program is up to date with its sources
         run: node firmware/wasm/embed.js --check tools/live/farm_program.js
-      - name: Rebuild the browser copy (WebAssembly) from the sources
+      - name: Browser copy as committed (what the website serves) gives the same room as the design
+        run: node tools/live/test_program.js --quick
+      - name: Rebuild the browser copy (WebAssembly) from the sources; it must match the committed file byte for byte
         run: |
-          sudo apt-get install -y lld >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq clang-18 lld-18 >/dev/null
+          export PATH=/usr/lib/llvm-18/bin:$PATH
+          clang --version | head -1
           firmware/wasm/build.sh
+          git diff --exit-code --stat tools/live/farm_program.js || { echo "::error::tools/live/farm_program.js differs from a fresh build: run firmware/wasm/build.sh and commit the result"; exit 1; }
       - name: Browser copy gives the same room as the design, every scenario
         run: node tools/live/test_program.js
       - name: Saved scenarios (firmware/sim/scenarios) with the real program
@@ -48,10 +54,13 @@ jobs:
 
   build-opta:
     name: Build for the Arduino Opta
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.1.1           # pinned, like the board package and libraries below
       - name: Install the Opta board package and libraries
         run: |
           arduino-cli core update-index

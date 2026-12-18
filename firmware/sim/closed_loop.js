@@ -2,8 +2,8 @@
 // oyster/lion's mane, run twice:
 //   1. with the model's reference controller (the design that docs/control_sequences.md §9 reports), and
 //   2. with the real fruiting-room program (FarmLogic, C++) as the controller, through sim/bridge.cpp.
-// The program passes when, scenario by scenario, the room behaves the same and the same alarms fire at
-// about the same time. Usage: node sim/closed_loop.js --bridge build/sim_bridge [--report out.md] [--only id]
+// The program passes when, scenario by scenario, every 5-minute sample (room, fans, fog, lights, power)
+// is identical and the same alarms fire at the same moments. Usage: node sim/closed_loop.js --bridge build/sim_bridge [--report out.md] [--only id]
 'use strict';
 const fs = require('fs'), cp = require('child_process'), os = require('os'), path = require('path');
 
@@ -19,6 +19,8 @@ const reportFile = arg('--report', null), only = arg('--only', null);
 // ---- talk to the program through two named pipes, synchronously (one step = one line each way) ----
 class Bridge {
   constructor(exe) {
+    // opening a pipe waits for the other end, so check the program can start at all (else this would hang)
+    try { fs.accessSync(exe, fs.constants.X_OK); } catch (e) { throw new Error(`bridge not found or not executable: ${exe} (run make -C firmware build/sim_bridge)`); }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'farm-sim-'));
     this.req = path.join(dir, 'req'); this.resp = path.join(dir, 'resp'); this.dir = dir;
     cp.execFileSync('mkfifo', [this.req, this.resp]);
@@ -73,12 +75,31 @@ function programController(bridge, variety, season, setp) {
 // The program's alarms, as ids (plus the power cut that Home Assistant raises)
 const programAlarms = S => !S.power ? ['POWER'] : ALARMS.filter((a, i) => (S.ctrlAlarms >>> i) & 1).map(([id]) => id);
 
-// ---- tolerances. Today the program and the reference give identical results (Dec 2026: zero difference
-// in every 5-min sample of every run). The margins allow for floating-point differences between
-// machines, and for a small timing change shifting a fog cycle, without hiding a real rule change ----
+// ---- comparison. The program and the reference are compared exactly: every field of every 5-minute
+// sample, and every alarm (which one, and when). Both run the same floating-point code on the same
+// machine, so any difference is a real rule change. --tolerant restores the old summary margins (for
+// trying out a deliberate change to the design before the reference is updated) ----
+const tolerant = process.argv.includes('--tolerant');
 const TOL = { T: 0.3, C: 40, Cpct: 0.04, RH: 3, hours: 0.75, alarmMin: 10, kwh: 0.05 };
+const ROW_KEYS = ['Tr', 'RH', 'C', 'Cm', 'Tp', 'ex', 'su', 'rec', 'fog', 'lights', 'Q', 'cool', 'kw', 'alarm'];
+function compareRows(refRows, progRows) {
+  const problems = [];
+  if (refRows.length !== progRows.length) return [`${progRows.length} samples vs ${refRows.length}`];
+  for (let i = 0; i < refRows.length && problems.length < 3; i++) {
+    const a = refRows[i], b = progRows[i];
+    const keys = ROW_KEYS.filter(k => a[k] !== b[k]);
+    if (keys.length) problems.push(`at ${a.t.toFixed(2)} h: ${keys.map(k => `${k} ${b[k]} vs ${a[k]}`).join(', ')}`);
+  }
+  return problems;
+}
+// alarms as "id@time" (time to the step), in the order they first appeared
+const alarmKeys = list => list.map(a => `${a.id || idOfText(a.text)}@${a.t.toFixed(4)}`);
+function compareAlarms(refAlarms, progAlarms) {
+  const r = alarmKeys(refAlarms), p = alarmKeys(progAlarms.map(a => ({ id: a.text, t: a.t })));
+  return r.join() === p.join() ? [] : [`alarms differ: program ${p.join(' ') || 'none'} / design ${r.join(' ') || 'none'}`];
+}
 
-module.exports = { Bridge, programController, programAlarms, Sim, SCENARIOS, run, bridgeExe };
+module.exports = { Bridge, programController, programAlarms, idOfText, compareRows, compareAlarms, Sim, SCENARIOS, run, bridgeExe };
 if (require.main === module) {
 const combos = [['wet', 'oyster'], ['wet', 'lion'], ['dry', 'oyster'], ['dry', 'lion']];
 const bridge = new Bridge(bridgeExe);
@@ -90,11 +111,12 @@ try {
     const base = run(SCENARIOS[0], { season, variety, bags: 108 }).rows;
     for (const sc of SCENARIOS) {
       if (only && sc.id !== only) continue;
-      const ref = run(sc, { season, variety, bags: 108 }, base).summary;
+      const refRun = run(sc, { season, variety, bags: 108 }, base), ref = refRun.summary;
       const setp = Sim.defaultSetp(variety, season);
       const ctrl = programController(bridge, variety, season, setp);
-      const prog = run(sc, { season, variety, bags: 108, ctrl, alarmsOf: programAlarms }, base).summary;
-      const problems = [];
+      const progRun = run(sc, { season, variety, bags: 108, ctrl, alarmsOf: programAlarms }, base), prog = progRun.summary;
+      const problems = tolerant ? [] : [...compareRows(refRun.rows, progRun.rows), ...compareAlarms(ref.alarms, prog.alarms)];
+      if (tolerant) {
       const near = (name, a, b, tol) => { if (Math.abs(a - b) > tol) problems.push(`${name} ${a} vs ${b}`); };
       near('room min °C', prog.Tr[0], ref.Tr[0], TOL.T); near('room max °C', prog.Tr[1], ref.Tr[1], TOL.T);
       near('CO₂ max ppm', prog.C[1], ref.C[1], Math.max(TOL.C, ref.C[1] * TOL.Cpct));
@@ -109,6 +131,8 @@ try {
         else if (!(id in ra)) problems.push(`extra alarm ${id} at ${pa[id].toFixed(2)} h`);
         else if (Math.abs(pa[id] - ra[id]) * 60 > TOL.alarmMin) problems.push(`alarm ${id} at ${pa[id].toFixed(2)} h vs ${ra[id].toFixed(2)} h`);
       }
+      }
+      const pa = {}; for (const a of prog.alarms) if (!(a.text in pa)) pa[a.text] = a.t;
       if (problems.length) failures++;
       results.push({ sc, season, variety, ref, prog, problems, alarms: Object.keys(pa) });
       const tag = problems.length ? 'FAIL' : 'ok  ';

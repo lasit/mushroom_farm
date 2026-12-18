@@ -15,8 +15,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The site publishes the simulators, so it is only deployed when their tests pass. (The full checks,
+  # including the Opta build, run in firmware.yml and models.yml.)
+  tests:
+    name: Quick checks before publishing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: make -C firmware test
+      - run: node firmware/wasm/embed.js --check tools/live/farm_program.js
+      - run: node tools/live/test_program.js --quick
+      - run: node tools/live/test_scenarios.js
+      - run: node tools/flow/test_flow.js
+      - run: node tools/flow/test_link.js
   build:
-    runs-on: ubuntu-latest
+    needs: tests
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +48,7 @@ jobs:
           path: build/site
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
