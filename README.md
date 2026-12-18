@@ -21,6 +21,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 ### Growing and production
 | Document | Description |
 |----------|-------------|
+| [Farm Management Plan](./docs/farm_management_plan.md) | Records and software for a one-person farm: track by rack (each bag by its position), what to keep from the first inoculation, Home Assistant for reminders and alarms, Open Food Network for pre-orders, NT food registration, what to buy and when |
 | [Production Model](./docs/production_model.md) | The whole flow, liquid culture to kg a week, joined to the room climate: what limits you, your hours, materials to buy, the room through the year; every number a parameter |
 | [Production Flow Simulator](./tools/flow/index.html) | Change any parameter (bags, racks, steaming, hours, yields, prices) and see kg per week, the bottleneck, your hours, a week calendar and the monthly shopping list |
 | [Bag Heat Test](./docs/sop_bag_heat_test.md) | 15-minute sealed-box test of a grow bag's CO₂ and heat at each stage, and how the result goes into the simulator |
