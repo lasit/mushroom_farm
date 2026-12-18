@@ -30,6 +30,7 @@ jobs:
       - run: node firmware/wasm/embed.js --check tools/live/farm_program.js
       - run: node tools/live/test_program.js --quick
       - run: node tools/live/test_scenarios.js
+      - run: node tools/live/test_logic_view.js
       - run: node tools/flow/test_flow.js
       - run: node tools/flow/test_link.js
   build:

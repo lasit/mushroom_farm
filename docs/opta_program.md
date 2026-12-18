@@ -4,14 +4,14 @@
 
 ## 1. In one paragraph
 
-The rules (fans, fog, lights, alarms) are a small piece of plain C++ that knows nothing about the Opta. On a PC, the same rules are checked two ways: **50 rule tests** (one or more per commissioning test in control_sequences §10), and a **closed-loop simulation** where the program is the controller of the room model, for all **23 scenarios × wet/dry season × oyster/lion's mane = 92 runs**. Today the program gives **exactly the same results as the design** in every run. A thin hardware layer then connects the rules to the Opta's terminals, Home Assistant and the clock. GitHub runs all of this on every change, and builds the program for the Opta.
+The rules (fans, fog, lights, alarms) are a small piece of plain C++ that knows nothing about the Opta. On a PC, the same rules are checked two ways: **54 rule tests** (one or more per commissioning test in control_sequences §10), and a **closed-loop simulation** where the program is the controller of the room model, for all **23 scenarios × wet/dry season × oyster/lion's mane = 92 runs**. Today the program gives **exactly the same results as the design** in every run. A thin hardware layer then connects the rules to the Opta's terminals, Home Assistant and the clock. GitHub runs all of this on every change, and builds the program for the Opta.
 
 ## 2. What is where
 
 | Part | Folder | What it does |
 |---|---|---|
 | **Rules** | `firmware/lib/FarmLogic/` | Every rule in control_sequences.md: CO₂, temperature PI, RH, emergency, power-up, door, fog, lights, alarms, purge. Inputs in, outputs out, once a second. No hardware calls |
-| **Rule tests** | `firmware/tests/test_rules.cpp` | 50 tests named after the commissioning tests (`t10_door`, `t20_fog_run_timer`…). Each sets inputs, runs the clock forward and checks the outputs and alarm times |
+| **Rule tests** | `firmware/tests/test_rules.cpp` | 54 tests named after the commissioning tests (`t10_door`, `t20_fog_run_timer`…). Each sets inputs, runs the clock forward and checks the outputs and alarm times |
 | **Closed-loop simulation** | `firmware/sim/` | Runs the program as the controller of the room model (`tools/model/climate_sim.js`, the same model as the [3D model](../tools/model/index.html) and the [scenario dashboard](../tools/scenarios.html)) and compares every run with the design |
 | **Opta program** | `firmware/fruiting_room/` | Reads the terminals, runs the rules each second, writes the outputs. Also Home Assistant (Modbus TCP), saved settings, network time, watchdog. Terminals and network: `config.h` |
 | **Automatic checks** | `.github/workflows/firmware.yml` | On every change: rule tests, all 92 simulation runs, and a build for the Opta. The result is shown on each pull request |
@@ -20,10 +20,12 @@ The rules (fans, fog, lights, alarms) are a small piece of plain C++ that knows 
 
 | Level | What | Where | Status (Dec 2026) |
 |---|---|---|---|
-| 1. Rule tests | Each rule and alarm delay, with exact numbers: CO₂ 850 ppm → exhaust 56 %; door → 5 % and fog off, fog back 2 min after; fan alarm at 1 min naming the fan; room hot alarm at 30 min; boot restarts the delays; settings clamped… | GitHub (Linux) and any PC: `make -C firmware test` | **50 tests, 25,267 checks pass** |
+| 1. Rule tests | Each rule and alarm delay, with exact numbers: CO₂ 850 ppm → exhaust 56 %; door → 5 % and fog off, fog back 2 min after; fan alarm at 1 min naming the fan; room hot alarm at 30 min; boot restarts the delays; settings clamped… | GitHub (Linux) and any PC: `make -C firmware test` | **54 tests, 27,339 checks pass** |
 | 2. Closed loop | Whole days in the room model, the program in charge: every scenario in [control_sequences §6](./control_sequences.md#6-scenarios-trigger--actions--recovery--alarm) for both seasons and varieties. Compares **every 5-minute sample** (room temperature, CO₂, RH, pre-con, every fan speed, fog, lights, airflow, cooling, power) and **every alarm: which one and when**, exactly, with the design | GitHub and any PC: `make -C firmware sim` (about 70 s) | **92 of 92 runs identical to the design** |
 | 3. Build for the Opta | `arduino-cli` builds the real program for the Opta, with pinned versions: board package arduino:mbed_opta 4.6.0, Arduino_Opta_Blueprint 0.2.9, ArduinoModbus 1.0.9, ArduinoRS485 1.1.1 | GitHub | **Builds**: 13 % of program memory, 13 % of RAM |
 | 3b. Browser copy | The same rules compiled to WebAssembly run the [live farm simulator](./live_simulator.md), the 2D animation and the 3D model; checked identical to the design in all 92 runs (same exact comparison). GitHub tests the copy the website actually serves, then rebuilds it from the sources and fails if the two differ by a single byte. Plus your saved scenarios (`firmware/sim/scenarios/`), with the times of their alarms | GitHub | **92 of 92 identical** |
+
+**The program explains itself.** Each step it also reports *why*: the rule in charge of the fans, why the fog is on or off, and every timer. Every number it uses is in one named table. The [logic view](./live_simulator.md#logic-view) draws exactly this, and a test (`tools/live/test_logic_view.js`, run by CI) fails if the view and the program ever disagree.
 
 **What only the rule tests cover.** Some outputs never change the simulated room, so only the rule tests (level 1) check them: the alarm relay and its once-a-minute heartbeat pulse, and the status flags shown in Home Assistant (emergency, fan-proving bump, power-up limit). The rule tests also catch every small deliberate change we tried to their numbers (13 of 13 in the Dec 2026 review). The simulation is what checks the rules working *together* over whole days.
 | 4. Bench test | The real Opta, the signal generator on the inputs, a meter on the outputs ([ordering plan §4](./ordering_plan.md#4-bench-test-on-arrival-one-afternoon)) | Your bench | When the parts arrive |
@@ -78,6 +80,10 @@ The Opta is a Modbus TCP server on port 502, unit 1. Values marked × 10 are sig
 | 10 | Input contacts, 1 = closed: bit 0 UI05 … bit 7 UI12 | bits |
 | 11 / 12 / 13 | CO₂ / temperature / RH demand | % × 10 |
 | 14 / 15 / 16 | Hours since boot / program version / heartbeat (counts every second) | |
+| 17 | **Why the fans have their speed**: 0 CO₂ demand, 1 CO₂ sensor fault, 2 CO₂ over range, 3 temperature loop, 4 humidity demand, 5 emergency, 6 power-up limit, 7 purge, 8 door rule, 9 fan-proving bump | code |
+| 18 | **Why the fog is on or off**: 0 on (humidity below the on point), 1 on (rising to the off point), 2 off (waiting for the on point), 3 off (above the off point), 4 door open, 5 just after the door, 6 tank low, 7 leak, 8 locked out after a 30-min run, 9 / 10 sensor-fault timer on / off | code |
+| 19 / 20 / 21 / 22 | Seconds left: power-up limit / door rule / fog wait after the door / fog lock-out | s |
+| 23 / 24 | Seconds to the next fan-proving bump / temperature loop memory (% × 10) | |
 
 **Alarm bits:** 0 CO₂ high, 1 CO₂ over range, 2 CO₂ sensor, 3 room hot, 4 room warm, 5 room cold, 6 room sensor, 7 RH low, 8 RH high, 9 RH sensor, 10 fog ran 30 min, 11 pre-con warm, 12 pre-con cold, 13 pre-con off setpoint, 14 pre-con probe, 15 supply fan, 16 recirculation fan, 17 exhaust fan, 18 filter dirty, 19 tank low, 20 leak, 21 fruiting door open or switch fault, 22 pre-con door open.
 

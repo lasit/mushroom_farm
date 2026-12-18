@@ -44,6 +44,8 @@ jobs:
         run: node tools/live/test_program.js
       - name: Saved scenarios (firmware/sim/scenarios) with the real program
         run: node tools/live/test_scenarios.js
+      - name: Logic view matches the program (every reason, alarm and number; the outlined rule is the program's)
+        run: node tools/live/test_logic_view.js
       - name: Summary
         if: always()
         run: |

@@ -59,6 +59,20 @@ enum Alarm : uint8_t {
 };
 const char* alarm_name(Alarm a);   // short English name, e.g. "CO2 high"
 
+// Why the fresh-air fans have their speed: the rule in charge this step (control_sequences.md §3.1, §4).
+// For the logic view (tools/live/logic_view.js) and Home Assistant. Names: fan_reason_name().
+enum FanReason : uint8_t {
+  FR_CO2 = 0, FR_CO2_FAULT, FR_CO2_OVER, FR_TEMP, FR_RH, FR_EMERGENCY, FR_POWER_UP, FR_PURGE, FR_DOOR, FR_PROVING,
+  FR_COUNT
+};
+// Why the fog is on or off (§3.2). Names: fog_reason_name().
+enum FogReason : uint8_t {
+  GR_ON_LOW_RH = 0, GR_HOLD_ON, GR_HOLD_OFF, GR_OFF_HIGH_RH, GR_DOOR, GR_DOOR_LOCK, GR_TANK, GR_LEAK, GR_LOCKOUT,
+  GR_FAULT_ON, GR_FAULT_OFF, GR_COUNT
+};
+const char* fan_reason_name(FanReason r);
+const char* fog_reason_name(FogReason r);
+
 struct Outputs {
   double exhaust_pct = 0;    // UO01, 0-10 V = 0-100 %
   double supply_pct = 0;     // UO02
@@ -73,7 +87,35 @@ struct Outputs {
   bool fan_proving = false;  // fans bumped to prove the supply/exhaust pressure switches (§3.1)
   bool emergency = false, power_up_limit = false, temp_guard = false, purge = false;
   bool co2_fault = false, co2_over = false, room_fault = false, precon_fault = false, rh_fault = false;
+  FanReason fan_reason = FR_CO2;   // the rule that set the exhaust speed (the supply follows it)
+  FogReason fog_reason = GR_HOLD_OFF;
 };
+
+// The program's timers and memory, read-only, for the logic view and Home Assistant
+struct Status {
+  double uptime_s = 0;
+  double power_up_left_s = 0;      // power-up limit still running
+  double door_open_s = 0, door_rule_left_s = 0;
+  double fog_lock_left_s = 0;      // fog held off after the door
+  double fog_on_s = 0;             // fog on without a break
+  double fog_lockout_left_s = 0;   // fog locked out after a 30-min run
+  double fog_cycle_s = 0;          // position in the RH-fault 10-min fog cycle
+  double purge_left_s = 0;
+  double temp_integral_pct = 0;    // the temperature loop's memory, as % of fan speed
+  double since_proven_s[3] = {0, 0, 0};   // supply, exhaust, recirculation
+  bool fan_failed[3] = {false, false, false};
+  double next_prove_s = 0;         // seconds until the next fan-proving bump may start
+  double proving_left_s = 0;
+  double precon_door_open_s = 0;
+};
+
+// Every number the rules use, by name, so other programs (the logic view, the docs) can show the
+// program's own values instead of copies. See Controller below for what each means.
+struct Param { const char* key; double value; const char* unit; };
+const Param* params(int* count);
+bool param(const char* key, double* value);
+// For each alarm: its delay (0 = at once) and the program's timer for it
+double alarm_delay_s(Alarm a);
 
 class Controller {
  public:
@@ -88,6 +130,9 @@ class Controller {
   // One control step. dt_s: seconds since the last call (1 s on the Opta, 15 s in the simulation).
   Outputs tick(const Inputs& in, double dt_s);
   double uptime_s() const { return uptime_s_; }
+  Status status() const;
+  // seconds the alarm's condition has lasted so far (0 for alarms that fire at once)
+  double alarm_elapsed_s(Alarm a) const;
   // Simulation only: start as if it had been running for a while (no power-up limit), like the room
   // model's reference controller at the start of a run.
   void start_warm() { uptime_s_ = POWER_UP_S; }
@@ -105,6 +150,20 @@ class Controller {
   // supply then ~31 %) for 90 s. A failed fan is re-checked every 10 min until it is proven again.
   static constexpr double PROVE_TRUST_PCT = 30, PROVE_EXHAUST_PCT = 45, PROVE_EVERY_S = 3600,
                           PROVE_RETRY_S = 600, PROVE_RUN_S = 90, FAN_ALARM_S = 60;
+  // Temperature loop (§3.1): P 88 % per 1.5 °C over target; I adds 1.5/h per °C (about 2.2 %/min per °C)
+  static constexpr double TEMP_P_SPAN_C = 1.5, TEMP_I_PER_H = 1.5, SPLIT_SHORT_C = 1, EMERGENCY_C = 6, EMERGENCY_PRECON_C = 2;
+  // RH demand: 96 -> 99 % = 12 -> 40 %
+  static constexpr double RH_DEMAND_FROM = 96, RH_DEMAND_TO = 99, RH_DEMAND_MAX = 40;
+  // Supply = exhaust × ratio, 0.83 at 12 % falling by 0.18 to 0.65 at 100 %
+  static constexpr double SUPPLY_RATIO_LOW = 0.83, SUPPLY_RATIO_DROP = 0.18;
+  static constexpr double LIGHTS_ON_H = 6, LIGHTS_OFF_H = 18, FOG_FAULT_CYCLE_S = 600, FOG_FAULT_ON_WET_S = 60, FOG_FAULT_ON_DRY_S = 120;
+  static constexpr double SENSOR_T_MIN = 2, SENSOR_T_MAX = 48;
+  // Alarm limits and delays (§7)
+  static constexpr double AL_ROOM_HOT_C = 4, AL_ROOM_HOT_MIN = 30, AL_ROOM_WARM_C = 2, AL_ROOM_WARM_MIN = 120,
+                          AL_ROOM_COLD_C = 6, AL_ROOM_COLD_MIN = 60, AL_CO2_HIGH_MIN = 10,
+                          AL_RH_LOW = 75, AL_RH_LOW_MIN = 15, AL_RH_HIGH = 98, AL_RH_HIGH_MIN = 30,
+                          AL_PRE_WARM_C = 4, AL_PRE_WARM_MIN = 30, AL_PRE_COLD_C = 3, AL_PRE_COLD_MIN = 10,
+                          AL_PRE_OFF_C = 1.5, AL_PRE_OFF_MIN = 120;
 
  private:
   enum Timer : uint8_t { T_CO2_HI, T_ROOM_HOT, T_ROOM_WARM, T_ROOM_COLD, T_RH_LO, T_RH_HI,
