@@ -106,7 +106,7 @@ for (const f of allDocs) {
 // ---- apps, drawings, emails ---------------------------------------------------------------
 for (const f of ['index.html', 'scene.js', 'climate_sim.js', 'layout.json', 'scenarios.js']) copy('tools/model/' + f, 'apps/model/' + f);
 copy('tools/scenarios.html', 'apps/scenarios.html');
-for (const f of ['index.html', 'flow_model.js']) copy('tools/flow/' + f, 'apps/flow/' + f);
+for (const f of ['index.html', 'flow_model.js', 'farm_link.js']) copy('tools/flow/' + f, 'apps/flow/' + f);
 copy('tools/climate_system_animation.html', 'apps/climate_system_animation.html');
 emails.forEach(f => copy('docs/emails/' + f, 'apps/emails/' + f));
 const sheets = fs.readdirSync(path.join(ROOT, 'docs/drawings')).filter(f => /^sheet_\d+\.svg$/.test(f)).sort();

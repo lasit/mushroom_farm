@@ -100,6 +100,29 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 <div class="legend"><span><i style="background:var(--s4)"></i>In incubation</span><span><i style="background:var(--s3)"></i>In the fruiting room</span><span><i style="background:var(--ink)"></i>Racks you have</span></div>
 <div id="cRacks"></div>
 
+<h2>The fruiting room through the year</h2>
+<p class="note">The room climate model, run for every day of the plan: the racks in the room (bags, stage, variety) set its heat and CO₂, picking and rack moves open the door, and the season sets the weather and the pre-con setpoint. Hours more than 2 °C over target, CO₂ at 1000 ppm or more, and humidity outside 85-95 % (half weight) while a flush pins and grows cost part of that flush. <span id="climStatus"></span></p>
+<div class="tiles" id="climTiles"></div>
+<h3>Room temperature</h3>
+<div class="legend"><span><i style="background:var(--band)"></i>Lowest to highest each day</span><span><i style="background:var(--ink)"></i>Target ± 2 °C</span></div>
+<div id="cTemp"></div>
+<h3>CO₂ and room load</h3>
+<div class="legend"><span><i style="background:var(--s2)"></i>Highest CO₂ each day (ppm)</span><span><i style="background:var(--crit)"></i>1000 ppm</span><span><i style="background:var(--s4)"></i>Room load, bag equivalents (× 10)</span></div>
+<div id="cCO2"></div>
+<h3>Humidity</h3>
+<div class="legend"><span><i style="background:var(--band)"></i>Lowest to highest each day</span><span><i style="background:var(--ink)"></i>85-95 %</span></div>
+<div id="cRH"></div>
+<h3>Energy and climate losses</h3>
+<div class="legend"><span><i style="background:var(--s6)"></i>kWh per day (whole farm climate)</span></div>
+<div id="cKwh"></div>
+<div class="legend"><span><i style="background:var(--s1)"></i>Harvest before climate losses</span><span><i style="background:var(--s3)"></i>After</span></div>
+<div id="cLoss"></div>
+<h3>One day, in detail</h3>
+<label class="note">Day <input type="range" id="day" min="0" max="363" value="150" style="width:min(420px,70vw);vertical-align:middle"> <span id="dayLabel"></span></label>
+<div class="note" id="dayInfo"></div>
+<div class="legend"><span><i style="background:var(--s2)"></i>Room °C (× 5)</span><span><i style="background:var(--s4)"></i>CO₂ ppm ÷ 10</span><span><i style="background:var(--s3)"></i>RH %</span><span><i style="background:var(--s1)"></i>Exhaust fan %</span><span><i style="background:var(--s8)"></i>Fog on</span><span><i style="background:var(--crit)"></i>Door open</span></div>
+<div id="cDay"></div>
+
 <h2>Your hours</h2>
 <div class="legend" id="taskLegend"></div>
 <div id="cHours"></div>
@@ -122,6 +145,9 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 </div>
 
 <script src="flow_model.js"></script>
+<script src="../model/climate_sim.js"></script>
+<script src="../model/scenarios.js"></script>
+<script src="farm_link.js"></script>
 <script>
 'use strict';
 const F = window.FlowModel, $ = id => document.getElementById(id);
@@ -280,6 +306,103 @@ function batchTable(R) {
     R.expected.batches.map(b => `<tr><td>${b.id}</td><td>${b.v === 'lm' ? "Lion's mane" : 'Oyster'}</td><td>${b.rack}</td><td>${b.bagsMade}</td><td>${b.grainBags}</td><td>${fmt(b.dSteam / 7, 1)}</td><td>${fmt(b.dInoc / 7, 1)}</td><td>${fmt(b.dMove / 7, 1)}</td><td>${fmt(b.dOut / 7, 1)}</td><td>${fmt(b.kg, 1)}</td></tr>`).join('') + '</table>';
 }
 
+// ---------------------------------------------------------------- the room through the year
+function frameN(H, n, top, label, every, tick, bottom = 0) {
+  const iw = W - M.l - M.r, ih = H - M.t - M.b, x = i => M.l + iw * i / Math.max(1, n), y = v => M.t + ih * (1 - (v - bottom) / ((top - bottom) || 1));
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(label)}">`;
+  const st = niceStep(top - bottom);
+  for (let v = Math.ceil(bottom / st) * st; v <= top + 1e-9; v += st) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  for (let i = 0; i <= n; i += every) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${tick(i)}</text>`;
+  s += `<text x="${M.l}" y="${M.t - 1}" dy="-1">${esc(label)}</text>`;
+  return { s, x, y, ih };
+}
+const bandPath = (f, lo, hi) => `${path(hi.map((v, i) => [f.x(i + 0.5), f.y(v)]))}${path(lo.map((v, i) => [f.x(i + 0.5), f.y(v)]).reverse()).replace('M', 'L')}Z`;
+const wkTick = i => (i % 28 === 0 ? 'wk ' + i / 7 : '');
+// shade the dry season and label the seasons on the day-by-day charts
+function seasons(f, D) {
+  let s = '', start = 0;
+  for (let i = 1; i <= D.length; i++) if (i === D.length || D[i].season !== D[start].season) {
+    if (D[start].season === 'dry') s += `<rect x="${f.x(start)}" width="${f.x(i) - f.x(start)}" y="${M.t}" height="${f.ih}" fill="var(--panel)"/>`;
+    s += `<text x="${f.x(start) + 4}" y="${M.t + 12}">${D[start].season} season</text>`;
+    start = i;
+  }
+  return s;
+}
+let X = null, climTimer = null;
+function climate() {
+  clearTimeout(climTimer);
+  $('climStatus').textContent = '(running the room for the whole plan…)';
+  climTimer = setTimeout(() => {
+    X = window.FarmLink.run(R, { keepRows: Number($('day').value) });
+    $('climStatus').textContent = '';
+    const S = X.summary, D = X.climate.days, n = D.length;
+    const t = [
+      ['Energy', `${fmt(S.kwh, 0)} kWh/yr`, `${fmt(S.kwhWet, 1)} kWh/day wet season, ${fmt(S.kwhDry, 1)} dry`],
+      ['Too hot', `${fmt(S.hHotPerWeek, 1)} h/wk`, 'more than 2 °C over target', S.hHotPerWeek > 1 ? 'bad' : 'ok'],
+      ['Too cool', `${fmt(S.hColdPerWeek, 1)} h/wk`, 'more than 2 °C under target (slows growth; raise the pre-con setpoint at light load)'],
+      ['CO₂ ≥ 1000 ppm', `${fmt(S.hHighCPerWeek, 1)} h/wk`, `highest ${fmt(S.peakCO2, 0)} ppm`, S.hHighCPerWeek > 1 ? 'bad' : 'ok'],
+      ['Yield lost to the climate', `${fmt(S.lostPct, 1)} %`, `${fmt(S.kgLost, 0)} kg over the plan`, S.lostPct > 5 ? 'bad' : 'ok'],
+      ['Days with an alarm', `${S.alarmDays}`, Object.entries(S.alarmCounts).map(([k, v]) => `${k} (${v})`).join(', ') || 'none', S.alarmDays ? 'bad' : 'ok'],
+      ['Both varieties in the room', `${S.mixedDays} days`, 'the room runs at one target (the majority variety)'],
+    ];
+    $('climTiles').innerHTML = t.map(([k, v, s2, c]) => `<div class="tile ${c || ''}"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s2)}</div></div>`).join('');
+    // temperature
+    let lo = Math.min(...D.map(x => Math.min(x.TrMin, x.target - 2))) - 1, hi = Math.max(...D.map(x => Math.max(x.TrMax, x.target + 2))) + 1;
+    let f = frameN(220, n, hi, '°C', 28, wkTick, lo), s2 = f.s + seasons(f, D);
+    s2 += `<path d="${bandPath(f, D.map(x => x.TrMin), D.map(x => x.TrMax))}" fill="var(--band)"/>`;
+    for (const k of [-2, 2]) s2 += `<path d="${path(D.map((x, i) => [f.x(i + 0.5), f.y(x.target + k)]))}" fill="none" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+    s2 += tips(f, n, i => `Day ${i} (${D[i].season} season, ${D[i].v === 'lm' ? "lion's mane" : 'oyster'} target ${D[i].target} °C, pre-con ${D[i].setp} °C): room ${fmt(D[i].TrMin, 1)}-${fmt(D[i].TrMax, 1)} °C, ${D[i].racks} racks`);
+    $('cTemp').innerHTML = s2 + '</svg>';
+    // CO2 + load
+    const top = Math.max(1100, ...D.map(x => x.Cmax), ...D.map(x => x.eq * 10)) * 1.05;
+    f = frameN(220, n, top, 'ppm', 28, wkTick, 0); s2 = f.s + seasons(f, D);
+    s2 += `<line x1="${M.l}" x2="${W - M.r}" y1="${f.y(1000)}" y2="${f.y(1000)}" stroke="var(--crit)" stroke-dasharray="5 4"/>`;
+    s2 += `<path d="${path(D.map((x, i) => [f.x(i + 0.5), f.y(x.eq * 10)]))}" fill="none" stroke="var(--s4)" stroke-width="1.5"/>`;
+    s2 += `<path d="${path(D.map((x, i) => [f.x(i + 0.5), f.y(x.Cmax)]))}" fill="none" stroke="var(--s2)" stroke-width="2"/>`;
+    s2 += tips(f, n, i => `Day ${i}: CO₂ up to ${fmt(D[i].Cmax)} ppm; load ${fmt(D[i].eq)} bag equivalents (${D[i].bags} bags: ${D[i].stages.join('; ') || 'empty'})`);
+    $('cCO2').innerHTML = s2 + '</svg>';
+    // RH
+    f = frameN(200, n, 100, '%', 28, wkTick, Math.max(0, Math.floor(Math.min(...D.map(x => x.RHmin)) / 10) * 10 - 5)); s2 = f.s + seasons(f, D);
+    s2 += `<path d="${bandPath(f, D.map(x => x.RHmin), D.map(x => x.RHmax))}" fill="var(--band)"/>`;
+    for (const v of [85, 95]) s2 += `<line x1="${M.l}" x2="${W - M.r}" y1="${f.y(v)}" y2="${f.y(v)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+    s2 += tips(f, n, i => `Day ${i}: RH ${fmt(D[i].RHmin)}-${fmt(D[i].RHmax)} %, fog ${fmt(D[i].fog, 1)} h`);
+    $('cRH').innerHTML = s2 + '</svg>';
+    // kWh
+    f = frameN(180, n, Math.max(...D.map(x => x.kwh)) * 1.1, 'kWh per day', 28, wkTick, 0); s2 = f.s + seasons(f, D);
+    s2 += `<path d="${path(D.map((x, i) => [f.x(i + 0.5), f.y(x.kwh)]))}" fill="none" stroke="var(--s6)" stroke-width="2"/>`;
+    s2 += tips(f, n, i => `Day ${i}: ${fmt(D[i].kwh, 1)} kWh (${D[i].season} season)`);
+    $('cKwh').innerHTML = s2 + '</svg>';
+    // losses, weekly
+    const Wk = X.yield.weekly;
+    f = frameN(180, Wk.length, Math.max(1, ...Wk.map(w => w.before)) * 1.1, 'kg per week', 4, i => i, 0); s2 = f.s;
+    s2 += `<path d="${path(Wk.map((w, i) => [f.x(i + 0.5), f.y(w.before)]))}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+    s2 += `<path d="${path(Wk.map((w, i) => [f.x(i + 0.5), f.y(w.after)]))}" fill="none" stroke="var(--s3)" stroke-width="2"/>`;
+    s2 += tips(f, Wk.length, i => `Week ${i}: ${fmt(Wk[i].before, 1)} kg before, ${fmt(Wk[i].after, 1)} kg after climate losses`);
+    $('cLoss').innerHTML = s2 + '</svg>';
+    dayView();
+  }, 30);
+}
+function dayView() {
+  if (!X) return;
+  const d = Number($('day').value), x = X.climate.days[d], rows = X.climate.rows;
+  $('dayLabel').textContent = `${d} (week ${Math.floor(d / 7)}, ${DAYS[d % 7]})`;
+  if (!x) return;
+  $('dayInfo').textContent = `${x.season} season, room target ${x.target} °C, pre-con ${x.setp} °C · ${x.racks} racks: ${x.stages.join('; ') || 'room empty'} · ${fmt(x.kwh, 1)} kWh` + (x.alarms.length ? ' · alarms: ' + x.alarms.map(a => a.text.split(':')[0]).join(', ') : '');
+  if (!rows.length) { $('cDay').innerHTML = '<p class="note">Move the slider to run this day.</p>'; return; }
+  const f = frameN(240, 24, 110, '', 3, i => String(i).padStart(2, '0') + ':00', 0);
+  let s2 = f.s;
+  const X2 = r => f.x(r.h);
+  rows.forEach(r => { if (r.door) s2 += `<rect x="${X2(r) - 4}" width="8" y="${f.y(110)}" height="${f.ih}" fill="var(--crit)" opacity=".55"/>`; if (r.fog) s2 += `<rect x="${X2(r) - 2}" width="4" y="${f.y(6)}" height="${f.y(0) - f.y(6)}" fill="var(--s8)"/>`; });
+  // one 0-110 scale for all: room °C × 5 (20 °C = 100), CO₂ ÷ 10 (1000 ppm = 100), RH %, exhaust %
+  for (const [k, col, mult] of [['Tr', 'var(--s2)', 5], ['C', 'var(--s4)', 0.1], ['RH', 'var(--s3)', 1], ['ex', 'var(--s1)', 1]]) {
+    s2 += `<path d="${path(rows.map(r => [X2(r), f.y(Math.min(110, r[k] * mult))]))}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  }
+  s2 += tips(f, 24, i => { const r = rows.find(q => q.h >= i + 0.5) || rows[rows.length - 1]; return `${String(i).padStart(2, '0')}:30 room ${fmt(r.Tr, 1)} °C, CO₂ ${fmt(r.C)} ppm, RH ${fmt(r.RH)} %, exhaust ${fmt(r.ex)} %, outside ${fmt(r.out, 1)} °C`; });
+  $('cDay').innerHTML = s2 + '</svg>';
+}
+let dayTimer = null;
+$('day').oninput = () => { if (X) { X.climate.rows = []; dayView(); } clearTimeout(dayTimer); dayTimer = setTimeout(() => { if (R) { X = window.FarmLink.run(R, { keepRows: Number($('day').value) }); dayView(); } }, 400); };
+
 let R = null, timer = null;
 function recalc() {
   clearTimeout(timer);
@@ -294,6 +417,8 @@ function recalc() {
     $('taskLegend').innerHTML = tasks.map(k => `<span><i style="background:${TASK_COLORS[k]}"></i>${esc(F.TASKS[k])}</span>`).join('') + '<span><i style="background:var(--ink)"></i>Hours you have</span>';
     chartStack('cHours', R, tasks.map(k => [F.TASKS[k], w => w.task[k] || 0, TASK_COLORS[k]]), 'hours per week', R.weeks[0].avail, `${fmt(R.weeks[0].avail)} h`);
     calendar(R); materialsTable(R); batchTable(R);
+    $('day').max = R.weeks.length * 7 - 1;
+    climate();
   }, 60);
 }
 $('wk').oninput = () => R && calendar(R);

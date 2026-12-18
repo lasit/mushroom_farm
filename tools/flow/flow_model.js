@@ -107,6 +107,21 @@
     ['tClean', 'Labour', 'Empty and clean a rack', 'min/rack', 60, 'Assumption'],
     ['tPickup', 'Labour', 'Pickup day (customers)', 'min/day', 45, 'Assumption'],
     ['tWeekly', 'Labour', 'Weekly cleaning, checks and admin (Fridays)', 'min/week', 90, 'Assumption'],
+    // the room climate model, driven by the racks in the fruiting room (tools/flow/farm_link.js)
+    ['startMonth', 'Room climate', 'Month of week 0 (1 Jan … 12 Dec)', 'month', 1, 'Wet season Nov-Apr, dry May-Oct'],
+    ['bagHeatScale', 'Room climate', "A 5 kg Master's Mix bag's heat and CO₂, vs the climate model's bag", '×', 1, 'Unknown until measured: production_planning.md, cooling capacity'],
+    ['respSettle', 'Room climate', 'Respiration: rack just moved in', '×', 1, 'Assumption'],
+    ['respPinning', 'Room climate', 'Respiration: pinning (days before a flush)', '×', 1.6, 'Assumption; the pinning-surge scenario uses ×2'],
+    ['respFlush', 'Room climate', 'Respiration: flush being picked', '×', 1.3, 'Assumption'],
+    ['respRest', 'Room climate', 'Respiration: resting between flushes', '×', 0.8, 'Assumption'],
+    ['respSpent', 'Room climate', 'Respiration: after the second flush', '×', 0.5, 'Assumption'],
+    ['pinDays', 'Room climate', 'Pinning days before each flush', 'days', 3, 'Assumption'],
+    ['harvestHour', 'Room climate', 'Picking time', 'h of day', 7, 'Assumption'],
+    ['doorMinPerKg', 'Room climate', 'Door open while picking', 'min/kg', 1, 'Assumption'],
+    ['doorMaxMin', 'Room climate', 'Longest door opening per picking', 'min', 15, 'Under the 20-min door rule'],
+    ['moveDoorMin', 'Room climate', 'Door open to roll a rack in or out', 'min', 10, 'Assumption'],
+    ['yieldLossPerHour', 'Room climate', 'Flush yield lost per hour off target while it pins and grows', '%/h', 1, 'Assumption: hours more than 2 °C over target or CO₂ ≥ 1000 ppm; RH outside 85-95 % counts half; cool hours are not counted'],
+    ['yieldLossMax', 'Room climate', 'Most a flush can lose to the climate', '%', 50, 'Assumption'],
   ];
   const TASKS = { lc: 'Liquid culture', grain: 'Grain spawn', substrate: 'Substrate and steaming', inoc: 'Inoculating grow bags',
     move: 'Moving racks', harvest: 'Harvest and packing', clean: 'Emptying and cleaning', sales: 'Pickups', weekly: 'Weekly cleaning and admin' };
