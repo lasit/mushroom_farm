@@ -32,7 +32,7 @@ Why this order:
   - [ ] CoolBot Pro (Australian version: ActiveVista or CoolBot Australia)
   - [ ] High-pressure fog kit (quotes: Tecpro, Coolmist, Mistafog)
   - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
-  - [ ] 4 × QBM81-3 pressure switches (3 fans + intake filter)
+  - [ ] 4 × Dwyer ADPS-08-2-N-C pressure switches (3 fans + intake filter), from Dwyer Omega Australia or element14
   - [ ] CO₂ sensor (ABC can be turned off), Vaisala HMT120 temp/RH + spare probe, pre-con temperature transmitter
   - [ ] Intake filter box, HEPA-ready (592 × 287 face, deep slot, 150 mm outlet) + G4/F7 filters
   - [ ] Opta set from Core Electronics: Opta RS485, 2 × A0602, D1608E, plus the signal generator and ferrule crimper. Finder 78 24 V supply (element14). From RS Australia: lights relay, fog relay + a spare relay, fused terminals + fuses, DIN rail, Ethernet switch
@@ -102,8 +102,8 @@ Shed:
 - [ ] Exhaust duct from F1 up to ~2.2 m and to B1. Jetline fan on a bracket, backdraft flap, then a 150 → 125 mm reducer into the 125 mm sleeve through B1, and a 125 mm cowl with bird mesh outside. **Insulate this run** (it carries cool, wet air through the warm shed).
 
 Fan-failure switches:
-- [ ] One QBM81-3 on each fan, tubes to the fan's pressure side, each to its own input: supply UI09, recirculation UI10, exhaust UI11. Set each so it stays closed at the fan's 12% speed.
-- [ ] A fourth QBM81-3 across the intake filter box (tubes before and after the filters) to UI05. Set it about 150 Pa, or 2 × the clean-filter reading taken at 100% fan.
+- [ ] One pressure switch on each fan, tubes to the fan's pressure side, each to its own input: supply UI09, recirculation UI10, exhaust UI11. Set each so it stays closed at the fan's 12% speed.
+- [ ] A fourth pressure switch across the intake filter box (tubes before and after the filters) to UI05. Set it about 150 Pa, or 2 × the clean-filter reading taken at 100% fan.
 
 ## Phase 6: Fog and water (owner or plumber, 1-2 days)
 

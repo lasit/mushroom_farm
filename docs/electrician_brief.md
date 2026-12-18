@@ -47,7 +47,7 @@ The I/O list and wiring diagram: [automation_system.md](./automation_system.md#w
 
 **Fog interlock (hard-wired, please don't skip), all at 24 V:** 24 V → **tank-low float** (closed = water OK) → Opta I4 and on to → **leak float** (closed = dry) → Opta I8 and on to → **Opta relay 1** → **30-min "maximum on" timer** (24 V DIN) → **fog relay coil**. Only the fog relay's contact switches the 240 V fog load. So the fog stops on low water or a leak even if the controller hangs, and no float carries mains. Diagram: [automation_system.md](./automation_system.md#opta-compatibility-check-dec-2026).
 
-**Pressure switches (I1, I5, I6, I7):** fit a **2.2 kΩ 1 W resistor** from each of these inputs to 0 V. The QBM81-3 contacts need at least 10 mA at 24 V, more than an Opta input draws (~2.7 mA). We supply the resistors.
+**Pressure switches (I1, I5, I6, I7):** fit a **2.2 kΩ 1 W resistor** from each of these inputs to 0 V. The pressure-switch contacts need at least 10 mA at 24 V, more than an Opta input draws (~2.7 mA). We supply the resistors.
 
 **Manual overrides** beside the box (or in its door): fans OFF/AUTO/ON and fog OFF/AUTO/ON, wired so AUTO goes through the controller and ON bypasses it. The sub-board main switch is the all-off.
 

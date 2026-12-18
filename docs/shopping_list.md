@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $17,008** before contingency. With 15% contingency: **$19,559**. The future pasteurisation controller (section 10, ~$1,484) is not in this total.
+**Total: $16,308** before contingency. With 15% contingency: **$18,754**. The future pasteurisation controller (section 10, ~$1,484) is not in this total.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
@@ -43,14 +43,14 @@ No software to buy: the program is built with free tools (arduino-cli), and uplo
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
 
-## 3. Fans, ducts and air ($4,607)
+## 3. Fans, ducts and air ($3,907)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
 | ☐ | Fantech Jetline EcoWatt 150 (JETLINE-150ECO) | 2 | Exhaust fan, and supply fan (in the shed, pushing into the pre-con room), EC, 0-10 V | [SCHNAP](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) or [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008); compare prices, they vary | $1,900 |
 | ☐ | Blauberg Centro EC 200, IP55 | 1 | Recirculation fan | [Blauberg Australia](https://blaubergventilation.com.au/): ask for the nearest stockist | $600 |
-| ☐ | Siemens QBM81-3 air pressure switch, 20-300 Pa | 4 | 3 for fan failure (UI09 supply, UI10 recirculation, UI11 exhaust), 1 across the intake filter box (UI05, dirty filter) | [RS Australia](https://au.rs-online.com/web/p/pressure-calibrator-accessories/2825194), or a controls wholesaler ([Control Store](https://www.controlstore.com.au/)) | $920 |
-| ☐ | Resistor 2.2 kΩ 1 W (wetting resistor) | 4 | One from each pressure-switch input (I1, I5, I6, I7) to 0 V: the QBM81-3 contacts need at least 10 mA, more than an Opta input draws (~2.7 mA) | Jaycar or Core Electronics | ~$4 (counted in the terminals lot) |
+| ☐ | Air pressure switch, 20-300 Pa: **Dwyer ADPS-08-2-N-C** (with tubing and duct probes) | 4 | 3 for fan failure (UI09 supply, UI10 recirculation, UI11 exhaust), 1 across the intake filter box (UI05, dirty filter, set ~150 Pa). Same range as the Siemens QBM81-3 it replaces, at a quarter of the price. Not sold by RS Australia; if you'd rather keep one RS cart, the S+S Regeltechnik DS-205 F (20-300 Pa, RS 283-5362, ~$110-140) also works | [Dwyer Omega Australia](https://au.omega.com/pptst/ADPS-SERIES.html) (~$42.50 + GST, ~3 weeks) or [element14 AU](https://au.element14.com/dwyer/adps-08-2-n-c/pressure-sw-spdt-1-2inch-h2o-m20x1/dp/4575193) | $220 |
+| ☐ | Resistor 2.2 kΩ 1 W (wetting resistor) | 4 | One from each pressure-switch input (I1, I5, I6, I7) to 0 V: the switch contacts need at least 10 mA, more than an Opta input draws (~2.7 mA) | Jaycar or Core Electronics | ~$4 (counted in the terminals lot) |
 | ☐ | Backdraft flap 150 mm (Fantech RSK150 or SJK150) | 3 | Intake (after the supply fan), supply (at P1), exhaust. Choose the light, low-resistance type (SJK150) | [Rexel](https://www.rexel.com.au/), [CNW](https://shop.cnw.com.au/) or [iSupply](https://www.isupplyelectrical.com.au/) | $150 |
 | ☐ | 200 mm Y-junction with 150 mm branch, room-air grille, closed-cell insulation (Armaflex sheet + tape) | 1 set | Mixing point before the recirculation fan | Y and grille: ventilation shop (Pure Ventilation, Universal Fans) or Bunnings. Armaflex: refrigeration wholesaler (e.g. Actrol) | $120 |
 | ☐ | Fabric air sock, 150-200 mm, ceiling length (~2.5 m) | 1 | Washable fabric duct, or a DIY perforated lay-flat poly tube | Fabric-duct supplier (ask for a small "fabric duct" or "air sock"), or hydroponics shops | $250 |
@@ -138,8 +138,8 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | Shop | What |
 |---|---|
 | **Core Electronics** (online) | Opta RS485, 2 × A0602, D1608E, signal generator (DFRobot FIT0778), ferrule crimper + ferrules |
-| **element14 AU** (online) | Finder 78 series 24 V power supply |
-| **RS Australia** (online, one cart) | 3 Finder relays, fused terminals + fuses, earth terminals, end stops, DIN rail, Ethernet switch, 4 × QBM81-3 pressure switches, IP68 glands, float switch. **Remove the old LOGO! parts** from the cart: 12/24RCE base, DM8, 3 × AM4, Soft Comfort licence, TDE display. The LOGO!Power 24 V supply can stay if you prefer it to the Finder one (it works with the Opta; $205 vs $154) |
+| **element14 AU** (online) | Finder 78 series 24 V power supply, 4 × Dwyer ADPS-08-2-N-C pressure switches (or Dwyer Omega Australia) |
+| **RS Australia** (online, one cart) | 3 Finder relays, fused terminals + fuses, earth terminals, end stops, DIN rail, Ethernet switch, IP68 glands, float switch. **Remove the old LOGO! parts** from the cart: 12/24RCE base, DM8, 3 × AM4, Soft Comfort licence, TDE display. The LOGO!Power 24 V supply can stay if you prefer it to the Finder one (it works with the Opta; $205 vs $154) |
 | **Electrical wholesaler** (Rexel, L&H or similar) | Cables, glands, enclosure, outlets, override switches, backdraft flaps, LED battens |
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
 | **Blauberg stockist** | Centro EC 200 |

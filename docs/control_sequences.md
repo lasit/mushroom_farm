@@ -302,7 +302,7 @@ Fruiting room temperature thresholds: oyster warm > 22 °C, hot > 24 °C, cold <
 From the scenario runs and the independent review:
 
 1. **Seasonal pre-con setpoint** (applied above): wet 14/12 °C, dry 18/14 °C.
-2. **Filter pressure switch on UI05**, and **one fan-failure input per fan** (applied: 18/20 points, $230 for the extra switch). A half-blocked filter warmed the room by 1-3 °C for hours with no other alarm.
+2. **Filter pressure switch on UI05**, and **one fan-failure input per fan** (applied: 18/20 points, about $55 for the extra switch). A half-blocked filter warmed the room by 1-3 °C for hours with no other alarm.
 3. **Hard-wired fog interlock and fail-safe alarm relay** (applied, §1: about $60).
 4. **Air the room out before entering after an outage.** After 4 h with no fans, CO₂ reached about 10,000 ppm.
    - Add a **"purge" button in Home Assistant**. Wire a spare Shelly output to a spare input (on the D1608E), or let Home Assistant write a purge flag over Modbus, or use the manual override panel's "fans 100%" switch, to run the fans at 100% for 10 minutes before you go in.
