@@ -6,9 +6,9 @@ const { SCENARIOS, run } = window.Scenarios;
 const combos = [['wet', 'oyster'], ['wet', 'lion'], ['dry', 'oyster'], ['dry', 'lion']];
 const out = {};
 for (const [season, variety] of combos) {
-  const base = run(SCENARIOS[0], { season, variety, bags: 108 }).rows;
+  const base = run(SCENARIOS[0], { season, variety, bags: window.ClimateSim.FULL_BAGS }).rows;
   for (const sc of SCENARIOS) {
-  const r = run(sc, { season, variety, bags: 108 }, base);
+  const r = run(sc, { season, variety, bags: window.ClimateSim.FULL_BAGS }, base);
   out[`${sc.id}|${season}|${variety}`] = r.summary;
 }}
 const a = process.argv;
@@ -16,7 +16,7 @@ if (a.includes('--json')) require('fs').writeFileSync(a[a.indexOf('--json') + 1]
 const head = t => (t.startsWith('Fan failure') ? t : t.split(': ')[0]).replace(/\.$/, '');
 const f = x => x.toFixed(1), short = a.includes('--short');
 for (const [season, variety] of combos) {
-  console.log(`\n### ${season === 'wet' ? 'Wet' : 'Dry'} season, ${variety === 'oyster' ? 'oyster (target 20 °C' : "lion's mane (target 18 °C"}, pre-con ${window.ClimateSim.defaultSetp(variety, season)} °C), 108 bags\n`);
+  console.log(`\n### ${season === 'wet' ? 'Wet' : 'Dry'} season, ${variety === 'oyster' ? 'oyster (target 20 °C' : "lion's mane (target 18 °C"}, pre-con ${window.ClimateSim.defaultSetp(variety, season)} °C), ${window.ClimateSim.FULL_BAGS} bags of ${window.ClimateSim.BAG_KG} kg\n`);
   console.log('| Scenario | Room °C (min-max) | CO₂ ppm max | RH % (min-max) | Pre-con °C max | Hours off target (°C / CO₂ / RH) | Back to normal | Alarms | kWh/day |');
   console.log('|---|---|---|---|---|---|---|---|---|');
   for (const sc of SCENARIOS) {

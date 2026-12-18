@@ -22,7 +22,7 @@ const check = (name, cond, info) => { checks++; if (!cond) { fails++; console.lo
     if (!Array.isArray(sc.events)) { check(`${f}: has an events list`, false); continue; }
     const ctrl = await P.climateController({ warm: true });
     const alarmsOf = S => !S.power ? ['Power cut'] : (S.ctrl && S.ctrl.last ? S.ctrl.last.alarmList : []);
-    const r = CL.run(sc, { season: sc.season || 'wet', variety: sc.variety || 'oyster', bags: sc.bags || 108, setp: sc.setp, ctrl, alarmsOf });
+    const r = CL.run(sc, { season: sc.season || 'wet', variety: sc.variety || 'oyster', bags: sc.bags || CL.Sim.FULL_BAGS, setp: sc.setp, ctrl, alarmsOf });
     const seen = [...new Set(r.summary.alarms.map(a => a.text))], s = r.summary;
     const name = `${f} (${sc.title})`;
     for (const a of ex.alarms || []) check(`${name}: alarm "${a}" fires`, seen.includes(a), seen);

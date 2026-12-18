@@ -108,13 +108,13 @@ const results = [];
 let failures = 0;
 try {
   for (const [season, variety] of combos) {
-    const base = run(SCENARIOS[0], { season, variety, bags: 108 }).rows;
+    const base = run(SCENARIOS[0], { season, variety, bags: Sim.FULL_BAGS }).rows;
     for (const sc of SCENARIOS) {
       if (only && sc.id !== only) continue;
-      const refRun = run(sc, { season, variety, bags: 108 }, base), ref = refRun.summary;
+      const refRun = run(sc, { season, variety, bags: Sim.FULL_BAGS }, base), ref = refRun.summary;
       const setp = Sim.defaultSetp(variety, season);
       const ctrl = programController(bridge, variety, season, setp);
-      const progRun = run(sc, { season, variety, bags: 108, ctrl, alarmsOf: programAlarms }, base), prog = progRun.summary;
+      const progRun = run(sc, { season, variety, bags: Sim.FULL_BAGS, ctrl, alarmsOf: programAlarms }, base), prog = progRun.summary;
       const problems = tolerant ? [] : [...compareRows(refRun.rows, progRun.rows), ...compareAlarms(ref.alarms, prog.alarms)];
       if (tolerant) {
       const near = (name, a, b, tol) => { if (Math.abs(a - b) > tol) problems.push(`${name} ${a} vs ${b}`); };

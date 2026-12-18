@@ -6,7 +6,7 @@
 
 ## Summary
 
-**Decision (owner, Dec 2026):** one mode. The pre-con room only ever sees fresh shed air, and no room air goes back to it. That keeps it dry and free of spores, and keeps the build simple. This replaces the earlier "one build, two modes" design: the return duct, return fan, return damper, spore filter and coil setpoint signal are gone, and the controller is back to an **Omni C20 (15 of 20 points)**. Later the same month the motorised fresh-air damper, the cooling on/off relay and the custom mixing box were dropped, the cooling was chosen as a **3.5 kW inverter wall split with a CoolBot**, and alarms moved to Home Assistant (see [Simplifications](#simplifications-dec-2026)).
+**Decision (owner, Dec 2026):** one mode. The pre-con room only ever sees fresh shed air, and no room air goes back to it. That keeps it dry and free of spores, and keeps the build simple. This replaces the earlier "one build, two modes" design: the return duct, return fan, return damper, spore filter and coil setpoint signal are gone, and the controller count fell to 15 points (the controller is now an Arduino Opta: [Opta control system](./opta_system.md)). Later the same month the motorised fresh-air damper, the cooling on/off relay and the custom mixing box were dropped, the cooling was chosen as a **3.5 kW inverter wall split with a CoolBot**, and alarms moved to Home Assistant (see [Simplifications](#simplifications-dec-2026)).
 
 ```
 Shed air → G4/F7 filter → supply fan (pushes) → backdraft flap → split + CoolBot (pre-con room held at a fixed setpoint)
@@ -31,7 +31,7 @@ Shed air → G4/F7 filter → supply fan (pushes) → backdraft flap → split +
 | Bag heat while fruiting | **1 W per kg of substrate** (published range 0.3-1.6) | Measured CO₂ output of oyster-type and shiitake substrate during fruiting: Jung & Son 2021, tabulated in Meilleur et al. 2023, *Sustainability* 15:16740. No published data for pink oyster or lion's mane. **This is the biggest unknown.** |
 | Heat per CO₂ | 5.4 W per L/h of CO₂ | Glucose respiration, about 467 kJ per mol of CO₂. Checked independently, and it matches USDA Handbook 66. |
 | Share of bag heat that leaves as water from the bags | 30% | Estimate. It goes into humidity, not temperature. |
-| Bag | 2.75 kg wet; 40 bags fruiting at 20 kg/week; 108 bags at full room capacity | [production_planning.md](./production_planning.md) |
+| Bag | **5 kg** Master's Mix grow bag; a full room is **128 bags** (4 racks × 32). (Until Dec 2026 this page used 2.75 kg and 108 bags: under half the substrate.) | [production_model.md](./production_model.md) |
 | CO₂ target | about 800 ppm (oyster below 800-1000 ppm; lion's mane below 1000 ppm) | Grower guides; a Thai oyster house held 700-1000 ppm. No peer-reviewed setpoint for lion's mane. |
 | Shed air | Outside temperature minus 2 °C, same dew point | Owner: insulated roof. |
 | Seasons (outside) | Wet afternoon 33 °C, dew point 25 °C; wet night 27 °C, dew point 24 °C; dry afternoon 32 °C, dew point 12 °C | Darwin typical. |
@@ -41,10 +41,12 @@ Shed air → G4/F7 filter → supply fan (pushes) → backdraft flap → split +
 
 | Bags fruiting | Heat at 1 W/kg | CO₂ | Fresh air for 800 ppm | Fans off: 600 → 1,000 ppm in |
 |---|---|---|---|---|
-| 20 | 55 W | 10 L/h | ~27 m³/h | ~40 min |
-| 40 (20 kg/week) | 110 W | 20 L/h | ~54 m³/h | ~20 min |
-| 75 (oyster + lion's mane plan) | 206 W | 38 L/h | ~100 m³/h | ~11 min |
-| 108 (full room, about 50 kg/week) | 297 W | 55 L/h | ~145 m³/h | ~8 min |
+| 20 | 100 W | 19 L/h | ~49 m³/h | ~23 min |
+| 40 | 200 W | 37 L/h | ~98 m³/h | ~11 min |
+| 75 | 375 W | 69 L/h | ~183 m³/h | ~6 min |
+| 128 (full room, about 50 kg/week) | 640 W | 119 L/h | **~310 m³/h: more than the fans' 250 m³/h.** At 1,000 ppm it takes ~205 m³/h | ~4 min |
+
+**With a full room the fans can't hold 800 ppm;** they hold about 1,000 ppm. A whole-room pinning surge (×2) needs more than the fans can give. In practice the racks are a week apart, so only one rack pins at a time (see [control sequences §9](./control_sequences.md#what-the-results-say)).
 
 At the high end of the published range (1.6 W/kg), multiply heat, CO₂ and airflow by 1.6 and divide the time by 1.6.
 
@@ -75,21 +77,18 @@ Fog              = on below 87% RH, off above 93%
 
 The controller doesn't set the split's temperature. You set it on the CoolBot when you change variety or season. The controller doesn't switch the split on or off either. It runs all the time on the CoolBot, like a fridge. The controller only watches it: it alarms on the pre-con temperature (UI04). Splits have no fault contact; the CoolBot Pro sends its own Wi-Fi alerts. A lockable isolator at the outdoor unit is for servicing.
 
-**Simulated results** (wet-season afternoon, shed at 31 °C, 3.5 kW unit; fresh air set by CO₂ alone):
-
-| | 40 bags | 75 bags | 108 bags |
-|---|---|---|---|
-| Oyster, pre-con 14 °C: room / fresh air / unit | 19.2 °C / 73 m³/h / 1.1 kW | 18.9 °C / 107 / 1.6 kW | 19.0 °C / 132 / 2.0 kW |
-| Lion's mane, pre-con 12 °C | 17.6 °C / 73 / 1.3 kW | 17.3 °C / 107 / 1.8 kW | 17.3 °C / 132 / 2.2 kW |
-| Lion's mane, pre-con 14 °C (too warm) | 18.0 °C / 110 / 1.6 kW | 18.0 °C / 149 / 2.2 kW | 18.0 °C / 185 / 2.7 kW |
-
-In the first two rows the temperature loop never added air. In the last row it added air all the time, which costs more energy. That is why lion's mane needs a 12 °C pre-con room. In the dry season both varieties hold at about half the cooling, and the room runs 1-2 °C under target at 14 °C, so raise the setpoint.
+**Simulated results** for a full room (128 bags of 5 kg, 3.5 kW unit): see [control sequences §9](./control_sequences.md#9-simulation-results). In short:
+- **Wet season, normal day:** oyster holds 18.6-19.7 °C with the pre-con at its 14 °C setpoint; lion's mane 16.9-18.1 °C at 12 °C. CO₂ ~1,000 ppm, fans mostly 70-85%.
+- **The 3.5 kW unit keeps up on a normal day, with little margin.** On a wet-season lion's mane pinning peak it falls behind (pre-con 14.7 °C against 12) and the room runs ~3 °C warm for some hours.
+- **Dry season:** both varieties hold at about a third of the cooling.
+- The temperature loop rarely adds air: the CO₂ air does the cooling. That is why lion's mane needs a 12 °C pre-con room.
+- (The earlier table here used 108 lighter bags: 19.0 °C / 132 m³/h / 2.0 kW for oyster. It understated the load by half.)
 
 What it means in practice:
 
 - **Set the pre-con setpoint by variety and season**, and watch the room temperature. Room warm → lower it 1 °C. Room cold → raise it 1 °C. There is no heating.
 - **Below about 10 °C the coil gets close to icing.** 12 °C is fine; colder isn't recommended.
-- **Heavy bags (1.6 W/kg) at a full room**: a 2.5 kW unit runs flat out. A 3.5 kW unit has margin.
+- **Bag heat decides the margin.** At 1 W/kg a full room uses most of the 3.5 kW unit on wet-season afternoons. If the [bag heat test](./sop_bag_heat_test.md) shows more than ~1.2 W/kg, plan for a bigger unit (or fewer bags in the room) before the wet season.
 
 ## Why the old simulation showed 21-22 °C
 

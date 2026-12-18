@@ -62,7 +62,7 @@
   function power(S, outT) {
     const Te = S.Tp - 10 + 273.15, Tc = outT + 12 + 273.15;
     const cop = 0.45 * Te / Math.max(5, Tc - Te) * 0.85;
-    const split = S.cool / cop + (S.power ? 25 : 0);               // + indoor fan on high
+    const split = S.cool / cop + (S.power && !S.fault && !(S.splitDelay > 0) ? 25 : 0);   // + indoor fan on high, while the unit runs
     const fan = (p, max) => p > 0 ? 3 + max * Math.pow(p / 100, 3) : 0;
     const fans = fan(S.ex, 55) + fan(S.su, 55) + fan(S.rec, 80);
     const other = S.power ? (S.fog ? 180 : 0) + 16 + 12 + (S.lights ? 40 : 0) : 0;   // fog, UV, controls, lights
@@ -71,7 +71,7 @@
 
   /* Run one scenario. o: {season, variety, bags, setp}; base: rows of the normal day, for the recovery time. Returns {rows, summary}. */
   function run(sc, o, base) {
-    const bags0 = sc.bags || o.bags || 108;
+    const bags0 = sc.bags || o.bags || Sim.FULL_BAGS;
     const S = Object.assign(Sim.init(), { season: o.season, variety: o.variety, bags: bags0, unit: 'cool35' });
     S.setp = o.setp != null ? o.setp : Sim.defaultSetp(o.variety, o.season);
     S.Tp = S.setp; S.Tr = Sim.targetOf(S); S.tod = 0;

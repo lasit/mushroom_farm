@@ -47,7 +47,7 @@ A scenario file:
 ```json
 {
  "title": "Heatwave with a half-blocked filter",
- "season": "wet", "variety": "oyster", "bags": 108, "hot": 4,
+ "season": "wet", "variety": "oyster", "bags": 128, "hot": 4,
  "set": {"filterClog": 0.5},
  "events": [[10, {"door": true}], [10.25, {"door": false}]],
  "expect": {"alarms": ["Filter dirty"], "noAlarmsExcept": ["Filter dirty", "Room warm"], "maxRoomC": 24, "maxCO2": 1000}
