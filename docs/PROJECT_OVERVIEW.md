@@ -1,7 +1,7 @@
 # Mushroom Farm Project Overview
 
 > Location: Darwin, Australia
-> Scale: 20-50kg/week (starting at about 10kg/week, ramping to 50: see the [production model](./production_model.md))
+> Scale: 20-50kg/week (starting at about 10kg/week, up to ~30kg/week in the first year, 50 later: see the [production model](./production_model.md))
 > Philosophy: "Small Giants" - intentionally small, excellence over growth
 
 ---
