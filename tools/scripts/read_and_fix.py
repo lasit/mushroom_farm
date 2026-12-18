@@ -5,7 +5,7 @@ Read the current spreadsheet structure and fix the bags in fruiting calculation
 from openpyxl import load_workbook
 
 # Load the user's updated workbook
-wb = load_workbook('C:/Users/xavie/Documents/mushroom_farm/mushroom_calculator.xlsx')
+wb = load_workbook('../mushroom_calculator.xlsx')
 
 print("=== SHEETS ===")
 print(wb.sheetnames)

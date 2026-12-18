@@ -55,7 +55,7 @@ def create_calculator():
     ws_scenario = wb.create_sheet("Scenario Planner")
     setup_scenario_sheet(ws_scenario)
 
-    wb.save('C:/Users/xavie/Documents/mushroom_farm/mushroom_calculator.xlsx')
+    wb.save('../mushroom_calculator.xlsx')
     print("Created: mushroom_calculator.xlsx")
 
 # Styles

@@ -6,7 +6,7 @@ from openpyxl import load_workbook
 from openpyxl.styles import PatternFill
 
 # Load the workbook
-wb = load_workbook('C:/Users/xavie/Documents/mushroom_farm/mushroom_calculator.xlsx')
+wb = load_workbook('../mushroom_calculator.xlsx')
 
 ws = wb['Summary']
 
@@ -41,7 +41,7 @@ print("  Oyster bags in fruiting = Oyster rotation × (Oyster fruiting weeks ÷ 
 print("  + Lion's Mane bags in fruiting = LM rotation × (LM fruiting weeks ÷ LM cycle)")
 
 # Save the workbook
-wb.save('C:/Users/xavie/Documents/mushroom_farm/mushroom_calculator.xlsx')
+wb.save('../mushroom_calculator.xlsx')
 print()
 print("Saved: mushroom_calculator.xlsx")
 
