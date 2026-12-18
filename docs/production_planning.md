@@ -2,6 +2,8 @@
 
 Production planning documentation for calculating bag quantities, cycle timing, and financials.
 
+> **Dec 2026:** the full flow (liquid culture, grain, steaming, racks, incubation, fruiting, harvest, sales, hours and materials) is now modelled day by day, with every figure a parameter: [production model](./production_model.md) and the [production flow simulator](../tools/flow/index.html). The figures below are the earlier steady-state sums.
+
 ## Growing Cycle Overview
 
 The production cycle starts when grain spawn is added to a pasteurized substrate bag and ends when the bag is disposed of after harvesting.

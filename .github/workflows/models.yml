@@ -1,0 +1,24 @@
+name: Farm models (production flow)
+
+# Checks the production flow model on every change to it. Docs: docs/production_model.md
+on:
+  pull_request:
+    paths: ['tools/flow/**', '.github/workflows/models.yml']
+  push:
+    branches: [main]
+    paths: ['tools/flow/**', '.github/workflows/models.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flow:
+    name: Production flow model tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/flow/test_flow.js
