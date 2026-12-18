@@ -4,7 +4,8 @@ const F = require('./flow_model.js');
 let fails = 0, checks = 0;
 const check = (name, cond, info) => { checks++; if (!cond) { fails++; console.log('FAIL', name, info === undefined ? '' : info); } };
 const near = (name, a, b, tol) => check(name, Math.abs(a - b) <= tol, `${a} vs ${b}`);
-const run = (p, runs = 0) => F.runAll(p, { runs });
+// most checks use the full-capacity plan (50 kg/week); the first-year default (30 kg/week) has its own block
+const run = (p, runs = 0) => F.runAll(Object.assign({ demandTarget: 50 }, p), { runs });
 
 // ---- hand-checked figures (defaults: 5 kg bag, 60 % moisture, 80 % BE, 10 % spawn, 2 kg grain bag)
 {
@@ -17,7 +18,8 @@ const run = (p, runs = 0) => F.runAll(p, { runs });
 }
 
 // ---- the default plan respects every capacity and starts from an empty farm
-const R = run({}, 30);
+const FULL = { demandTarget: 50 };
+const R = run(FULL, 30);
 {
   const { p, plan, expected, weeks } = R;
   check('batches planned', plan.batches.length > 20, plan.batches.length);
@@ -56,7 +58,15 @@ const R = run({}, 30);
   for (const m of R.months) for (const it of m.items) { stock[it.k] = (stock[it.k] || 0) + it.buy * it.size - it.need; check(`month ${m.m}: ${it.label} covered`, stock[it.k] >= -1e-6, stock[it.k]); }
 }
 
-// ---- steady state with the defaults (oyster, one steaming day a week)
+// ---- the first-year default: up to 30 kg/week (owner, Dec 2026)
+{
+  const Y = F.runAll({}, { runs: 0 });
+  near('first-year default: demand up to 30 kg/week', Y.p.demandTarget, 30, 0);
+  near('first year: steady ~31 kg/week', Y.summary.steadyKg, 30.9, 0.6);
+  check('first year: fits your 16 h a week', Y.summary.steadyHours < 16, Y.summary.steadyHours);
+}
+
+// ---- steady state at full capacity (oyster, one steaming day a week)
 {
   near('steady state ~47 kg/week', R.summary.steadyKg, 47.1, 0.5);
   const lim = Object.fromEntries(R.capacity.rows.map(r => [r.key, r.kg]));
@@ -69,7 +79,7 @@ const R = run({}, 30);
 
 // ---- every parameter reaches the result
 {
-  const base = run({});
+  const base = run(FULL);
   const grain3 = run({ grainBagKg: 3 });
   check('bigger grain bags -> fewer grain bags', grain3.plan.batches.reduce((s, b) => s + b.grainBags, 0) < base.plan.batches.reduce((s, b) => s + b.grainBags, 0));
   const cooker8 = run({ cookerBags: 8 });
@@ -82,7 +92,7 @@ const R = run({}, 30);
   check("lion's mane share produces lion's mane", lk > 0.1 * all && lk < 0.4 * all, lk / all);
   check('higher spawn rate -> more grain', run({ 'oy.spawnRate': 20 }).plan.batches.reduce((s, b) => s + b.grainBags, 0) > base.plan.batches.reduce((s, b) => s + b.grainBags, 0));
   check('lower demand -> fewer batches', run({ demandTarget: 20 }).plan.batches.length < base.plan.batches.length);
-  check('same seed, same answer', JSON.stringify(F.runAll({}, { runs: 5, seed: 7 }).band) === JSON.stringify(F.runAll({}, { runs: 5, seed: 7 }).band));
+  check('same seed, same answer', JSON.stringify(F.runAll(FULL, { runs: 5, seed: 7 }).band) === JSON.stringify(F.runAll(FULL, { runs: 5, seed: 7 }).band));
   check('every parameter has a default', F.PARAMS.every(x => x[4] !== undefined && x[4] !== null));
 }
 
@@ -142,7 +152,7 @@ const R = run({}, 30);
 
 // ---- grain is prepared on the day of its cooker cycle
 {
-  const p = Object.assign(F.defaults(), { cookerBags: 2, cookerDayHours: 2 });   // 1 cycle a day, 9 grain bags -> 5 days
+  const p = Object.assign(F.defaults(), { demandTarget: 50, cookerBags: 2, cookerDayHours: 2 });   // 1 cycle a day, 9 grain bags -> 5 days
   const r = run(p), b = r.expected.batches.find(x => x.grainBags === 9), days = F.cookerDays(r.p, b);
   check('5 cooker days for 9 bags at 2 a cycle, 1 cycle a day', days.length === 5 && days.reduce((s, c) => s + c.bags, 0) === b.grainBags, days);
   check('grain bags booked on each cooker day', days.every(c => r.expected.D[c.day].use.grainBags === c.bags), days.map(c => r.expected.D[c.day].use.grainBags));

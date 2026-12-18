@@ -8,7 +8,7 @@ let fails = 0, checks = 0;
 const check = (name, cond, info) => { checks++; if (!cond) { fails++; console.log('FAIL', name, info === undefined ? '' : info); } };
 const near = (name, a, b, tol) => check(name, Math.abs(a - b) <= tol, `${a} vs ${b}`);
 
-const R = F.runAll({}, { runs: 0 }), p = R.p;
+const R = F.runAll({ demandTarget: 50 }, { runs: 0 }), p = R.p;   // a full room (the first-year default stops at 30 kg/week)
 
 // ---- stages of one rack
 {
@@ -54,13 +54,13 @@ const X = L.run(R);
 
 // ---- parameters reach the result
 {
-  const none = L.run(F.runAll({ yieldLossPerHour: 0 }, { runs: 0 }));
+  const none = L.run(F.runAll({ demandTarget: 50, yieldLossPerHour: 0 }, { runs: 0 }));
   near('no loss when the loss rate is 0', none.yield.lost, 0, 1e-9);
-  const heavy = L.run(F.runAll({ bagHeatScale: 2 }, { runs: 0 }));
+  const heavy = L.run(F.runAll({ demandTarget: 50, bagHeatScale: 2 }, { runs: 0 }));
   check('heavier bags -> more CO₂', heavy.summary.peakCO2 > X.summary.peakCO2 + 50, [heavy.summary.peakCO2, X.summary.peakCO2]);
   check('heavier bags -> more energy', heavy.summary.kwh > X.summary.kwh * 1.1);
   check('heavier bags -> more yield lost', heavy.yield.lost > X.yield.lost);
-  const lion = L.run(F.runAll({ shareLion: 30 }, { runs: 0 }));
+  const lion = L.run(F.runAll({ demandTarget: 50, shareLion: 30 }, { runs: 0 }));
   check("both varieties in the room are counted", lion.summary.mixedDays > 0);
   check('season follows the start month', L.seasonOf({ startMonth: 7 }, 0) === 'dry' && L.seasonOf({ startMonth: 1 }, 0) === 'wet');
 }

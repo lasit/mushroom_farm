@@ -2,7 +2,7 @@
 
 Small-scale gourmet mushroom operation in Darwin, Australia.
 
-- **Scale**: 20-50kg/week (starting at about 10kg/week, ramping to 50)
+- **Scale**: 20-50kg/week (starting at about 10kg/week, up to ~30 in the first year, 50 later)
 - **Varieties**: Oyster, Pink Oyster, Lion's Mane
 - **Model**: Direct-to-consumer, farm pickup only
 - **Philosophy**: Small Giants - intentionally small, excellence over growth

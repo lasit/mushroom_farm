@@ -11,7 +11,7 @@
     // plan
     ['weeks', 'Plan', 'Weeks to simulate', 'weeks', 52, ''],
     ['demandStart', 'Plan', 'Demand at the start', 'kg/week', 10, 'Owner, Dec 2026'],
-    ['demandTarget', 'Plan', 'Demand after the ramp', 'kg/week', 50, 'Owner, Dec 2026'],
+    ['demandTarget', 'Plan', 'Demand after the ramp', 'kg/week', 30, 'Owner, Dec 2026: first year up to ~30 kg/week; 50 kg/week later'],
     ['rampStartWeek', 'Plan', 'Ramp starts in week', 'week', 8, 'Assumption: once the first harvests are in'],
     ['rampWeeks', 'Plan', 'Ramp length', 'weeks', 26, 'Assumption'],
     ['shareLion', 'Plan', "Lion's mane share of bags", '%', 0, 'Start with oyster only; try 20-30 %'],

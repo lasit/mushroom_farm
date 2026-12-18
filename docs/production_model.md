@@ -51,17 +51,29 @@ Master's Mix is about 60 % water, so a 5 kg bag holds 2 kg of dry substrate. Lio
 
 ## 3. What it shows with these figures (oyster only)
 
-| | Result |
+**The first year (the default since Dec 2026): up to ~30 kg a week.** Demand starts at 10 kg and ramps up to 30.
+
+| | First year (30 kg/week) |
 |---|---|
 | First harvest | **Week 7** from an empty farm |
-| Keeps up with demand | From **week 13**, while the demand ramps up |
+| Keeps up with demand | From **week 13** |
+| Steady output | **31 kg a week** (28-32 in 80 % of runs) |
+| Batches | One Friday batch of **21 bags** a week (racks two-thirds full) |
+| Your hours | **About 14 h a week** against 16. The weekday harvest still runs over the 1 h on about 3 days a week |
+| Materials + energy + packaging | About **$3.30 per kg** (smaller batches spread the fixed steaming energy over fewer bags) |
+| The room | CO₂ never reaches 1000 ppm, even if the bags breathe 1.5× the model's estimate: see [§5](#5-the-fruiting-room-through-the-year-flow-joined-to-climate) |
+
+**Later, at full capacity (demand 50 kg/week),** set "Demand after the ramp" to 50 in the simulator:
+
+| | Result |
+|---|---|
 | Steady output | **47 kg a week** (44-49 in 80 % of runs), against 50 wanted |
 | Limit | **The steamer and the racks, both 47 kg a week.** One Friday batch fills one rack of 32 bags. A rack is busy 38 days (steaming day to cleaned) and can only be refilled on a steaming day, so each rack goes round every 6 weeks. With a second steaming day the racks allow about 51 kg. The fruiting room allows 60 kg, the pressure cooker 300+ kg |
 | Your hours | **About 19-20 h a week** needed against 16. Harvest and packing alone is about 12 min per kg. On most days the daily harvest takes more than the 1 h you have on weekdays |
 | Materials | Per weekly batch: 32 kg of sawdust and 32 kg of soy hulls (2 sacks of each), 32 grow bags, 9 grain bags (32 ÷ 4 = 8, plus 5 % for contamination, rounded up) holding about 9 kg of dry grain, and one liquid culture jar (about 180 ml of its 400 ml is used). Roughly **$128 a week** with energy |
 | Materials + energy + packaging | About **$3.20 per kg** in the steady state: the batches harvested in the last 12 weeks, what they used ÷ what they gave (not counting your time, rent or equipment). The month-by-month shopping list costs more than this over the year, because it also buys the safety stock and the batches still growing when the plan ends |
 
-**What-ifs already run:**
+**What-ifs already run (at 50 kg/week):**
 - **Steam on Tuesday and Friday:** 50 kg a week, reached by week 10, but about 20 h of your time.
 - **30 % lion's mane:** about 36 kg a week. Lion's mane is slower and yields less per bag, and oyster and lion's mane racks then share the fruiting room on most days, so its temperature has to be a compromise.
 
@@ -99,21 +111,23 @@ The production model now drives the [room climate model](./control_sequences.md#
 
 **Climate → flow.** While a flush pins and is picked, each hour more than 2 °C over target or with CO₂ at 1000 ppm or more costs 1 % of that flush. Humidity outside 85-95 % costs half that. The cap is 50 %. Cool hours slow a flush but aren't counted as lost. All of these are parameters and assumptions, to be replaced by your own harvest records.
 
-**What it shows (Dec 2026, oyster only, from January, 5 kg bags at 1 W/kg):**
+**What it shows (Dec 2026, oyster only, from January, 5 kg bags at 1 W/kg).** The first year (up to 30 kg/week, the default) and, for later, a full room at 50 kg/week:
 
-| | Result |
-|---|---|
-| Energy (split, fans, fog, UV, controls) | About **4,100 kWh in the first year**: 15.5 kWh a day in the wet season, 7.1 in the dry (the room fills up over the first months) |
-| Too hot | About 0.1 h a week more than 2 °C over target |
-| Too cool | About 1.2 h a week more than 2 °C under target |
-| Humidity | Outside 85-95 % about 1.3 h a week |
-| CO₂ | **At 1000 ppm or more about 8.4 h a week** once the room is full (highest about 1,000) |
-| Yield lost to the climate | About **13 %**, almost all from those CO₂ hours during pinning and picking |
-| Alarms | None |
+| | First year, 30 kg/week | Full room, 50 kg/week |
+|---|---|---|
+| Energy (split, fans, fog, UV, controls) | About **3,500 kWh**: 13.4 kWh a day wet season, 6.0 dry | About 4,100 kWh: 15.5 wet, 7.1 dry |
+| Too hot | Never more than 2 °C over target | About 0.1 h a week |
+| Too cool | About 3.8 h a week (light load in the dry season: raise the pre-con setpoint a degree) | About 1.2 h a week |
+| Humidity outside 85-95 % | About 1.7 h a week | About 1.3 h a week |
+| CO₂ | **Never 1000 ppm** (highest about 900) | At 1000 ppm or more **about 8.4 h a week** (highest about 1,000) |
+| Yield lost to the climate | **About 1 %** (brief humidity dips) | About **13 %**, almost all from those CO₂ hours |
+| Alarms | None | None |
 
-**Why CO₂ matters most, and the fix proposed.** With a full room, the fan rule (full speed at 1,100 ppm) settles right at 1,000 ppm, so busy days sit just over the line this model counts as harmful. Reaching full fan speed at **1,000 ppm** instead keeps CO₂ under ~950: the loss drops to **under 1 %** for about **6 % more electricity** (4,340 kWh). It is a change to the control rules ([control sequences §9](./control_sequences.md#what-the-results-say)), on hold until the bag heat test shows how hard the real bags breathe. The 13 % also depends on the loss rule (1 % per hour at 1000 ppm or more), which is an assumption until your own harvest records replace it.
+**In the first year the room has room to spare.** Even if the bags breathe 1.5× the model's estimate, CO₂ stays under 1000 ppm (highest ~1,000 ppm, under 1 % lost). Starting in July instead of January: about 4,200 kWh and 13 h a week too cool in the first dry season (raise the setpoint while the room is light).
 
-**What-ifs** (with today's fan rule):
+**Why CO₂ matters at full capacity, and the fix proposed.** With a full room, the fan rule (full speed at 1,100 ppm) settles right at 1,000 ppm, so busy days sit just over the line this model counts as harmful. Reaching full fan speed at **1,000 ppm** instead keeps CO₂ under ~950: the loss drops to **under 1 %** for about **6 % more electricity** (4,340 kWh). It is a change to the control rules ([control sequences §9](./control_sequences.md#what-the-results-say)), on hold until the bag heat test shows how hard the real bags breathe. The 13 % also depends on the loss rule (1 % per hour at 1000 ppm or more), which is an assumption until your own harvest records replace it.
+
+**What-ifs at full capacity, 50 kg/week** (with today's fan rule):
 - **If a 5 kg bag gives off half the model's heat (0.5 W/kg):** CO₂ peaks at about 850 ppm, about 3,100 kWh a year, about 1 % lost (mostly brief humidity dips). The room runs cool more often (8 h a week) at light load.
 - **At 0.75×:** CO₂ about 930 ppm, 3,600 kWh, under 1 % lost.
 - **At 1.5×:** the fans can't keep CO₂ under 1000 for long (70 h a week over), and about **40 %** is lost. The [bag heat test](./sop_bag_heat_test.md) (calculator on the simulator) decides which of these is true.
