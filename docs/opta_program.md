@@ -62,6 +62,10 @@ arduino-cli upload  --fqbn arduino:mbed_opta:opta -p <port> firmware/fruiting_ro
 
 The Opta is a Modbus TCP server on port 502, unit 1. Values marked × 10 are signed 16-bit (`int16`, `scale: 0.1`).
 
+**Up to 3 computers can read it at once:** Home Assistant, a logger on the home-lab server (Node-RED, Telegraf or a Python script, e.g. into InfluxDB and Grafana), and a laptop or a live session for troubleshooting. Any standard Modbus TCP tool works; nothing here is specific to Home Assistant. A fourth connection replaces the one that has been quiet the longest, and a connection that sends nothing for 5 minutes is closed, so a dead one can't hold a place.
+
+**Modbus has no password.** Anything that can reach port 502 can read the values *and* write the settings below (the program clamps every setting to safe limits). Put the Opta on its own VLAN, or allow port 502 only from Home Assistant and the home-lab server.
+
 **Input registers (read only)**
 
 | Address | Value | Unit |

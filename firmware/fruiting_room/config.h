@@ -65,6 +65,10 @@ static const uint32_t WATCHDOG_MS = 10000;      // the Opta restarts itself if t
 static const uint32_t NTP_PERIOD_MS = 6UL * 3600 * 1000;
 
 // ---- Modbus TCP (Home Assistant), port 502 ----
+// Up to 3 connections at once. A connection that sends nothing for 5 minutes is closed, so a dead one
+// can't hold its place (Home Assistant and loggers poll every few seconds and reconnect on their own).
+static const uint8_t MODBUS_CLIENTS = 3;
+static const uint32_t MODBUS_IDLE_MS = 5UL * 60 * 1000;
 // Input registers (read only). Temperatures, RH and % are × 10, signed 16-bit.
 enum InputReg : uint16_t {
   IR_CO2 = 0, IR_ROOM, IR_RH, IR_PRECON, IR_EXHAUST, IR_SUPPLY, IR_RECIRC,

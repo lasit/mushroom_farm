@@ -32,7 +32,11 @@ static uint32_t last_control_ms = 0, last_ntp_ms = 0, heartbeat = 0;
 static bool net_up = false;
 
 static EthernetServer eth_server(502);
-static EthernetClient mb_client;
+// Up to MODBUS_CLIENTS connections at once (Home Assistant, the home-lab logger, a laptop). One Modbus
+// server holds the registers; it is pointed at each connection in turn (accept() only switches which
+// connection it reads from and answers).
+static EthernetClient mb_clients[MODBUS_CLIENTS];
+static uint32_t mb_last_ms[MODBUS_CLIENTS];
 static ModbusTCPServer modbus;
 static EthernetUDP ntp_udp;
 
@@ -247,14 +251,31 @@ static void setup_network() {
 
 static void serve_modbus() {
   if (!net_up) return;
-  if (!mb_client || !mb_client.connected()) {
-    EthernetClient c = eth_server.accept();             // a new Home Assistant connection
-    if (c) { mb_client = c; modbus.accept(mb_client); }
+  const uint32_t now = millis();
+  // free slots whose connection closed, or that sent nothing for a while (a half-open connection,
+  // e.g. after a router restart, would otherwise hold its slot for good)
+  for (uint8_t i = 0; i < MODBUS_CLIENTS; i++)
+    if (mb_clients[i] && (!mb_clients[i].connected() || now - mb_last_ms[i] > MODBUS_IDLE_MS)) mb_clients[i].stop();
+  // a new connection takes a free slot; if all are busy, it replaces the one idle the longest
+  EthernetClient c = eth_server.accept();
+  if (c) {
+    uint8_t slot = 0;
+    for (uint8_t i = 0; i < MODBUS_CLIENTS; i++) {
+      if (!mb_clients[i]) { slot = i; break; }
+      if (now - mb_last_ms[i] > now - mb_last_ms[slot]) slot = i;
+    }
+    if (mb_clients[slot]) mb_clients[slot].stop();
+    mb_clients[slot] = c;
+    mb_last_ms[slot] = now;
   }
-  if (mb_client && mb_client.connected()) {
-    modbus.poll();
-    apply_written_settings();
+  bool any = false;
+  for (uint8_t i = 0; i < MODBUS_CLIENTS; i++) {
+    if (!mb_clients[i] || !mb_clients[i].connected()) continue;
+    modbus.accept(mb_clients[i]);
+    if (modbus.poll()) mb_last_ms[i] = now;          // answered a request
+    any = true;
   }
+  if (any) apply_written_settings();
 }
 
 // ---------------------------------------------------------------- inputs and outputs
