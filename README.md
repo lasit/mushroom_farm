@@ -37,6 +37,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Automation System](./docs/automation_system.md) | Siemens LOGO! 9 controller (I/O map), sensors, wiring, power distribution, humidity/climate control, and BOM |
 | [Fog and Filter Options](./docs/fog_and_filter_options.md) | Fog types, quotes received, the compressor, and the HEPA-ready intake filter |
 | [Controller Options](./docs/controller_options.md) | Why the LOGO! 9 (vs Innotech's Omni C-Zero): rule-by-rule check, parts and cost |
+| [Controller Options for AI-Written Code](./docs/controller_ai_options.md) | **To decide**: about 20 controllers compared for a program an AI writes and tests as text (Arduino Opta recommended), testing, and a learning AI agent |
 | [3D Climate System Model](./tools/model/index.html) | Interactive 3D model of both rooms in the garage, with live simulation |
 | [3D Model Plan](./docs/3d_model_plan.md) | Plan, open questions and layout data for the 3D model |
 
