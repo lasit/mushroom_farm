@@ -109,8 +109,8 @@ The earlier 2D and 3D pages held the pre-con room at 16 °C and the fruiting roo
 | Fans: 2 × Fantech Jetline EcoWatt 150 (exhaust, supply), 1 × Blauberg Centro EC 200 IP55 (recirculation) | Sized for 250 m³/h and the supply filter's pressure; quiet at the 12% baseline (about 28 m³/h). About $2,500 for the three. See [automation_system.md](./automation_system.md#ec-inline-fans). |
 | 4 air-pressure switches (Siemens QBM81-3): one per fan (UI09, UI10, UI11), one across the intake filter (UI05); leak float to UI12 | A failed fan, fallen duct or dirty filter raises the alarm. |
 | Split isolator switch | Lockable, at the outdoor unit. The controller does not switch the split. |
-| Alarm path | LOGO! alarm relay (UO08) → Wi-Fi dry-contact input → Home Assistant → phone. Plus Wi-Fi/Zigbee room sensors straight to Home Assistant as a backup. |
-| **Siemens LOGO! 9** (12/24RCE + DM8 + 3 × AM4, programmed by the owner) | 8 DI, 4 AI, 3 AO, 3 relays, with spares. Replaces the discontinued Omni C20 ([controller_options.md](./controller_options.md)). | Rules for every scenario: [control_sequences.md](./control_sequences.md). See [automation_system.md](./automation_system.md). |
+| Alarm path | Controller alarm relay (UO08) → Wi-Fi dry-contact input → Home Assistant → phone. Plus Wi-Fi/Zigbee room sensors straight to Home Assistant as a backup. |
+| **Arduino Opta RS485** (+ 2 × A0602 + D1608E; C++ program written and tested by an AI agent) | 8 DI, 4 AI, 3 AO, 3 relays, with spares. Replaces the discontinued Omni C20 and the LOGO! 9 plan ([controller options for AI-written code](./controller_ai_options.md), [Opta system](./opta_system.md)). | Rules for every scenario: [control_sequences.md](./control_sequences.md). See [automation_system.md](./automation_system.md). |
 
 No return duct, P10 penetration, return fan, return damper, return spore filter or coil setpoint signal.
 
@@ -124,11 +124,11 @@ No return duct, P10 penetration, return fan, return damper, return spore filter 
 | Custom mixing box | Off-the-shelf 200 mm Y-junction + grille | Same mixing, no box to build. Insulated against sweating. |
 
 | Coolroom unit + fault contact | 3.5 kW inverter wall split + CoolBot | Cheaper, any AC installer can fit and service it. Splits have no fault contact; the pre-con probe (UI04) and the CoolBot's own alerts cover it. |
-| UPS, 4G dialler, beacon, generator inlet | Owner's solar battery + Home Assistant | The solar battery takes over 30 s after a power cut and everything restarts by itself. The LOGO! alarm relay (UO08) goes to Home Assistant through a Wi-Fi input. |
+| UPS, 4G dialler, beacon, generator inlet | Owner's solar battery + Home Assistant | The solar battery takes over 30 s after a power cut and everything restarts by itself. The controller's alarm relay (UO08) goes to Home Assistant through a Wi-Fi input. |
 
 **Pre-con room size (review, 16 Dec 2026).** Three independent checks and CoolBot's own guides: keep the volume (about 3.5-6 m³ is fine; the load comes from the fresh air, not the room), but make it **1.2 m deep, not 1.0 m**, so any brand's 3.5 kW indoor unit fits the end wall and the water gear clears the doorway. Now **2.0 × 1.2 × 2.0 m, 4.8 m³**. Fixes from the same review, all applied: supply outlet 250 mm off the split's centreline and louvres level; filter and UV on the back wall; condensate at 1:50 with a trap through its own brick hole (B3, 14 holes in total); filter on the shed side; light 150 mm flaps; split fan on high; probe and CoolBot sensor away from the jet and the pump; lidded tank and splash-rated gear (expect some mist when the split cycles at low load); 100 mm PIR panels (or 150 mm EPS); no floor insulation. The 3.5 kW split runs short above about 150 m³/h of fresh air in the wet season; the control already backs off then, but a full room of lion's mane is borderline.
 
-Result: 12 inputs and 6 outputs, now on a Siemens LOGO! 9 with spares (the filter switch on UI05 and one fan-failure input per fan were added after the scenario simulations and their independent review).
+Result: 12 inputs and 6 outputs, now on an Arduino Opta RS485 with spares (the filter switch on UI05 and one fan-failure input per fan were added after the scenario simulations and their independent review).
 
 ## Options not taken
 

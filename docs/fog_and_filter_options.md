@@ -8,11 +8,11 @@
 
 | Need | Value |
 |---|---|
-| Humidity | 85-95 % RH. The controller (LOGO! 9) switches the fog on below 87 % and off above 93 % |
+| Humidity | 85-95 % RH. The controller (Arduino Opta) switches the fog on below 87 % and off above 93 % |
 | Water to add | About 5-15 L/day on average, and up to ~2-4 L/h at peak (after watering, or a door opening, or in the dry season) |
 | Room | 9 m² × ~2.4 m. Bags on shelves, so the mist must not settle on caps as drops |
 | Climate | Darwin: the fog's evaporative cooling (~1.3 kW while running) helps, and any added heat hurts |
-| Control | On/off from one LOGO! relay (UO05 = Q1), with the hard-wired 30-min interlock |
+| Control | On/off from one Opta relay (UO05 = relay 1), with the hard-wired 30-min interlock |
 
 ### The five types
 
@@ -114,7 +114,7 @@ Plus, either way:
 |---|---|
 | Water separator + coalescing filter + regulator (FRL), and an auto-drain on the tank | $200-350 |
 | 10 mm nylon/PU air hose, push-fit fittings, ball valve | $60-100 |
-| Pressure switch on the air line to a spare LOGO! input (I10), for a "no air" fog alarm | ~$50 |
+| Pressure switch on the air line to a spare controller input (on the D1608E), for a "no air" fog alarm | ~$50 |
 | Vented, roofed box or lean-to on a paver base (DIY), and a weatherproof 10 A outlet (electrician) | $200-400 |
 
 **Where to buy the budget unit (Dec 2026, check stock before going):**
@@ -124,7 +124,7 @@ Plus, either way:
 
 **Totals:** budget unit about **$900-1,600**; industrial unit about **$3,500-5,400**.
 
-**Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the LOGO! only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
+**Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the controller only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
 - **Running cost:** the compressor uses more power than the high-pressure pump. At 2-6 h of fog a day that's about 1.5-6 kWh a day (~$0.50-2/day), much of it in daylight on solar.
 - **Fits our controls:** one controller relay switches the AKIMist solenoid valve. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
 - **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. The 100 L tank, filter and UV may simplify; confirm how the nozzle reservoir is fed.

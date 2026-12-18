@@ -4,7 +4,7 @@
 
 ## 1. What we are building, in one paragraph
 
-Two small insulated rooms inside a shed in Darwin: a 3 × 3 m mushroom **fruiting room** (18-20 °C, 90% RH, 24/7) and a 2.0 × 1.2 m **pre-con room** beside it, cooled by a 3.5 kW wall split. Three EC fans move filtered shed air through the pre-con room into the fruiting room and out through the front brick wall. A **Siemens LOGO! 9** controller in a wall box runs the fans, fog and lights from sensor readings. Both rooms are wet (90% RH, misting), so **as few electrics as possible go inside them**. A crop is lost in hours if the power or cooling stops, so the farm runs off the **battery-backed side** of our solar system.
+Two small insulated rooms inside a shed in Darwin: a 3 × 3 m mushroom **fruiting room** (18-20 °C, 90% RH, 24/7) and a 2.0 × 1.2 m **pre-con room** beside it, cooled by a 3.5 kW wall split. Three EC fans move filtered shed air through the pre-con room into the fruiting room and out through the front brick wall. An **Arduino Opta** controller in a wall box runs the fans, fog and lights from sensor readings. Both rooms are wet (90% RH, misting), so **as few electrics as possible go inside them**. A crop is lost in hours if the power or cooling stops, so the farm runs off the **battery-backed side** of our solar system.
 
 ## 2. The supply: a farm sub-board
 
@@ -28,14 +28,14 @@ If the board turns out to have room for the split, it can stay there. Your call;
 
 ## 3. The controller box
 
-**IP66 polycarbonate wall box, about 500 high × 400 wide × 200 deep, with a mounting plate**, on the pre-con front wall, right of the door, base at about 1.2 m*. Please supply it (it's cheaper through you than through RS). A 4.3" touch display (LOGO! TDE) goes in the door: please cut the opening to its template.
+**IP66 polycarbonate wall box, about 500 high × 400 wide × 200 deep, with a mounting plate**, on the pre-con front wall, right of the door, base at about 1.2 m*. Please supply it (it's cheaper through you than through RS). No door cut-out for now: a 7" touch panel may be added later.
 
 On the mounting plate, two DIN rails about 35 cm long:
 
 | Part | Who supplies |
 |---|---|
 | Isolator or switch for the box, and small breakers: 24 V supply, fans, lights/UV/fog | **You** |
-| Siemens LOGO! 9 base + DM8 + 3 × AM4, LOGO!Power 24 V 2.5 A | **We do** (ordered from RS) |
+| Arduino Opta RS485 + 2 × A0602 + D1608E (DIN rail, joined by their side connectors; each module also needs its own 24 V and 0 V), Finder 24 V 2.5 A supply | **We do** |
 | 3 × Finder 38.51 relays (24 V DC coil): lights, fog, spare | **We do** |
 | 4 × fused terminals (5×20 fuses) for the 24 V sensor feeds; earth terminals; end stops | **We do** |
 | Brainboxes SW-505 Ethernet switch (24 V DC) | **We do** |
@@ -43,13 +43,13 @@ On the mounting plate, two DIN rails about 35 cm long:
 | 240 V terminals, wiring duct, glands (IP68, about 10 × M20 + 4 × M25) | **You** |
 | Shelly dry-contact input (alarm to Home Assistant) | **We do** |
 
-The I/O list and wiring diagram: [automation_system.md](./automation_system.md#wiring-diagram). We program the LOGO! ourselves.
+The I/O list and wiring diagram: [automation_system.md](./automation_system.md#wiring-diagram). We program the controller ourselves.
 
-**Fog interlock (hard-wired, please don't skip), all at 24 V:** 24 V → **tank-low float** (closed = water OK) → LOGO! I4 and on to → **leak float** (closed = dry) → LOGO! I8 and on to → **Q1** → **30-min "maximum on" timer** (24 V DIN) → **fog relay coil**. Only the fog relay's contact switches the 240 V fog load. So the fog stops on low water or a leak even if the controller hangs, and no float carries mains. Diagram: [automation_system.md](./automation_system.md#logo-9-compatibility-check-dec-2026).
+**Fog interlock (hard-wired, please don't skip), all at 24 V:** 24 V → **tank-low float** (closed = water OK) → Opta I4 and on to → **leak float** (closed = dry) → Opta I8 and on to → **Opta relay 1** → **30-min "maximum on" timer** (24 V DIN) → **fog relay coil**. Only the fog relay's contact switches the 240 V fog load. So the fog stops on low water or a leak even if the controller hangs, and no float carries mains. Diagram: [automation_system.md](./automation_system.md#opta-compatibility-check-dec-2026).
 
-**Pressure switches (I1, I5, I6, I7):** fit a **2.2 kΩ 1 W resistor** from each of these inputs to 0 V. The QBM81-3 contacts need at least 10 mA at 24 V, more than a LOGO! input draws. We supply the resistors.
+**Pressure switches (I1, I5, I6, I7):** fit a **2.2 kΩ 1 W resistor** from each of these inputs to 0 V. The QBM81-3 contacts need at least 10 mA at 24 V, more than an Opta input draws (~2.7 mA). We supply the resistors.
 
-**Manual overrides** beside the box (or in its door): fans OFF/AUTO/ON and fog OFF/AUTO/ON, wired so AUTO goes through the LOGO! and ON bypasses it. The sub-board main switch is the all-off.
+**Manual overrides** beside the box (or in its door): fans OFF/AUTO/ON and fog OFF/AUTO/ON, wired so AUTO goes through the controller and ON bypasses it. The sub-board main switch is the all-off.
 
 ## 4. What to wire, device by device
 

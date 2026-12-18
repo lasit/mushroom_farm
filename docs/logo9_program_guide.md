@@ -1,5 +1,7 @@
 # LOGO! 9 Program Guide: Building the Fruiting Room Program
 
+> **Reference only (Dec 2026).** The controller is now an **Arduino Opta RS485**, programmed in C++ by an AI agent ([why](./controller_ai_options.md), [Opta system](./opta_system.md)); the LOGO! was never ordered. Stages 1-6 below were built and tested in the Soft Comfort simulator. They stay as a checked record of the rules, and their test tables become automatic tests of the Opta program.
+
 *Dec 2026. A step-by-step guide to building the program in **LOGO! Soft Comfort V9** (demo or licensed) and testing it in the simulator. Every rule comes from [control_sequences.md](./control_sequences.md); if this guide and that document disagree, that document wins. Hardware and terminals: [automation_system.md](./automation_system.md#io-configuration).*
 
 **How to use it:**

@@ -68,7 +68,7 @@
     S.rhFault = RHm < 20;
     const err = Trm - target;
     const on = S.power;
-    // ---- controller (LOGO! 9) ----
+    // ---- controller (Arduino Opta) ----
     // CO2 demand: 600 -> 1100 ppm = 12 -> 100%. Sensor fault: fixed 40% so the room still breathes.
     S.co2d = S.co2Fault ? 40 : S.co2Over ? 100 : clamp(12 + 88 * (Cm - 600) / 500, 12, 100);
     // temperature PI: only adds fresh air when the room is over target

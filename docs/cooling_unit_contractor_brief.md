@@ -30,7 +30,7 @@ shed air (28-250 m³/h, 31 °C, dew point 25 °C)
 
 **The CoolBot.** We buy and fit the CoolBot (Pro, with Wi-Fi) ourselves, following its guide, or you can fit it if you're happy to. It clips a small heater onto the split's room sensor so the split keeps cooling below its normal 16-18 °C minimum, and a probe on the coil fins pauses cooling to defrost if ice forms. Please leave access to the indoor unit's sensor and fins.
 
-**Not needed.** No coolroom condensing unit, no refrigeration controller, no duct into the coil, and no fault contact or control wiring to our controller. Our controller (a Siemens LOGO! 9) only measures the pre-con temperature with its own probe and alarms if the room warms up.
+**Not needed.** No coolroom condensing unit, no refrigeration controller, no duct into the coil, and no fault contact or control wiring to our controller. Our controller (an Arduino Opta) only measures the pre-con temperature with its own probe and alarms if the room warms up.
 
 ## 3. What the pre-con room builder needs to know
 

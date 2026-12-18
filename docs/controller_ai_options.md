@@ -1,8 +1,8 @@
 # Controller Options When an AI Writes the Code
 
-*Dec 2026. Research note, no decision yet. The LOGO! 9 program is built to Stage 6 of the [program guide](./logo9_program_guide.md), and the LOGO! hardware is not yet ordered. This page asks one question: **if the whole control program should be written, tested and maintained by an AI agent, as text in this repo, which controller should the room use?** It compares about 20 controllers against the room's real I/O and rules, and sketches how testing, simulation and a learning AI agent would work.*
+*Dec 2026. Research note, now decided (below). The LOGO! 9 program was built to Stage 6 of the [program guide](./logo9_program_guide.md), and the LOGO! hardware is not yet ordered. This page asks one question: **if the whole control program should be written, tested and maintained by an AI agent, as text in this repo, which controller should the room use?** It compares about 20 controllers against the room's real I/O and rules, and sketches how testing, simulation and a learning AI agent would work.*
 
-> **Recommendation (to decide): Arduino Opta Lite + 2 × Opta Analog Expansion (A0602), programmed in C++, about $1,000-1,150 inc GST for the controller parts** (vs $1,948 for the LOGO! set). Runner-up if more heat margin or a single Linux box is wanted: **Revolution Pi Connect 5** + DIO + 2 × AIO, programmed in Python, about $3,400 inc GST. Either way, the hard-wired fog interlocks, the fail-safe alarm relay and the [control sequences](./control_sequences.md) stay exactly as they are.
+> **Decision (owner, Dec 2026): Arduino Opta RS485 (Finder "Opta Plus") + 2 × Opta Analog Expansion (A0602) + 1 × Opta Digital Expansion (D1608E), programmed in C++: $1,509 inc GST for the controller parts** (vs $1,948 for the LOGO! set). The RS485 model rather than the Lite, for growth over Modbus RTU; a second Opta RS485 will run pasteurisation later. Full system: [Opta control system](./opta_system.md). The comparison below was written before the decision and is kept as the record of why. Runner-up: **Revolution Pi Connect 5** + DIO + 2 × AIO, programmed in Python, about $3,400 inc GST.
 
 Prices are from Australian retailer listings found in Dec 2026 (element14, DigiKey AU, Core Electronics, RS Australia). Some came from search snippets, not live pages: **check stock and price before ordering.** Points marked *(verify)* could not be confirmed from a datasheet.
 
@@ -101,19 +101,24 @@ All of these can be programmed in IEC Structured Text (a text language), but in 
 
 ### 4.1 The parts
 
-| Part | Order code | What it does here | Price (inc GST, Dec 2026) |
+As decided (Dec 2026). Full detail of each module and the terminal map: [Opta control system](./opta_system.md#4-the-fruiting-room-controller).
+
+| Part | Order code | What it does here | Price (Core Electronics / element14, inc GST, Dec 2026) |
 |---|---|---|---|
-| Arduino Opta Lite | AFX00003 | 8 inputs (24 V digital) → the 8 digital inputs. 4 relays, 10 A → fog interface relay, lights interface relay, alarm, spare. Ethernet, real-time clock | ~$239-275 (element14, DigiKey AU, Core) |
-| Opta Analog Expansion A0602 #1 | AFX00007 | 4 channels as 4-20 mA inputs (CO₂, TR, RH, TP) + 2 as 0-10 V outputs (exhaust, supply) | ~$340-395 |
-| Opta Analog Expansion A0602 #2 | AFX00007 | 1 × 0-10 V output (recirculation) + 7 spare channels (spare sensors, a 4th fan) | ~$340-395 |
-| 24 V DC DIN power supply ≥ 2.5 A | any (e.g. Mean Well) | Same job as the LOGO!Power | ~$60-120 |
-| **Controller total** | | | **~$1,000-1,150** |
+| Arduino Opta RS485 (Finder "Opta Plus") | AFX00001 | 8 inputs (24 V digital) → the 8 digital inputs. 4 relays, 10 A → fog interface relay, lights interface relay, alarm, spare. Ethernet, **RS485** (Modbus RTU for later devices), real-time clock | $294.95 |
+| Opta Analog Expansion A0602 #1 | AFX00007 | 4 channels as 4-20 mA inputs (CO₂, TR, RH, TP) + 2 as 0-10 V outputs (exhaust, supply) | $394.95 |
+| Opta Analog Expansion A0602 #2 | AFX00007 | 1 × 0-10 V output (recirculation) + 6 spare channels (spare sensors, a PT100, a 4th fan) | $394.95 |
+| Opta Digital Expansion D1608E | AFX00005 | 16 spare inputs + 8 spare relays | $269.95 |
+| Finder 78 series 24 V DC 2.5 A DIN supply | 78.60.1.230.2402 | Same job as the LOGO!Power | $154.33 |
+| **Controller total** | | | **$1,509** |
 
-Unchanged from the LOGO! plan: the box, fog and lights interface relays, fused terminals, Ethernet switch, sensors, fans, signal generator. Not needed: Soft Comfort licence, DM8, TDE display (Home Assistant on a phone or tablet replaces it).
+Unchanged from the LOGO! plan: the box, fog and lights interface relays, fused terminals, Ethernet switch, sensors, fans, signal generator. Not needed: Soft Comfort licence, TDE display (Home Assistant on a phone or tablet replaces it; a 7" Modbus panel can go in the door later).
 
-**Why two A0602s:** each A0602 has 8 channels that can each be an input or an output, but its datasheet recommends **no more than 2 outputs at once** (heat inside the module). Three fans need three outputs. The cheaper alternative is to run the third fan from one of the A0602's PWM outputs if the chosen EC fan takes a PWM speed signal: check the fan before deciding. The second module also gives the spare inputs the LOGO! plan's third AM4 was for.
+**Why RS485, not the Lite:** the same Opta with an RS485 port (about $20-50 more). That port is how the system grows: energy meters, thermocouple modules, remote I/O, panel instruments, all over Modbus RTU. The WiFi model adds only Wi-Fi, which a cabled controller doesn't need.
 
-**Digital-input spares:** the Opta's 8 inputs are all used, as on the LOGO! base. If spares are needed (purge button, second leak float), add an Opta Digital Expansion (16 inputs + 8 relays, ~$280) later.
+**Why two A0602s:** each A0602 has 8 channels that can each be an input or an output, but its datasheet recommends **no more than 2 outputs at once** (heat inside the module). Three fans need three outputs. (Running the third fan from a PWM output was the cheaper alternative; the owner chose room to grow instead.)
+
+**Why the D1608E:** the Opta's 8 inputs are all used, as on the LOGO! base. The D1608E gives 16 inputs and 8 relays spare from day one (purge button, second leak float, AKIMist air switch, a heater).
 
 ### 4.2 Why this one
 
@@ -203,29 +208,25 @@ This repo and the website are public. Room data is harmless, but the diary may n
 
 ## 7. Cost compared
 
-| | LOGO! 9 (current plan) | **Arduino Opta (recommended)** | Revolution Pi | Beckhoff CX7000 |
+| | LOGO! 9 (earlier plan) | **Arduino Opta (chosen)** | Revolution Pi | Beckhoff CX7000 |
 |---|---|---|---|---|
-| Controller + I/O | $1,948 inc software | **~$1,000-1,150** | ~$3,400 | ~$2-3k *(quote)* |
+| Controller + I/O | $1,948 inc software | **$1,509** (with 16 inputs and 8 relays spare) | ~$3,400 | ~$2-3k *(quote)* |
 | Software | included above | free | free | free IDE; paid Modbus/MQTT licences |
 | Build/test PC | Windows (Soft Comfort) | any (Linux CI) | any (Linux CI) | Windows |
 | AI writes the program | ❌ | ✅ | ✅ | ✅ text, ❌ Linux CI |
 | Heat rating | 55 °C | 50 °C | 60 °C | 60 °C |
 
-## 8. If the Opta is chosen: what changes
+## 8. What changed when the Opta was chosen (Dec 2026)
 
-Nothing needs buying before the program is proven, the same rule as for the LOGO!:
-
-1. **Write and test the program first, with no hardware:** logic, rule tests, scenario simulation, all in CI. This is the equivalent of the LOGO! simulator stage, and is free.
-2. **Check two things before ordering:** that the A0602 is fully supported on the chosen Arduino core, and whether the EC fans accept PWM (one A0602 instead of two).
-3. **Order** the Opta parts in place of the LOGO! set ([ordering plan](./ordering_plan.md)).
-4. **Bench test** with the signal generator, as already planned.
-5. **Update the docs** that name the LOGO!: [automation system](./automation_system.md) (I/O map), [electrician brief](./electrician_brief.md) (terminal list, no TDE cut-out), [shopping list](./shopping_list.md), [build order checklist](./build_order_checklist.md). The [program guide](./logo9_program_guide.md) is kept as the record of the rules as built and tested in the LOGO! simulator.
+1. **Docs updated** from the LOGO! to the Opta: [automation system](./automation_system.md) (parts, I/O map, wiring), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md), [electrician brief](./electrician_brief.md), [build order checklist](./build_order_checklist.md), [control sequences](./control_sequences.md) (programming notes). The [program guide](./logo9_program_guide.md) is kept as the record of the rules as built and tested in the LOGO! simulator.
+2. **Next:** the program and its tests are written first, with no hardware: rules, rule tests, scenario simulation, all in CI. This is the equivalent of the LOGO! simulator stage, and is free. Then order, then bench test with the signal generator.
+3. **A second Opta RS485** for pasteurisation is planned ([Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later)).
 
 Unchanged: sensors, fans, the box, wiring types, interlocks, override switches, alarm relay, Home Assistant.
 
 ## 9. Open questions
 
-- [ ] Do the chosen EC fans accept a PWM speed signal? (decides 1 or 2 A0602)
+- [x] One or two A0602: two (room to grow), decided Dec 2026
 - [ ] Is the A0602 fully supported on the Zephyr core yet, or start on Mbed and pin it?
 - [ ] How hot does the box position get in the build-up season? (a cheap logger in that spot for a week answers it)
 - [ ] Where does long-term data live: Home Assistant's computer, or a separate small PC?
@@ -237,7 +238,7 @@ Unchanged: sensors, fans, the box, wiring types, interlocks, override switches, 
 - Opta Analog Expansion datasheet (AFX00007): https://docs.arduino.cc/resources/datasheets/AFX00007-datasheet.pdf
 - Opta in PlatformIO: https://docs.platformio.org/en/latest/boards/ststm32/opta.html
 - Arduino Zephyr core 0.90.0 stable (Jul 2026): https://blog.arduino.cc/2026/07/29/arduino-core-on-zephyr-0-90-0-is-officially-stable-and-leaving-beta/
-- Opta Lite at element14 AU: https://au.element14.com/arduino/afx00003/arduino-opta-lite-board-cortex/dp/4141844 · DigiKey AU: https://www.digikey.com.au/en/products/detail/arduino/AFX00003/17051272 · A0602 at Core: https://core-electronics.com.au/arduino-pro-opta-ext-a0602.html
+- Opta prices: Core Electronics (https://core-electronics.com.au/), Opta RS485 $294.95, A0602 https://core-electronics.com.au/arduino-pro-opta-ext-a0602.html. Opta Lite at element14 AU: https://au.element14.com/arduino/afx00003/arduino-opta-lite-board-cortex/dp/4141844
 - Portenta Machine Control datasheet: https://docs.arduino.cc/resources/datasheets/AKX00032-datasheet.pdf
 - Industrial Shields ESP32 PLC family: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8734/ESP32-PLC-Family-Datasheet.pdf
 - CONTROLLINO MAXI Automation: https://www.controllino.com/wp-content/uploads/2023/05/CONTROLLINO_MAXI_AUTOMATION_Datasheet.pdf
