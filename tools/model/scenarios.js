@@ -125,5 +125,5 @@
     return { rows, summary, end };
   }
 
-  window.Scenarios = { SCENARIOS, run, weather };
+  window.Scenarios = { SCENARIOS, run, weather, power };
 })();

@@ -1,12 +1,12 @@
-name: Farm models (production flow)
+name: Farm models (production flow + room climate)
 
 # Checks the production flow model on every change to it. Docs: docs/production_model.md
 on:
   pull_request:
-    paths: ['tools/flow/**', '.github/workflows/models.yml']
+    paths: ['tools/flow/**', 'tools/model/**', '.github/workflows/models.yml']
   push:
     branches: [main]
-    paths: ['tools/flow/**', '.github/workflows/models.yml']
+    paths: ['tools/flow/**', 'tools/model/**', '.github/workflows/models.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,3 +22,5 @@ jobs:
         with:
           node-version: 20
       - run: node tools/flow/test_flow.js
+      - name: Flow -> climate link (a year in the room)
+        run: node tools/flow/test_link.js
