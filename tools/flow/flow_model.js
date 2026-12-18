@@ -22,8 +22,8 @@
     // equipment and space
     ['grainBagKg', 'Equipment', 'Grain bag size (hydrated)', 'kg', 2, 'Owner'],
     ['cookerBags', 'Equipment', 'Grain bags per pressure-cooker cycle', 'bags', 4, 'Owner'],
-    ['cookerHours', 'Equipment', 'Pressure-cooker cycle', 'h', 2, 'Owner'],
-    ['cookerMaxPerDay', 'Equipment', 'Most cooker cycles in a day', 'cycles', 2, 'Assumption (cycle + cooling)'],
+    ['cookerHours', 'Equipment', 'Pressure-cooker cycle (heat up, hold, cool down)', 'h', 2, 'Owner'],
+    ['cookerDayHours', 'Equipment', 'Cooker time you can fit in a day (cycles per day = this ÷ the cycle)', 'h', 4, 'Assumption: 2 cycles of 2 h'],
     ['growBagKg', 'Equipment', 'Grow bag size (wet)', 'kg', 5, 'Owner'],
     ['steamBags', 'Equipment', 'Bags per steam batch (tub + boiler)', 'bags', 50, 'Owner'],
     ['steamHours', 'Equipment', 'Steam time (bags above water, automated boiler)', 'h', 18, 'Owner'],
@@ -106,7 +106,7 @@
     ['tPack', 'Labour', 'Weigh and pack', 'min/kg', 4, 'Assumption'],
     ['tClean', 'Labour', 'Empty and clean a rack', 'min/rack', 60, 'Assumption'],
     ['tPickup', 'Labour', 'Pickup day (customers)', 'min/day', 45, 'Assumption'],
-    ['tWeekly', 'Labour', 'Weekly cleaning, checks and admin (Fridays)', 'min/week', 90, 'Assumption'],
+    ['tWeekly', 'Labour', 'Weekly cleaning, checks and admin (on the first steaming day)', 'min/week', 90, 'Assumption'],
     // the room climate model, driven by the racks in the fruiting room (tools/flow/farm_link.js)
     ['startMonth', 'Room climate', 'Month of week 0 (1 Jan … 12 Dec)', 'month', 1, 'Wet season Nov-Apr, dry May-Oct'],
     ['bagHeatScale', 'Room climate', "A 5 kg Master's Mix bag's heat and CO₂, vs the climate model's bag", '×', 1, 'Unknown until measured: production_planning.md, cooling capacity'],
@@ -126,15 +126,70 @@
   const TASKS = { lc: 'Liquid culture', grain: 'Grain spawn', substrate: 'Substrate and steaming', inoc: 'Inoculating grow bags',
     move: 'Moving racks', harvest: 'Harvest and packing', clean: 'Emptying and cleaning', sales: 'Pickups', weekly: 'Weekly cleaning and admin' };
 
+  // Allowed range of every parameter: [min, max, whole numbers only]. Set by unit, then a few per key.
+  // Values outside it are pulled back in by sanitize(), so a typo can't hang or break the page
+  // (0 bags per cooker cycle used to loop forever; 0 weeks crashed; 100 % moisture gave $ trillions per kg).
+  const BIG = 1e6;
+  const BY_UNIT = {
+    weeks: [1, 520, true], week: [0, 520, true], 'kg/week': [0, 100000, false], '%': [0, 100, false], bags: [1, 10000, true],
+    runs: [0, 2000, true], kg: [0.1, 1000, false], h: [0, 24, false], racks: [1, 100, true], days: [0, 365, true],
+    ml: [1, 10000, false], month: [1, 12, true], '×': [0, 20, false], 'h of day': [0, 22, false], '%/h': [0, 100, false],
+    min: [0, 1440, false], '$/kWh': [0, 100, false], kWh: [0, 10000, false],
+  };
+  const BY_KEY = {
+    weeks: [1, 520, true], rampWeeks: [0, 520, true], cookerHours: [0.25, 24, false], cookerDayHours: [0.25, 24, false],
+    steamHours: [0, 240, false], coolHours: [0, 240, false], growBagKg: [0.5, 50, false], grainBagKg: [0.1, 20, false],
+    sawdustSackKg: [1, 1000, false], soySackKg: [1, 1000, false], grainSackKg: [1, 1000, false], lcJarMl: [10, 10000, false],
+    substrateMoisture: [0, 95, false], grainMoisture: [0, 95, false], safetyStock: [0, 500, false],
+    pinDays: [0, 30, true], doorMaxMin: [0, 120, false], moveDoorMin: [0, 120, false],
+  };
+  const BY_SUFFIX = { flushDays: [1, 30, true], spawnRate: [1, 100, false], be: [0, 300, false], grainContam: [0, 99, false], growContam: [0, 99, false] };
+  function limitsOf(key, unit) {
+    const suffix = key.includes('.') ? key.split('.')[1] : null;
+    if (BY_KEY[key]) return BY_KEY[key];
+    if (suffix && BY_SUFFIX[suffix]) return BY_SUFFIX[suffix];
+    if (BY_UNIT[unit]) return BY_UNIT[unit];
+    if (/^min\//.test(unit)) return [0, 10000, false];       // task times
+    if (/^\$/.test(unit)) return [0, BIG, false];             // prices
+    return null;                                              // text (weekday lists)
+  }
+  const LIMITS = Object.fromEntries(P.map(([key, , , unit]) => [key, limitsOf(key, unit)]));
+
   const defaults = () => Object.fromEntries(P.map(p => [p[0], p[4]]));
-  const meta = () => P.map(([key, group, label, unit, def, note]) => ({ key, group, label, unit, def, note }));
-  const listOf = v => String(v).split(/[ ,;]+/).filter(s => s !== '').map(Number).filter(n => n >= 0 && n <= 6);
+  const meta = () => P.map(([key, group, label, unit, def, note]) => {
+    const l = LIMITS[key];
+    return { key, group, label, unit, def, note, min: l ? l[0] : null, max: l ? l[1] : null, int: l ? l[2] : false };
+  });
+  // weekdays 0 (Mon) … 6 (Sun): whole numbers only, no repeats, in order
+  const listOf = v => [...new Set(String(v == null ? '' : v).split(/[ ,;]+/).filter(s => s !== '').map(Number)
+    .filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
+
+  // One clean parameter set from anything (saved values, an imported file, a shared link): only known keys,
+  // each converted to the type of its default and kept inside its range; bad or missing values -> default.
+  function sanitize(params) {
+    const d = defaults(), src = params && typeof params === 'object' ? params : {}, out = {};
+    // older saves had "most cooker cycles in a day": turn it into cooker hours a day
+    const legacy = Object.assign({}, src);
+    if (legacy.cookerDayHours == null && legacy.cookerMaxPerDay != null) legacy.cookerDayHours = Number(legacy.cookerMaxPerDay) * Number(legacy.cookerHours != null ? legacy.cookerHours : d.cookerHours);
+    for (const k in d) {
+      const def = d[k], raw = legacy[k];
+      if (typeof def === 'string') { out[k] = raw == null ? def : listOf(raw).join(','); continue; }
+      let v = raw == null || raw === '' ? NaN : Number(raw);
+      if (!isFinite(v)) { out[k] = def; continue; }
+      const l = LIMITS[k];
+      if (l) { if (l[2]) v = Math.round(v); v = Math.min(l[1], Math.max(l[0], v)); }
+      out[k] = v;
+    }
+    return out;
+  }
 
   // ---------------------------------------------------------------- helpers
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const binom = (n, p, r) => { let k = 0; for (let i = 0; i < n; i++) if (r() < p) k++; return k; };
   const normal = r => { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const V = (p, v, k) => p[v + '.' + k];
+  const steamDays = p => Math.ceil((p.steamHours + p.coolHours) / 24);            // steam day -> inoculation day
+  const cyclesPerDay = p => Math.max(1, Math.floor(p.cookerDayHours / p.cookerHours + 1e-9));   // at least one a day
 
   // derived figures for one variety
   function perBag(p, v) {
@@ -143,9 +198,20 @@
     const kgPerBag = dryKg * V(p, v, 'be') / 100;                        // per bag that survives
     const kgPerBagMade = kgPerBag * (1 - V(p, v, 'growContam') / 100);   // per bag inoculated
     const growPerGrain = p.grainBagKg / spawnKg;                          // grow bags one grain bag inoculates
-    const daysInRack = V(p, v, 'incDays') + V(p, v, 'toFlush1') + V(p, v, 'betweenFlush') + V(p, v, 'flushDays') + V(p, v, 'afterFlush2') + p.rackTurnDays;
+    // a rack is filled on the steaming day and is free again after it is cleaned
+    const daysInRack = steamDays(p) + V(p, v, 'incDays') + V(p, v, 'toFlush1') + V(p, v, 'betweenFlush') + V(p, v, 'flushDays') + V(p, v, 'afterFlush2') + p.rackTurnDays;
     const daysInRoom = V(p, v, 'toFlush1') + V(p, v, 'betweenFlush') + V(p, v, 'flushDays') + V(p, v, 'afterFlush2');
     return { dryKg, spawnKg, kgPerBag, kgPerBagMade, growPerGrain, daysInRack, daysInRoom };
+  }
+
+  // A rack can only be refilled on a steaming day: the average days from one fill to the next, given the
+  // days it is busy and the steaming weekdays (e.g. 38 busy days with Friday steaming -> 42 days).
+  function rackCycle(p, busy) {
+    const days = listOf(p.batchWeekdays);
+    if (!days.length) return Infinity;
+    let sum = 0;
+    for (const s of days) { let d = s + busy; while (!days.includes(((d % 7) + 7) % 7)) d++; sum += d - s; }
+    return sum / days.length;
   }
 
   // ---------------------------------------------------------------- capacity by resource (steady state, kg/week)
@@ -154,23 +220,23 @@
     const avg = f => mix.reduce((s, [v, w]) => s + w * f(perBag(p, v), v), 0);
     const kgPerBagMade = avg(b => b.kgPerBagMade);
     const bagsPerRack = Math.min(p.bagsPerRack, p.steamBags);
-    const rackDays = avg(b => b.daysInRack), roomDays = avg(b => b.daysInRoom);
-    const batchDays = listOf(p.batchWeekdays).length || 1;
+    const rackDays = rackCycle(p, Math.round(avg(b => b.daysInRack))), roomDays = avg(b => b.daysInRoom);
+    const batchDays = listOf(p.batchWeekdays).length, perDay = cyclesPerDay(p);
     // labour minutes per bag made and per kg
     const grainPerBag = avg((b, v) => 1 / b.growPerGrain * (1 + V(p, v, 'grainContam') / 100));
     const minPerBag = p.tMixBag + p.tInoc + p.tSteam / bagsPerRack + p.tUnload / bagsPerRack + p.tMove / bagsPerRack + p.tClean / bagsPerRack
       + grainPerBag * (p.tGrainPrep + p.tGrainInoc + p.tGrainShake + p.tCooker / p.cookerBags + p.tLcJar * p.lcMlPerGrainBag / p.lcJarMl);
     const minPerKg = minPerBag / kgPerBagMade + p.tHarvest + p.tPack;
-    const fixedMin = p.tWeekly + p.tPickup * (listOf(p.pickupWeekdays).length || 1);
+    const fixedMin = (batchDays ? p.tWeekly : 0) + p.tPickup * listOf(p.pickupWeekdays).length;
     const availMin = 60 * ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].reduce((s, d) => s + Number(p['hours' + d]), 0);
     const kg = bags => bags * kgPerBagMade;
     return {
       kgPerBagMade, minPerBag, minPerKg, availHours: availMin / 60,
       rows: [
-        { key: 'racks', label: `Racks (${p.racks} × ${bagsPerRack} bags, ~${(rackDays / 7).toFixed(1)} weeks each)`, kg: kg(p.racks * bagsPerRack / (rackDays / 7)) },
+        { key: 'racks', label: `Racks (${p.racks} × ${bagsPerRack} bags, ${isFinite(rackDays) ? `~${(rackDays / 7).toFixed(1)} weeks each, steaming day to steaming day` : 'no steaming days'})`, kg: isFinite(rackDays) ? kg(p.racks * bagsPerRack / (rackDays / 7)) : 0 },
         { key: 'room', label: `Fruiting room (${p.fruitingRacks} racks, ~${(roomDays / 7).toFixed(1)} weeks each)`, kg: kg(p.fruitingRacks * bagsPerRack / (roomDays / 7)) },
-        { key: 'steam', label: `Steamer (${batchDays} batch day${batchDays > 1 ? 's' : ''} a week, ${bagsPerRack} bags per rack)`, kg: kg(batchDays * bagsPerRack) },
-        { key: 'cooker', label: `Pressure cooker (${p.cookerMaxPerDay} cycles a day × ${p.cookerBags} grain bags)`, kg: kg(7 * p.cookerMaxPerDay * p.cookerBags / grainPerBag) },
+        { key: 'steam', label: `Steamer (${batchDays} batch day${batchDays === 1 ? '' : 's'} a week, ${bagsPerRack} bags per rack)`, kg: kg(batchDays * bagsPerRack) },
+        { key: 'cooker', label: `Pressure cooker (${perDay} cycle${perDay > 1 ? 's' : ''} a day × ${p.cookerBags} grain bags)`, kg: kg(7 * perDay * p.cookerBags / grainPerBag) },
         { key: 'labour', label: `Your hours (${(availMin / 60).toFixed(0)} h a week, ~${minPerKg.toFixed(0)} min per kg)`, kg: Math.max(0, (availMin - fixedMin) / minPerKg) },
       ],
     };
@@ -192,7 +258,7 @@
       // which variety is behind its share
       const v = lion > 0 && (madeLm + madeOy === 0 ? lion >= 0.5 : madeLm / (madeLm + madeOy) < lion) ? 'lm' : 'oy';
       const b = perBag(p, v);
-      const dInoc = d + Math.ceil((p.steamHours + p.coolHours) / 24);
+      const dInoc = d + steamDays(p);
       const dMove = dInoc + V(p, v, 'incDays');
       const dHarvest = dMove + V(p, v, 'toFlush1') + 1;
       // an empty farm starts from scratch: the liquid culture and the grain for this batch must fit after day 0
@@ -218,6 +284,17 @@
     return { batches, blocked };
   }
 
+  // Cooker days for a batch: [{ day, cycles, bags }], last cycles on the day before the grain is inoculated
+  function cookerDays(p, b) {
+    const per = cyclesPerDay(p), cycles = Math.ceil(b.grainBags / p.cookerBags), out = [];
+    for (let c = 0; c < cycles; c++) {
+      const day = b.dGrainInoc - 1 - Math.floor(c / per), bags = Math.min(p.cookerBags, b.grainBags - c * p.cookerBags);
+      const x = out.find(o => o.day === day);
+      if (x) { x.cycles++; x.bags += bags; } else out.push({ day, cycles: 1, bags });
+    }
+    return out.sort((a, b2) => a.day - b2.day);
+  }
+
   // ---------------------------------------------------------------- one run (random or expected)
   function simulate(p, batches, r) {
     const days = p.weeks * 7, D = [];
@@ -238,9 +315,11 @@
       // labour and equipment, day by day
       const jars = Math.ceil(b.grainBags * p.lcMlPerGrainBag / p.lcJarMl);
       add(b.dLc, 'lc', jars * p.tLcJar); use(b.dLc, 'lcJars', jars);
-      const cycles = Math.ceil(b.grainBags / p.cookerBags);
-      for (let c = 0; c < cycles; c++) { const day = b.dGrainInoc - 1 - Math.floor(c / p.cookerMaxPerDay); add(day, 'grain', p.tCooker); if (day >= 0 && day < days) D[day].cooker++; }
-      add(b.dGrainInoc - 1, 'grain', b.grainBags * p.tGrainPrep); use(b.dGrainInoc - 1, 'grainKg', b.grainBags * p.grainBagKg * (1 - p.grainMoisture / 100)); use(b.dGrainInoc - 1, 'grainBags', b.grainBags);
+      // grain is prepared and cooked on the day of its cooker cycle (extra cycles spill to the days before)
+      for (const c of cookerDays(p, b)) {
+        add(c.day, 'grain', c.cycles * p.tCooker + c.bags * p.tGrainPrep); if (c.day >= 0 && c.day < days) D[c.day].cooker += c.cycles;
+        use(c.day, 'grainKg', c.bags * p.grainBagKg * (1 - p.grainMoisture / 100)); use(c.day, 'grainBags', c.bags);
+      }
       add(b.dGrainInoc, 'grain', b.grainBags * p.tGrainInoc);
       add(b.dGrainInoc + Math.round(V(p, v, 'grainDays') / 3), 'grain', b.grainBags * p.tGrainShake);
       add(b.dSteam, 'substrate', bags * p.tMixBag + p.tSteam); if (b.dSteam < days) D[b.dSteam].steam++;
@@ -258,10 +337,10 @@
       for (let d = Math.max(0, b.dMove); d < Math.min(days, b.dOut); d++) { D[d].fruit += good; D[d].racksRoom++; D[d].varieties.add(v); }
     }
     // weekly fixed work, pickups and sales (FIFO, with shelf life)
-    const pickups = listOf(p.pickupWeekdays), lots = [];
+    const pickups = listOf(p.pickupWeekdays), lots = [], adminDay = listOf(p.batchWeekdays)[0];
     let sold = 0, waste = 0;
     for (let d = 0; d < days; d++) {
-      if (d % 7 === 4) add(d, 'weekly', p.tWeekly);
+      if (d % 7 === adminDay) add(d, 'weekly', p.tWeekly);      // on the first steaming day of the week
       for (const v of ['oy', 'lm']) if (D[d].kg[v] > 0) lots.push({ v, kg: D[d].kg[v], exp: d + V(p, v, 'shelfDays') });
       D[d].sold = 0; D[d].waste = 0;
       for (const l of lots) if (l.kg > 0 && l.exp < d) { D[d].waste += l.kg; l.kg = 0; }
@@ -287,9 +366,12 @@
         if (m / 60 > hrs[x.d % 7] + 1e-9) overDays++;
       }
       const sum = f => ds.reduce((s, x) => s + f(x), 0), max = f => Math.max(...ds.map(f));
+      const pk = ds.reduce((a, x) => (x.racksInc + x.racksRoom > a.racksInc + a.racksRoom ? x : a), ds[0]);
       W.push({ w, demand: demandOn(p, w), oy: sum(x => x.kg.oy), lm: sum(x => x.kg.lm), sold: sum(x => x.sold), waste: sum(x => x.waste),
         task, hours: Object.values(task).reduce((a, b) => a + b, 0), avail: hrs.reduce((a, b) => a + b, 0), overDays,
         grain: max(x => x.grain), inc: max(x => x.inc), fruit: max(x => x.fruit), racksInc: max(x => x.racksInc), racksRoom: max(x => x.racksRoom),
+        // racks in use: the busiest day (incubation + room on the same day), and how that day splits
+        racks: pk.racksInc + pk.racksRoom, peakInc: pk.racksInc, peakRoom: pk.racksRoom,
         cooker: sum(x => x.cooker), steam: sum(x => x.steam), mixed: ds.filter(x => x.varieties.size > 1).length });
     }
     return W;
@@ -326,6 +408,15 @@
     return months;
   }
 
+  // What one batch uses, in $: grow bags, substrate, grain, liquid culture, steam and cooker energy
+  function batchCost(p, b) {
+    const pb = perBag(p, b.v), bags = b.bagsMade != null ? b.bagsMade : b.bags;
+    const substrate = pb.dryKg * (p.sawdustShare / 100 * p.sawdustSackPrice / p.sawdustSackKg + p.soyShare / 100 * p.soySackPrice / p.soySackKg);
+    const grain = p.grainBagKg * (1 - p.grainMoisture / 100) * p.grainSackPrice / p.grainSackKg + p.grainBagPrice;
+    const jars = Math.ceil(b.grainBags * p.lcMlPerGrainBag / p.lcJarMl), cycles = Math.ceil(b.grainBags / p.cookerBags);
+    return bags * (substrate + p.growBagPrice) + b.grainBags * grain + jars * p.lcJarPrice + (p.steamKwh + cycles * p.cookerKwh) * p.kwhPrice;
+  }
+
   function summarize(p, run, W, months) {
     const last = W.slice(-12), avg = f => last.reduce((s, x) => s + f(x), 0) / Math.max(1, last.length);
     const first = W.findIndex(x => x.oy + x.lm > 0);
@@ -335,25 +426,31 @@
     const priceOf = v => V(p, v, 'price');
     const oyKg = W.reduce((s, x) => s + x.oy, 0), lmKg = W.reduce((s, x) => s + x.lm, 0);
     const avgPrice = (oyKg * priceOf('oy') + lmKg * priceOf('lm')) / Math.max(1e-9, oyKg + lmKg);
-    const matCost = months.reduce((s, m) => s + m.cost, 0) + kgTotal * p.packPerKg;
+    // Cost per kg in the steady state: the batches whose first flush falls in the same last-12-weeks window
+    // as the steady output; what each one used (materials at the sack price per kg, energy) ÷ the kg it
+    // gives, plus packaging. Totals over the whole plan would also count batches still growing when the
+    // plan ends and the leftover safety stock, and read about 15 % high.
+    const from = (W.length - last.length) * 7, to = W.length * 7;
+    const inWin = (run.batches || []).filter(b => b.dFlush1 >= from && b.dFlush1 < to);
+    const winCost = inWin.reduce((s, b) => s + batchCost(p, b), 0), winKg = inWin.reduce((s, b) => s + b.kg, 0);
     return {
       steadyKg: avg(x => x.oy + x.lm), steadyDemand: avg(x => x.demand), steadySold: avg(x => x.sold), steadyWaste: avg(x => x.waste),
       steadyHours: avg(x => x.hours), availHours: W[0] ? W[0].avail : 0, overDaysPerWeek: avg(x => x.overDays),
       firstHarvestWeek: first, reachWeek: reach, kgTotal, soldTotal, wasteTotal: W.reduce((s, x) => s + x.waste, 0),
-      revenue: soldTotal * avgPrice, costPerKg: matCost / Math.max(1e-9, kgTotal), mixedDays: W.reduce((s, x) => s + x.mixed, 0),
-      maxRacks: Math.max(...W.map(x => x.racksInc + x.racksRoom)), maxRoom: Math.max(...W.map(x => x.racksRoom)),
+      revenue: soldTotal * avgPrice, costPerKg: winKg > 1e-6 ? winCost / winKg + p.packPerKg : NaN, costBatches: inWin.length, mixedDays: W.reduce((s, x) => s + x.mixed, 0),
+      maxRacks: Math.max(0, ...W.map(x => x.racks)), maxRoom: Math.max(0, ...W.map(x => x.racksRoom)),
     };
   }
 
   // ---------------------------------------------------------------- everything
   function runAll(params, opts) {
-    const p = Object.assign(defaults(), params || {});
+    const p = sanitize(params);
     const o = Object.assign({ seed: 1, runs: p.runs }, opts || {});
     const pl = plan(p);
     const exp = simulate(p, pl.batches, null);
     const W = weekly(p, exp), months = materials(p, exp), summary = summarize(p, exp, W, months);
     // Monte Carlo: weekly kg range
-    const runs = Math.max(0, Math.floor(o.runs)), weeksKg = [], steady = [];
+    const runs = Math.min(2000, Math.max(0, Math.floor(Number(o.runs) || 0))), weeksKg = [], steady = [];
     const r = rng(o.seed);
     for (let i = 0; i < runs; i++) {
       const s = simulate(p, pl.batches, r), w = weekly(p, s);
@@ -361,10 +458,13 @@
     }
     const pct = (a, q) => { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
     const band = W.map((_, w) => ({ p10: pct(weeksKg.map(k => k[w]), 0.1), p50: pct(weeksKg.map(k => k[w]), 0.5), p90: pct(weeksKg.map(k => k[w]), 0.9) }));
-    return { p, plan: pl, expected: exp, weeks: W, months, summary, capacity: capacity(p), band,
+    const warnings = [];
+    if (!listOf(p.batchWeekdays).length) warnings.push('No steaming days: nothing is started. Enter weekdays as numbers 0 (Mon) to 6 (Sun), e.g. 4 for Friday.');
+    if (!listOf(p.pickupWeekdays).length) warnings.push('No pickup days: nothing is sold. Enter weekdays as numbers 0 (Mon) to 6 (Sun), e.g. 5 for Saturday.');
+    return { p, plan: pl, expected: exp, weeks: W, months, summary, capacity: capacity(p), band, warnings,
       steadyRange: { p10: pct(steady, 0.1), p50: pct(steady, 0.5), p90: pct(steady, 0.9) } };
   }
 
-  const API = { PARAMS: P, TASKS, defaults, meta, perBag, capacity, plan, simulate, weekly, materials, runAll, demandOn, listOf };
+  const API = { PARAMS: P, TASKS, LIMITS, defaults, meta, sanitize, perBag, capacity, rackCycle, cookerDays, cyclesPerDay, batchCost, plan, simulate, weekly, materials, runAll, demandOn, listOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.FlowModel = API;
 })(typeof window !== 'undefined' ? window : this);

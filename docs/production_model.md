@@ -56,16 +56,16 @@ Master's Mix is about 60 % water, so a 5 kg bag holds 2 kg of dry substrate. Lio
 | First harvest | **Week 7** from an empty farm |
 | Keeps up with demand | From **week 13**, while the demand ramps up |
 | Steady output | **47 kg a week** (44-49 in 80 % of runs), against 50 wanted |
-| Limit | **The steamer**: one Friday batch fills one rack of 32 bags, which is 47 kg a week. Racks would allow 53 kg, the fruiting room 60 kg, the pressure cooker 300+ kg |
+| Limit | **The steamer and the racks, both 47 kg a week.** One Friday batch fills one rack of 32 bags. A rack is busy 38 days (steaming day to cleaned) and can only be refilled on a steaming day, so each rack goes round every 6 weeks. With a second steaming day the racks allow about 51 kg. The fruiting room allows 60 kg, the pressure cooker 300+ kg |
 | Your hours | **About 19-20 h a week** needed against 16. Harvest and packing alone is about 12 min per kg. On most days the daily harvest takes more than the 1 h you have on weekdays |
-| Materials | About 32 kg of sawdust and 32 kg of soy hulls a week (2 sacks of each), 7-8 kg of dry grain, 32 grow bags, 8 grain bags, a liquid culture jar every 1-2 weeks. Roughly **$125 a week** with energy |
-| Materials + energy + packaging | About **$3.70 per kg** (not counting your time, rent or equipment) |
+| Materials | Per weekly batch: 32 kg of sawdust and 32 kg of soy hulls (2 sacks of each), 32 grow bags, 9 grain bags (32 ÷ 4 = 8, plus 5 % for contamination, rounded up) holding about 9 kg of dry grain, and one liquid culture jar (about 180 ml of its 400 ml is used). Roughly **$128 a week** with energy |
+| Materials + energy + packaging | About **$3.20 per kg** in the steady state: the batches harvested in the last 12 weeks, what they used ÷ what they gave (not counting your time, rent or equipment). The month-by-month shopping list costs more than this over the year, because it also buys the safety stock and the batches still growing when the plan ends |
 
 **What-ifs already run:**
 - **Steam on Tuesday and Friday:** 50 kg a week, reached by week 10, but about 20 h of your time.
 - **30 % lion's mane:** about 36 kg a week. Lion's mane is slower and yields less per bag, and oyster and lion's mane racks then share the fruiting room on most days, so its temperature has to be a compromise.
 
-So the farm can reach 50 kg a week. The two things to plan for are **steaming capacity** (a second steaming day, or letting one 50-bag batch fill a rack and a half) and **your time**, especially weekday harvesting.
+So the farm can reach 50 kg a week. The things to plan for are **steaming capacity and racks** (a second steaming day gets to about 50 kg with the 6 racks; more than that needs a seventh rack) and **your time**, especially weekday harvesting.
 
 ## 4. The fruiting room with 4 full racks (128 bags)
 

@@ -13,7 +13,7 @@ const run = (p, runs = 0) => F.runAll(p, { runs });
   near('kg per surviving bag', b.kgPerBag, 1.6, 1e-9);
   near('kg per bag made (8 % lost)', b.kgPerBagMade, 1.472, 1e-9);
   near('grow bags per grain bag', b.growPerGrain, 4, 1e-9);
-  near('oyster days on a rack', b.daysInRack, 14 + 7 + 10 + 3 + 2 + 1, 0);
+  near('oyster days on a rack (steam day + incubation … cleaning)', b.daysInRack, 1 + 14 + 7 + 10 + 3 + 2 + 1, 0);
 }
 
 // ---- the default plan respects every capacity and starts from an empty farm
@@ -21,11 +21,11 @@ const R = run({}, 30);
 {
   const { p, plan, expected, weeks } = R;
   check('batches planned', plan.batches.length > 20, plan.batches.length);
-  check('never more racks in use than exist', weeks.every(w => w.racksInc + w.racksRoom <= p.racks));
+  check('never more racks in use than exist', weeks.every(w => w.racks <= p.racks));
   check('fruiting room never over its racks', weeks.every(w => w.racksRoom <= p.fruitingRacks));
   check('a batch never exceeds a rack or the steamer', plan.batches.every(b => b.bags <= Math.min(p.bagsPerRack, p.steamBags)));
   check('one steam batch per steaming day', expected.D.every(d => d.steam <= 1));
-  check('cooker cycles per day within the limit', expected.D.every(d => d.cooker <= p.cookerMaxPerDay));
+  check('cooker cycles per day within the limit', expected.D.every(d => d.cooker <= F.cyclesPerDay(p)));
   check('steaming only on the chosen days', plan.batches.every(b => F.listOf(p.batchWeekdays).includes(b.dSteam % 7)));
   check('empty farm: first liquid culture on or after day 0', plan.batches.every(b => b.dLc >= 0));
   check('first harvest not before week 6', R.summary.firstHarvestWeek >= 6, R.summary.firstHarvestWeek);
@@ -60,7 +60,8 @@ const R = run({}, 30);
 {
   near('steady state ~47 kg/week', R.summary.steadyKg, 47.1, 0.5);
   const lim = Object.fromEntries(R.capacity.rows.map(r => [r.key, r.kg]));
-  check('with one steaming day, the steamer limits before the racks and the room', lim.steam < lim.racks && lim.steam < lim.room, lim);
+  check('with one steaming day, the steamer (tied with the racks) limits before the room', lim.steam <= lim.racks + 1e-9 && lim.steam < lim.room, lim);
+  near('racks: 6 × 32 bags every 6 weeks (38 busy days, refilled on the next Friday)', lim.racks, 6 * 32 / 6 * 1.472, 1e-6);
   check('your hours are below the 50 kg target (about 20 h needed vs 16)', lim.labour < 50, lim.labour);
   near('steamer limit = 32 bags × 1.472 kg', lim.steam, 32 * 1.472, 1e-6);
   check('random range brackets the expected', R.steadyRange.p10 <= R.summary.steadyKg + 1 && R.steadyRange.p90 >= R.summary.steadyKg - 1, R.steadyRange);
@@ -83,6 +84,76 @@ const R = run({}, 30);
   check('lower demand -> fewer batches', run({ demandTarget: 20 }).plan.batches.length < base.plan.batches.length);
   check('same seed, same answer', JSON.stringify(F.runAll({}, { runs: 5, seed: 7 }).band) === JSON.stringify(F.runAll({}, { runs: 5, seed: 7 }).band));
   check('every parameter has a default', F.PARAMS.every(x => x[4] !== undefined && x[4] !== null));
+}
+
+// ---- bad values are pulled back into range and never hang the model
+{
+  const t0 = Date.now();
+  const r0 = run({ cookerBags: 0 });
+  check('0 grain bags per cooker cycle: returns quickly', Date.now() - t0 < 3000, Date.now() - t0);
+  check('0 grain bags per cooker cycle -> 1', r0.p.cookerBags === 1, r0.p.cookerBags);
+  check('weeks 0 -> 1 week, no crash', run({ weeks: 0 }).weeks.length === 1);
+  check('weeks 10.5 -> 11 whole weeks', run({ weeks: 10.5 }).weeks.length === 11);
+  check('weeks "abc" -> default', run({ weeks: 'abc' }).weeks.length === 52);
+  const s = F.sanitize({ bagsPerRack: 0, steamBags: 0, substrateMoisture: 100, 'oy.flushDays': 0, lcJarMl: 0, growBagKg: 0, 'oy.spawnRate': 0,
+    cookerDayHours: 0, racks: -3, demandTarget: '10', batchWeekdays: '4, 4, 1.5, 9, 1', unknownKey: 5 });
+  check('sanitize: string numbers become numbers', s.demandTarget === 10, s.demandTarget);
+  check('sanitize: unknown keys dropped', !('unknownKey' in s));
+  check('sanitize: weekday list keeps whole days 0-6, no repeats', s.batchWeekdays === '1,4', s.batchWeekdays);
+  check('sanitize: every number inside its range', F.meta().every(m => m.min == null || (s[m.key] >= m.min && s[m.key] <= m.max && (!m.int || Number.isInteger(s[m.key])))));
+  check('sanitize: old "cooker cycles a day" becomes cooker hours', F.sanitize({ cookerMaxPerDay: 3 }).cookerDayHours === 6);
+  const bad = run(s);
+  check('extreme values: every figure finite or "–" (NaN), no Infinity', [bad.summary.costPerKg, bad.summary.steadyKg, ...bad.capacity.rows.map(r => r.kg)].every(x => isNaN(x) || isFinite(x)), bad.summary);
+  check('nothing harvested -> cost per kg is "–" (NaN), not $ trillions', isNaN(run({ 'oy.be': 0 }).summary.costPerKg) || run({ 'oy.be': 0 }).summary.costPerKg < 1000);
+  check('no weekdays: warnings, nothing started', run({ batchWeekdays: '' }).warnings.length === 1 && run({ batchWeekdays: '' }).plan.batches.length === 0);
+  const noDays = run({ batchWeekdays: '' }).capacity.rows.find(r => r.key === 'steam').kg;
+  check('no steaming days: the steamer gives 0 in the capacity too', noDays === 0, noDays);
+  check('no pickup days: warning', run({ pickupWeekdays: 'x' }).warnings.length === 1);
+}
+
+// ---- cost per kg: the steady window, not the whole plan
+{
+  const S = R.summary;
+  near('steady cost per kg ~$3.21', S.costPerKg, 3.21, 0.03);
+  // by hand: 32 bags × (2 kg dry × ($1 + $1.5)/2 + $0.60) + 9 grain bags × (1 kg × $1.25 + $0.50) + 1 jar × $2 + (30 + 3 × 2) kWh × $0.30
+  const batch = 32 * (2 * 1.25 + 0.6) + 9 * (1.25 + 0.5) + 2 + 36 * 0.3;
+  near('one steady batch costs', F.batchCost(R.p, R.expected.batches.find(b => b.dFlush1 >= (52 - 12) * 7)), batch, 1e-6);
+  near('cost per kg = batch ÷ 47.1 kg + packaging', S.costPerKg, batch / (32 * 1.472) + 0.5, 1e-6);
+  const whole = R.months.reduce((s, m) => s + m.cost, 0) / S.kgTotal + 0.5;
+  check('whole-plan purchases read higher (stock and batches still growing)', whole > S.costPerKg + 0.2, whole);
+}
+
+// ---- rack capacity agrees with a run at high demand (two steaming days, so the racks are the limit)
+{
+  const hi = run({ batchWeekdays: '1,4', demandStart: 200, demandTarget: 200 });
+  const racks = hi.capacity.rows.find(r => r.key === 'racks').kg;
+  check('racks are the equipment limit with two steaming days (the model does not cap your hours)', hi.capacity.rows.every(r => r.key === 'labour' || r.kg >= racks - 1e-9), hi.capacity.rows);
+  near('rack capacity = the steady output the run reaches', hi.summary.steadyKg, racks, 0.03 * racks);
+}
+
+// ---- racks in use: the busiest DAY, not the week's incubation peak + the week's room peak
+{
+  const { expected, weeks, summary } = R;
+  const daily = Math.max(...expected.D.map(d => d.racksInc + d.racksRoom));
+  check('maxRacks = busiest day', summary.maxRacks === daily, `${summary.maxRacks} vs ${daily}`);
+  check('weekly racks = busiest day of that week', weeks.every((w, i) => w.racks === Math.max(...expected.D.slice(i * 7, i * 7 + 7).map(d => d.racksInc + d.racksRoom))));
+  check('weekly split adds up to the busiest day', weeks.every(w => w.peakInc + w.peakRoom === w.racks));
+}
+
+// ---- grain is prepared on the day of its cooker cycle
+{
+  const p = Object.assign(F.defaults(), { cookerBags: 2, cookerDayHours: 2 });   // 1 cycle a day, 9 grain bags -> 5 days
+  const r = run(p), b = r.expected.batches.find(x => x.grainBags === 9), days = F.cookerDays(r.p, b);
+  check('5 cooker days for 9 bags at 2 a cycle, 1 cycle a day', days.length === 5 && days.reduce((s, c) => s + c.bags, 0) === b.grainBags, days);
+  check('grain bags booked on each cooker day', days.every(c => r.expected.D[c.day].use.grainBags === c.bags), days.map(c => r.expected.D[c.day].use.grainBags));
+  check('cycles per day from the cooker hours', F.cyclesPerDay(F.defaults()) === 2 && F.cyclesPerDay(Object.assign(F.defaults(), { cookerHours: 3 })) === 1);
+}
+
+// ---- weekly admin follows the first steaming day
+{
+  const r = run({ batchWeekdays: '1,4' }), D = r.expected.D;
+  check('weekly admin on Tuesday when steaming Tue + Fri', D.filter(d => d.min.weekly).every(d => d.d % 7 === 1) && D.some(d => d.min.weekly));
+  check('listOf drops non-integers', F.listOf('1.5, 2, 7, -1, 2').join() === '2');
 }
 
 console.log(`${checks} checks, ${fails} failed`);

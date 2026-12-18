@@ -59,12 +59,13 @@ svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
 .log{max-height:220px;overflow:auto;font-size:13px;font-variant-numeric:tabular-nums;background:var(--panel);border-radius:8px;padding:6px 10px}
 .log div{padding:1px 0;border-bottom:1px solid var(--line)}
 .log .a{color:var(--crit)}.log .c{color:var(--good)}
+@media (max-width:700px){.bar{position:static}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Live farm simulator</h1>
-<p class="lede">The real fruiting-room program, the same C++ that goes on the Opta, compiled to WebAssembly, runs the room model here in real time or faster. Open the door, kill a fan, cut the power, break a sensor, and watch what the program does. <span id="who">Loading the program…</span> More: <a id="doclink" href="../../docs/live_simulator.md">how it works</a>.</p>
+<p class="lede">The real fruiting-room program, the same C++ that goes on the Opta, compiled to WebAssembly, runs the room model here in real time or faster. Open the door, kill a fan, cut the power, break a sensor, and watch what the program does. <span id="who">Loading the program…</span> More: <a id="doclink" href="../../docs/live_simulator.md" target="_top">how it works</a>.</p>
 
 <div class="bar">
   <button class="primary" id="play">▶ Play</button>
@@ -74,7 +75,7 @@ svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
   <span class="clock" id="clock">Day 1, 00:00</span>
   <label class="note">Season <select id="season"><option value="wet">Wet</option><option value="dry">Dry</option></select></label>
   <label class="note">Variety <select id="variety"><option value="oyster">Oyster</option><option value="lion">Lion's mane</option></select></label>
-  <label class="note">Bags <input type="number" id="bags" min="0" max="160" value="108"></label>
+  <label class="note">Bags <input type="number" id="bags" min="0" max="160" step="1" value="128"></label>
   <label class="note">Pre-con °C <input type="number" id="setp" min="10" max="22" step="0.5" value="14"></label>
   <label class="note">Heatwave +°C <input type="number" id="hot" min="0" max="8" value="0"></label>
 </div>
@@ -133,23 +134,36 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const hhmm = t => { const d = Math.floor(t / 24) + 1, h = t % 24; return `Day ${d}, ${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60 + 1e-6)).padStart(2, '0')}`; };
 
 // ---------------------------------------------------------------- switches: each one sets fields of the room model
+// [key, label, kind, value -> room fields, room -> value (so the controls follow scenario events)]
+const nearestOpt = (opts, v) => opts.reduce((a, o) => (Math.abs(Number(o[0]) - v) < Math.abs(Number(a[0]) - v) ? o : a))[0];
+const FILTER_OPTS = [['0', 'clean'], ['0.3', '30 % blocked'], ['0.5', 'half blocked'], ['0.8', '80 % blocked']];
 const SW = [
-  ['door', 'Fruiting room door open', 'check', v => ({ door: v, doorFake: false })],
-  ['doorwire', 'Door switch wire broken (reads open)', 'check', v => ({ door: v, doorFake: v })],
-  ['pdoor', 'Pre-con door open', 'check', v => ({ pdoor: v })],
-  ['power', 'Power cut', 'check', v => ({ power: !v })],
-  ['fault', 'Split (cooling) failed', 'check', v => ({ fault: v })],
-  ['supplyFail', 'Supply fan dead', 'check', v => ({ supplyFail: v })],
-  ['exhaustFail', 'Exhaust fan dead', 'check', v => ({ exhaustFail: v })],
-  ['recircFail', 'Recirculation fan dead', 'check', v => ({ recircFail: v })],
-  ['tankEmpty', 'Fog tank empty', 'check', v => ({ tankEmpty: v })],
-  ['leak', 'Water leak (float tripped)', 'check', v => ({ leak: v })],
-  ['filterClog', 'Intake filter', [['0', 'clean'], ['0.3', '30 % blocked'], ['0.5', 'half blocked'], ['0.8', '80 % blocked']], v => ({ filterClog: Number(v) })],
-  ['co2', 'CO₂ sensor', [['ok', 'OK'], ['dead', 'dead (reads 0)'], ['low', 'reads 300 ppm low']], v => ({ co2Dead: v === 'dead', co2Offset: v === 'low' ? -300 : 0 })],
-  ['temp', 'Room temperature sensor', [['ok', 'OK'], ['dead', 'dead'], ['hi', 'reads 2 °C high']], v => ({ tempDead: v === 'dead', tempOffset: v === 'hi' ? 2 : 0 })],
-  ['rh', 'Humidity sensor', [['ok', 'OK'], ['dead', 'dead']], v => ({ rhDead: v === 'dead' })],
-  ['pre', 'Pre-con probe', [['ok', 'OK'], ['dead', 'dead']], v => ({ preDead: v === 'dead' })],
+  ['door', 'Fruiting room door open', 'check', v => ({ door: v, doorFake: false }), S => !!S.door && !S.doorFake],
+  ['doorwire', 'Door switch wire broken (reads open)', 'check', v => ({ door: v, doorFake: v }), S => !!S.doorFake],
+  ['pdoor', 'Pre-con door open', 'check', v => ({ pdoor: v }), S => !!S.pdoor],
+  ['power', 'Power cut', 'check', v => ({ power: !v }), S => !S.power],
+  ['fault', 'Split (cooling) failed', 'check', v => ({ fault: v }), S => !!S.fault],
+  ['supplyFail', 'Supply fan dead', 'check', v => ({ supplyFail: v }), S => !!S.supplyFail],
+  ['exhaustFail', 'Exhaust fan dead', 'check', v => ({ exhaustFail: v }), S => !!S.exhaustFail],
+  ['recircFail', 'Recirculation fan dead', 'check', v => ({ recircFail: v }), S => !!S.recircFail],
+  ['tankEmpty', 'Fog tank empty', 'check', v => ({ tankEmpty: v }), S => !!S.tankEmpty],
+  ['leak', 'Water leak (float tripped)', 'check', v => ({ leak: v }), S => !!S.leak],
+  ['filterClog', 'Intake filter', FILTER_OPTS, v => ({ filterClog: Number(v) }), S => nearestOpt(FILTER_OPTS, Number(S.filterClog) || 0)],
+  ['co2', 'CO₂ sensor', [['ok', 'OK'], ['dead', 'dead (reads 0)'], ['low', 'reads 300 ppm low']], v => ({ co2Dead: v === 'dead', co2Offset: v === 'low' ? -300 : 0 }), S => S.co2Dead ? 'dead' : S.co2Offset < 0 ? 'low' : 'ok'],
+  ['temp', 'Room temperature sensor', [['ok', 'OK'], ['dead', 'dead'], ['hi', 'reads 2 °C high']], v => ({ tempDead: v === 'dead', tempOffset: v === 'hi' ? 2 : 0 }), S => S.tempDead ? 'dead' : S.tempOffset > 0 ? 'hi' : 'ok'],
+  ['rh', 'Humidity sensor', [['ok', 'OK'], ['dead', 'dead']], v => ({ rhDead: v === 'dead' }), S => S.rhDead ? 'dead' : 'ok'],
+  ['pre', 'Pre-con probe', [['ok', 'OK'], ['dead', 'dead']], v => ({ preDead: v === 'dead' }), S => S.preDead ? 'dead' : 'ok'],
 ];
+// Put every control back in line with the room (after a scenario's settings or events change it)
+function syncControls() {
+  if (!S) return;
+  for (const [k, , kind, , get] of SW) {
+    const el = $('switches').querySelector(`[data-k="${k}"]`), v = get(S);
+    if (!el) continue;
+    if (kind === 'check') el.checked = !!v; else el.value = v;
+  }
+  $('season').value = S.season; $('variety').value = S.variety; $('setp').value = S.setp; $('hot').value = S.hot || 0;
+}
 function buildSwitches() {
   $('switches').innerHTML = SW.map(([k, label, kind]) => kind === 'check'
     ? `<label><input type="checkbox" data-k="${k}"> ${esc(label)}</label>`
@@ -168,20 +182,27 @@ function setSwitch(k, v, byUser) {
 
 // ---------------------------------------------------------------- the simulation
 let S = null, ctrl = null, running = false, hist = [], events = [], scen = null, recording = null, lastAlarms = new Set(), kwh = 0;
+function stopRecording(why) {
+  if (!recording || recording.done) return;
+  recording = null;
+  $('rec').textContent = '● Record my switches'; $('exp').disabled = true; $('recNote').textContent = why;
+}
 async function restart() {
   running = false; $('play').textContent = '▶ Play';
-  S = Object.assign(Sim.init(), { season: $('season').value, variety: $('variety').value, bags: Number($('bags').value), unit: 'cool35', tod: 0 });
+  // a recording's times run from when it started: a restart puts the clock back, so it ends the recording
+  stopRecording('Recording stopped: the room was restarted. Start a new recording.');
+  S = Object.assign(Sim.init(), { season: $('season').value, variety: $('variety').value, bags: Number($('bags').value), hot: Number($('hot').value) || 0, unit: 'cool35', tod: 0 });
   S.setp = Number($('setp').value); S.Tp = S.setp; S.Tr = Sim.targetOf(S);
   hist = []; events = []; lastAlarms = new Set(); kwh = 0; $('log').innerHTML = ''; log.alarmsSeen = [];
   ctrl = await window.FarmProgram.climateController({ warm: true });
   S.ctrl = ctrl;
   // warm-up: two quiet days, so the room starts settled
-  for (let i = 0; i < 48 / H; i++) { S.shed = Sc.weather(S.season, S.tod, Number($('hot').value)); Sim.step(S, H); }
+  for (let i = 0; i < 48 / H; i++) { S.shed = Sc.weather(S.season, S.tod, S.hot); Sim.step(S, H); }
   S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0; ctrl.resetTimers();
   S.tod = 0; S.t = 0;
   for (const el of $('switches').querySelectorAll('[data-k]')) { if (el.type === 'checkbox') el.checked = false; else el.selectedIndex = 0; }
   if (scen) { Object.assign(S, scen.set || {}); if (scen.bags) S.bags = scen.bags; events = (scen.events || []).map(e => ({ t: e[0], set: e[1] })).sort((a, b) => a.t - b.t); log(`Scenario: ${scen.title}`, 'u'); }
-  sample(); draw();
+  syncControls(); sample(); draw();
 }
 function stepOnce() {
   while (events.length && events[0].t <= S.t + 1e-9) {
@@ -190,8 +211,9 @@ function stepOnce() {
     if (set.purge != null) { ctrl.program.purge(set.purge); delete set.purge; }
     Object.assign(S, set);
     log('Scenario event: ' + Object.entries(e.set).map(([k, v]) => `${k} ${v}`).join(', '), 'u');
+    syncControls();
   }
-  const w = Sc.weather(S.season, S.tod, Number($('hot').value));
+  const w = Sc.weather(S.season, S.tod, S.hot || 0);
   S.shed = w; Sim.step(S, H);
   kwh += Sc.power(S, w.T).total * H / 1000;
   const o = ctrl.last;
@@ -229,14 +251,15 @@ function fillScen() {
 $('scen').onchange = () => {
   const i = $('scen').value; scen = i === '' ? null : Sc.SCENARIOS[Number(i)];
   $('scenWhat').textContent = scen ? scen.what : '';
-  if (scen && scen.bags) $('bags').value = scen.bags;
-  if (scen && scen.hot) $('hot').value = scen.hot;
+  // each scenario (and free play) starts from its own bags and heatwave, not the last one's
+  $('bags').value = scen && scen.bags || 128;
+  $('hot').value = scen && scen.hot || 0;
   restart().then(() => { if (scen) { running = true; $('play').textContent = '❚❚ Pause'; } });
 };
 function record(set) { if (recording) recording.events.push([+S.t.toFixed(4), set]); }
 $('rec').onclick = () => {
   if (!recording) {
-    recording = { id: 'custom-' + Date.now().toString(36), title: 'My scenario', what: '', season: S.season, variety: S.variety, bags: S.bags, setp: S.setp, hot: Number($('hot').value), events: [], startT: S.t };
+    recording = { id: 'custom-' + Date.now().toString(36), title: 'My scenario', what: '', season: S.season, variety: S.variety, bags: S.bags, setp: S.setp, hot: S.hot || 0, events: [], startT: S.t };
     $('rec').textContent = '■ Stop recording'; $('exp').disabled = true; $('recNote').textContent = 'Recording: every switch you change is noted with its time.';
   } else {
     $('rec').textContent = '● Record my switches'; $('exp').disabled = !recording.events.length;
@@ -248,7 +271,10 @@ $('exp').onclick = () => {
   if (!recording) return;
   const title = prompt('Name for this scenario', 'Door left open after a power cut') || recording.title;
   const t0 = Math.floor(recording.startT / 24) * 24;
-  const out = { id: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), title, what: '', season: recording.season, variety: recording.variety, bags: recording.bags, setp: recording.setp, hot: recording.hot,
+  // the saved-scenario tests use one heatwave for the whole run: the highest one set while recording
+  // (the heatwave changes are kept as events too)
+  const hot = Math.max(recording.hot, ...recording.events.filter(([, e]) => e.hot != null).map(([, e]) => e.hot));
+  const out = { id: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), title, what: '', season: recording.season, variety: recording.variety, bags: recording.bags, setp: recording.setp, hot,
     events: recording.events.map(([t, set]) => [+(t - t0).toFixed(4), set]),
     expect: { noAlarmsExcept: [...new Set(log.alarmsSeen.concat(recording.events.some(([, e]) => e.power === false) ? ['Power cut'] : []))], maxRoomC: Math.ceil(Math.max(...hist.map(r => r.Tr)) + 0.5), maxCO2: Math.ceil(Math.max(...hist.map(r => r.C)) / 50) * 50 + 50 } };
   const b = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }), a = document.createElement('a');
@@ -260,7 +286,7 @@ $('imp').onclick = () => {
   i.onchange = () => { const r = new FileReader(); r.onload = () => { try {
     const s = JSON.parse(r.result); if (!Array.isArray(s.events)) throw 0;
     scen = Object.assign({ group: 'Mine', what: s.what || '' }, s);
-    if (s.season) $('season').value = s.season; if (s.variety) $('variety').value = s.variety; if (s.bags) $('bags').value = s.bags;
+    if (s.season) $('season').value = s.season; if (s.variety) $('variety').value = s.variety; $('bags').value = s.bags || 128;
     $('setp').value = s.setp != null ? s.setp : Sim.defaultSetp($('variety').value, $('season').value); $('hot').value = s.hot || 0;
     $('scenWhat').textContent = `${s.title} (imported)`;
     restart().then(() => { running = true; $('play').textContent = '❚❚ Pause'; });
@@ -293,7 +319,8 @@ function optaPanel() {
   const ins = [['I1', 'UI05', 'Filter switch (closed = dirty)', S.filterClog >= 0.3], ['I2', 'UI06', 'Fruiting door (closed = shut)', !S.door], ['I3', 'UI07', 'Pre-con door', !S.pdoor],
     ['I4', 'UI08', 'Tank float (closed = water)', !S.tankEmpty], ['I5', 'UI09', 'Supply fan switch', sw[0]], ['I6', 'UI10', 'Recirc fan switch', sw[2]],
     ['I7', 'UI11', 'Exhaust fan switch', sw[1]], ['I8', 'UI12', 'Leak float (closed = dry)', !S.tankEmpty && !S.leak]];
-  const mA = (v, lo, hi) => 4 + 16 * (v - lo) / (hi - lo);
+  // a 4-20 mA transmitter: 4 mA at the bottom of its range, 20 mA at the top, and no further either way
+  const mA = (v, lo, hi) => Math.min(20, Math.max(4, 4 + 16 * (v - lo) / (hi - lo)));
   const meas = { co2: S.co2Dead ? 0 : mA(S.C + S.co2Offset, 0, 2000), room: S.tempDead ? 0 : mA(S.Tr + S.tempOffset, 0, 50), rh: S.rhDead ? 0 : mA(S.RH, 0, 100), pre: S.preDead ? 0 : mA(S.Tp, 0, 50) };
   const row = (led, a, b, v) => `<span class="led ${led}"></span><b>${a}</b><span>${esc(b)}</span><span class="val">${v}</span>`;
   const flags = o ? [['door rule', o.doorRule], ['fan proving', o.fanProving], ['emergency', o.emergency], ['power-up limit', o.powerUp], ['temperature guard', o.tempGuard], ['purge', o.purge]] : [];
@@ -335,18 +362,22 @@ function schematic() {
     <line x1="600" y1="100" x2="615" y2="100" stroke="var(--s2)" stroke-width="${flowW(S.Qf || 0)}"/>
     ${fan(110, 270, S.su, S.supplyFail, 'supply')}${fan(410, 105, on ? 50 : 0, S.recircFail, 'recirc')}${fan(560, 270, S.ex, S.exhaustFail, 'exhaust')}
     <circle cx="590" cy="20" r="9" fill="${alarm ? 'var(--crit)' : 'var(--good)'}"/><text x="575" y="24" text-anchor="end">${!on ? 'POWER CUT' : alarm ? 'ALARM' : 'healthy'}</text>
-    <text x="20" y="22">Shed ${fmt(S.shed ? S.shed.T : NaN, 1)} °C${Number($('hot').value) ? ' (heatwave)' : ''}</text>
+    <text x="20" y="22">Shed ${fmt(S.shed ? S.shed.T : NaN, 1)} °C${S.hot ? ' (heatwave)' : ''}</text>
   </svg>`;
 }
-const W = 1000, M = { l: 44, r: 10, t: 12, b: 24 };
-function lineChart(id, rows, series, lo, hi, H2, extra) {
+// charts are drawn at the width they are shown at (1 SVG unit = 1 px), so text stays readable on a phone
+let W = 1000;
+const M = { l: 44, r: 10, t: 12, b: 24 };
+function lineChart(id, rows, series, lo, hi, H2, extra, label) {
   if (rows.length < 2) { $(id).innerHTML = ''; return; }
+  W = Math.max(300, Math.round($(id).clientWidth || 1000));
   const t0 = rows[0].t, t1 = rows[rows.length - 1].t, iw = W - M.l - M.r, ih = H2 - M.t - M.b;
   const x = t => M.l + iw * (t - t0) / Math.max(1e-9, t1 - t0), y = v => M.t + ih * (1 - (v - lo) / ((hi - lo) || 1));
-  let s = `<svg viewBox="0 0 ${W} ${H2}" height="${H2}">`;
+  let s = `<svg viewBox="0 0 ${W} ${H2}" height="${H2}" role="img" aria-label="${esc(label || '')}">`;
   const st = (hi - lo) / 4;
   for (let i = 0; i <= 4; i++) { const v = lo + i * st; s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v, hi - lo < 10 ? 1 : 0)}</text>`; }
-  const span = t1 - t0, every = span > 48 ? 12 : span > 12 ? 3 : 1;
+  const span = t1 - t0; let every = span > 48 ? 12 : span > 12 ? 3 : 1;
+  while (iw * every / Math.max(1e-9, span) < 40 && every < 24) every *= 2;     // keep the time labels apart
   for (let h = Math.ceil(t0 / every) * every; h <= t1; h += every) s += `<text x="${x(h)}" y="${H2 - 6}" text-anchor="middle">${String(Math.round(h % 24)).padStart(2, '0')}:00</text>`;
   if (extra) s += extra(x, y, ih);
   for (const [k, col, w, dash] of series) s += `<path d="${rows.map((r, i) => (i ? 'L' : 'M') + x(r.t).toFixed(1) + ',' + y(r[k]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${w || 2}"${dash ? ' stroke-dasharray="4 4"' : ''}/>`;
@@ -357,12 +388,12 @@ function charts() {
   const win = Number($('win').value) / 60, rows = hist.filter(r => r.t >= S.t - win);
   if (rows.length < 2) return;
   const ts = rows.flatMap(r => [r.Tr, r.Tp, r.out, r.target - 2, r.target + 2]);
-  lineChart('cT', rows.map(r => Object.assign({ lo: r.target - 2, hi: r.target + 2 }, r)), [['Tp', 'var(--s1)'], ['out', 'var(--s6)', 1.5], ['lo', 'var(--ink)', 1, 1], ['hi', 'var(--ink)', 1, 1], ['Tr', 'var(--s2)', 2.5]], Math.floor(Math.min(...ts)) - 1, Math.ceil(Math.max(...ts)) + 1, 220);
+  lineChart('cT', rows.map(r => Object.assign({ lo: r.target - 2, hi: r.target + 2 }, r)), [['Tp', 'var(--s1)'], ['out', 'var(--s6)', 1.5], ['lo', 'var(--ink)', 1, 1], ['hi', 'var(--ink)', 1, 1], ['Tr', 'var(--s2)', 2.5]], Math.floor(Math.min(...ts)) - 1, Math.ceil(Math.max(...ts)) + 1, 220, null, 'Room, pre-con and outside temperature, °C, with the target band');
   const cmax = Math.max(1200, ...rows.map(r => r.C)) * 1.05;
-  lineChart('cC', rows, [['C', 'var(--s4)', 2.5]], 0, cmax, 180, (x, y) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(1000)}" y2="${y(1000)}" stroke="var(--crit)" stroke-dasharray="5 4"/>`);
+  lineChart('cC', rows, [['C', 'var(--s4)', 2.5]], 0, cmax, 180, (x, y) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(1000)}" y2="${y(1000)}" stroke="var(--crit)" stroke-dasharray="5 4"/>`, 'CO₂ in the fruiting room, ppm, with the 1000 ppm limit');
   const rlo = Math.max(0, Math.floor(Math.min(...rows.map(r => r.RH), 80) / 10) * 10);
-  lineChart('cRH', rows, [['RH', 'var(--s3)', 2.5]], rlo, 100, 180, (x, y, ih) => strips(rows, 'fog', 'var(--s8)', M.t + ih - 8, 8)(x) + [85, 95].map(v => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`).join(''));
-  lineChart('cF', rows, [['su', 'var(--s2)', 2], ['ex', 'var(--s1)', 2.5]], 0, 105, 180, (x, y, ih) => strips(rows, 'door', 'var(--band)', M.t, ih)(x) + strips(rows, 'alarm', 'var(--crit)', M.t + ih - 6, 6)(x));
+  lineChart('cRH', rows, [['RH', 'var(--s3)', 2.5]], rlo, 100, 180, (x, y, ih) => strips(rows, 'fog', 'var(--s8)', M.t + ih - 8, 8)(x) + [85, 95].map(v => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`).join(''), 'Relative humidity, %, with the 85-95 % band and fog on');
+  lineChart('cF', rows, [['su', 'var(--s2)', 2], ['ex', 'var(--s1)', 2.5]], 0, 105, 180, (x, y, ih) => strips(rows, 'door', 'var(--band)', M.t, ih)(x) + strips(rows, 'alarm', 'var(--crit)', M.t + ih - 6, 6)(x), 'Exhaust and supply fan speed, %, with door open and alarm relay open');
 }
 function draw() { if (!S) return; tiles(); optaPanel(); schematic(); charts(); }
 
@@ -372,9 +403,17 @@ $('step').onclick = () => { for (let i = 0; i < 60; i++) stepOnce(); draw(); };
 $('reset').onclick = () => restart();
 $('season').onchange = () => { $('setp').value = Sim.defaultSetp($('variety').value, $('season').value); if (S) { S.season = $('season').value; S.setp = Number($('setp').value); log(`Season: ${S.season}, pre-con ${S.setp} °C`, 'u'); record({ season: S.season, setp: S.setp }); } };
 $('variety').onchange = () => { $('setp').value = Sim.defaultSetp($('variety').value, $('season').value); if (S) { S.variety = $('variety').value; S.setp = Number($('setp').value); log(`Variety: ${S.variety}, pre-con ${S.setp} °C`, 'u'); record({ variety: S.variety, setp: S.setp }); } };
-$('bags').onchange = () => { if (S) { S.bags = Number($('bags').value); log(`Bags: ${S.bags}`, 'u'); record({ bags: S.bags }); } };
-$('setp').onchange = () => { if (S) { S.setp = Number($('setp').value); log(`Pre-con setpoint ${S.setp} °C (on the CoolBot and the program)`, 'u'); record({ setp: S.setp }); } };
-$('hot').onchange = () => { log(`Heatwave +${$('hot').value} °C`, 'u'); };
+// Number fields: an empty or non-number entry is ignored (the field goes back to the room's value);
+// anything else is kept inside the field's min-max, so 100000 bags or a -50 °C setpoint can't be entered
+function numField(id, key, int) {
+  const el = $(id), raw = el.value.trim(), v = Number(raw);
+  if (raw === '' || !isFinite(v)) { el.value = S ? S[key] || 0 : el.defaultValue; return null; }
+  let x = Math.min(Number(el.max), Math.max(Number(el.min), v)); if (int) x = Math.round(x);
+  el.value = x; return x;
+}
+$('bags').onchange = () => { const v = numField('bags', 'bags', true); if (v == null || !S) return; S.bags = v; log(`Bags: ${S.bags}`, 'u'); record({ bags: S.bags }); };
+$('setp').onchange = () => { const v = numField('setp', 'setp', false); if (v == null || !S) return; S.setp = v; log(`Pre-con setpoint ${S.setp} °C (on the CoolBot and the program)`, 'u'); record({ setp: S.setp }); };
+$('hot').onchange = () => { const v = numField('hot', 'hot', false); if (v == null || !S) return; S.hot = v; log(`Heatwave +${v} °C`, 'u'); record({ hot: v }); };
 $('win').onchange = () => charts();
 if (location.hostname.endsWith('github.io')) $('doclink').href = '../../#live-simulator';
 
