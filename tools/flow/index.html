@@ -63,13 +63,16 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 .param.changed input{border-color:var(--s1);box-shadow:0 0 0 1px var(--s1)}
 .param .u{grid-column:1/3;color:var(--soft);font-size:12px;margin-top:-2px}
 .flag{color:var(--crit)}
-@media (max-width:700px){.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.cap .row{grid-template-columns:minmax(0,1fr) 60px}.cap .track{grid-column:1/3;grid-row:2}}
+.warnbox{border:1px solid var(--crit);border-radius:8px;padding:8px 12px;margin:10px 0;color:var(--ink)}
+.warnbox b{color:var(--crit)}
+#busy{color:var(--soft);font-size:13.5px}
+@media (max-width:700px){.bar{position:static}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.cap .row{grid-template-columns:minmax(0,1fr) 60px}.cap .track{grid-column:1/3;grid-row:2}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Production flow simulator</h1>
-<p class="lede">From liquid culture to the customer: grain spawn, Master's Mix grow bags steamed above water, racks on wheels through incubation and the fruiting room, two flushes, harvest and pickups. One batch is one rack. Every number below is a parameter you can change; the plan, your hours and the shopping list follow. Method and sources: <a href="../../docs/production_model.md" id="doclink">production model</a>.</p>
+<p class="lede">From liquid culture to the customer: grain spawn, Master's Mix grow bags steamed above water, racks on wheels through incubation and the fruiting room, two flushes, harvest and pickups. One batch is one rack. Every number below is a parameter you can change; the plan, your hours and the shopping list follow. Method and sources: <a href="../../docs/production_model.md" id="doclink" target="_top">production model</a>.</p>
 
 <div class="bar">
   <label class="note">Preset <select id="preset"></select></label>
@@ -80,8 +83,10 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
   <button id="import">Import</button>
   <button id="share">Copy link</button>
   <span class="note" id="status"></span>
+  <span id="busy" aria-live="polite"></span>
 </div>
 
+<div id="warn"></div>
 <div class="tiles" id="tiles"></div>
 
 <h2>What limits you</h2>
@@ -97,6 +102,7 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 <div id="cBags"></div>
 
 <h2>Racks in use</h2>
+<p class="note">Each week's busiest day.</p>
 <div class="legend"><span><i style="background:var(--s4)"></i>In incubation</span><span><i style="background:var(--s3)"></i>In the fruiting room</span><span><i style="background:var(--ink)"></i>Racks you have</span></div>
 <div id="cRacks"></div>
 
@@ -120,6 +126,7 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 <h3>One day, in detail</h3>
 <label class="note">Day <input type="range" id="day" min="0" max="363" value="150" style="width:min(420px,70vw);vertical-align:middle"> <span id="dayLabel"></span></label>
 <div class="note" id="dayInfo"></div>
+<p class="note">One shared scale: room °C × 5 (20 °C = 100), CO₂ ppm ÷ 10 (1000 ppm = 100), RH %, exhaust fan %. Hover for the real values. A line that runs off the top is marked ▲.</p>
 <div class="legend"><span><i style="background:var(--s2)"></i>Room °C (× 5)</span><span><i style="background:var(--s4)"></i>CO₂ ppm ÷ 10</span><span><i style="background:var(--s3)"></i>RH %</span><span><i style="background:var(--s1)"></i>Exhaust fan %</span><span><i style="background:var(--s8)"></i>Fog on</span><span><i style="background:var(--crit)"></i>Door open</span></div>
 <div id="cDay"></div>
 
@@ -140,7 +147,7 @@ details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 <details><summary class="note">Show every batch</summary><div class="scroll" id="batches"></div></details>
 
 <h2>Bag heat test</h2>
-<p class="note">Enter a sealed-box test (<a id="soplink" href="../../docs/sop_bag_heat_test.md">how to do it</a>): CO₂ at the start and end, the minutes, the box and the bags. It works out the CO₂ and heat per bag at 20 °C and compares them with the room model's bag (2.75 W). "Use this result" puts it into the parameters, and the room through the year updates.</p>
+<p class="note">Enter a sealed-box test (<a id="soplink" href="../../docs/sop_bag_heat_test.md" target="_top">how to do it</a>): CO₂ at the start and end, the minutes, the box and the bags. It works out the CO₂ and heat per bag at 20 °C and compares them with the room model's bag (2.75 W). "Use this result" puts it into the parameters, and the room through the year updates.</p>
 <div class="params" id="bt" style="padding:0">
   <label class="param"><span>Box inside volume</span><input type="number" step="any" data-k="boxL" value="80"><span class="u">litres (L × W × H in cm ÷ 1000)</span></label>
   <label class="param"><span>Volume of one bag</span><input type="number" step="any" data-k="bagL" value="8"><span class="u">litres (a 5 kg bag is about 8 L)</span></label>
@@ -175,23 +182,30 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // ---------------------------------------------------------------- presets (this browser only)
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
+// Only the values that differ from the defaults, after sanitize(): right types, inside their ranges
+const changedOnly = o => { const d = F.defaults(), s = F.sanitize(o), out = {}; for (const k in d) if (s[k] !== d[k]) out[k] = s[k]; return out; };
 let presets = store.get('flow.presets', {});
-let current = store.get('flow.current', {});            // only the changed values
-try { const h = location.hash.match(/p=([^&]+)/); if (h) current = JSON.parse(decodeURIComponent(escape(atob(h[1])))); } catch (e) { /* bad link */ }
-const params = () => Object.assign(F.defaults(), current);
+let current = changedOnly(store.get('flow.current', {}));
+// #reset: back to defaults. #p=…: a shared link, read once, kept in this browser, then taken off the address
+// so later edits are not overwritten by the link on the next load.
+if (/^#reset\b/.test(location.hash)) { current = {}; store.set('flow.current', current); history.replaceState(null, '', location.pathname + location.search); }
+else { try { const h = location.hash.match(/p=([^&]+)/); if (h) { current = changedOnly(JSON.parse(decodeURIComponent(escape(atob(h[1]))))); store.set('flow.current', current); history.replaceState(null, '', location.pathname + location.search); } } catch (e) { /* bad link */ } }
+const params = () => F.sanitize(current);
+addEventListener('hashchange', () => { if (/^#(reset\b|p=)/.test(location.hash)) location.reload(); });
 
 function fillPresets(sel) {
   const s = $('preset');
   s.innerHTML = '<option value="">(working copy)</option>' + Object.keys(presets).sort().map(n => `<option>${esc(n)}</option>`).join('');
   s.value = sel || '';
 }
-$('preset').onchange = e => { if (e.target.value) { current = Object.assign({}, presets[e.target.value]); save(); buildParams(); recalc(); } };
+$('preset').onchange = e => { if (e.target.value) { current = changedOnly(presets[e.target.value]); save(); buildParams(); recalc(); } };
 $('save').onclick = () => { const n = prompt('Name for this preset', $('preset').value || 'My plan'); if (!n) return; presets[n] = Object.assign({}, current); store.set('flow.presets', presets); fillPresets(n); };
 $('del').onclick = () => { const n = $('preset').value; if (n && confirm(`Delete preset "${n}"?`)) { delete presets[n]; store.set('flow.presets', presets); fillPresets(''); } };
-$('reset').onclick = () => { if (confirm('Put every parameter back to its default?')) { current = {}; save(); buildParams(); recalc(); } };
+function resetAll() { current = {}; save(); buildParams(); recalc(); }
+$('reset').onclick = () => { if (confirm('Put every parameter back to its default?')) resetAll(); };
 $('export').onclick = () => { const b = new Blob([JSON.stringify(params(), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'farm_flow_parameters.json'; a.click(); };
 $('import').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
-  i.onchange = () => { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result), d = F.defaults(); current = {}; for (const k in d) if (k in o && o[k] !== d[k]) current[k] = o[k]; save(); buildParams(); recalc(); } catch (e) { alert('That file is not a parameter file.'); } }; r.readAsText(i.files[0]); }; i.click(); };
+  i.onchange = () => { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; current = changedOnly(o); save(); buildParams(); recalc(); status('Parameters imported'); } catch (e) { alert('That file is not a parameter file.'); } }; r.readAsText(i.files[0]); }; i.click(); };
 $('share').onclick = () => { const url = location.href.split('#')[0] + '#p=' + btoa(unescape(encodeURIComponent(JSON.stringify(current)))); navigator.clipboard && navigator.clipboard.writeText(url).then(() => status('Link copied'), () => prompt('Copy this link', url)); };
 const status = t => { $('status').textContent = t; setTimeout(() => { $('status').textContent = ''; }, 2500); };
 function save() { store.set('flow.current', current); }
@@ -202,14 +216,16 @@ function buildParams() {
   for (const m of F.meta()) (groups[m.group] = groups[m.group] || []).push(m);
   $('params').innerHTML = Object.entries(groups).map(([g, list], i) => `<details class="grp"${i < 2 ? ' open' : ''}><summary>${esc(g)}</summary><div class="params">` +
     list.map(m => { const v = m.key in current ? current[m.key] : d[m.key], text = typeof d[m.key] === 'string';
-      return `<label class="param${m.key in current ? ' changed' : ''}" data-k="${m.key}"><span>${esc(m.label)}</span><input ${text ? 'type="text"' : 'type="number" step="any"'} value="${esc(v)}"><span class="u">${esc(m.unit)}${m.note ? ' · ' + esc(m.note) : ''} · default ${esc(d[m.key])}</span></label>`; }).join('') +
+      const range = m.min == null ? '' : ` min="${m.min}" max="${m.max}"`;
+      return `<label class="param${m.key in current ? ' changed' : ''}" data-k="${m.key}"><span>${esc(m.label)}</span><input ${text ? 'type="text"' : `type="number" step="${m.int ? 1 : 'any'}"${range}`} value="${esc(v)}"><span class="u">${esc(m.unit)}${m.note ? ' · ' + esc(m.note) : ''} · default ${esc(d[m.key])}${m.min == null ? '' : ` · ${fmt(m.min, 2)}–${fmt(m.max, 2)}${m.int ? ', whole numbers' : ''}`}</span></label>`; }).join('') +
     '</div></details>').join('');
   for (const el of $('params').querySelectorAll('.param')) {
     const k = el.dataset.k, inp = el.querySelector('input');
     inp.addEventListener('change', () => {
       const def = F.defaults()[k], raw = inp.value.trim();
-      const v = typeof def === 'string' ? raw : Number(raw);
-      if (typeof def !== 'string' && (raw === '' || !isFinite(v))) { inp.value = k in current ? current[k] : def; return; }
+      if (typeof def !== 'string' && (raw === '' || !isFinite(Number(raw)))) { inp.value = k in current ? current[k] : def; return; }
+      const v = F.sanitize({ [k]: raw })[k];          // right type, inside its range
+      if (typeof def === 'string' ? v !== raw : v !== Number(raw)) { inp.value = v; status(typeof def === 'string' ? `Read as: ${v || '(no days)'}` : `Kept inside the allowed range: ${v}`); }
       if (v === def) delete current[k]; else current[k] = v;
       el.classList.toggle('changed', k in current); save(); recalc();
     });
@@ -217,13 +233,19 @@ function buildParams() {
 }
 
 // ---------------------------------------------------------------- charts (inline SVG)
-const W = 1000, M = { l: 44, r: 10, t: 10, b: 26 };
+// Charts are drawn at the width they are shown at (1 SVG unit = 1 px), so the text stays readable on a phone;
+// they are redrawn when the window is resized.
+let W = 1000;
+const M = { l: 44, r: 10, t: 10, b: 26 };
+const sizeCharts = () => { W = Math.max(300, Math.round($('cKg').clientWidth || 1000)); };
+// label every `every` steps, doubled until labels are at least `px` apart
+const spread = (every, n, px = 34) => { const iw = W - M.l - M.r; let e = every; while (iw * e / Math.max(1, n) < px && e < n) e *= 2; return e; };
 function frame(H, n, yMax, yLabel) {
   const iw = W - M.l - M.r, ih = H - M.t - M.b, x = i => M.l + iw * i / Math.max(1, n), y = v => M.t + ih * (1 - v / (yMax || 1));
   let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(yLabel)}">`;
   const step = niceStep(yMax);
   for (let v = 0; v <= yMax + 1e-9; v += step) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
-  for (let i = 0; i <= n; i += n > 30 ? 4 : 2) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${i}</text>`;
+  for (let i = 0, e = spread(n > 30 ? 4 : 2, n, 26); i <= n; i += e) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${i}</text>`;
   s += `<text x="${M.l}" y="${M.t - 1}" dy="-1">${esc(yLabel)}</text>`;
   return { s, x, y, iw, ih };
 }
@@ -258,20 +280,21 @@ function chartStack(id, R, parts, label, limit, limitText) {
   let s = f.s;
   R.weeks.forEach((w, i) => { let acc = 0; for (const [, get, col] of parts) { const v = get(w); if (v > 0) s += `<rect x="${f.x(i) + bw * 0.12}" width="${bw * 0.76}" y="${f.y(acc + v)}" height="${f.y(acc) - f.y(acc + v)}" fill="${col}"/>`; acc += v; } });
   if (limit) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${f.y(limit)}" y2="${f.y(limit)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - M.r}" y="${f.y(limit) - 4}" text-anchor="end">${esc(limitText)}</text>`;
-  s += tips(f, n, i => `Week ${i}: ` + parts.map(([name, get]) => `${name} ${fmt(get(R.weeks[i]), 1)}`).filter(t => !/ 0$/.test(t)).join(', ') + ` (total ${fmt(tot(R.weeks[i]), 1)})`);
+  s += tips(f, n, i => { const on = parts.filter(([, get]) => get(R.weeks[i]) >= 0.05); return `Week ${i}: ` + (on.length ? on.map(([name, get]) => `${name} ${fmt(get(R.weeks[i]), 1)}`).join(', ') + ` (total ${fmt(tot(R.weeks[i]), 1)})` : 'none'); });
   $(id).innerHTML = s + '</svg>';
 }
 
 // ---------------------------------------------------------------- the page
 function tiles(R) {
   const S = R.summary, cap = R.capacity.rows, minRow = cap.reduce((a, b) => (b.kg < a.kg ? b : a));
+  $('warn').innerHTML = R.warnings.map(w => `<div class="warnbox"><b>Check:</b> ${esc(w)}</div>`).join('');
   const t = [
     ['Steady output', `${fmt(S.steadyKg, 1)} kg/wk`, `range ${fmt(R.steadyRange.p10, 0)}–${fmt(R.steadyRange.p90, 0)} kg in 80 % of runs; demand ${fmt(S.steadyDemand, 0)}`, S.steadyKg >= 0.95 * S.steadyDemand ? 'ok' : 'bad'],
     ['First harvest', S.firstHarvestWeek >= 0 ? `week ${S.firstHarvestWeek}` : 'none', 'from an empty farm'],
     ['Keeps up with demand', S.reachWeek >= 0 ? `from week ${S.reachWeek}` : 'not within the plan', 'harvest ≥ 95 % of demand for 4 weeks', S.reachWeek >= 0 ? 'ok' : 'bad'],
     ['Bottleneck', minRow.label.split(' (')[0], `${fmt(minRow.kg, 0)} kg/wk at most`],
     ['Your hours', `${fmt(S.steadyHours, 1)} h/wk`, `you have ${fmt(S.availHours, 0)} h; ${fmt(S.overDaysPerWeek, 1)} days a week over`, S.steadyHours <= S.availHours && S.overDaysPerWeek < 0.5 ? 'ok' : 'bad'],
-    ['Materials + energy + packaging', `$${fmt(S.costPerKg, 2)}/kg`, 'not counting your time, rent or equipment'],
+    ['Materials + energy + packaging', isNaN(S.costPerKg) ? '–' : `$${fmt(S.costPerKg, 2)}/kg`, isNaN(S.costPerKg) ? 'nothing harvested in the last 12 weeks' : 'steady state (last 12 weeks); not counting your time, rent or equipment'],
     ['Sales (steady)', `$${fmt(S.steadySold * (S.kgTotal ? S.revenue / Math.max(1e-9, S.soldTotal) : 0), 0)}/wk`, `${fmt(S.wasteTotal, 0)} kg wasted over the plan`],
     ['Racks / room at most', `${S.maxRacks} / ${S.maxRoom}`, `of ${R.p.racks} racks / ${R.p.fruitingRacks} in the fruiting room${S.mixedDays ? `; ${S.mixedDays} days with both varieties in the room` : ''}`],
   ];
@@ -289,7 +312,7 @@ function calendar(R) {
   const name = b => `${b.v === 'lm' ? "lion's mane" : 'oyster'} batch ${b.id}, rack ${b.rack}`;
   for (const b of R.expected.batches) {
     at(b.dLc, `Make liquid culture (${name(b)})`);
-    at(b.dGrainInoc - 1, `Prepare and pressure-cook ${b.grainBags} grain bags (${Math.ceil(b.grainBags / R.p.cookerBags)} cycles)`);
+    for (const c of F.cookerDays(R.p, b)) at(c.day, `Prepare and pressure-cook ${c.bags} grain bag${c.bags > 1 ? 's' : ''} (${c.cycles} cycle${c.cycles > 1 ? 's' : ''}, batch ${b.id})`);
     at(b.dGrainInoc, `Inoculate ${b.grainBags} grain bags`);
     at(b.dSteam, `Mix and fill ${b.bagsMade} grow bags, start the steamer (${name(b)})`);
     at(b.dInoc, `Unload onto rack ${b.rack}, inoculate ${b.bagsMade} bags → incubation`);
@@ -308,9 +331,9 @@ function calendar(R) {
 function materialsTable(R) {
   const ms = R.months.slice(0, 13), items = ms[0] ? ms[0].items : [];
   const head = '<tr><th>To buy</th>' + ms.map(m => `<th>Wk ${m.from}</th>`).join('') + '<th>Per week (steady)</th></tr>';
-  const steady = R.months.slice(-3);
+  const steady = R.months.slice(-3), steadyWeeks = steady.reduce((s, m) => s + Math.min(4, R.p.weeks - m.from), 0);   // the last block can be short
   const body = items.map((it, j) => {
-    const per = steady.reduce((s, m) => s + m.items[j].need, 0) / Math.max(1, steady.length * 4);
+    const per = steady.reduce((s, m) => s + m.items[j].need, 0) / Math.max(1, steadyWeeks);
     return `<tr><td>${esc(it.label)}${it.size > 1 ? ` (${it.size} kg ${it.unit})` : ''}</td>` + ms.map(m => `<td>${m.items[j].buy ? fmt(m.items[j].buy) : ''}</td>`).join('') + `<td>${fmt(per, 1)} ${it.size > 1 ? 'kg' : it.unit + 's'}</td></tr>`;
   }).join('');
   const energy = '<tr><td>Energy (kWh)</td>' + ms.map(m => `<td>${fmt(m.energyKwh)}</td>`).join('') + '<td></td></tr>';
@@ -328,12 +351,12 @@ function frameN(H, n, top, label, every, tick, bottom = 0) {
   let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(label)}">`;
   const st = niceStep(top - bottom);
   for (let v = Math.ceil(bottom / st) * st; v <= top + 1e-9; v += st) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
-  for (let i = 0; i <= n; i += every) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${tick(i)}</text>`;
+  for (let i = 0, e = spread(every, n, 40); i <= n; i += e) { const t = tick(i); if (t !== '') s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${t}</text>`; }
   s += `<text x="${M.l}" y="${M.t - 1}" dy="-1">${esc(label)}</text>`;
   return { s, x, y, ih };
 }
 const bandPath = (f, lo, hi) => `${path(hi.map((v, i) => [f.x(i + 0.5), f.y(v)]))}${path(lo.map((v, i) => [f.x(i + 0.5), f.y(v)]).reverse()).replace('M', 'L')}Z`;
-const wkTick = i => (i % 28 === 0 ? 'wk ' + i / 7 : '');
+const wkTick = i => (i % 28 === 0 ? 'wk ' + i / 7 : '');   // every 28 days, or 56… when narrow
 // shade the dry season and label the seasons on the day-by-day charts
 function seasons(f, D) {
   let s = '', start = 0;
@@ -344,16 +367,34 @@ function seasons(f, D) {
   }
   return s;
 }
-let X = null, climTimer = null;
+// The climate year (FarmLink.run, about 1-2 s) runs only when the parameters change. Its 5-minute detail
+// is kept for one day per run, so the day zoom keeps what it has seen; another day runs the year again,
+// once, when the slider is let go.
+let X = null, climTimer = null, dayRows = new Map();
+function runClimate(day) {
+  X = window.FarmLink.run(R, { keepRows: day });
+  dayRows.set(day, X.climate.rows);
+}
 function climate() {
   clearTimeout(climTimer);
   $('climStatus').textContent = '(running the room for the whole plan…)';
   climTimer = setTimeout(() => {
-    X = window.FarmLink.run(R, { keepRows: Number($('day').value) });
-    $('climStatus').textContent = '';
+    try {
+      dayRows = new Map();
+      runClimate(Number($('day').value));
+      $('climStatus').textContent = '';
+      drawClimate();
+    } catch (e) { showError(e); }
+    busy(false);
+  }, 30);
+}
+function drawClimate() {
+  if (!X) return;
+  {
     const S = X.summary, D = X.climate.days, n = D.length;
+    const perYear = S.days ? S.kwh / S.days * 365 : NaN;
     const t = [
-      ['Energy', `${fmt(S.kwh, 0)} kWh/yr`, `${fmt(S.kwhWet, 1)} kWh/day wet season, ${fmt(S.kwhDry, 1)} dry`],
+      ['Energy', `${fmt(perYear, 0)} kWh/yr`, `${fmt(S.kwhWet, 1)} kWh/day wet season, ${fmt(S.kwhDry, 1)} dry; ${fmt(S.kwh, 0)} kWh over the ${fmt(S.days / 7, 0)}-week plan`],
       ['Too hot', `${fmt(S.hHotPerWeek, 1)} h/wk`, 'more than 2 °C over target', S.hHotPerWeek > 1 ? 'bad' : 'ok'],
       ['Too cool', `${fmt(S.hColdPerWeek, 1)} h/wk`, 'more than 2 °C under target (slows growth; raise the pre-con setpoint at light load)'],
       ['CO₂ ≥ 1000 ppm', `${fmt(S.hHighCPerWeek, 1)} h/wk`, `highest ${fmt(S.peakCO2, 0)} ppm`, S.hHighCPerWeek > 1 ? 'bad' : 'ok'],
@@ -384,7 +425,7 @@ function climate() {
     s2 += tips(f, n, i => `Day ${i}: RH ${fmt(D[i].RHmin)}-${fmt(D[i].RHmax)} %, fog ${fmt(D[i].fog, 1)} h`);
     $('cRH').innerHTML = s2 + '</svg>';
     // kWh
-    f = frameN(180, n, Math.max(...D.map(x => x.kwh)) * 1.1, 'kWh per day', 28, wkTick, 0); s2 = f.s + seasons(f, D);
+    f = frameN(180, n, Math.max(1, ...D.map(x => x.kwh)) * 1.1, 'kWh per day', 28, wkTick, 0); s2 = f.s + seasons(f, D);
     s2 += `<path d="${path(D.map((x, i) => [f.x(i + 0.5), f.y(x.kwh)]))}" fill="none" stroke="var(--s6)" stroke-width="2"/>`;
     s2 += tips(f, n, i => `Day ${i}: ${fmt(D[i].kwh, 1)} kWh (${D[i].season} season)`);
     $('cKwh').innerHTML = s2 + '</svg>';
@@ -396,28 +437,46 @@ function climate() {
     s2 += tips(f, Wk.length, i => `Week ${i}: ${fmt(Wk[i].before, 1)} kg before, ${fmt(Wk[i].after, 1)} kg after climate losses`);
     $('cLoss').innerHTML = s2 + '</svg>';
     dayView();
-  }, 30);
+  }
 }
 function dayView() {
   if (!X) return;
-  const d = Number($('day').value), x = X.climate.days[d], rows = X.climate.rows;
+  const d = Number($('day').value), x = X.climate.days[d], rows = dayRows.get(d) || [];
   $('dayLabel').textContent = `${d} (week ${Math.floor(d / 7)}, ${DAYS[d % 7]})`;
   if (!x) return;
   $('dayInfo').textContent = `${x.season} season, room target ${x.target} °C, pre-con ${x.setp} °C · ${x.racks} racks: ${x.stages.join('; ') || 'room empty'} · ${fmt(x.kwh, 1)} kWh` + (x.alarms.length ? ' · alarms: ' + x.alarms.map(a => a.text.split(':')[0]).join(', ') : '');
-  if (!rows.length) { $('cDay').innerHTML = '<p class="note">Move the slider to run this day.</p>'; return; }
-  const f = frameN(240, 24, 110, '', 3, i => String(i).padStart(2, '0') + ':00', 0);
+  if (!rows.length) { $('cDay').innerHTML = '<p class="note">Let go of the slider to run this day (about 2 s).</p>'; return; }
+  // one shared scale: room °C × 5 (20 °C = 100), CO₂ ÷ 10 (1000 ppm = 100), RH %, exhaust %. It grows up to 160
+  // (32 °C, 1600 ppm); anything higher is drawn at the top and marked ▲.
+  const SER = [['Tr', 'var(--s2)', 5, 'room'], ['C', 'var(--s4)', 0.1, 'CO₂'], ['RH', 'var(--s3)', 1, 'RH'], ['ex', 'var(--s1)', 1, 'exhaust']];
+  const peak = Math.max(...rows.flatMap(r => SER.map(([k, , m]) => r[k] * m)));
+  const top = Math.min(160, Math.max(110, Math.ceil(peak / 10) * 10));
+  const f = frameN(240, 24, top, 'scaled: °C × 5 · ppm ÷ 10 · %', 3, i => String(i).padStart(2, '0') + ':00', 0);
   let s2 = f.s;
   const X2 = r => f.x(r.h);
-  rows.forEach(r => { if (r.door) s2 += `<rect x="${X2(r) - 4}" width="8" y="${f.y(110)}" height="${f.ih}" fill="var(--crit)" opacity=".55"/>`; if (r.fog) s2 += `<rect x="${X2(r) - 2}" width="4" y="${f.y(6)}" height="${f.y(0) - f.y(6)}" fill="var(--s8)"/>`; });
-  // one 0-110 scale for all: room °C × 5 (20 °C = 100), CO₂ ÷ 10 (1000 ppm = 100), RH %, exhaust %
-  for (const [k, col, mult] of [['Tr', 'var(--s2)', 5], ['C', 'var(--s4)', 0.1], ['RH', 'var(--s3)', 1], ['ex', 'var(--s1)', 1]]) {
-    s2 += `<path d="${path(rows.map(r => [X2(r), f.y(Math.min(110, r[k] * mult))]))}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  rows.forEach(r => { if (r.door) s2 += `<rect x="${X2(r) - 4}" width="8" y="${f.y(top)}" height="${f.ih}" fill="var(--crit)" opacity=".55"/>`; if (r.fog) s2 += `<rect x="${X2(r) - 2}" width="4" y="${f.y(6)}" height="${f.y(0) - f.y(6)}" fill="var(--s8)"/>`; });
+  const clipped = [];
+  for (const [k, col, mult, name] of SER) {
+    s2 += `<path d="${path(rows.map(r => [X2(r), f.y(Math.min(top, r[k] * mult))]))}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    const over = rows.filter(r => r[k] * mult > top);
+    if (over.length) {
+      clipped.push(`${name} up to ${fmt(Math.max(...over.map(r => r[k])), k === 'Tr' ? 1 : 0)}${k === 'Tr' ? ' °C' : k === 'C' ? ' ppm' : ' %'}`);
+      for (let i = 0; i < over.length; i += 3) s2 += `<text x="${X2(over[i])}" y="${f.y(top) + 4}" text-anchor="middle" style="fill:${col}">▲</text>`;
+    }
   }
   s2 += tips(f, 24, i => { const r = rows.find(q => q.h >= i + 0.5) || rows[rows.length - 1]; return `${String(i).padStart(2, '0')}:30 room ${fmt(r.Tr, 1)} °C, CO₂ ${fmt(r.C)} ppm, RH ${fmt(r.RH)} %, exhaust ${fmt(r.ex)} %, outside ${fmt(r.out, 1)} °C`; });
-  $('cDay').innerHTML = s2 + '</svg>';
+  $('cDay').innerHTML = s2 + '</svg>' + (clipped.length ? `<p class="note flag">▲ Off the top of the chart: ${esc(clipped.join(', '))}.</p>` : '');
 }
+// moving the slider only redraws; letting go (change) runs the year for a day not seen yet, once
 let dayTimer = null;
-$('day').oninput = () => { if (X) { X.climate.rows = []; dayView(); } clearTimeout(dayTimer); dayTimer = setTimeout(() => { if (R) { X = window.FarmLink.run(R, { keepRows: Number($('day').value) }); dayView(); } }, 400); };
+$('day').oninput = () => dayView();
+$('day').onchange = () => {
+  clearTimeout(dayTimer);
+  const d = Number($('day').value);
+  if (!R || !X || dayRows.has(d)) { dayView(); return; }
+  $('cDay').innerHTML = '<p class="note">Running this day…</p>';
+  dayTimer = setTimeout(() => { try { runClimate(d); dayView(); } catch (e) { showError(e); } }, 250);
+};
 
 // ---------------------------------------------------------------- bag heat test calculator
 const btInputs = () => Object.fromEntries([...$('bt').querySelectorAll('[data-k]')].map(el => [el.dataset.k, el.value]));
@@ -442,26 +501,47 @@ $('btUse').onclick = () => {
 };
 
 let R = null, timer = null;
+const busy = on => { $('busy').textContent = on ? 'Recalculating…' : ''; };
+// Something went wrong: say so, and offer a way back that does not need the rest of the page to work
+function showError(e) {
+  busy(false); $('climStatus').textContent = '';
+  console.warn(e);
+  $('warn').innerHTML = `<div class="warnbox"><b>The simulator stopped:</b> ${esc(e && e.message || e)}. One of the parameters may be out of range. <button id="errReset">Back to defaults</button></div>`;
+  $('errReset').onclick = () => { try { localStorage.removeItem('flow.current'); } catch (x) { /* private mode */ } history.replaceState(null, '', location.pathname + location.search); resetAll(); };
+}
+function drawFlow() {
+  const p = R.p;
+  tiles(R); capacityBars(R); chartKg(R);
+  chartLines('cBags', R, [['grain', w => w.grain, 'var(--s5)'], ['incubating', w => w.inc, 'var(--s4)'], ['fruiting', w => w.fruit, 'var(--s3)']], 'bags (most in the week)');
+  chartStack('cRacks', R, [['incubation', w => w.peakInc, 'var(--s4)'], ['fruiting room', w => w.peakRoom, 'var(--s3)']], 'racks (busiest day of the week)', p.racks, `${p.racks} racks`);
+  const tasks = Object.keys(F.TASKS);
+  $('taskLegend').innerHTML = tasks.map(k => `<span><i style="background:${TASK_COLORS[k]}"></i>${esc(F.TASKS[k])}</span>`).join('') + '<span><i style="background:var(--ink)"></i>Hours you have</span>';
+  chartStack('cHours', R, tasks.map(k => [F.TASKS[k], w => w.task[k] || 0, TASK_COLORS[k]]), 'hours per week', R.weeks[0].avail, `${fmt(R.weeks[0].avail)} h`);
+  calendar(R); materialsTable(R); batchTable(R);
+}
+// Edits are gathered for 300 ms, then the plan (fast) and the climate year (1-2 s) run once
 function recalc() {
-  clearTimeout(timer);
+  clearTimeout(timer); busy(true);
   timer = setTimeout(() => {
-    const p = params();
-    R = F.runAll(p, { runs: Math.min(500, Math.max(0, p.runs)) });
-    $('wk').max = R.weeks.length - 1; if (Number($('wk').value) > R.weeks.length - 1) $('wk').value = R.weeks.length - 1;
-    tiles(R); capacityBars(R); chartKg(R);
-    chartLines('cBags', R, [['grain', w => w.grain, 'var(--s5)'], ['incubating', w => w.inc, 'var(--s4)'], ['fruiting', w => w.fruit, 'var(--s3)']], 'bags (most in the week)');
-    chartStack('cRacks', R, [['incubation', w => w.racksInc, 'var(--s4)'], ['fruiting room', w => w.racksRoom, 'var(--s3)']], 'racks (most in the week)', p.racks, `${p.racks} racks`);
-    const tasks = Object.keys(F.TASKS);
-    $('taskLegend').innerHTML = tasks.map(k => `<span><i style="background:${TASK_COLORS[k]}"></i>${esc(F.TASKS[k])}</span>`).join('') + '<span><i style="background:var(--ink)"></i>Hours you have</span>';
-    chartStack('cHours', R, tasks.map(k => [F.TASKS[k], w => w.task[k] || 0, TASK_COLORS[k]]), 'hours per week', R.weeks[0].avail, `${fmt(R.weeks[0].avail)} h`);
-    calendar(R); materialsTable(R); batchTable(R);
-    $('day').max = R.weeks.length * 7 - 1;
-    climate();
-  }, 60);
+    try {
+      const p = params();
+      R = F.runAll(p, { runs: Math.min(500, Math.max(0, p.runs)) });
+      $('wk').max = R.weeks.length - 1; if (Number($('wk').value) > R.weeks.length - 1) $('wk').value = R.weeks.length - 1;
+      $('day').max = R.weeks.length * 7 - 1;
+      sizeCharts(); drawFlow();
+      climate();
+    } catch (e) { showError(e); }
+  }, 300);
 }
 $('wk').oninput = () => R && calendar(R);
+let resizeT = null, lastW = 0;
+addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => {
+  const w = $('cKg').clientWidth; if (!R || w === lastW) return; lastW = w;
+  try { sizeCharts(); drawFlow(); drawClimate(); } catch (e) { showError(e); }
+}, 150); });
 if (location.hostname.endsWith('github.io')) { $('doclink').href = '../../#production-model'; $('soplink').href = '../../#sop-bag-heat-test'; }
-fillPresets(''); buildParams(); bagTest(); recalc();
+try { fillPresets(''); buildParams(); bagTest(); } catch (e) { showError(e); }
+recalc();
 </script>
 </body>
 </html>
