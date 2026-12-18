@@ -180,6 +180,37 @@ This is a summary of what I found, not legal advice.
 
 **Then:** run 8-12 weeks, change the spreadsheet freely, and build the diary app from what it became. Once a quarter, drop any record that costs more time than it gives back.
 
+## 9. Data from the real room (added from the earlier discussion)
+
+How the real room's data reaches the models and the weekly review. Nothing here controls the room: the Opta runs on its own.
+
+**The path:**
+```
+Opta (Modbus TCP, up to 3 readers) ─► Home Assistant: alarms, phone dashboard, buttons
+        │                                   │ built-in InfluxDB integration (or Telegraf/Node-RED reading the Opta directly)
+        └─► home-lab server: InfluxDB + Grafana (long history), the logic view on real data
+                                            │ a daily file of 5-minute values
+                                            ▼
+                          a PRIVATE repo ─► weekly review: the room model run with the real shed
+                                            temperature and bag count, compared with what the sensors saw
+```
+- **Keep it private.** Room data, the farm diary and anything about customers go in Home Assistant, the home lab or a private repo, never in this public repo. Only summaries come here.
+- **Weekly review:** a scheduled Claude session reads the week's file, runs the model, and writes a short report: how the room held, drift (filter, fans, CO₂ sensor), energy against the estimate, what the model got wrong. Any change it suggests comes as a pull request for you to approve, tested like every other change.
+- **Live look when needed:** a session started from a computer on your home network can read Home Assistant or the Opta directly with a **read-only** key, to investigate something as it happens.
+- **Network:** Modbus has no password. Put the Opta on its own VLAN, or allow port 502 only from Home Assistant and the server ([Opta program §6](./opta_program.md#6-home-assistant-the-modbus-register-map)). Keep sensor history for months, not Home Assistant's default 10 days.
+
+**First-week calibration: replace the model's guesses with your room's numbers.**
+
+| Test | How | What it fixes in the model |
+|---|---|---|
+| **Bag heat** | The sealed-box test ([SOP](./sop_bag_heat_test.md)) before the room is full; then confirmed in the room from how fast CO₂ rises with the fans held low | The bag heat factor: the biggest unknown, and it decides the CO₂ fan-rule question |
+| **Airflow at each fan speed** | With the room empty of bags: raise CO₂ (a few minutes with the door shut and a CO₂ source, or a full rack), then hold the fans at 20, 40, 70, 100 % and time how fast CO₂ falls (a CO₂-decay test) | The fan curve (28 m³/h at 12 %, 250 at 100 % are estimates) |
+| **Leaks** | The same decay test with only the exhaust running, and a pressure gauge across the wall | Shed air leaking in (the model assumes none: `infil`, `climate_sim.js`) |
+| **Door** | Open the door for 10 min on a still day and watch temperature and CO₂ | The door air exchange (an assumed 250 m³/h) |
+| **Heat stores** | One night with the split off and the fans low, sensors logging | How fast the room and bags warm (the model's 150 kJ/K for air and steel, ~1 W/K per bag) |
+| **Split** | Its power (a Shelly energy meter) against the cooling the pre-con room needs | The split's efficiency (COP) and the electricity estimate |
+| **Pressure switches** | Commissioning test 16: each switch closes at 25 % fan speed and opens with the fan off | The fan-proving rule's margins |
+
 ## Sources
 
 - Cornell Small Farms, *Harvest to Market* guide (records): https://smallfarms.cornell.edu/wp-content/uploads/2020/03/Harvest_to_Market_Final_May29_2019.pdf

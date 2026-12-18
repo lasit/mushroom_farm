@@ -94,7 +94,10 @@ Two are saved already:
 - **It doesn't prove:**
   - **The Opta's own hardware layer.** Reading the A0602, the relays, Modbus to Home Assistant, the saved settings and the clock aren't simulated. That's the next step: the whole Opta program built for a PC with a pretend Opta underneath, answering Home Assistant on the real register addresses ([Opta program §6](./opta_program.md#6-home-assistant-the-modbus-register-map)).
   - **The wiring and the real sensors:** the bench test and commissioning cover those.
-  - **The room's exact physics:** the model is simplified until real data calibrates it, starting with the [bag heat test](./sop_bag_heat_test.md).
+  - **The room's exact physics:** the model is simplified until real data calibrates it, starting with the [bag heat test](./sop_bag_heat_test.md). The assumptions to check at commissioning are listed in the [farm management plan §9](./farm_management_plan.md#9-data-from-the-real-room-added-from-the-earlier-discussion).
+- **Known limits of the pages (Dec 2026 review):**
+  - On the production simulator, showing a day you haven't viewed yet in the day zoom takes about 2 s (days already seen are instant).
+  - A heatwave change you record here is saved as one value for the whole scenario (the highest you set), not replayed hour by hour, because the scenario runner uses one heatwave per run.
 
 ## 6. Rebuilding the browser copy
 
