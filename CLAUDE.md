@@ -4,6 +4,7 @@
 
 - **Read [docs/project_status.md](docs/project_status.md) first**: where the project stands, the decisions made, what's next, and the rules below. Then [docs/open_questions.md](docs/open_questions.md), the live to-do list.
 - Work in **one session at a time** on this repo. Since Dec 2026 the work is no longer split between parallel sessions.
+- Before changing the controller program, read the traps in docs/project_status.md §7.
 - **Controller program:** after any change to `firmware/lib/FarmLogic`, run `firmware/wasm/build.sh` (needs clang and lld), or CI's fingerprint check fails. Change `docs/control_sequences.md` first, then the program, its test and `tools/model/climate_sim.js`.
 
 ## Project Summary
