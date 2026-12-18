@@ -45,6 +45,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | Document | Description |
 |----------|-------------|
 | [Opta Control System](./docs/opta_system.md) | Both Opta controllers (fruiting room now, pasteurisation later): every expansion module, screens, more I/O, extras, simulation and testing |
+| [Live Farm Simulator](./docs/live_simulator.md) | The real Opta program (C++ compiled to WebAssembly) running the room in your browser: switches for every fault, live curves, what the Opta sees, scenarios that become tests |
 | [Opta Program](./docs/opta_program.md) | The fruiting-room program: where the code is, how it is tested (rule tests, 88-run closed-loop simulation, Opta build), uploading, and the Home Assistant register map |
 | [Control Sequences](./docs/control_sequences.md) | What every fan, the fog and the lights do, and when: setpoints, priorities, scenarios, alarms, commissioning tests |
 | [LOGO! 9 Program Guide](./docs/logo9_program_guide.md) | Reference only: the rules as built and tested stage by stage in the LOGO! simulator (stages 1-6), before the move to the Opta |
@@ -69,6 +70,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |------|-------------|
 | [Mushroom Calculator](./tools/mushroom_calculator.xlsx) | Production and yield calculator spreadsheet |
 | [Climate System Animation](./tools/climate_system_animation.html) | Interactive 2D animation of the pre-con and fruiting room airflow, cooling, fog and CO2 control (open in a browser) |
+| [Live Farm Simulator](./tools/live/index.html) | Play the room with the real program in charge: open doors, kill fans, cut the power, break sensors; record a run and export it as a test |
 | [Production Flow Simulator](./tools/flow/index.html) | Change any parameter (bags, racks, steaming, hours, yields, prices) and see kg per week, the bottleneck, your hours, a week calendar and the monthly shopping list |
 | [Scenario Simulations](./tools/scenarios.html) | Dashboard: pick a scenario (door left open, split fails, blackout, sensor faults...), season and variety, and see temperature, CO₂, RH, fans and power over the day |
 | [3D Layout Data](./tools/model/layout.json) | Room and component positions in metres, air paths and I/O mapping for the 3D model |

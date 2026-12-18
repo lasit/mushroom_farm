@@ -262,6 +262,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 <button id="bPause" aria-pressed="false">Pause</button>
 <button id="bReset">Reset</button>
 <button id="bWire" aria-pressed="true">Show wiring</button>
+<button id="bProg" aria-pressed="true" title="Run the room with the real Opta program (C++ compiled to WebAssembly)">Real Opta program</button>
 </div>
 </div>
 
@@ -313,6 +314,7 @@ table.io{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}table
 </div></section>
 
 <script src="model/climate_sim.js"></script>
+<script src="live/farm_program.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -322,6 +324,16 @@ const Sim=window.ClimateSim,{SEASONS,UNITS,flow,clamp}=Sim;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const init=()=>{const s=Sim.init();s.wires=true;s.paused=reduce;return s;};
 let S=init();
+
+// The real Opta program (C++ compiled to WebAssembly, tools/live/farm_program.js) as the room's controller.
+// Off: the room model's own copy of the rules (identical results, tested on every change).
+let useProgram = true;
+const attachProgram = () => {
+  const target = S;
+  if (!window.FarmProgram || !useProgram) { delete S.ctrl; return; }
+  window.FarmProgram.climateController({ warm: true }).then(c => { if (useProgram && S === target) { S.ctrl = c; window.farmProgramController = c; } });
+};
+attachProgram();
 
 /* static drawing: racks, holes, fans */
 {
@@ -542,7 +554,8 @@ $('bPDoor').addEventListener('click',()=>{S.pdoor=!S.pdoor;syncButtons();hud();}
 $('bWire').addEventListener('click',()=>{S.wires=!S.wires;syncButtons();});
 $('bFault').addEventListener('click',()=>{S.fault=!S.fault;syncButtons();hud();});
 $('bPause').addEventListener('click',()=>{S.paused=!S.paused;syncButtons();});
-$('bReset').addEventListener('click',()=>{const keep={speed:S.speed,wires:S.wires,variety:S.variety,setp:S.setp,bags:S.bags,unit:S.unit,season:S.season};S=Object.assign(init(),keep);S.paused=false;S.Tr=Sim.targetOf(S);S.Tp=S.setp;syncButtons();hud();});
+$('bReset').addEventListener('click',()=>{const keep={speed:S.speed,wires:S.wires,variety:S.variety,setp:S.setp,bags:S.bags,unit:S.unit,season:S.season};S=Object.assign(init(),keep);S.paused=false;S.Tr=Sim.targetOf(S);S.Tp=S.setp;attachProgram();syncButtons();hud();});
+$('bProg').addEventListener('click',()=>{useProgram=!useProgram;$('bProg').setAttribute('aria-pressed',useProgram);attachProgram();});
 
 /* loop */
 let last=performance.now(),hudT=0;

@@ -13,7 +13,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 fs.rmSync(OUT, { recursive: true, force: true });
-for (const d of ['content', 'apps/model', 'apps/flow', 'apps/emails', 'drawings']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
+for (const d of ['content', 'apps/model', 'apps/flow', 'apps/live', 'apps/emails', 'drawings']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 const copy = (from, to) => fs.copyFileSync(path.join(ROOT, from), path.join(OUT, to));
 
 // ---- routes for repo paths ----------------------------------------------------------
@@ -25,6 +25,7 @@ const SPECIAL = {
   'tools/model/index.html': 'model-3d',
   'tools/scenarios.html': 'scenarios',
   'tools/flow/index.html': 'production-sim',
+  'tools/live/index.html': 'live-sim',
   'tools/climate_system_animation.html': 'animation-2d',
   'docs/emails': 'emails',
 };
@@ -107,6 +108,7 @@ for (const f of allDocs) {
 for (const f of ['index.html', 'scene.js', 'climate_sim.js', 'layout.json', 'scenarios.js']) copy('tools/model/' + f, 'apps/model/' + f);
 copy('tools/scenarios.html', 'apps/scenarios.html');
 for (const f of ['index.html', 'flow_model.js', 'farm_link.js']) copy('tools/flow/' + f, 'apps/flow/' + f);
+for (const f of ['index.html', 'farm_program.js']) copy('tools/live/' + f, 'apps/live/' + f);
 copy('tools/climate_system_animation.html', 'apps/climate_system_animation.html');
 emails.forEach(f => copy('docs/emails/' + f, 'apps/emails/' + f));
 const sheets = fs.readdirSync(path.join(ROOT, 'docs/drawings')).filter(f => /^sheet_\d+\.svg$/.test(f)).sort();
@@ -115,6 +117,7 @@ if (fs.existsSync(path.join(__dirname, 'hero.jpg'))) fs.copyFileSync(path.join(_
 const emailList = emails.map(f => ({ r: 'email-' + slugOf(f.replace('.html', '.md')), f, t: read('docs/emails/' + f).match(/<title>([^<]*)<\/title>/)?.[1] || f }));
 
 index.push({ r: 'model-3d', t: '3D model of both rooms', x: '3D model interactive simulation pre-con fruiting room layout ducts cables split fans fog compressor sub-board' });
+index.push({ r: 'live-sim', t: 'Live farm simulator', x: 'live farm simulator real Opta program WebAssembly door fan failure power cut sensor fault purge scenarios record export alarms curves' });
 index.push({ r: 'production-sim', t: 'Production flow simulator', x: 'production flow simulator bags per week grain spawn liquid culture steaming incubation racks fruiting flush harvest kg per week labour hours sawdust soy hulls grain shopping list' });
 index.push({ r: 'scenarios', t: 'Scenario simulations', x: 'scenario door open split fails blackout sensor fault temperature CO2 humidity power' });
 index.push({ r: 'animation-2d', t: '2D climate animation', x: '2D animation airflow cooling fog CO2 control' });
@@ -125,7 +128,7 @@ fs.writeFileSync(path.join(OUT, 'search.json'), JSON.stringify(index));
 // ---- the hub page -------------------------------------------------------------------------
 const data = {
   groups, titles,
-  apps: { 'model-3d': ['3D model of both rooms', 'apps/model/index.html'], 'scenarios': ['Scenario simulations', 'apps/scenarios.html'], 'production-sim': ['Production flow simulator', 'apps/flow/index.html'], 'animation-2d': ['2D climate animation', 'apps/climate_system_animation.html'] },
+  apps: { 'model-3d': ['3D model of both rooms', 'apps/model/index.html'], 'scenarios': ['Scenario simulations', 'apps/scenarios.html'], 'production-sim': ['Production flow simulator', 'apps/flow/index.html'], 'live-sim': ['Live farm simulator', 'apps/live/index.html'], 'animation-2d': ['2D climate animation', 'apps/climate_system_animation.html'] },
   emails: emailList, sheets,
   pdf: 'drawings/farm_drawings.pdf',
   built: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Darwin' }),

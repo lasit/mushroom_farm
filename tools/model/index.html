@@ -134,7 +134,7 @@ a{color:var(--cold)}
 <div class="seg"><button id="bDoor" class="alert" aria-pressed="false">Open fruiting room door</button><button id="bPDoor" class="alert" aria-pressed="false">Open pre-con door</button><button id="bFault" class="alert" aria-pressed="false">Cooling unit fault</button></div>
 <span class="lab">Simulation speed</span>
 <div class="seg" id="cSpeed"><button data-v="1">1 s = 1 min</button><button data-v="10">1 s = 10 min</button><button data-v="60">1 s = 1 h</button></div>
-<div class="seg" style="margin-top:10px"><button id="bPause" aria-pressed="false">Pause</button><button id="bReset">Reset</button></div>
+<div class="seg" style="margin-top:10px"><button id="bPause" aria-pressed="false">Pause</button><button id="bReset">Reset</button><button id="bProg" aria-pressed="true" title="Run the room with the real Opta program (C++ compiled to WebAssembly)">Real Opta program</button></div>
 </div>
 <div>
 <h2>Live readings</h2>
@@ -184,6 +184,7 @@ a{color:var(--cold)}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 <script src="climate_sim.js"></script>
+<script src="../live/farm_program.js"></script>
 <script type="module" src="scene.js"></script>
 </body>
 </html>
