@@ -51,6 +51,16 @@
 | ☐ | Exact position of the steel prop beside the fruiting room's right wall | [3D model plan](./3d_model_plan.md) |
 | ☐ | Mark every position flagged * in the briefs (sub-board, controller box, holes) on the wall before each trade's visit | [Contractor packs](./contractor_packs.md) |
 
+## 6b. Production
+
+| ☐ | What | Detail |
+|---|---|---|
+| ☐ | Time each job once (filling a grow bag, inoculating, harvesting a kg, packing a kg, cleaning a rack) and enter them in the simulator | [Production model](./production_model.md) |
+| ☐ | Steaming capacity for 50 kg a week: a second steaming day, or one 50-bag batch filling a rack and a half? | [Production model §3](./production_model.md#3-what-it-shows-with-these-figures-oyster-only) |
+| ☐ | Weekday harvest time: about 19-20 h a week needed at 50 kg against 16 h available | Same |
+| ☐ | Re-run the climate scenarios for 4 full racks (128 bags instead of 108) | [Production model §4](./production_model.md#4-the-fruiting-room-with-4-full-racks-128-bags) |
+| ☐ | Check the bag core reaches 95-100 °C in the steamer (probe), for Master's Mix | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
+
 ## 7. Programming (Opta)
 
 | ☐ | What | Detail |

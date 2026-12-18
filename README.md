@@ -59,6 +59,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 ### Growing
 | Document | Description |
 |----------|-------------|
+| [Production Model](./docs/production_model.md) | The whole flow, liquid culture to kg a week: what limits you, your hours, materials to buy; every number a parameter |
 | [Production Planning](./docs/production_planning.md) | Varieties, grow schedules, yields, and substrate recipes |
 
 ## Tools
@@ -67,6 +68,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |------|-------------|
 | [Mushroom Calculator](./tools/mushroom_calculator.xlsx) | Production and yield calculator spreadsheet |
 | [Climate System Animation](./tools/climate_system_animation.html) | Interactive 2D animation of the pre-con and fruiting room airflow, cooling, fog and CO2 control (open in a browser) |
+| [Production Flow Simulator](./tools/flow/index.html) | Change any parameter (bags, racks, steaming, hours, yields, prices) and see kg per week, the bottleneck, your hours, a week calendar and the monthly shopping list |
 | [Scenario Simulations](./tools/scenarios.html) | Dashboard: pick a scenario (door left open, split fails, blackout, sensor faults...), season and variety, and see temperature, CO₂, RH, fans and power over the day |
 | [3D Layout Data](./tools/model/layout.json) | Room and component positions in metres, air paths and I/O mapping for the 3D model |
 | [Scripts](./tools/scripts/) | Python helper scripts for calculations and scenarios |

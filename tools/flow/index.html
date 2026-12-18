@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production flow simulator</title>
+<meta name="claude:search" content="Production flow simulator for the mushroom farm: liquid culture, grain spawn, Master's Mix grow bags, steaming, incubation racks, fruiting room, flushes, harvest, sales, labour hours, materials to buy each month">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16181c);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666666,#9c9c9c);
+--line:light-dark(#e4e4e4,#2e3136);--axis:light-dark(#bdbdbd,#4a4e55);--band:light-dark(#dbe7f6,#25344a);
+--panel:light-dark(#f7f7f5,#1d2025);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#8e6bd8,#9c7cf0);
+--s5:light-dark(#c9a227,#d4b13c);--s6:light-dark(#6b7a8f,#8494aa);--s7:light-dark(#d4477a,#e0588a);--s8:light-dark(#3aa0a0,#4cb4b4);--s9:light-dark(#9a6b3c,#b08250);
+--crit:#dc3c3d;--good:light-dark(#006c10,#0aac23);--warn:light-dark(#8a5a00,#fbb315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 0 6px}
+h2{font-size:19px;margin:30px 0 6px}
+h3{font-size:15px;margin:16px 0 4px}
+.lede{color:var(--soft);margin:0 0 14px;max-width:75ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
+button,select,input{font:inherit;color:var(--ink)}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--axis)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--panel);border-radius:8px;padding:10px 12px}
+.tile .k{font-size:13px;color:var(--soft)}.tile .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12.5px;color:var(--soft)}
+.tile.bad .v{color:var(--crit)}.tile.ok .v{color:var(--good)}
+.note{color:var(--soft);font-size:13.5px;margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin:2px 0 4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cap{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:8px 0}
+.cap .row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,3fr) 70px;gap:10px;align-items:center;font-size:14px}
+.cap .track{position:relative;height:16px;background:var(--panel);border-radius:4px}
+.cap .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--s1)}
+.cap .row.min .fill{background:var(--crit)}
+.cap .tgt{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.cap .num{text-align:right;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0}
+.day{background:var(--panel);border-radius:8px;padding:8px;font-size:13px;min-height:120px;border:1px solid transparent}
+.day.over{border-color:var(--crit)}
+.day b{display:block;font-size:13.5px}
+.day .t{color:var(--soft)}.day .h{font-variant-numeric:tabular-nums;font-weight:600}
+.day.over .h{color:var(--crit)}
+.day ul{margin:4px 0 0;padding-left:16px}
+.day li{margin:1px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}
+details.grp{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg)}
+details.grp>summary{cursor:pointer;padding:8px 12px;font-weight:600}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 18px;padding:4px 12px 12px}
+.param{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 8px;align-items:center;font-size:14px}
+.param input{width:92px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--panel);text-align:right}
+.param.changed input{border-color:var(--s1);box-shadow:0 0 0 1px var(--s1)}
+.param .u{grid-column:1/3;color:var(--soft);font-size:12px;margin-top:-2px}
+.flag{color:var(--crit)}
+@media (max-width:700px){.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.cap .row{grid-template-columns:minmax(0,1fr) 60px}.cap .track{grid-column:1/3;grid-row:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Production flow simulator</h1>
+<p class="lede">From liquid culture to the customer: grain spawn, Master's Mix grow bags steamed above water, racks on wheels through incubation and the fruiting room, two flushes, harvest and pickups. One batch is one rack. Every number below is a parameter you can change; the plan, your hours and the shopping list follow. Method and sources: <a href="../../docs/production_model.md" id="doclink">production model</a>.</p>
+
+<div class="bar">
+  <label class="note">Preset <select id="preset"></select></label>
+  <button id="save">Save as…</button>
+  <button id="del">Delete</button>
+  <button id="reset">Back to defaults</button>
+  <button id="export">Export</button>
+  <button id="import">Import</button>
+  <button id="share">Copy link</button>
+  <span class="note" id="status"></span>
+</div>
+
+<div class="tiles" id="tiles"></div>
+
+<h2>What limits you</h2>
+<p class="note">Most each part of the farm could give, in kg a week, with these parameters (steady state). The black line is your target demand. The shortest bar is the bottleneck.</p>
+<div class="cap" id="cap"></div>
+
+<h2>Harvest week by week</h2>
+<div class="legend"><span><i style="background:var(--band)"></i>Range in 80 % of random runs</span><span><i style="background:var(--s1)"></i>Harvest (expected)</span><span><i style="background:var(--ink)"></i>Demand</span><span><i style="background:var(--s3)"></i>Sold</span><span><i style="background:var(--crit)"></i>Wasted (past shelf life)</span></div>
+<div id="cKg"></div>
+
+<h2>Bags at each stage</h2>
+<div class="legend"><span><i style="background:var(--s5)"></i>Grain bags colonising</span><span><i style="background:var(--s4)"></i>Grow bags incubating</span><span><i style="background:var(--s3)"></i>Grow bags fruiting</span></div>
+<div id="cBags"></div>
+
+<h2>Racks in use</h2>
+<div class="legend"><span><i style="background:var(--s4)"></i>In incubation</span><span><i style="background:var(--s3)"></i>In the fruiting room</span><span><i style="background:var(--ink)"></i>Racks you have</span></div>
+<div id="cRacks"></div>
+
+<h2>Your hours</h2>
+<div class="legend" id="taskLegend"></div>
+<div id="cHours"></div>
+
+<h2>Week calendar</h2>
+<p class="note">What to do each day in the chosen week, from the expected plan. A red day needs more time than you have that day (some jobs can move to another day; harvest can't).</p>
+<label class="note">Week <input type="range" id="wk" min="0" max="51" value="20" style="width:min(420px,70vw);vertical-align:middle"> <span id="wkLabel"></span></label>
+<div class="cal" id="cal"></div>
+
+<h2>Shopping list, month by month</h2>
+<p class="note">Whole sacks and packs to buy at the start of each 4-week block, to cover that block plus the safety stock. Energy is for the steamer and the pressure cooker.</p>
+<div class="scroll" id="mat"></div>
+
+<h2>Rack schedule</h2>
+<details><summary class="note">Show every batch</summary><div class="scroll" id="batches"></div></details>
+
+<h2>Parameters</h2>
+<p class="note">Changed values are outlined. They are kept in this browser; use Export to keep a copy or share a preset.</p>
+<div id="params"></div>
+</div>
+
+<script src="flow_model.js"></script>
+<script>
+'use strict';
+const F = window.FlowModel, $ = id => document.getElementById(id);
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const TASK_COLORS = { lc: 'var(--s6)', grain: 'var(--s5)', substrate: 'var(--s9)', inoc: 'var(--s4)', move: 'var(--s8)', harvest: 'var(--s3)', clean: 'var(--s2)', sales: 'var(--s7)', weekly: 'var(--s1)' };
+const fmt = (x, d = 0) => (x == null || isNaN(x)) ? '–' : x.toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------------------------------------------------------------- presets (this browser only)
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
+let presets = store.get('flow.presets', {});
+let current = store.get('flow.current', {});            // only the changed values
+try { const h = location.hash.match(/p=([^&]+)/); if (h) current = JSON.parse(decodeURIComponent(escape(atob(h[1])))); } catch (e) { /* bad link */ }
+const params = () => Object.assign(F.defaults(), current);
+
+function fillPresets(sel) {
+  const s = $('preset');
+  s.innerHTML = '<option value="">(working copy)</option>' + Object.keys(presets).sort().map(n => `<option>${esc(n)}</option>`).join('');
+  s.value = sel || '';
+}
+$('preset').onchange = e => { if (e.target.value) { current = Object.assign({}, presets[e.target.value]); save(); buildParams(); recalc(); } };
+$('save').onclick = () => { const n = prompt('Name for this preset', $('preset').value || 'My plan'); if (!n) return; presets[n] = Object.assign({}, current); store.set('flow.presets', presets); fillPresets(n); };
+$('del').onclick = () => { const n = $('preset').value; if (n && confirm(`Delete preset "${n}"?`)) { delete presets[n]; store.set('flow.presets', presets); fillPresets(''); } };
+$('reset').onclick = () => { if (confirm('Put every parameter back to its default?')) { current = {}; save(); buildParams(); recalc(); } };
+$('export').onclick = () => { const b = new Blob([JSON.stringify(params(), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'farm_flow_parameters.json'; a.click(); };
+$('import').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = () => { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result), d = F.defaults(); current = {}; for (const k in d) if (k in o && o[k] !== d[k]) current[k] = o[k]; save(); buildParams(); recalc(); } catch (e) { alert('That file is not a parameter file.'); } }; r.readAsText(i.files[0]); }; i.click(); };
+$('share').onclick = () => { const url = location.href.split('#')[0] + '#p=' + btoa(unescape(encodeURIComponent(JSON.stringify(current)))); navigator.clipboard && navigator.clipboard.writeText(url).then(() => status('Link copied'), () => prompt('Copy this link', url)); };
+const status = t => { $('status').textContent = t; setTimeout(() => { $('status').textContent = ''; }, 2500); };
+function save() { store.set('flow.current', current); }
+
+// ---------------------------------------------------------------- parameter editor
+function buildParams() {
+  const d = F.defaults(), groups = {};
+  for (const m of F.meta()) (groups[m.group] = groups[m.group] || []).push(m);
+  $('params').innerHTML = Object.entries(groups).map(([g, list], i) => `<details class="grp"${i < 2 ? ' open' : ''}><summary>${esc(g)}</summary><div class="params">` +
+    list.map(m => { const v = m.key in current ? current[m.key] : d[m.key], text = typeof d[m.key] === 'string';
+      return `<label class="param${m.key in current ? ' changed' : ''}" data-k="${m.key}"><span>${esc(m.label)}</span><input ${text ? 'type="text"' : 'type="number" step="any"'} value="${esc(v)}"><span class="u">${esc(m.unit)}${m.note ? ' · ' + esc(m.note) : ''} · default ${esc(d[m.key])}</span></label>`; }).join('') +
+    '</div></details>').join('');
+  for (const el of $('params').querySelectorAll('.param')) {
+    const k = el.dataset.k, inp = el.querySelector('input');
+    inp.addEventListener('change', () => {
+      const def = F.defaults()[k], raw = inp.value.trim();
+      const v = typeof def === 'string' ? raw : Number(raw);
+      if (typeof def !== 'string' && (raw === '' || !isFinite(v))) { inp.value = k in current ? current[k] : def; return; }
+      if (v === def) delete current[k]; else current[k] = v;
+      el.classList.toggle('changed', k in current); save(); recalc();
+    });
+  }
+}
+
+// ---------------------------------------------------------------- charts (inline SVG)
+const W = 1000, M = { l: 44, r: 10, t: 10, b: 26 };
+function frame(H, n, yMax, yLabel) {
+  const iw = W - M.l - M.r, ih = H - M.t - M.b, x = i => M.l + iw * i / Math.max(1, n), y = v => M.t + ih * (1 - v / (yMax || 1));
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(yLabel)}">`;
+  const step = niceStep(yMax);
+  for (let v = 0; v <= yMax + 1e-9; v += step) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  for (let i = 0; i <= n; i += n > 30 ? 4 : 2) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${i}</text>`;
+  s += `<text x="${M.l}" y="${M.t - 1}" dy="-1">${esc(yLabel)}</text>`;
+  return { s, x, y, iw, ih };
+}
+const niceStep = m => { const r = m / 5, p = Math.pow(10, Math.floor(Math.log10(r || 1))), f = r / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; };
+const path = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+const tips = (f, n, text) => Array.from({ length: n }, (_, i) => `<rect x="${f.x(i)}" y="${M.t}" width="${f.x(1) - f.x(0)}" height="${f.ih}" fill="transparent"><title>${esc(text(i))}</title></rect>`).join('');
+
+function chartKg(R) {
+  const n = R.weeks.length, top = Math.max(...R.weeks.map(w => Math.max(w.demand, w.oy + w.lm)), ...R.band.map(b => b.p90 || 0)) * 1.1;
+  const f = frame(240, n, top, 'kg per week'), bw = (f.x(1) - f.x(0));
+  let s = f.s;
+  if (R.band.length && !isNaN(R.band[0].p10)) s += `<path d="${path(R.band.map((b, i) => [f.x(i + 0.5), f.y(b.p90)]))}${path(R.band.map((b, i) => [f.x(i + 0.5), f.y(b.p10)]).reverse()).replace('M', 'L')}Z" fill="var(--band)"/>`;
+  R.weeks.forEach((w, i) => { if (w.waste > 0.05) s += `<rect x="${f.x(i) + bw * 0.25}" width="${bw * 0.5}" y="${f.y(w.waste)}" height="${f.y(0) - f.y(w.waste)}" fill="var(--crit)"/>`; });
+  s += `<path d="${path(R.weeks.map((w, i) => [f.x(i + 0.5), f.y(w.sold)]))}" fill="none" stroke="var(--s3)" stroke-width="2"/>`;
+  s += `<path d="${path(R.weeks.map((w, i) => [f.x(i + 0.5), f.y(w.oy + w.lm)]))}" fill="none" stroke="var(--s1)" stroke-width="2.5"/>`;
+  s += `<path d="${path(R.weeks.map((w, i) => [f.x(i + 0.5), f.y(w.demand)]))}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += tips(f, n, i => { const w = R.weeks[i], b = R.band[i]; return `Week ${i}: harvest ${fmt(w.oy + w.lm, 1)} kg (range ${fmt(b.p10, 1)}–${fmt(b.p90, 1)}), demand ${fmt(w.demand, 1)}, sold ${fmt(w.sold, 1)}, wasted ${fmt(w.waste, 1)}`; });
+  $('cKg').innerHTML = s + '</svg>';
+}
+function chartLines(id, R, series, label, extra) {
+  const n = R.weeks.length, top = Math.max(1, ...R.weeks.flatMap(w => series.map(sr => sr[1](w))), extra ? extra : 0) * 1.1;
+  const f = frame(200, n, top, label);
+  let s = f.s;
+  for (const [, get, col] of series) s += `<path d="${path(R.weeks.map((w, i) => [f.x(i + 0.5), f.y(get(w))]))}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  s += tips(f, n, i => `Week ${i}: ` + series.map(([name, get]) => `${name} ${fmt(get(R.weeks[i]))}`).join(', '));
+  $(id).innerHTML = s + '</svg>';
+}
+function chartStack(id, R, parts, label, limit, limitText) {
+  const n = R.weeks.length, tot = w => parts.reduce((a, p) => a + p[1](w), 0);
+  const top = Math.max(limit || 0, ...R.weeks.map(tot)) * 1.12;
+  const f = frame(220, n, top, label), bw = f.x(1) - f.x(0);
+  let s = f.s;
+  R.weeks.forEach((w, i) => { let acc = 0; for (const [, get, col] of parts) { const v = get(w); if (v > 0) s += `<rect x="${f.x(i) + bw * 0.12}" width="${bw * 0.76}" y="${f.y(acc + v)}" height="${f.y(acc) - f.y(acc + v)}" fill="${col}"/>`; acc += v; } });
+  if (limit) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${f.y(limit)}" y2="${f.y(limit)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - M.r}" y="${f.y(limit) - 4}" text-anchor="end">${esc(limitText)}</text>`;
+  s += tips(f, n, i => `Week ${i}: ` + parts.map(([name, get]) => `${name} ${fmt(get(R.weeks[i]), 1)}`).filter(t => !/ 0$/.test(t)).join(', ') + ` (total ${fmt(tot(R.weeks[i]), 1)})`);
+  $(id).innerHTML = s + '</svg>';
+}
+
+// ---------------------------------------------------------------- the page
+function tiles(R) {
+  const S = R.summary, cap = R.capacity.rows, minRow = cap.reduce((a, b) => (b.kg < a.kg ? b : a));
+  const t = [
+    ['Steady output', `${fmt(S.steadyKg, 1)} kg/wk`, `range ${fmt(R.steadyRange.p10, 0)}–${fmt(R.steadyRange.p90, 0)} kg in 80 % of runs; demand ${fmt(S.steadyDemand, 0)}`, S.steadyKg >= 0.95 * S.steadyDemand ? 'ok' : 'bad'],
+    ['First harvest', S.firstHarvestWeek >= 0 ? `week ${S.firstHarvestWeek}` : 'none', 'from an empty farm'],
+    ['Keeps up with demand', S.reachWeek >= 0 ? `from week ${S.reachWeek}` : 'not within the plan', 'harvest ≥ 95 % of demand for 4 weeks', S.reachWeek >= 0 ? 'ok' : 'bad'],
+    ['Bottleneck', minRow.label.split(' (')[0], `${fmt(minRow.kg, 0)} kg/wk at most`],
+    ['Your hours', `${fmt(S.steadyHours, 1)} h/wk`, `you have ${fmt(S.availHours, 0)} h; ${fmt(S.overDaysPerWeek, 1)} days a week over`, S.steadyHours <= S.availHours && S.overDaysPerWeek < 0.5 ? 'ok' : 'bad'],
+    ['Materials + energy + packaging', `$${fmt(S.costPerKg, 2)}/kg`, 'not counting your time, rent or equipment'],
+    ['Sales (steady)', `$${fmt(S.steadySold * (S.kgTotal ? S.revenue / Math.max(1e-9, S.soldTotal) : 0), 0)}/wk`, `${fmt(S.wasteTotal, 0)} kg wasted over the plan`],
+    ['Racks / room at most', `${S.maxRacks} / ${S.maxRoom}`, `of ${R.p.racks} racks / ${R.p.fruitingRacks} in the fruiting room${S.mixedDays ? `; ${S.mixedDays} days with both varieties in the room` : ''}`],
+  ];
+  $('tiles').innerHTML = t.map(([k, v, s, c]) => `<div class="tile ${c || ''}"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+}
+function capacityBars(R) {
+  const rows = R.capacity.rows, target = R.summary.steadyDemand, max = Math.max(target, ...rows.map(r => r.kg)) * 1.08;
+  const minKey = rows.reduce((a, b) => (b.kg < a.kg ? b : a)).key;
+  $('cap').innerHTML = rows.map(r => `<div class="row${r.key === minKey ? ' min' : ''}"><span>${esc(r.label)}</span><span class="track"><span class="fill" style="width:${Math.min(100, 100 * r.kg / max)}%"></span><span class="tgt" style="left:${100 * target / max}%" title="Demand ${fmt(target)} kg/wk"></span></span><span class="num">${fmt(r.kg)} kg</span></div>`).join('');
+}
+function calendar(R) {
+  const w = Number($('wk').value), D = R.expected.D, hrs = DAYS.map(d => Number(R.p['hours' + d]));
+  const ev = {};
+  const at = (d, t) => { if (d >= w * 7 && d < w * 7 + 7) (ev[d] = ev[d] || []).push(t); };
+  const name = b => `${b.v === 'lm' ? "lion's mane" : 'oyster'} batch ${b.id}, rack ${b.rack}`;
+  for (const b of R.expected.batches) {
+    at(b.dLc, `Make liquid culture (${name(b)})`);
+    at(b.dGrainInoc - 1, `Prepare and pressure-cook ${b.grainBags} grain bags (${Math.ceil(b.grainBags / R.p.cookerBags)} cycles)`);
+    at(b.dGrainInoc, `Inoculate ${b.grainBags} grain bags`);
+    at(b.dSteam, `Mix and fill ${b.bagsMade} grow bags, start the steamer (${name(b)})`);
+    at(b.dInoc, `Unload onto rack ${b.rack}, inoculate ${b.bagsMade} bags → incubation`);
+    at(b.dMove, `Roll rack ${b.rack} into the fruiting room, cut the bags`);
+    for (let i = 0; i < R.p[b.v + '.flushDays']; i++) { at(b.dFlush1 + i, `Pick flush 1, rack ${b.rack}`); at(b.dFlush2 + i, `Pick flush 2, rack ${b.rack}`); }
+    at(b.dOut, `Empty and clean rack ${b.rack}`);
+  }
+  $('wkLabel').textContent = `${w} (days ${w * 7}–${w * 7 + 6})`;
+  $('cal').innerHTML = DAYS.map((name, i) => {
+    const d = w * 7 + i, x = D[d]; if (!x) return '<div class="day"></div>';
+    const min = Object.values(x.min).reduce((a, b) => a + b, 0), over = min / 60 > hrs[i] + 1e-9, kg = x.kg.oy + x.kg.lm;
+    const items = (ev[d] || []).concat(x.sold > 0 ? [`Pickup: sell ${fmt(x.sold, 1)} kg`] : []);
+    return `<div class="day${over ? ' over' : ''}"><b>${name}</b><span class="h">${fmt(min / 60, 1)} h</span> <span class="t">of ${hrs[i]} h${kg > 0 ? ` · ${fmt(kg, 1)} kg picked` : ''}</span><ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  }).join('');
+}
+function materialsTable(R) {
+  const ms = R.months.slice(0, 13), items = ms[0] ? ms[0].items : [];
+  const head = '<tr><th>To buy</th>' + ms.map(m => `<th>Wk ${m.from}</th>`).join('') + '<th>Per week (steady)</th></tr>';
+  const steady = R.months.slice(-3);
+  const body = items.map((it, j) => {
+    const per = steady.reduce((s, m) => s + m.items[j].need, 0) / Math.max(1, steady.length * 4);
+    return `<tr><td>${esc(it.label)}${it.size > 1 ? ` (${it.size} kg ${it.unit})` : ''}</td>` + ms.map(m => `<td>${m.items[j].buy ? fmt(m.items[j].buy) : ''}</td>`).join('') + `<td>${fmt(per, 1)} ${it.size > 1 ? 'kg' : it.unit + 's'}</td></tr>`;
+  }).join('');
+  const energy = '<tr><td>Energy (kWh)</td>' + ms.map(m => `<td>${fmt(m.energyKwh)}</td>`).join('') + '<td></td></tr>';
+  const cost = '<tr><th>Cost</th>' + ms.map(m => `<th>$${fmt(m.cost)}</th>`).join('') + '<th></th></tr>';
+  $('mat').innerHTML = `<table>${head}${body}${energy}${cost}</table>`;
+}
+function batchTable(R) {
+  $('batches').innerHTML = '<table><tr><th>Batch</th><th>Variety</th><th>Rack</th><th>Bags</th><th>Grain bags</th><th>Steam (wk)</th><th>Incubation (wk)</th><th>Fruiting (wk)</th><th>Out (wk)</th><th>Expected kg</th></tr>' +
+    R.expected.batches.map(b => `<tr><td>${b.id}</td><td>${b.v === 'lm' ? "Lion's mane" : 'Oyster'}</td><td>${b.rack}</td><td>${b.bagsMade}</td><td>${b.grainBags}</td><td>${fmt(b.dSteam / 7, 1)}</td><td>${fmt(b.dInoc / 7, 1)}</td><td>${fmt(b.dMove / 7, 1)}</td><td>${fmt(b.dOut / 7, 1)}</td><td>${fmt(b.kg, 1)}</td></tr>`).join('') + '</table>';
+}
+
+let R = null, timer = null;
+function recalc() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const p = params();
+    R = F.runAll(p, { runs: Math.min(500, Math.max(0, p.runs)) });
+    $('wk').max = R.weeks.length - 1; if (Number($('wk').value) > R.weeks.length - 1) $('wk').value = R.weeks.length - 1;
+    tiles(R); capacityBars(R); chartKg(R);
+    chartLines('cBags', R, [['grain', w => w.grain, 'var(--s5)'], ['incubating', w => w.inc, 'var(--s4)'], ['fruiting', w => w.fruit, 'var(--s3)']], 'bags (most in the week)');
+    chartStack('cRacks', R, [['incubation', w => w.racksInc, 'var(--s4)'], ['fruiting room', w => w.racksRoom, 'var(--s3)']], 'racks (most in the week)', p.racks, `${p.racks} racks`);
+    const tasks = Object.keys(F.TASKS);
+    $('taskLegend').innerHTML = tasks.map(k => `<span><i style="background:${TASK_COLORS[k]}"></i>${esc(F.TASKS[k])}</span>`).join('') + '<span><i style="background:var(--ink)"></i>Hours you have</span>';
+    chartStack('cHours', R, tasks.map(k => [F.TASKS[k], w => w.task[k] || 0, TASK_COLORS[k]]), 'hours per week', R.weeks[0].avail, `${fmt(R.weeks[0].avail)} h`);
+    calendar(R); materialsTable(R); batchTable(R);
+  }, 60);
+}
+$('wk').oninput = () => R && calendar(R);
+if (location.hostname.endsWith('github.io')) $('doclink').href = '../../#production-model';
+fillPresets(''); buildParams(); recalc();
+</script>
+</body>
+</html>
