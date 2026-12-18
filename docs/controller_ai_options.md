@@ -17,7 +17,7 @@ LOGO! programs only exist as diagrams drawn in Soft Comfort (a proprietary `.lsc
 
 With a controller programmed in text, the same rules become code in this repo. An AI agent can write it, run every test from [control_sequences.md §10](./control_sequences.md#10-commissioning-tests) automatically on every change, run the room model against it, and show you the result before anything reaches the room.
 
-The LOGO! work so far is not wasted: the stage guide and its test tables are a precise specification, and they turn into automated tests almost one-for-one.
+The LOGO! work so far is not wasted: the stage guide and its test tables were a precise specification for the automated tests. (Since done: the tests are in `firmware/tests/test_rules.cpp`, written from control_sequences.md; two rules differ from the LOGO! version, so the guide's test values are not the current spec.)
 
 ## 2. What the controller has to do
 
@@ -218,7 +218,7 @@ This repo and the website are public. Room data is harmless, but the diary may n
 
 ## 8. What changed when the Opta was chosen (Dec 2026)
 
-1. **Docs updated** from the LOGO! to the Opta: [automation system](./automation_system.md) (parts, I/O map, wiring), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md), [electrician brief](./electrician_brief.md), [build order checklist](./build_order_checklist.md), [control sequences](./control_sequences.md) (programming notes). The [program guide](./logo9_program_guide.md) is kept as the record of the rules as built and tested in the LOGO! simulator.
+1. **Docs updated** from the LOGO! to the Opta: [automation system](./automation_system.md) (parts, I/O map, wiring), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md), [electrician brief](./electrician_brief.md), [build order checklist](./build_order_checklist.md), [control sequences](./control_sequences.md) (programming notes). The [program guide](./logo9_program_guide.md) is archived as the record of the rules as built in the LOGO! simulator; its commissioning tests now live in `firmware/tests/test_rules.cpp`, and two rules differ on the Opta, so its test values are not the current spec.
 2. **Next:** the program and its tests are written first, with no hardware: rules, rule tests, scenario simulation, all in CI. This is the equivalent of the LOGO! simulator stage, and is free. Then order, then bench test with the signal generator.
 3. **A second Opta RS485** for pasteurisation is planned ([Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later)).
 

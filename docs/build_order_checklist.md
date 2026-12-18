@@ -18,7 +18,7 @@ Why this order:
 ## Phase 0: Plan, quotes and orders (2-6 weeks before building)
 
 - [ ] **O** Read the [design note](./cooling_ventilation_design.md) and this list once, start to finish.
-- [ ] **O** Have the AI agent write the **Opta program** and its tests from [control_sequences.md](./control_sequences.md) (the [LOGO! program guide](./logo9_program_guide.md) test tables carry over), and check every scenario passes in simulation ([automation_system.md](./automation_system.md#programming), [Opta system](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible)).
+- [x] **O** The **Opta program** and its tests are written from [control_sequences.md](./control_sequences.md) and every scenario passes in simulation (done Dec 2026: [Opta program](./opta_program.md)). After any change to the rules, check the tests still pass.
 - [ ] **O** Check stock of the Opta set at Core Electronics ([where to buy](./ordering_plan.md#arduino-opta-where-to-buy)). Decide on the door panel (optional) and the spare Opta test rig (optional).
 - [ ] **O** Ask your **solar installer**: are the farm circuits on the battery-backed (essential loads) side? Can the inverter supply ~1.5 kW continuous? How many hours does the battery last at 0.6-1.2 kW?
 - [ ] **O** Get quotes from:
@@ -68,7 +68,7 @@ Why this order:
 - [ ] **E** Mount the IP66 controller box (about 500 × 400 × 200, with mounting plate) on the pre-con front wall, right of the door: breakers, two DIN rails of about 35 cm, no door cut-out for now (a 7" panel may be added later). The Opta and modules, power supply, 3 relays, fused terminals and Ethernet switch are ours. Run a Cat6 cable from the router to the box.
 - [ ] **E** Fit the conduits through P8a/P8b and P3a/P3b, 240 V and low voltage kept separate.
 - [ ] **E** IP65 outlets: pre-con room (fog pump, high up), fruiting room as needed.
-- [ ] **E** Manual override panel (fans, fog, all-off).
+- [ ] **E** Manual override panel: fans and fog OFF/AUTO/ON (the sub-board main switch is the all-off).
 - [ ] **E** Pull the cables to every sensor and fan position, leaving tails.
 
 ## Phase 4: Split + CoolBot (installer, 1 day; CoolBot by you)

@@ -1,6 +1,6 @@
 # Fog and Intake Filter: Options and Choice
 
-*Dec 2026. Why the design uses high-pressure fog and a G4 + F7 intake filter, what else was considered, and how to upgrade the filter later. Related: [automation and parts](./automation_system.md), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md).*
+*Dec 2026. The fog options and the G4 + F7 intake filter: what was considered, quotes so far, and how to upgrade the filter later. **The fog choice is still open** (high-pressure pump or AKIMist, waiting on quotes: [open questions §2](./open_questions.md#2-decisions)); the filter is chosen. Related: [automation and parts](./automation_system.md), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md).*
 
 ## Part 1: Humidifier
 

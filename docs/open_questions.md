@@ -14,7 +14,7 @@
 | ☐ | Decision | Depends on | What it changes |
 |---|---|---|---|
 | ☐ | **Fog system: high-pressure pump or AKIMist** | Section 1 | Fog relay load, compressor and its outside outlet, holes B4 and P10, when to place the RS order |
-| ☑ | **Controller: Arduino Opta RS485** (decided Dec 2026; AI-written code) | [Controller options](./controller_ai_options.md) | Done: every doc, the shopping list and the wiring now use the Opta ([Opta system](./opta_system.md)). The LOGO! build stopped at Stage 6 (Stages 1-5 tested) and is kept as a reference |
+| ☑ | **Controller: Arduino Opta RS485** (decided Dec 2026; AI-written code) | [Controller options](./controller_ai_options.md) | Done: every doc, the shopping list and the wiring now use the Opta ([Opta system](./opta_system.md)). The LOGO! build stopped at Stage 6 (Stages 1-5 tested) and is archived |
 | ☐ | Enclosure: from the electrician or a Darwin wholesaler | Electrician quote | IP66, about 500 × 400 × 200 with mounting plate ([shopping list](./shopping_list.md)) |
 
 ## 3. Ask before buying
@@ -48,10 +48,10 @@
 
 | ☐ | What | Detail |
 |---|---|---|
-| ☐ | Exact position of the steel prop beside the fruiting room's right wall | [3D model plan](./3d_model_plan.md) |
+| ☐ | Exact position of the steel prop (the adjustable pole holding up the mezzanine beam) beside the fruiting room's right wall. Then update it in `tools/model/layout.json`, where it is still marked assumed | [3D model](../tools/model/index.html) |
 | ☐ | Mark every position flagged * in the briefs (sub-board, controller box, holes) on the wall before each trade's visit | [Contractor packs](./contractor_packs.md) |
 
-## 6b. Production
+## 7. Production
 
 | ☐ | What | Detail |
 |---|---|---|
@@ -59,18 +59,19 @@
 | ☐ | Steaming capacity for 50 kg a week: a second steaming day, or one 50-bag batch filling a rack and a half? | [Production model §3](./production_model.md#3-what-it-shows-with-these-figures-oyster-only) |
 | ☐ | Weekday harvest time: about 19-20 h a week needed at 50 kg against 16 h available | Same |
 | ☐ | **Measure the heat and CO₂ of a 5 kg Master's Mix bag** at each stage, with the sealed-box test, and enter it in the simulator's calculator (the joined model: at 2× the climate model's bag, CO₂ passes 1000 ppm ~10 h a week and ~15 % of the yield is lost) | [Bag heat test](./sop_bag_heat_test.md), [production model §5](./production_model.md#5-the-fruiting-room-through-the-year-flow-joined-to-climate) |
-| ☐ | Dry season at light load: raise the pre-con setpoint a degree or two while few racks are in the room (the room runs ~2.5 °C under target) | Same |
-| ☐ | Re-run the climate scenarios for 4 full racks (128 bags instead of 108) | [Production model §4](./production_model.md#4-the-fruiting-room-with-4-full-racks-128-bags) |
-| ☐ | Check the bag core reaches 95-100 °C in the steamer (probe), for Master's Mix | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
+| ☐ | Dry season at light load: raise the pre-con setpoint a degree or two while few racks are in the room (the room dips to ~2.5 °C under target) | Same |
+| ☐ | Re-run the climate scenarios for 4 full racks (128 bags = 4 racks × 32, instead of the 108 the climate tables still use) | [Production model §4](./production_model.md#4-the-fruiting-room-with-4-full-racks-128-bags) |
+| ☐ | Check with a probe that the bag core reaches 95-100 °C in the steam tub and holds it for the cycle, for Master's Mix (the target to verify) | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
 
-## 7. Programming (Opta)
+## 8. Programming (Opta)
 
 | ☐ | What | Detail |
 |---|---|---|
-| ☐ | Set up the program in the repo: rules, tests, room-model simulation, Opta build, all in GitHub Actions | [Opta system §8](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible) |
+| ☑ | Program in the repo: rules, tests, room-model simulation, Opta build, all in GitHub Actions (done Dec 2026) | [Opta program](./opta_program.md) |
 | ☐ | Bench: do the A0602 current inputs read the sensors as externally powered loops? Do the expansions work on Arduino's new Zephyr board package yet? | [Opta system §10](./opta_system.md#10-open-questions) |
-| ☐ | Modbus register list for Home Assistant, then the Home Assistant `modbus:` set-up | [Automation system](./automation_system.md#remote-alerts-home-assistant) |
+| ☑ | Modbus register list for Home Assistant (done: in the Opta program) | [Opta program §6](./opta_program.md#6-home-assistant-the-modbus-register-map) |
+| ☐ | Home Assistant `modbus:` set-up from that register list | [Opta program §6](./opta_program.md#6-home-assistant-the-modbus-register-map) |
 | ☐ | Door panel on the box (Weintek 7", ~$1,000) or Home Assistant only? | [Screens](./opta_system.md#5-screens) |
-| ☐ | List the pasteurisation and sterilisation equipment, to fix the second Opta's I/O | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
-| ☑ | LOGO! program: Stages 1-5 built and tested in Soft Comfort, Stage 6 started (Dec 2026); kept as a tested reference for the Opta program | [Program guide](./logo9_program_guide.md) |
+| ☐ | Confirm the boiler's remote enable and running/fault terminals (and their voltage), to fix the second Opta's I/O | [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later) |
+| ☑ | LOGO! program: stopped at Stage 6 (Stages 1-5 tested) when the Opta was chosen; archived. Its commissioning tests now live in the Opta program's rule tests | [Program guide (archived)](./logo9_program_guide.md) |
 

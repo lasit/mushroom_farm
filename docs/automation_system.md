@@ -2,6 +2,8 @@
 
 Comprehensive automation design for the fruiting room climate control using an **Arduino Opta RS485** controller ("Opta Plus"), programmed in C++ that an AI agent writes and tests in this repo.
 
+**Which page wins:** control rules → [control_sequences.md](./control_sequences.md); hardware and wiring → [automation_system.md](./automation_system.md); physical design (rooms, air path, sizing) → [cooling_ventilation_design.md](./cooling_ventilation_design.md). If two pages disagree, the one named here for that topic wins.
+
 ## System Overview
 
 ### Controller Selection
@@ -25,7 +27,7 @@ Comprehensive automation design for the fruiting room climate control using an *
 | Communication | Ethernet: Modbus TCP (Home Assistant), network time. RS485: Modbus RTU (energy meters, thermocouple modules, remote I/O) |
 | Power | 12-24 V DC (24 V here); each module has its own 24 V feed |
 | Operating temperature | **−20 to 50 °C**, IP20 (inside the IP66 enclosure) |
-| Cost | $1,509 for the Opta, modules and power supply (Core Electronics and element14, Dec 2026), $1,879 with the relays, test tool and wiring accessories (AUD inc GST; see [shopping list](./shopping_list.md#1-controller-arduino-opta-rs485-1879)) |
+| Cost | $1,509 for the Opta, modules and power supply (Core Electronics and element14, Dec 2026), $1,857 with the relays, test tool and wiring accessories (AUD inc GST; see [shopping list](./shopping_list.md#1-controller-arduino-opta-rs485-1857)) |
 
 Manufacturer pages: https://docs.arduino.cc/hardware/opta/ and https://opta.findernet.com/
 
@@ -170,7 +172,7 @@ The program is **C++ written and maintained by an AI agent** in this repo, not d
 - No hardware is needed for any of that: the program is written and proven first, then the parts are ordered.
 - The finished program is uploaded from a laptop over USB-C (`arduino-cli upload`). Each upload is a tagged version in git.
 - **The program, its tests and the Home Assistant register map: [Opta program](./opta_program.md).**
-- Details, including why there is no Opta emulator and why that doesn't matter: [Opta system §8](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible). The rules as first built in the LOGO! simulator are kept as a reference: [LOGO! 9 program guide](./logo9_program_guide.md).
+- Details, including why there is no Opta emulator and why that doesn't matter: [Opta system §8](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible). The rules as first built in the LOGO! simulator are archived: [LOGO! 9 program guide](./logo9_program_guide.md) (not the current spec).
 
 ---
 
@@ -446,23 +448,7 @@ IF Door OPEN > 20 minutes (a normal harvest takes 10-15), or a broken switch wir
 
 ### 6. Alarm Conditions
 
-| Condition | Priority | Action |
-|-----------|----------|--------|
-| CO2 > 1500 ppm for 10 min, or sensor over range | HIGH | Max ventilation, alarm |
-| Temp > target + 4°C for 30 min, or + 2°C for 2 h | HIGH | Alarm |
-| Temp < target - 6°C for 60 min | HIGH | Alarm (no heating: raise the CoolBot setpoint) |
-| RH > 98% for 30 min | MEDIUM | Alarm |
-| RH < 75% for 15 min | MEDIUM | Check humidifier, alarm |
-| Fruiting door open > 20 min (or switch wire broken) | HIGH | Alarm; normal control resumes |
-| Pre-con door open > 20 min | LOW | Alarm only |
-| Intake filter dirty (UI05) | LOW | Alarm: change the F7 |
-| Humidifier low water | LOW | Alarm, stop humidifier |
-| Sensor fault | HIGH | Alarm, safe mode (CO2: fans 40%; RH: fog on a timer) |
-| A fan failed (UI09 supply, UI10 recirculation, UI11 exhaust) | HIGH | Alarm names the fan |
-| Water leak / drain overflow (UI12) | HIGH | Stop fog pump, alarm |
-| Pre-con room > setpoint + 4°C for 30 min (UI04) | MEDIUM | Alarm: split short of capacity or failed |
-
-Every alarm opens UO08 (held closed when healthy) → Home Assistant → phone. Full list: [control_sequences.md](./control_sequences.md#7-alarms).
+Every alarm, its delay and what the controller does about it: [control_sequences.md §7](./control_sequences.md#7-alarms) (the only list; it replaces the table that was here). Every alarm opens UO08 (held closed when healthy) → Home Assistant → phone.
 
 ### 7. Backflow Prevention
 
@@ -637,7 +623,7 @@ Every device was first chosen for the Innotech C20, then checked for the LOGO! 9
 | UI01 | CO₂ transmitter (Dwyer CDT or similar, ABC off) | 4-20 mA, powered 16-35 V DC, drives up to 500 Ω | **Yes.** A0602 channel as a current input. Buy the DC-powered 4-20 mA version. It draws up to ~160 mA at 24 V (lamp peaks) |
 | UI02, UI03 | Vaisala HMT120 (temp + RH) | 2 × 4-20 mA, loop-powered: needs 20-30 V when the loop load is under 500 Ω | **Yes.** 24 V from the fused terminals, through the A0602 current input. Keep the supply at 24 V (not lower) |
 | UI04 | Pt100 + 4-20 mA head transmitter | 4-20 mA, loop-powered | **Yes.** (The A0602 can also read a bare 3-wire PT100 on I1/I2, but the transmitter is more robust over the cable run: keep it) |
-| UI05, UI09-UI11 | Dwyer ADPS pressure switches: ADPS-03-2-N (filter), 3 × ADPS-04-2-N (fans) | Dry contact, rated **at least 10 mA** at 24 V | **Yes, with a 2.2 kΩ 1 W resistor** from each input to 0 V (see below) |
+| UI05, UI09-UI11 | Dwyer ADPS pressure switches: ADPS-03-2-N (filter), 3 × ADPS-04-2-N (fans) | Dry contact | **Yes.** Check the switch's minimum contact current suits the Opta's ~2.7 mA input; if not, or if unsure, fit a 2.2 kΩ 1 W resistor from each input to 0 V (see below) |
 | UI06, UI07 | Door reed switches | Dry contact | **Yes** |
 | UI08, UI12 | Tank-low and leak floats | Dry contact | **Yes**, wired at 24 V only (see the fog interlock below) |
 | UO01, UO02 | Fantech Jetline EcoWatt 150 | 0-10 V input, 10-100 % speed | **Yes.** Confirm with Fantech how to set the fan to the external signal instead of its internal pot, and that its 0 V (GND) may be joined to the controller's 0 V |
@@ -646,7 +632,7 @@ Every device was first chosen for the Innotech C20, then checked for the LOGO! 9
 | UO08 | Alarm to a Shelly dry-contact input | Dry contact, held closed | **Yes.** A very small current through a relay contact can, over years, make it read open: that gives a false alarm, never a missed one |
 | — | Brainboxes SW-505 Ethernet switch; optional Weintek 7" panel | Ethernet, 24 V | **Yes** |
 
-**Why the pressure-switch resistor.** The pressure-switch contact needs at least 10 mA at 24 V to stay clean (the Siemens QBM81-3 states this; treat the Dwyer the same way). An Opta input only draws about 2.7 mA, so over time the contact can stop making clean contact. A 2.2 kΩ 1 W resistor from the input terminal to 0 V makes about 11 mA flow through the switch whenever it is closed (0.26 W each). It doesn't change how the Opta reads the input. Four resistors: I1, I5, I6, I7.
+**Why the pressure-switch resistor.** Some switch contacts need a minimum current to stay clean. An Opta input only draws about 2.7 mA, so over time such a contact can stop making clean contact. Check the switch's datasheet for its minimum contact current and that it suits the Opta's ~2.7 mA input. If it needs more, or the datasheet doesn't say, a 2.2 kΩ 1 W resistor from the input terminal to 0 V makes about 11 mA flow through the switch whenever it is closed (0.26 W each). It doesn't change how the Opta reads the input. Four resistors: I1, I5, I6, I7.
 
 **Fog interlock: floats at 24 V only (changed).** The old idea put one changeover float contact in the 240 V fog supply and the other on a 24 V controller input. That puts mains and the 24 V control wiring on the same switch, which isn't safe. Now the floats and the timer are in the **24 V coil circuit of the fog relay**:
 
@@ -766,8 +752,8 @@ Three fans, all run by the Opta (A0602 outputs) with a 0-10 V speed signal. The 
 
 | Fan | Model | Why | Price (AUD, Dec 2026) |
 |---|---|---|---|
-| Exhaust | **Fantech Jetline EcoWatt 150 (JETLINE-150ECO)** | EC, 10-100% speed by 0-10 V. Curve: about 530 m³/h at 50 Pa and 110 m³/h at 300 Pa, 58 W, so it has the pressure for the filter. | ~$780-1,110 (SCHNAP trade $782-933, iSupply $1,111 inc GST) |
-| Supply | **Fantech Jetline EcoWatt 150 (JETLINE-150ECO)** | Same fan: the supply has the hardest job (the F7 filter). One spare fits both. | ~$780-1,110 |
+| Exhaust | **Fantech Jetline EcoWatt 150 (JETLINE-150ECO)** | EC, 10-100% speed by 0-10 V. Curve: about 530 m³/h at 50 Pa and 110 m³/h at 300 Pa, 58 W, so it has the pressure for the filter. | Budget $950 each (quotes: SCHNAP trade $782-933, iSupply $1,111 inc GST) |
+| Supply | **Fantech Jetline EcoWatt 150 (JETLINE-150ECO)** | Same fan: the supply has the hardest job (the F7 filter). One spare fits both. | Budget $950 |
 | Recirculation | **Blauberg Centro EC 200** | EC, IP55, 0-10 V, 84 W, Blauberg Australia datasheet. | No Australian price found; UK £238, so roughly $500-700 here (estimate) |
 
 **Alternatives**
@@ -784,30 +770,6 @@ Three fans, all run by the Opta (A0602 outputs) with a 0-10 V speed signal. The 
 - [Fantech Australia](https://www.fantech.com.au/images/PDF/Catalogue/jetline_ec.pdf): Jetline EC catalogue
 - [Blauberg Australia](https://blaubergventilation.com.au/download/centro-ec-aus-datasheet-12237.pdf): Centro EC datasheet; ask them for the nearest stockist
 - [Dwyer Omega Australia](https://au.omega.com/pptst/ADPS-SERIES.html): Dwyer ADPS-03-2-N and ADPS-04-2-N pressure switches
-
-#### Damper Actuator (not used)
-
-> **Dropped Dec 2026.** The fresh-air intake now uses a gravity backdraft flap (~$50): the supply fan runs all the time, so a motorised damper has nothing to do. Kept below for reference only.
-
-| Specification | Requirement |
-|---------------|-------------|
-| Torque | 2-5 Nm (for 150mm damper) |
-| Control | 0-10V proportional |
-| Voltage | 24VAC/DC |
-| Rotation | 90° |
-| Failsafe | Spring return (optional) |
-
-**Recommended Products (Australia):**
-
-| Product | Supplier | Torque | Price (est) |
-|---------|----------|--------|-------------|
-| Belimo LM24A-SR | Controls Traders | 5 Nm | ~$200-300 |
-| Belimo TF24-SR | Control Store | 2 Nm | ~$150-200 |
-| Siemens GDB... | Control Store | Various | ~$150-250 |
-
-**Australian Suppliers:**
-- [Controls Traders](https://www.controlstraders.com/) - Belimo actuators
-- [Control Store Australia](https://www.controlstore.com.au/) - Belimo, Siemens
 
 #### Humidification System (High-Pressure Fogging)
 
@@ -1213,7 +1175,7 @@ Backup controls if the controller fails.
 |----------|------|----------|
 | Fan override | 3-position switch (OFF/AUTO/ON) | Force ventilation |
 | Fog override | 3-position switch (OFF/AUTO/ON) | Emergency humidity |
-| Main isolator | Emergency stop (red mushroom) | Kill all systems |
+| All off | The farm sub-board's main switch, "FARM: ALL OFF" | Kill all systems |
 
 **Wiring Concept:**
 ```
@@ -1399,13 +1361,13 @@ EXISTING BOARD (under the stairs) ── battery-backed side
 | Opta Analog Expansion A0602 (AFX00007) | 2 | $395 | $790 |
 | Opta Digital Expansion D1608E (AFX00005), spare I/O | 1 | $270 | $270 |
 | Finder 78 series 24 V 2.5 A DIN supply (78.60.1.230.2402) | 1 | $154 | $154 |
-| 4-20 mA loop calibrator (bench test and commissioning) | 1 | $100 | $100 |
+| Signal generator, DFRobot FIT0778 (bench test and commissioning) | 1 | $45 | $45 |
 | Cat6 cable + plugs, or small DIN Ethernet switch | 1 lot | $80 | $80 |
 | Fused terminals for the 24 V sensor supply | 1 lot | $40 | $40 |
 | DIN end stops, earth terminals, ferrules + crimper | 1 lot | $60 | $60 |
-| **Subtotal** | | | **$1,789** |
+| **Subtotal** | | | **$1,734** |
 
-*The Opta, modules, power supply and relays go on the DIN rail inside the IP66 enclosure (under Infrastructure & Safety). Opta prices from Core Electronics, power supply from element14 AU, inc GST (Dec 2026). The software is free. Optional, not included: a 7" Modbus TCP touch panel for the enclosure door (Weintek, ~$900-1,100 by quote; see [screens](./opta_system.md#5-screens)); a spare Opta + A0602 as a test rig and ready spare (~$690). The future pasteurisation controller is listed separately in the [shopping list](./shopping_list.md#10-later-pasteurisation-controller-1484).*
+*The Opta, modules, power supply and relays go on the DIN rail inside the IP66 enclosure (under Infrastructure & Safety). Opta prices from Core Electronics, power supply from element14 AU, inc GST (Dec 2026). The software is free. Optional, not included: a 7" Modbus TCP touch panel for the enclosure door (Weintek, ~$900-1,100 by quote; see [screens](./opta_system.md#5-screens)); a spare Opta + A0602 as a test rig and ready spare (~$690). The future pasteurisation controller is listed separately in the [shopping list](./shopping_list.md#10-later-pasteurisation-controller-1494).*
 
 ### Sensors
 
@@ -1456,11 +1418,11 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 |------|-----|------------------|-------------|
 | Shielded cable (4-20mA) | 50m | $3/m | $150 |
 | Control cable (0-10V) | 30m | $2/m | $60 |
-| DIN interface relay, 24 V DC coil (lights) | 1 | $30 | $30 |
-| Fog relay + 1 spare (6 A interface relays: the AKIMist compressor has its own outlet, so the relay only switches its solenoid valve, or a small HP pump) | 2 | $30 | $60 |
+| DIN interface relay, 24 V DC coil (lights) | 1 | $41 | $41 |
+| Fog relay + 1 spare (6 A interface relays: the AKIMist compressor has its own outlet, so the relay only switches its solenoid valve, or a small HP pump) | 2 | $41 | $82 |
 | Cable glands, terminals, 4 × 2.2 kΩ 1 W wetting resistors (pressure switches) | 1 lot | $100 | $100 |
 | Fog interlock: DIN timer relay, 24 V (30-min maximum run), in the fog relay's 24 V coil circuit with the tank and leak floats | 1 lot | $60 | $60 |
-| **Subtotal** | | | **$460** |
+| **Subtotal** | | | **$493** |
 
 ### Ducting
 
@@ -1482,7 +1444,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Intake filter housing, HEPA-ready 592 × 287 face, + G4/F7 | 1 | $400 | $400 |
 | Water tank 100L + float valve | 1 | $100 | $100 |
 | Overflow fitting + drain line | 1 | $30 | $30 |
-| Manual override panel (3x switches) | 1 | $150 | $150 |
+| Manual override panel (fans and fog OFF/AUTO/ON; the all-off is the sub-board main switch) | 1 | $150 | $150 |
 | IP65 controller enclosure | 1 | $180 | $180 |
 | IP65 outlets (x4) | 4 | $40 | $160 |
 | IP68 cable glands (pack) | 1 | $50 | $50 |
@@ -1539,20 +1501,20 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Category | Cost (AUD) |
 |----------|------------|
-| Controller & Infrastructure | $1,789 |
+| Controller & Infrastructure | $1,734 |
 | Sensors | $1,885 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $3,330 |
 | Humidification System | $2,370 |
-| Wiring & Accessories | $460 |
+| Wiring & Accessories | $493 |
 | Ducting | $267 |
 | Infrastructure & Safety | $1,340 |
 | Cooling: split + CoolBot | $3,642 |
 | Fog Pump Installation | $330 |
 | Backup Sensors & Spares | $1,100 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$16,573** |
-| Contingency (15%) | $2,486 |
-| **GRAND TOTAL** | **$19,059** |
+| **TOTAL** | **$16,551** |
+| Contingency (15%) | $2,483 |
+| **GRAND TOTAL** | **$19,034** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
@@ -1564,14 +1526,14 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 ### Phase 1: Planning & Procurement (2-4 weeks)
 
-1. Have the AI agent write the program and its tests, and run every scenario against the room model in CI; then order the Opta parts (see the [ordering plan](./ordering_plan.md))
+1. ~~Write the program and its tests~~ Done (Dec 2026): every scenario passes against the room model in CI ([Opta program](./opta_program.md)). Order the Opta parts (see the [ordering plan](./ordering_plan.md))
 2. Order all sensors and actuators from Australian suppliers
 3. Design final wiring layout
 4. Prepare mounting locations in fruiting room
 
 ### Phase 2: Program and bench test (1-2 weeks)
 
-1. Finish the program; every scenario in control_sequences.md passes in CI
+1. Check the program still passes every test in CI after any rule change
 2. Upload it to the Opta over USB-C
 3. Bench-test the Opta and modules on the desk with the sensors and the signal generator before installing
 
@@ -1589,11 +1551,8 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 ### Phase 4: Programming (1 week)
 
 1. Check the A0602 channel set-up (4-20 mA in, 0-10 V out) reads and drives correctly on the real hardware
-2. Build control logic (CO2 → fans, etc.)
-3. Set up PID loops for temperature and humidity
-4. Create lighting schedule
-5. Program door interlock logic
-6. Configure alarms
+2. Set the season, variety and setpoints over Home Assistant (the rules themselves are already written and tested: [Opta program](./opta_program.md))
+3. Run the commissioning tests in [control_sequences.md §10](./control_sequences.md#10-commissioning-tests) on the real room
 
 ### Phase 5: Commissioning (1 week)
 
@@ -1661,7 +1620,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 - [Arduino Opta documentation](https://docs.arduino.cc/hardware/opta/)
 - [Opta control system: modules, screens, testing, pasteurisation](./opta_system.md)
 - [Controller options for AI-written code](./controller_ai_options.md)
-- [Earlier comparison: LOGO! 9 vs Innotech](./controller_options.md)
+- [Earlier comparison: LOGO! 9 vs Innotech (archived)](./controller_options.md)
 - [ESIS Australia - Vaisala Sensors](https://www.esis.com.au/)
 - [Fantech Australia - EC Fans](https://www.fantech.com.au/)
 - [Control Store Australia - Actuators](https://www.controlstore.com.au/)

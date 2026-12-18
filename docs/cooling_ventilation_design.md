@@ -1,6 +1,8 @@
 # Cooling and Ventilation Design: One Mode, Fresh Air Only
 
-*December 2026. This note replaces the fan and temperature logic in [automation_system.md](./automation_system.md) where they differ. The simulation in `tools/model/climate_sim.js` (used by the [2D animation](../tools/climate_system_animation.html) and the [3D model](../tools/model/index.html)) follows this note. What to ask builders and refrigeration contractors: [cooling_unit_contractor_brief.md](./cooling_unit_contractor_brief.md).*
+**Which page wins:** control rules → [control_sequences.md](./control_sequences.md); hardware and wiring → [automation_system.md](./automation_system.md); physical design (rooms, air path, sizing) → [cooling_ventilation_design.md](./cooling_ventilation_design.md). If two pages disagree, the one named here for that topic wins.
+
+*December 2026. The simulation in `tools/model/climate_sim.js` (used by the [2D animation](../tools/climate_system_animation.html) and the [3D model](../tools/model/index.html)) follows this note. What to ask builders and refrigeration contractors: [cooling_unit_contractor_brief.md](./cooling_unit_contractor_brief.md).*
 
 ## Summary
 

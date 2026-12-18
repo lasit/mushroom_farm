@@ -28,7 +28,7 @@ If the board turns out to have room for the split, it can stay there. Your call;
 
 ## 3. The controller box
 
-**IP66 polycarbonate wall box, about 500 high × 400 wide × 200 deep, with a mounting plate**, on the pre-con front wall, right of the door, base at about 1.2 m*. Please supply it (it's cheaper through you than through RS). No door cut-out for now: a 7" touch panel may be added later.
+**IP66 polycarbonate wall box, about 500 high × 400 wide × 200 deep, with a mounting plate**, on the pre-con front wall, right of the door, base at about 1.2 m*. Please supply it (it's cheaper through you than through RS). No door cut-out for now: a 7" touch panel may be added later, and its opening cut then.
 
 On the mounting plate, two DIN rails about 35 cm long:
 
@@ -85,7 +85,7 @@ Everything starts at the controller box. Holes and conduits are already in the w
 
 1. Sub-main and sub-board with the circuits above (and say whether the split can stay on the existing board).
 2. Split circuit and isolator.
-3. Controller box: supply, mount, cut the display opening, breakers, DIN rails, terminals, glands.
+3. Controller box: supply, mount (no display cut-out for now), breakers, DIN rails, terminals, glands.
 4. All the cabling in section 4, conduits and sealing.
 5. Outdoor compressor outlet and circuit, **as a separate price** (depends on our fog choice).
 6. Override switches and the fog interlock wiring.

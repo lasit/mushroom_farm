@@ -2,13 +2,13 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $16,573** before contingency. With 15% contingency: **$19,059**. The future pasteurisation controller (section 10, ~$1,484) is not in this total.
+**Total: $16,551** before contingency. With 15% contingency: **$19,034**. The future pasteurisation controller (section 10, ~$1,494) is not in this total.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
 Not on this list: building the pre-con room (builder), the electrician's work (farm sub-board, sub-main, circuits, labour: see the [electrician brief](./electrician_brief.md); get a quote), racks and bags. What to send each contractor: [contractor packs](./contractor_packs.md).
 
-## 1. Controller: Arduino Opta RS485 ($1,879)
+## 1. Controller: Arduino Opta RS485 ($1,857)
 
 The program is written and tested first (by the AI agent, in this repo, against the room model), then the parts are bought: [Opta control system](./opta_system.md). The Opta and its modules are in stock at Core Electronics (Dec 2026 prices below); element14, DigiKey AU and RS also sell them: [where to buy](./ordering_plan.md#arduino-opta-where-to-buy). Buy the **RS485** model (Finder calls it "Opta Plus"), not the Lite (no RS485) or the WiFi (Wi-Fi not needed). The fog relay is the same 6 A relay whichever fog system is chosen, so this section can be ordered before the fog decision.
 
@@ -18,9 +18,9 @@ The program is written and tested first (by the AI agent, in this repo, against 
 | ☐ | Opta Analog Expansion A0602, AFX00007 | **2** | #1: the 4 sensors (4-20 mA) and the exhaust and supply fans (0-10 V). #2: the recirculation fan, plus 6 spare channels. At most 2 outputs per module, so 3 fans need two | [Core Electronics](https://core-electronics.com.au/arduino-pro-opta-ext-a0602.html) ($394.95 each) | $790 |
 | ☐ | Opta Digital Expansion D1608E, AFX00005 | 1 | 16 spare inputs + 8 spare relays (purge button, second leak float, AKIMist air switch, a heater) | [Core Electronics](https://core-electronics.com.au/) ($269.95) | $270 |
 | ☐ | Finder 78 series 24 V DC 2.5 A DIN power supply, 78.60.1.230.2402 | 1 | Powers the Opta, modules and sensors (about 1.25 A used) | [element14 AU](https://au.element14.com/) ($154.33 inc GST), or any DIN 24 V DC supply ≥ 2.5 A | $154 |
-| ☐ | DIN interface relay, 24 V DC coil, 1 changeover 6 A: Finder 38.51.7.024.0050 | 1 | Lights (relay 2) | [RS Australia](https://au.rs-online.com/web/p/interface-relay-modules/3864419) (stock no. 386-4419, ~$41) | $30 |
-| ☐ | Fog relay + 1 spare: the same Finder 38.51.7.024.0050 | 2 | Fog (relay 1). A 6 A relay is enough either way: it switches the AKIMist's solenoid valve (the compressor runs on its own outlet and pressure switch) or a small high-pressure pump (electrician confirms). The spare covers a relay failure | [RS Australia](https://au.rs-online.com/web/p/interface-relay-modules/3864419) (stock no. 386-4419) | $60 |
-| ☐ | Signal generator: DFRobot FIT0778 handheld (0-22 mA, ±10 V) | 1 | Bench-test and commission every analogue input and output without the real sensors | **[Core Electronics](https://core-electronics.com.au/high-precision-handheld-signal-generator.html)** (~$45; also at [Little Bird](https://littlebirdelectronics.com.au/products/high-precision-handheld-signal-generator)) | $100 |
+| ☐ | DIN interface relay, 24 V DC coil, 1 changeover 6 A: Finder 38.51.7.024.0050 | 1 | Lights (relay 2) | [RS Australia](https://au.rs-online.com/web/p/interface-relay-modules/3864419) (stock no. 386-4419, ~$41) | $41 |
+| ☐ | Fog relay + 1 spare: the same Finder 38.51.7.024.0050 | 2 | Fog (relay 1). A 6 A relay is enough either way: it switches the AKIMist's solenoid valve (the compressor runs on its own outlet and pressure switch) or a small high-pressure pump (electrician confirms). The spare covers a relay failure | [RS Australia](https://au.rs-online.com/web/p/interface-relay-modules/3864419) (stock no. 386-4419, ~$41 each) | $82 |
+| ☐ | Signal generator: DFRobot FIT0778 handheld (0-22 mA, ±10 V) | 1 | Bench-test and commission every analogue input and output without the real sensors | **[Core Electronics](https://core-electronics.com.au/high-precision-handheld-signal-generator.html)** (~$45; also at [Little Bird](https://littlebirdelectronics.com.au/products/high-precision-handheld-signal-generator)) | $45 |
 | ☐ | Cat6 cable and RJ45 plugs, or a small DIN Ethernet switch | 1 lot | Network link to the router (the Opta RS485 has Ethernet, no Wi-Fi). A switch in the box lets you plug the laptop in beside it, and is needed if you add a door panel | Cable: Bunnings or a wholesaler. Switch: [Brainboxes SW-505, RS 124-0646](https://au.rs-online.com/web/p/network-hubs/1240646) (~$169, 5-30 V DC, DIN rail) | $80 |
 | ☐ | Fused terminals for the 24 V sensor supply (4), with 5×20 mm 500 mA slow-blow fuses ([RS 563-633](https://au.rs-online.com/web/p/cartridge-fuses/0563633), pack of 10) | 1 lot | One per sensor feed. A shorted sensor cable blows its own fuse, not the whole controller | [Phoenix Contact PT 4-HESILED 24, RS 708-1699](https://au.rs-online.com/web/p/din-rail-terminal-blocks/7081699) (~$33 each, LED shows a blown fuse), or a wholesaler | $40 |
 | ☐ | DIN rail 1 m (cut into two ~35 cm rows), end stops, earth terminals, ferrules + crimper | 1 lot | Neat, reliable wiring | RS: [DIN rail 1 m, 467-416](https://au.rs-online.com/web/p/din-rails/0467416), [end clamps E/UK, 10-pack, 101-2723](https://au.rs-online.com/web/p/din-rail-terminal-accessories/1012723), [earth terminal UT 4-MTD-PE/S, 804-3257](https://au.rs-online.com/web/p/din-rail-terminal-blocks/8043257) (2). **Core Electronics:** [4-point ferrule crimper](https://core-electronics.com.au/4-point-crimping-tool-for-bootlace-ferrules.html) (~$36) + a ferrule assortment 0.5-1.5 mm², **only if you wire the box yourself** (the electrician has one) | $60 |
@@ -124,7 +124,7 @@ Most of this the electrician supplies; listed so you can check the quote.
 | ☐ | IP68 cable glands | 1 pack | Enclosure entries | [RS Australia](https://au.rs-online.com/) | $50 |
 | ☐ | IP66 polycarbonate enclosure, about 500 H × 400 W × 200 D, **with mounting plate** | 1 | Holds the Opta and modules, power supply, relays, switch; room for a 7" panel in the door later | The electrician, or a Darwin wholesaler (NHP, Rexel, L&H): ~$150-250. Not RS (RS PRO 277-3602 has no plate; the Fibox with plate is $688) | $180 |
 | ☐ | IP65 power outlets (Clipsal or similar) | 4 |  | Electrical wholesaler or Bunnings | $160 |
-| ☐ | Manual override panel (3 switches) | 1 | Fans, fog, all-off | Electrical wholesaler | $150 |
+| ☐ | Manual override panel | 1 | Two OFF/AUTO/ON switches: fans and fog. The all-off is the sub-board's main switch "FARM: ALL OFF" (see the [electrician brief](./electrician_brief.md)) | Electrical wholesaler | $150 |
 | ☐ | 240 V run + IP65 outlet in the pre-con room | 1 | Fog pump | Electrician | $50 |
 
 ## 7. Lights and alerts ($180)
@@ -181,20 +181,21 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | **ActiveVista or CoolBot Australia** (online) | CoolBot Pro |
 | **Local AC installer** | 3.5 kW split, supplied and installed |
 
-## 10. Later: pasteurisation controller ($1,484)
+## 10. Later: pasteurisation controller ($1,494)
 
-**Not in the total above.** A second Opta RS485 for pasteurisation and the lab equipment, bought when that work starts. It is a starting design: the I/O gets fixed once the pasteurisation and sterilisation equipment is listed. Plan and safety rules: [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later).
+**Not in the total above.** A second Opta RS485 beside the steam tub, bought when that work starts. The boiler controls itself; this Opta watches the bag-core temperature, times each batch, logs it and raises an alarm, and can optionally start and stop the boiler. Plan and safety rules: [Opta system §9](./opta_system.md#9-the-pasteurisation-controller-later).
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | Arduino Opta RS485 ("Opta Plus"), AFX00001 | 1 | Relays: heater contactor, pump or fan, alarm, spare. Inputs: lid/door, start button, contactor feedback | [Core Electronics](https://core-electronics.com.au/) | $295 |
-| ☐ | Opta Analog Expansion A0602, AFX00007 | 1 | 2 × 3-wire PT100 (I1, I2), up to 4 more PT100s or 4-20 mA pressure transmitters | [Core Electronics](https://core-electronics.com.au/arduino-pro-opta-ext-a0602.html) | $395 |
-| ☐ | PT100 probe, 3-wire, stainless sheath, rated 150 °C+ | 2 | Substrate or water temperature. Calibrate each against a reference thermometer | Instrument supplier (e.g. [Control Store](https://www.controlstore.com.au/)) or RS | $160 |
-| ☐ | Contactor, 24 V DC coil, sized for the heater (e.g. Finder 22 series) | 1 | Switches the heater; the Opta relay drives its coil | Electrical wholesaler or RS | $90 |
-| ☐ | Independent over-temperature cut-out (hard-wired thermostat in the heater circuit) | 1 | Cuts the heat whatever the program does. Never rely on software for this | Electrical wholesaler | $150 |
+| ☐ | Arduino Opta RS485 ("Opta Plus"), AFX00001 | 1 | Inputs: boiler running, boiler fault, start-batch button. Relays: boiler enable (optional), alarm beacon, spare | [Core Electronics](https://core-electronics.com.au/) | $295 |
+| ☐ | Opta Analog Expansion A0602, AFX00007 | 1 | 2 × 3-wire PT100 (I1, I2) for the bag cores, the tub probe on a 4-20 mA input, spares | [Core Electronics](https://core-electronics.com.au/arduino-pro-opta-ext-a0602.html) | $395 |
+| ☐ | PT100 spike probe, 3-wire, stainless, rated 150 °C+ | 2 | Pushed into the core of 2 bags (middle of the stack, coldest corner). Check each against a reference thermometer in boiling water | Instrument supplier (e.g. [Control Store](https://www.controlstore.com.au/)) or RS | $180 |
+| ☐ | PT100 with a 4-20 mA head transmitter, stainless | 1 | Steam space in the tub | Instrument supplier or RS | $120 |
+| ☐ | DIN interface relay, 24 V DC coil (Finder 38 series) | 2 | Only if the boiler's running and fault signals are 240 V: they give the Opta clean contacts | RS or a wholesaler | $60 |
+| ☐ | 24 V alarm beacon or buzzer | 1 | Batch finished, or a fault | Electrical wholesaler or Jaycar | $50 |
 | ☐ | Finder 78 series 24 V DC 2.5 A supply | 1 | | [element14 AU](https://au.element14.com/) | $154 |
-| ☐ | IP66 enclosure with mounting plate (~400 × 300 × 200) | 1 | Beside the pasteurisation equipment | Electrical wholesaler | $180 |
+| ☐ | IP66 enclosure with mounting plate (~400 × 300 × 200) | 1 | Beside the steam tub, out of the steam | Electrical wholesaler | $180 |
 | ☐ | DIN rail, terminals, fuses, ferrules | 1 lot | | RS or a wholesaler | $60 |
 
-**Add when needed:** Opta D1608E for more inputs and relays ($270); a Modbus RTU thermocouple module (Advantech ADAM-4118, ~$380) for gas or steam temperatures above the PT100 range; a Finder 7M energy meter (~$150-200).
+**Add when needed:** Opta D1608E for more inputs and relays ($270); a Modbus RTU thermocouple module (Advantech ADAM-4118, ~$380) for more probes or temperatures above the PT100 range; a Finder 7M energy meter (~$150-200). The boiler's own safety devices (relief valve, low-water cut-out, over-temperature limit) come with the boiler and are never replaced by the Opta.
 

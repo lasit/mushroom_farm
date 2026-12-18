@@ -1,5 +1,7 @@
 # 3D Model Plan
 
+> **Archived (Dec 2026). The model is built: open the [3D model](../tools/model/index.html).** Its layout data is in `tools/model/layout.json`. The one item still to confirm (the steel prop) is now in [open questions](./open_questions.md#6-on-site). This page is kept as the record of how the model was planned.
+
 Plan for an interactive 3D artifact of the pre-conditioning room and fruiting room, building on the 2D animation (`tools/climate_system_animation.html`).
 
 ## Goal
@@ -69,7 +71,7 @@ Next ideas: switch the 2D page to `climate_sim.js`; lights (UO04/UO07); measure 
 
 ## Still to confirm
 
-1. Exact position of the steel prop (the adjustable pole holding up the mezzanine beam) beside the fruiting room's right wall.
+Moved to [open questions §6](./open_questions.md#6-on-site): the exact position of the steel prop (the adjustable pole holding up the mezzanine beam) beside the fruiting room's right wall.
 
 Also confirmed: fresh-air intake on the right-hand brick wall; about 20 cm between the room tops and the mezzanine joists; about 30 cm gap behind the rooms, then the neighbour.
 
