@@ -637,7 +637,7 @@ Every device was first chosen for the Innotech C20, then checked for the LOGO! 9
 | UI01 | CO₂ transmitter (Dwyer CDT or similar, ABC off) | 4-20 mA, powered 16-35 V DC, drives up to 500 Ω | **Yes.** A0602 channel as a current input. Buy the DC-powered 4-20 mA version. It draws up to ~160 mA at 24 V (lamp peaks) |
 | UI02, UI03 | Vaisala HMT120 (temp + RH) | 2 × 4-20 mA, loop-powered: needs 20-30 V when the loop load is under 500 Ω | **Yes.** 24 V from the fused terminals, through the A0602 current input. Keep the supply at 24 V (not lower) |
 | UI04 | Pt100 + 4-20 mA head transmitter | 4-20 mA, loop-powered | **Yes.** (The A0602 can also read a bare 3-wire PT100 on I1/I2, but the transmitter is more robust over the cable run: keep it) |
-| UI05, UI09-UI11 | Siemens QBM81-3 pressure switches | Dry contact, rated **at least 10 mA** at 24 V | **Yes, with a 2.2 kΩ 1 W resistor** from each input to 0 V (see below) |
+| UI05, UI09-UI11 | Dwyer ADPS-08-2-N-C pressure switches (20-300 Pa) | Dry contact, rated **at least 10 mA** at 24 V | **Yes, with a 2.2 kΩ 1 W resistor** from each input to 0 V (see below) |
 | UI06, UI07 | Door reed switches | Dry contact | **Yes** |
 | UI08, UI12 | Tank-low and leak floats | Dry contact | **Yes**, wired at 24 V only (see the fog interlock below) |
 | UO01, UO02 | Fantech Jetline EcoWatt 150 | 0-10 V input, 10-100 % speed | **Yes.** Confirm with Fantech how to set the fan to the external signal instead of its internal pot, and that its 0 V (GND) may be joined to the controller's 0 V |
@@ -646,7 +646,7 @@ Every device was first chosen for the Innotech C20, then checked for the LOGO! 9
 | UO08 | Alarm to a Shelly dry-contact input | Dry contact, held closed | **Yes.** A very small current through a relay contact can, over years, make it read open: that gives a false alarm, never a missed one |
 | — | Brainboxes SW-505 Ethernet switch; optional Weintek 7" panel | Ethernet, 24 V | **Yes** |
 
-**Why the pressure-switch resistor.** The QBM81-3 contact is rated for at least 10 mA at 24 V. An Opta input only draws about 2.7 mA, so over time the contact can stop making clean contact. A 2.2 kΩ 1 W resistor from the input terminal to 0 V makes about 11 mA flow through the switch whenever it is closed (0.26 W each). It doesn't change how the Opta reads the input. Four resistors: I1, I5, I6, I7.
+**Why the pressure-switch resistor.** The pressure-switch contact needs at least 10 mA at 24 V to stay clean (the Siemens QBM81-3 states this; treat the Dwyer the same way). An Opta input only draws about 2.7 mA, so over time the contact can stop making clean contact. A 2.2 kΩ 1 W resistor from the input terminal to 0 V makes about 11 mA flow through the switch whenever it is closed (0.26 W each). It doesn't change how the Opta reads the input. Four resistors: I1, I5, I6, I7.
 
 **Fog interlock: floats at 24 V only (changed).** The old idea put one changeover float contact in the 240 V fog supply and the other on a 24 V controller input. That puts mains and the 24 V control wiring on the same switch, which isn't safe. Now the floats and the timer are in the **24 V coil circuit of the fog relay**:
 
@@ -775,7 +775,7 @@ Three fans, all run by the Opta (A0602 outputs) with a 0-10 V speed signal. The 
 - **Systemair KD EC** (recirculation): IP55 terminal box, 0-10 V; some sizes have an alarm relay. Usually dearer; get a quote.
 - **Sodeca CA/LINE/EC:** 0-10 V, Modbus and an alarm relay on some sizes; 150 mm size and Australian supply not confirmed.
 
-**Fan failure detection (UI09, UI10, UI11):** small EC fans like the Jetline have no simple fault contact. Fit an **air pressure switch on each fan**: **Siemens QBM81-3** (20-300 Pa). RS Australia lists it at about $227 (indicative, probably ex GST); US sellers list it around US$62. A generic HVAC air pressure switch with a 20-300 Pa range does the same job and may be cheaper. Each switch has its own input (UI09 supply, UI10 recirculation, UI11 exhaust), so the alarm names the fan. Set each one low enough to stay closed at the fan's 12% speed (check at commissioning). A fourth switch across the intake filter box goes to UI05 (dirty filter).
+**Fan failure detection (UI09, UI10, UI11):** small EC fans like the Jetline have no simple fault contact. Fit an **air pressure switch on each fan**: **Dwyer ADPS-08-2-N-C** (20-300 Pa, adjustable, with tubing and duct probes; about $42.50 + GST from Dwyer Omega Australia, also element14 AU). It replaced the Siemens QBM81-3 (same range, about $250 at RS) in Dec 2026. The S+S Regeltechnik DS-205 F (20-300 Pa, RS 283-5362) is the RS-stocked alternative. Each switch has its own input (UI09 supply, UI10 recirculation, UI11 exhaust), so the alarm names the fan. Set each one low enough to stay closed at the fan's 12% speed (check at commissioning). A fourth switch across the intake filter box goes to UI05 (dirty filter).
 
 **Ask every supplier:** 0-10 V input; airflow at our pressure; the **airflow at the lowest speed** (our baseline is ~28 m³/h, and many EC fans don't turn down below 10% of full flow); IP rating; fault relay or not. Use a large filter face on the intake so the F7 doesn't choke the supply fan as it loads up.
 
@@ -783,7 +783,7 @@ Three fans, all run by the Opta (A0602 outputs) with a 0-10 V speed signal. The 
 - [SCHNAP Electric Products](https://schnap.com.au/fan-in-line-ec-jetline-series-150mm-jetline-150eco.html) and [iSupply Electrical](https://www.isupplyelectrical.com.au/?p=131008): Fantech Jetline EcoWatt
 - [Fantech Australia](https://www.fantech.com.au/images/PDF/Catalogue/jetline_ec.pdf): Jetline EC catalogue
 - [Blauberg Australia](https://blaubergventilation.com.au/download/centro-ec-aus-datasheet-12237.pdf): Centro EC datasheet; ask them for the nearest stockist
-- [RS Australia](https://au.rs-online.com/web/p/pressure-calibrator-accessories/2825194): Siemens QBM81-3
+- [Dwyer Omega Australia](https://au.omega.com/pptst/ADPS-SERIES.html) and [element14 AU](https://au.element14.com/dwyer/adps-08-2-n-c/pressure-sw-spdt-1-2inch-h2o-m20x1/dp/4575193): Dwyer ADPS-08-2-N-C pressure switch
 
 #### Damper Actuator (not used)
 
@@ -1428,12 +1428,12 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Fantech Jetline EcoWatt 150 (JETLINE-150ECO), exhaust | 1 | $950 | $950 |
 | Fantech Jetline EcoWatt 150 (JETLINE-150ECO), supply | 1 | $950 | $950 |
 | Blauberg Centro EC 200, IP55, recirculation | 1 | $600 | $600 |
-| Air-pressure switch (Siemens QBM81-3, 20-300 Pa): 3 for fan failure, 1 across the intake filter | 4 | $230 | $920 |
+| Air-pressure switch (Dwyer ADPS-08-2-N-C, 20-300 Pa): 3 for fan failure, 1 across the intake filter | 4 | $55 | $220 |
 | Backdraft flap 150mm (intake, supply, exhaust) | 3 | $50 | $150 |
 | LED batten, IP65, ~20 W, daylight | 2 | $60 | $120 |
 | Fabric air sock 150-200mm (ceiling length) | 1 | $250 | $250 |
 | 200mm Y-junction (150mm branch) + room-air grille + closed-cell insulation | 1 | $120 | $120 |
-| **Subtotal** | | | **$4,060** |
+| **Subtotal** | | | **$3,360** |
 
 ### Humidification System
 
@@ -1538,7 +1538,7 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 |----------|------------|
 | Controller & Infrastructure | $1,789 |
 | Sensors | $1,590 |
-| Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $4,060 |
+| Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $3,360 |
 | Humidification System | $2,370 |
 | Wiring & Accessories | $460 |
 | Ducting | $267 |
@@ -1547,9 +1547,9 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Fog Pump Installation | $330 |
 | Backup Sensors & Spares | $1,100 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$17,008** |
-| Contingency (15%) | $2,617 |
-| **GRAND TOTAL** | **$20,063** |
+| **TOTAL** | **$16,308** |
+| Contingency (15%) | $2,446 |
+| **GRAND TOTAL** | **$18,754** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 
