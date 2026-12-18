@@ -139,6 +139,24 @@
 
   function run(R, opts) { const C = runClimate(R, opts), Y = yieldLoss(R, C); return { climate: C, yield: Y, summary: summary(R, C, Y) }; }
 
-  const API = { stage, roomLoad, doorTimes, runClimate, yieldLoss, run, seasonOf };
+  // Bag heat test (docs/sop_bag_heat_test.md): CO₂ rise in a sealed box -> CO₂ and heat per bag, at 20 °C,
+  // and the ratio to the climate model's bag
+  const W_PER_LH = 5.4;
+  function bagTest(t) {
+    const bags = Number(t.bags), air = (Number(t.boxL) - bags * Number(t.bagL)) / 1000, min = Number(t.minutes);
+    const rise = Number(t.ppmEnd) - Number(t.ppmStart);
+    const err = !(bags > 0) ? 'Enter how many bags were in the box.' : !(air > 0) ? 'The bags take up more room than the box.'
+      : !(min > 0) ? 'Enter the minutes.' : !(rise > 0) ? 'The CO₂ should rise during the test.' : null;
+    if (err) return { error: err };
+    const ppmPerH = rise / min * 60;
+    const lhPerBag = ppmPerH * air / 1000 / bags;
+    const w = lhPerBag * W_PER_LH;
+    const w20 = w * Math.pow(2, (20 - Number(t.tempC)) / 10);
+    const modelW = (isNode ? global.window.ClimateSim : root.ClimateSim).bagHeat({ bags: 1 });
+    return { airM3: air, ppmPerH, lhPerBag, w, w20, modelW, factor: w20 / modelW,
+      warning: Number(t.ppmEnd) > 5000 ? 'Above 5,000 ppm the bags slow down: use a shorter test.' : (min < 5 ? 'Less than 5 minutes: the reading may be noisy.' : null) };
+  }
+
+  const API = { stage, roomLoad, doorTimes, runClimate, yieldLoss, run, seasonOf, bagTest };
   if (isNode) module.exports = API; else root.FarmLink = API;
 })(typeof window !== 'undefined' ? window : this);

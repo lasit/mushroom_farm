@@ -112,7 +112,7 @@ The production model now drives the [room climate model](./control_sequences.md#
 
 **What-ifs:**
 - **If a Master's Mix bag gives off 1.5× the climate model's bag:** CO₂ peaks at about 950 ppm and energy rises to 3,800 kWh a year. Still no losses.
-- **At 2×:** CO₂ is at 1000 ppm or more for about 10 h a week, and about **15 % of the yield** is lost. Measuring the real bag heat (see [production planning](./production_planning.md#fruiting-room-cooling-capacity-open-issue-dec-2026)) decides which of these is true.
+- **At 2×:** CO₂ is at 1000 ppm or more for about 10 h a week, and about **15 % of the yield** is lost. Measuring the real bag heat with the [bag heat test](./sop_bag_heat_test.md) (calculator on the simulator) decides which of these is true.
 - **30 % lion's mane:** both varieties share the room almost all year (the room runs at the majority's target).
 - **Starting in July (dry season):** about 15 h a week too cool during the ramp-up.
 

@@ -60,6 +60,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | Document | Description |
 |----------|-------------|
 | [Production Model](./docs/production_model.md) | The whole flow, liquid culture to kg a week, joined to the room climate: what limits you, your hours, materials to buy, the room through the year; every number a parameter |
+| [Bag Heat Test](./docs/sop_bag_heat_test.md) | 15-minute sealed-box test of a grow bag's CO₂ and heat at each stage, and how the result goes into the simulator |
 | [Production Planning](./docs/production_planning.md) | Varieties, grow schedules, yields, and substrate recipes |
 
 ## Tools

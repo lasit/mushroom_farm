@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $16,278** before contingency. With 15% contingency: **$18,720**. The future pasteurisation controller (section 10, ~$1,484) is not in this total.
+**Total: $16,573** before contingency. With 15% contingency: **$19,059**. The future pasteurisation controller (section 10, ~$1,484) is not in this total.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
@@ -32,7 +32,7 @@ No software to buy: the program is built with free tools (arduino-cli), and uplo
 - **Spare Opta RS485 + one A0602** (~$690): a bench test rig that plays the room for the controller, and a ready spare if a controller fails. See [testing](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible).
 - **Finder 7M energy meter, Modbus RTU** (~$150-200 each) on the RS485 port, to measure the split or the fog separately.
 
-## 2. Sensors ($1,590)
+## 2. Sensors ($1,885)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
@@ -42,6 +42,7 @@ No software to buy: the program is built with free tools (arduino-cli), and uplo
 | ☐ | Magnetic reed door switch, NC | 2 | Fruiting room door, pre-con door | [Wiltronics](https://www.wiltronics.com.au/) or Jaycar | $40 |
 | ☐ | Float switch (leak / drain overflow) | 1 | On the pre-con floor near the drain | Jaycar or [RS Australia](https://au.rs-online.com/) | $40 |
 | ☐ | Zigbee or Wi-Fi temp/RH sensors for Home Assistant | 4 | Fruiting room, pre-con room, shed, incubation (e.g. Aqara or Sonoff). Zigbee needs a coordinator on your Home Assistant. | JB Hi-Fi, Amazon AU or similar | $160 |
+| ☐ | CO₂ logger, 0-9,999 ppm, logs every minute: **Aranet4 Home** | 1 | First the [bag heat test](./sop_bag_heat_test.md) (with an esky and a small USB fan you may already have), then it stays in the fruiting room as the independent CO₂ cross-check for Home Assistant ([control sequences §8](./control_sequences.md#8-recommendations)) | Aranet's Australian distributor or Amazon AU (~$290-300) | $295 |
 
 ## 3. Fans, ducts and air ($3,877)
 
