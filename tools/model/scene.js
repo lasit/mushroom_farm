@@ -447,6 +447,16 @@ const EXH = [C.exhaust_grille.clone().add(v(-.08, 0, 0)), ...linePts.exhaust_duc
 const ROOM = { x: [.15, 2.85], y: [.2, 1.7], z: [.15, 2.85] };
 
 let S = Sim.init(); S.paused = reduce;
+
+// The real Opta program (C++ compiled to WebAssembly, tools/live/farm_program.js) as the room's controller.
+// Off: the room model's own copy of the rules (identical results, tested on every change).
+let useProgram = true;
+const attachProgram = () => {
+  const target = S;
+  if (!window.FarmProgram || !useProgram) { delete S.ctrl; return; }
+  window.FarmProgram.climateController({ warm: true }).then(c => { if (useProgram && S === target) { S.ctrl = c; window.farmProgramController = c; } });
+};
+attachProgram();
 const parts = [];
 const ppos = air.geometry.attributes.position, pcol = air.geometry.attributes.color, tmpC = new THREE.Color();
 function mkPart(kind) { if (parts.length >= AIR_N) return null; const p = { kind, pts: null, i: 0, s: 0, spd: 1, mode: 'path', T: 30, off: v(rnd(-.03, .03), rnd(-.03, .03), rnd(-.03, .03)), pos: v(0, 0, 0) }; parts.push(p); return p; }
@@ -697,7 +707,8 @@ $('bDoor').addEventListener('click', () => { S.door = !S.door; syncButtons(); hu
 $('bPDoor').addEventListener('click', () => { S.pdoor = !S.pdoor; syncButtons(); hud(); });
 $('bFault').addEventListener('click', () => { S.fault = !S.fault; syncButtons(); hud(); });
 $('bPause').addEventListener('click', () => { S.paused = !S.paused; syncButtons(); });
-$('bReset').addEventListener('click', () => { const keep = { speed: S.speed, variety: S.variety, setp: S.setp, bags: S.bags, unit: S.unit, season: S.season }; S = Object.assign(Sim.init(), keep); S.Tr = Sim.targetOf(S); S.Tp = S.setp; syncButtons(); hud(); });
+$('bReset').addEventListener('click', () => { const keep = { speed: S.speed, variety: S.variety, setp: S.setp, bags: S.bags, unit: S.unit, season: S.season }; S = Object.assign(Sim.init(), keep); S.Tr = Sim.targetOf(S); S.Tp = S.setp; attachProgram(); syncButtons(); hud(); });
+$('bProg').addEventListener('click', () => { useProgram = !useProgram; $('bProg').setAttribute('aria-pressed', useProgram); attachProgram(); });
 $('bWire').addEventListener('click', () => { wires.visible = !wires.visible; if (!wires.visible) hoverIO = -1; syncButtons(); });
 $('bLabels').addEventListener('click', () => { showLabels = !showLabels; syncButtons(); });
 $('bBeams').addEventListener('click', () => { beams.visible = !beams.visible; syncButtons(); });

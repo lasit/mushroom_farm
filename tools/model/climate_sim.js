@@ -83,7 +83,7 @@
           tankOk: !S.tankEmpty, leakIn: !S.tankEmpty && !S.leak,               // the leak float is fed through the tank float
           supplyOk: sw[0], recircOk: sw[2], exhaustOk: sw[1],
           hour: S.tod == null ? -1 : S.tod % 24
-        }, h);
+        }, h, S);
         Object.assign(S, { ex: o.ex, su: o.su, doorHold: o.doorRule, co2d: o.co2d, tmpd: o.tmpd, rhd: o.rhd, fogCmd: o.fog, lightsCmd: o.lights, ctrlAlarms: o.alarms });
         S.tcs = S.setp; S.unitShort = !S.pFault && Tpm > S.tcs + 1;
       }

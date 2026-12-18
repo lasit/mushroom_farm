@@ -78,7 +78,12 @@
     Object.assign(S, sc.set || {});
     if (o.ctrl) S.ctrl = o.ctrl;                                     // the real program as the controller (firmware/sim)
     const h = 1 / 240, hot = sc.hot || 0;                            // 15 s steps
-    const apply = ev => { const e = Object.assign({}, ev); if (e.bagsX != null) { S.bags = bags0 * e.bagsX; delete e.bagsX; } Object.assign(S, e); };
+    const apply = ev => {
+      const e = Object.assign({}, ev);
+      if (e.bagsX != null) { S.bags = bags0 * e.bagsX; delete e.bagsX; }
+      if (e.purge != null) { if (S.ctrl && S.ctrl.program) S.ctrl.program.purge(e.purge); delete e.purge; }   // the program's purge (Home Assistant button)
+      Object.assign(S, e);
+    };
     // warm-up: two days with no events
     for (let i = 0; i < 48 / h; i++) { const w = weather(o.season, S.tod, hot); S.shed = w; Sim.step(S, h); }
     S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0;

@@ -4,10 +4,10 @@ name: Opta program (tests, simulation, build)
 # Docs: docs/opta_program.md
 on:
   pull_request:
-    paths: ['firmware/**', 'tools/model/**', '.github/workflows/firmware.yml']
+    paths: ['firmware/**', 'tools/model/**', 'tools/live/**', '.github/workflows/firmware.yml']
   push:
     branches: [main]
-    paths: ['firmware/**', 'tools/model/**', '.github/workflows/firmware.yml']
+    paths: ['firmware/**', 'tools/model/**', 'tools/live/**', '.github/workflows/firmware.yml']
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,16 @@ jobs:
         run: |
           make -C firmware build/sim_bridge
           cd firmware && node sim/closed_loop.js --bridge build/sim_bridge --report build/closed_loop.md
+      - name: Browser copy of the program is up to date with its sources
+        run: node firmware/wasm/embed.js --check tools/live/farm_program.js
+      - name: Rebuild the browser copy (WebAssembly) from the sources
+        run: |
+          sudo apt-get install -y lld >/dev/null
+          firmware/wasm/build.sh
+      - name: Browser copy gives the same room as the design, every scenario
+        run: node tools/live/test_program.js
+      - name: Saved scenarios (firmware/sim/scenarios) with the real program
+        run: node tools/live/test_scenarios.js
       - name: Summary
         if: always()
         run: |

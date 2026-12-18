@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live farm simulator</title>
+<meta name="claude:search" content="Live farm simulator: the real Opta program (C++ compiled to WebAssembly) running the fruiting room in the room model, in real time or faster; switches for doors, fan failures, split failure, tank, leak, filter, sensor faults, power cuts; live curves; Opta inputs and outputs; scenarios you can record and export as tests">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16181c);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666666,#9c9c9c);
+--line:light-dark(#e4e4e4,#2e3136);--axis:light-dark(#bdbdbd,#4a4e55);--band:light-dark(#dbe7f6,#25344a);
+--panel:light-dark(#f7f7f5,#1d2025);--wall:light-dark(#c9ced6,#3c424b);--cold:light-dark(#d6e9fb,#1d3550);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#8e6bd8,#9c7cf0);
+--s5:light-dark(#c9a227,#d4b13c);--s6:light-dark(#6b7a8f,#8494aa);--s8:light-dark(#3aa0a0,#4cb4b4);
+--crit:#dc3c3d;--good:light-dark(#006c10,#0aac23);--warn:light-dark(#8a5a00,#fbb315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 0 6px}
+h2{font-size:18px;margin:26px 0 6px}
+.lede{color:var(--soft);margin:0 0 12px;max-width:80ch}
+.note{color:var(--soft);font-size:13.5px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
+button,select,input{font:inherit;color:var(--ink)}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:84px}
+input[type=number]{width:70px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--panel)}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:17px;min-width:150px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin-top:12px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.tile{background:var(--panel);border-radius:8px;padding:8px 10px}
+.tile .k{font-size:12.5px;color:var(--soft)}.tile .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile.bad .v{color:var(--crit)}.tile.ok .v{color:var(--good)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px}
+.sw label{display:flex;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.sw select{padding:3px 6px;font-size:13.5px}
+.panel{background:var(--panel);border-radius:10px;padding:12px}
+.opta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;font-size:13.5px}
+.opta h3{font-size:13px;margin:0 0 4px;color:var(--soft);font-weight:600}
+.io{display:grid;grid-template-columns:22px 52px minmax(0,1fr) auto;gap:2px 6px;align-items:center}
+.led{width:12px;height:12px;border-radius:50%;background:var(--line);border:1px solid var(--axis)}
+.led.on{background:var(--good);border-color:var(--good)}.led.red{background:var(--crit);border-color:var(--crit)}
+.io .val{font-variant-numeric:tabular-nums;text-align:right}
+.alarms{margin:4px 0 0;padding-left:18px}.alarms li{color:var(--crit)}
+.flags{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}
+.flag{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--soft)}
+.flag.on{border-color:var(--s1);color:var(--ink);background:var(--band)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin:2px 0 4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
+.sch text{font-size:12px}
+.sch .lbl{fill:var(--ink);font-weight:600}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.log{max-height:220px;overflow:auto;font-size:13px;font-variant-numeric:tabular-nums;background:var(--panel);border-radius:8px;padding:6px 10px}
+.log div{padding:1px 0;border-bottom:1px solid var(--line)}
+.log .a{color:var(--crit)}.log .c{color:var(--good)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Live farm simulator</h1>
+<p class="lede">The real fruiting-room program, the same C++ that goes on the Opta, compiled to WebAssembly, runs the room model here in real time or faster. Open the door, kill a fan, cut the power, break a sensor, and watch what the program does. <span id="who">Loading the program…</span> More: <a id="doclink" href="../../docs/live_simulator.md">how it works</a>.</p>
+
+<div class="bar">
+  <button class="primary" id="play">▶ Play</button>
+  <label class="note">Speed <select id="speed"><option value="1">real time</option><option value="10">10×</option><option value="60">1 min / s</option><option value="600" selected>10 min / s</option><option value="3600">1 h / s</option></select></label>
+  <button id="step">+15 min</button>
+  <button id="reset">Restart</button>
+  <span class="clock" id="clock">Day 1, 00:00</span>
+  <label class="note">Season <select id="season"><option value="wet">Wet</option><option value="dry">Dry</option></select></label>
+  <label class="note">Variety <select id="variety"><option value="oyster">Oyster</option><option value="lion">Lion's mane</option></select></label>
+  <label class="note">Bags <input type="number" id="bags" min="0" max="160" value="108"></label>
+  <label class="note">Pre-con °C <input type="number" id="setp" min="10" max="22" step="0.5" value="14"></label>
+  <label class="note">Heatwave +°C <input type="number" id="hot" min="0" max="8" value="0"></label>
+</div>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="grid">
+  <div>
+    <h2 style="margin-top:6px">Switches</h2>
+    <div class="panel sw" id="switches"></div>
+    <h2>Scenarios</h2>
+    <div class="panel">
+      <label class="note">Play a scenario <select id="scen" style="max-width:100%"></select></label>
+      <p class="note" id="scenWhat"></p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button id="rec">● Record my switches</button>
+        <button id="exp" disabled>Export as a scenario</button>
+        <button id="imp">Import a scenario</button>
+      </div>
+      <p class="note" id="recNote">Record a run of switch changes, then export it. Saved in the repo, it becomes an automatic test of the program (docs: how it works).</p>
+    </div>
+  </div>
+  <div>
+    <h2 style="margin-top:6px">The rooms</h2>
+    <div class="panel" id="sch"></div>
+  </div>
+</div>
+
+<h2>What the Opta sees and does</h2>
+<div class="panel opta" id="opta"></div>
+
+<h2>Live curves</h2>
+<label class="note">Show the last <select id="win"><option value="360">6 h</option><option value="1440" selected>24 h</option><option value="4320">3 days</option></select></label>
+<div class="legend"><span><i style="background:var(--s2)"></i>Room °C</span><span><i style="background:var(--s1)"></i>Pre-con °C</span><span><i style="background:var(--s6)"></i>Outside (shed) °C</span><span><i style="background:var(--ink)"></i>Target ± 2 °C</span></div>
+<div id="cT"></div>
+<div class="legend"><span><i style="background:var(--s4)"></i>CO₂ ppm</span><span><i style="background:var(--crit)"></i>1000 ppm</span></div>
+<div id="cC"></div>
+<div class="legend"><span><i style="background:var(--s3)"></i>RH %</span><span><i style="background:var(--s8)"></i>Fog on</span><span><i style="background:var(--ink)"></i>85-95 %</span></div>
+<div id="cRH"></div>
+<div class="legend"><span><i style="background:var(--s1)"></i>Exhaust %</span><span><i style="background:var(--s2)"></i>Supply %</span><span><i style="background:var(--band)"></i>Door open</span><span><i style="background:var(--crit)"></i>Alarm relay open</span></div>
+<div id="cF"></div>
+
+<h2>Event log</h2>
+<div class="log" id="log"></div>
+</div>
+
+<script src="../model/climate_sim.js"></script>
+<script src="../model/scenarios.js"></script>
+<script src="farm_program.js"></script>
+<script>
+'use strict';
+const Sim = window.ClimateSim, Sc = window.Scenarios, $ = id => document.getElementById(id);
+const H = 1 / 240;   // 15-s steps, as everywhere else
+const fmt = (x, d = 0) => (x == null || isNaN(x)) ? '–' : x.toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hhmm = t => { const d = Math.floor(t / 24) + 1, h = t % 24; return `Day ${d}, ${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60 + 1e-6)).padStart(2, '0')}`; };
+
+// ---------------------------------------------------------------- switches: each one sets fields of the room model
+const SW = [
+  ['door', 'Fruiting room door open', 'check', v => ({ door: v, doorFake: false })],
+  ['doorwire', 'Door switch wire broken (reads open)', 'check', v => ({ door: v, doorFake: v })],
+  ['pdoor', 'Pre-con door open', 'check', v => ({ pdoor: v })],
+  ['power', 'Power cut', 'check', v => ({ power: !v })],
+  ['fault', 'Split (cooling) failed', 'check', v => ({ fault: v })],
+  ['supplyFail', 'Supply fan dead', 'check', v => ({ supplyFail: v })],
+  ['exhaustFail', 'Exhaust fan dead', 'check', v => ({ exhaustFail: v })],
+  ['recircFail', 'Recirculation fan dead', 'check', v => ({ recircFail: v })],
+  ['tankEmpty', 'Fog tank empty', 'check', v => ({ tankEmpty: v })],
+  ['leak', 'Water leak (float tripped)', 'check', v => ({ leak: v })],
+  ['filterClog', 'Intake filter', [['0', 'clean'], ['0.3', '30 % blocked'], ['0.5', 'half blocked'], ['0.8', '80 % blocked']], v => ({ filterClog: Number(v) })],
+  ['co2', 'CO₂ sensor', [['ok', 'OK'], ['dead', 'dead (reads 0)'], ['low', 'reads 300 ppm low']], v => ({ co2Dead: v === 'dead', co2Offset: v === 'low' ? -300 : 0 })],
+  ['temp', 'Room temperature sensor', [['ok', 'OK'], ['dead', 'dead'], ['hi', 'reads 2 °C high']], v => ({ tempDead: v === 'dead', tempOffset: v === 'hi' ? 2 : 0 })],
+  ['rh', 'Humidity sensor', [['ok', 'OK'], ['dead', 'dead']], v => ({ rhDead: v === 'dead' })],
+  ['pre', 'Pre-con probe', [['ok', 'OK'], ['dead', 'dead']], v => ({ preDead: v === 'dead' })],
+];
+function buildSwitches() {
+  $('switches').innerHTML = SW.map(([k, label, kind]) => kind === 'check'
+    ? `<label><input type="checkbox" data-k="${k}"> ${esc(label)}</label>`
+    : `<label>${esc(label)} <select data-k="${k}">${kind.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('')
+    + '<label><button id="purge">Purge: fans 100 % for 10 min</button></label>';
+  for (const el of $('switches').querySelectorAll('[data-k]')) el.addEventListener('change', () => setSwitch(el.dataset.k, el.type === 'checkbox' ? el.checked : el.value, true));
+  $('purge').onclick = () => { if (ctrl) { ctrl.program.purge(10); log('You pressed purge (10 min)', 'u'); record({ purge: 10 }); } };
+}
+function setSwitch(k, v, byUser) {
+  const sw = SW.find(x => x[0] === k); if (!sw || !S) return;
+  const set = sw[3](v);
+  Object.assign(S, set);
+  const el = $('switches').querySelector(`[data-k="${k}"]`); if (el) { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; }
+  if (byUser) { log(`${sw[1]}: ${typeof v === 'boolean' ? (v ? 'on' : 'off') : el.selectedOptions[0].textContent}`, 'u'); record(set); }
+}
+
+// ---------------------------------------------------------------- the simulation
+let S = null, ctrl = null, running = false, hist = [], events = [], scen = null, recording = null, lastAlarms = new Set(), kwh = 0;
+async function restart() {
+  running = false; $('play').textContent = '▶ Play';
+  S = Object.assign(Sim.init(), { season: $('season').value, variety: $('variety').value, bags: Number($('bags').value), unit: 'cool35', tod: 0 });
+  S.setp = Number($('setp').value); S.Tp = S.setp; S.Tr = Sim.targetOf(S);
+  hist = []; events = []; lastAlarms = new Set(); kwh = 0; $('log').innerHTML = ''; log.alarmsSeen = [];
+  ctrl = await window.FarmProgram.climateController({ warm: true });
+  S.ctrl = ctrl;
+  // warm-up: two quiet days, so the room starts settled
+  for (let i = 0; i < 48 / H; i++) { S.shed = Sc.weather(S.season, S.tod, Number($('hot').value)); Sim.step(S, H); }
+  S.tmr = {}; S.doorMin = 0; S.pdoorMin = 0; ctrl.resetTimers();
+  S.tod = 0; S.t = 0;
+  for (const el of $('switches').querySelectorAll('[data-k]')) { if (el.type === 'checkbox') el.checked = false; else el.selectedIndex = 0; }
+  if (scen) { Object.assign(S, scen.set || {}); if (scen.bags) S.bags = scen.bags; events = (scen.events || []).map(e => ({ t: e[0], set: e[1] })).sort((a, b) => a.t - b.t); log(`Scenario: ${scen.title}`, 'u'); }
+  sample(); draw();
+}
+function stepOnce() {
+  while (events.length && events[0].t <= S.t + 1e-9) {
+    const e = events.shift(), set = Object.assign({}, e.set);
+    if (set.bagsX != null) { S.bags = (scen && scen.bags || Number($('bags').value)) * set.bagsX; delete set.bagsX; }
+    if (set.purge != null) { ctrl.program.purge(set.purge); delete set.purge; }
+    Object.assign(S, set);
+    log('Scenario event: ' + Object.entries(e.set).map(([k, v]) => `${k} ${v}`).join(', '), 'u');
+  }
+  const w = Sc.weather(S.season, S.tod, Number($('hot').value));
+  S.shed = w; Sim.step(S, H);
+  kwh += Sc.power(S, w.T).total * H / 1000;
+  const o = ctrl.last;
+  if (o && S.power) {
+    const now = new Set(o.alarmList);
+    for (const a of now) if (!lastAlarms.has(a)) log('ALARM: ' + a, 'a');
+    for (const a of lastAlarms) if (!now.has(a)) log('Cleared: ' + a, 'c');
+    lastAlarms = now;
+  }
+  if (Math.round(S.t * 240) % 4 === 0) sample();
+}
+function sample() {
+  const o = ctrl && ctrl.last;
+  hist.push({ t: S.t, Tr: S.Tr, Tp: S.Tp, out: S.shed ? S.shed.T : NaN, C: S.C, RH: S.RH, ex: S.ex, su: S.su, fog: S.fog ? 1 : 0, door: S.door ? 1 : 0,
+    alarm: S.power && o && o.alarms ? 1 : 0, target: Sim.targetOf(S) });
+  if (hist.length > 4320 * 2) hist.splice(0, hist.length - 4320);
+}
+let lastFrame = 0, acc = 0, lastDraw = 0;
+function frame(ts) {
+  if (running && S) {
+    const dt = Math.min(0.25, (ts - (lastFrame || ts)) / 1000);
+    acc += dt * Number($('speed').value) / 3600;            // simulated hours owed
+    let n = 0;
+    while (acc >= H && n < 2000) { stepOnce(); acc -= H; n++; }
+  }
+  lastFrame = ts;
+  if (ts - lastDraw > 200) { draw(); lastDraw = ts; }
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- scenarios: play, record, export, import
+function fillScen() {
+  $('scen').innerHTML = '<option value="">— free play —</option>' + Sc.SCENARIOS.map((s, i) => `<option value="${i}">${esc(s.group)}: ${esc(s.title)}</option>`).join('');
+}
+$('scen').onchange = () => {
+  const i = $('scen').value; scen = i === '' ? null : Sc.SCENARIOS[Number(i)];
+  $('scenWhat').textContent = scen ? scen.what : '';
+  if (scen && scen.bags) $('bags').value = scen.bags;
+  if (scen && scen.hot) $('hot').value = scen.hot;
+  restart().then(() => { if (scen) { running = true; $('play').textContent = '❚❚ Pause'; } });
+};
+function record(set) { if (recording) recording.events.push([+S.t.toFixed(4), set]); }
+$('rec').onclick = () => {
+  if (!recording) {
+    recording = { id: 'custom-' + Date.now().toString(36), title: 'My scenario', what: '', season: S.season, variety: S.variety, bags: S.bags, setp: S.setp, hot: Number($('hot').value), events: [], startT: S.t };
+    $('rec').textContent = '■ Stop recording'; $('exp').disabled = true; $('recNote').textContent = 'Recording: every switch you change is noted with its time.';
+  } else {
+    $('rec').textContent = '● Record my switches'; $('exp').disabled = !recording.events.length;
+    $('recNote').textContent = `${recording.events.length} changes recorded. Export them as a scenario.`;
+    recording.done = true;
+  }
+};
+$('exp').onclick = () => {
+  if (!recording) return;
+  const title = prompt('Name for this scenario', 'Door left open after a power cut') || recording.title;
+  const t0 = Math.floor(recording.startT / 24) * 24;
+  const out = { id: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), title, what: '', season: recording.season, variety: recording.variety, bags: recording.bags, setp: recording.setp, hot: recording.hot,
+    events: recording.events.map(([t, set]) => [+(t - t0).toFixed(4), set]),
+    expect: { noAlarmsExcept: [...new Set(log.alarmsSeen.concat(recording.events.some(([, e]) => e.power === false) ? ['Power cut'] : []))], maxRoomC: Math.ceil(Math.max(...hist.map(r => r.Tr)) + 0.5), maxCO2: Math.ceil(Math.max(...hist.map(r => r.C)) / 50) * 50 + 50 } };
+  const b = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = out.id + '.json'; a.click();
+  recording = null; $('exp').disabled = true;
+};
+$('imp').onclick = () => {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = () => { const r = new FileReader(); r.onload = () => { try {
+    const s = JSON.parse(r.result); if (!Array.isArray(s.events)) throw 0;
+    scen = Object.assign({ group: 'Mine', what: s.what || '' }, s);
+    if (s.season) $('season').value = s.season; if (s.variety) $('variety').value = s.variety; if (s.bags) $('bags').value = s.bags;
+    $('setp').value = s.setp != null ? s.setp : Sim.defaultSetp($('variety').value, $('season').value); $('hot').value = s.hot || 0;
+    $('scenWhat').textContent = `${s.title} (imported)`;
+    restart().then(() => { running = true; $('play').textContent = '❚❚ Pause'; });
+  } catch (e) { alert('That file is not a scenario.'); } }; r.readAsText(i.files[0]); }; i.click();
+};
+
+// ---------------------------------------------------------------- event log
+function log(text, cls) {
+  if (!S) return;
+  if (cls === 'a') (log.alarmsSeen = log.alarmsSeen || []).push(text.replace('ALARM: ', ''));
+  const d = document.createElement('div'); d.className = cls || ''; d.textContent = `${hhmm(S.t)}  ${text}`;
+  $('log').prepend(d);
+}
+
+// ---------------------------------------------------------------- drawing
+function tiles() {
+  const o = ctrl && ctrl.last, alarm = !S.power ? 'no power' : o && o.alarms ? 'ALARM' : 'healthy';
+  const t = [
+    ['Room', `${fmt(S.Tr, 1)} °C`, Math.abs(S.Tr - Sim.targetOf(S)) > 2 ? 'bad' : ''], ['Humidity', `${fmt(S.RH, 0)} %`, S.RH < 85 || S.RH > 95 ? 'bad' : ''],
+    ['CO₂', `${fmt(S.C, 0)} ppm`, S.C >= 1000 ? 'bad' : ''], ['Pre-con', `${fmt(S.Tp, 1)} °C`], ['Shed', `${fmt(S.shed ? S.shed.T : NaN, 1)} °C`],
+    ['Exhaust / supply', `${fmt(S.ex, 0)} / ${fmt(S.su, 0)} %`], ['Fog', S.fog ? 'on' : 'off'], ['Lights', S.lights ? 'on' : 'off'],
+    ['Alarm relay', alarm, alarm === 'healthy' ? 'ok' : 'bad'], ['Energy', `${fmt(kwh, 1)} kWh`],
+  ];
+  $('tiles').innerHTML = t.map(([k, v, c]) => `<div class="tile ${c || ''}"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('');
+  $('clock').textContent = hhmm(S.t);
+}
+function optaPanel() {
+  const o = ctrl && ctrl.last, on = S.power;
+  const sw = [!S.supplyFail && S.su >= 25, !S.exhaustFail && S.ex >= 25, !S.recircFail && S.rec >= 25];
+  const ins = [['I1', 'UI05', 'Filter switch (closed = dirty)', S.filterClog >= 0.3], ['I2', 'UI06', 'Fruiting door (closed = shut)', !S.door], ['I3', 'UI07', 'Pre-con door', !S.pdoor],
+    ['I4', 'UI08', 'Tank float (closed = water)', !S.tankEmpty], ['I5', 'UI09', 'Supply fan switch', sw[0]], ['I6', 'UI10', 'Recirc fan switch', sw[2]],
+    ['I7', 'UI11', 'Exhaust fan switch', sw[1]], ['I8', 'UI12', 'Leak float (closed = dry)', !S.tankEmpty && !S.leak]];
+  const mA = (v, lo, hi) => 4 + 16 * (v - lo) / (hi - lo);
+  const meas = { co2: S.co2Dead ? 0 : mA(S.C + S.co2Offset, 0, 2000), room: S.tempDead ? 0 : mA(S.Tr + S.tempOffset, 0, 50), rh: S.rhDead ? 0 : mA(S.RH, 0, 100), pre: S.preDead ? 0 : mA(S.Tp, 0, 50) };
+  const row = (led, a, b, v) => `<span class="led ${led}"></span><b>${a}</b><span>${esc(b)}</span><span class="val">${v}</span>`;
+  const flags = o ? [['door rule', o.doorRule], ['fan proving', o.fanProving], ['emergency', o.emergency], ['power-up limit', o.powerUp], ['temperature guard', o.tempGuard], ['purge', o.purge]] : [];
+  $('opta').innerHTML = `
+  <div><h3>Opta inputs (24 V)</h3><div class="io">${ins.map(([t, tag, n, c]) => row(on && c ? 'on' : '', t, `${tag} ${n}`, '')).join('')}</div></div>
+  <div><h3>A0602 #1: sensors in, fans out</h3><div class="io">
+    ${row('', 'I1', 'UI01 CO₂', on ? fmt(meas.co2, 1) + ' mA' : '–')}${row('', 'I2', 'UI02 Room temp', on ? fmt(meas.room, 1) + ' mA' : '–')}
+    ${row('', 'I3', 'UI03 RH', on ? fmt(meas.rh, 1) + ' mA' : '–')}${row('', 'I4', 'UI04 Pre-con temp', on ? fmt(meas.pre, 1) + ' mA' : '–')}
+    ${row('', 'O1', 'UO01 Exhaust', on ? fmt(S.ex / 10, 2) + ' V' : '–')}${row('', 'O2', 'UO02 Supply', on ? fmt(S.su / 10, 2) + ' V' : '–')}</div>
+    <h3 style="margin-top:8px">A0602 #2</h3><div class="io">${row('', 'O1', 'UO09 Recirculation', on ? fmt(50 / 10, 2) + ' V' : '–')}</div></div>
+  <div><h3>Relays</h3><div class="io">
+    ${row(on && o && o.fog ? 'on' : '', '1', 'UO05 Fog (via floats + 30-min timer)', '')}${row(on && o && o.lights ? 'on' : '', '2', 'UO07 Lights', '')}
+    ${row(on && o && o.alarmRelay ? 'on' : 'red', '3', 'UO08 Alarm relay (on = healthy)', '')}${row('', '4', 'spare', '')}</div>
+    <div class="flags">${flags.map(([n, v]) => `<span class="flag ${v ? 'on' : ''}">${n}</span>`).join('')}</div></div>
+  <div><h3>Active alarms (from the program)</h3>${!on ? '<p class="note">No power: the Opta is off. Home Assistant alarms from the inverter.</p>' : o && o.alarmList.length ? `<ul class="alarms">${o.alarmList.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p class="note">None.</p>'}
+    <p class="note">Program running for ${o ? fmt(ctrl.program.uptime() / 60, 0) : "–"} min (including the 2-day warm-up)${o && o.purge ? ` · purge ${fmt(ctrl.program.purgeLeft(), 1)} min left` : ''}</p></div>`;
+}
+function schematic() {
+  const o = ctrl && ctrl.last, on = S.power, spin = p => p > 0.5 && on ? `style="animation-duration:${Math.max(0.15, 3 - 2.8 * p / 100).toFixed(2)}s"` : 'style="animation:none"';
+  const fan = (x, y, p, dead, label) => `<g transform="translate(${x} ${y})"><circle r="16" fill="var(--bg)" stroke="${dead ? 'var(--crit)' : 'var(--ink)'}" stroke-width="1.5"/>
+    <g class="spin" ${dead ? 'style="animation:none"' : spin(p)}><path d="M0 -12 L4 -2 L-4 -2Z M12 0 L2 4 L2 -4Z M0 12 L-4 2 L4 2Z M-12 0 L-2 -4 L-2 4Z" fill="${dead ? 'var(--crit)' : 'var(--s1)'}"/></g>
+    <text y="30" text-anchor="middle">${label} ${on && !dead ? fmt(p, 0) + '%' : dead ? 'dead' : 'off'}</text></g>`;
+  const cooling = on && !S.fault && S.cool > 0, alarm = !on || (o && o.alarms);
+  const fogDots = S.fog ? Array.from({ length: 14 }, (_, i) => `<circle cx="${300 + (i * 37) % 260}" cy="${70 + (i * 23) % 50}" r="${2 + (i % 3)}" fill="var(--s8)" opacity=".6"/>`).join('') : '';
+  const flowW = v => Math.max(1, Math.min(9, v / 30));
+  $('sch').innerHTML = `<svg class="sch" viewBox="0 0 620 300" role="img" aria-label="Schematic of the pre-con and fruiting rooms">
+    <rect x="10" y="40" width="190" height="200" rx="4" fill="${cooling ? 'var(--cold)' : 'var(--bg)'}" stroke="var(--wall)" stroke-width="6"/>
+    <text class="lbl" x="20" y="62">Pre-con ${fmt(S.Tp, 1)} °C</text>
+    <rect x="30" y="80" width="90" height="26" rx="4" fill="${S.fault ? 'var(--crit)' : 'var(--panel)'}" stroke="var(--axis)"/><text x="75" y="98" text-anchor="middle">${S.fault ? 'split failed' : cooling ? 'split cooling' : 'split idle'}</text>
+    <rect x="30" y="180" width="50" height="45" rx="3" fill="${S.tankEmpty ? 'var(--crit)' : 'var(--s8)'}" opacity=".7"/><text x="55" y="236" text-anchor="middle">tank</text>
+    ${S.pdoor ? '<line x1="200" y1="230" x2="170" y2="250" stroke="var(--crit)" stroke-width="4"/><text x="140" y="262" fill="var(--crit)">door open</text>' : ''}
+    <rect x="260" y="40" width="340" height="200" rx="4" fill="var(--bg)" stroke="var(--wall)" stroke-width="6"/>
+    <text class="lbl" x="272" y="62">Fruiting room ${fmt(S.Tr, 1)} °C · ${fmt(S.RH, 0)} % · ${fmt(S.C, 0)} ppm</text>
+    ${fogDots}
+    ${[0, 1, 2, 3].map(i => `<rect x="${290 + i * 75}" y="140" width="55" height="80" rx="3" fill="var(--panel)" stroke="var(--axis)"/>`).join('')}
+    <text x="430" y="234" text-anchor="middle">${fmt(S.bags, 0)} bags · lights ${S.lights ? 'on' : 'off'}</text>
+    ${S.door ? '<line x1="600" y1="200" x2="575" y2="235" stroke="var(--crit)" stroke-width="5"/><text x="540" y="262" fill="var(--crit)">door open</text>' : ''}
+    <line x1="200" y1="120" x2="260" y2="120" stroke="var(--s1)" stroke-width="${flowW(S.Qsup || 0)}"/>
+    <line x1="600" y1="100" x2="615" y2="100" stroke="var(--s2)" stroke-width="${flowW(S.Qf || 0)}"/>
+    ${fan(110, 270, S.su, S.supplyFail, 'supply')}${fan(410, 105, on ? 50 : 0, S.recircFail, 'recirc')}${fan(560, 270, S.ex, S.exhaustFail, 'exhaust')}
+    <circle cx="590" cy="20" r="9" fill="${alarm ? 'var(--crit)' : 'var(--good)'}"/><text x="575" y="24" text-anchor="end">${!on ? 'POWER CUT' : alarm ? 'ALARM' : 'healthy'}</text>
+    <text x="20" y="22">Shed ${fmt(S.shed ? S.shed.T : NaN, 1)} °C${Number($('hot').value) ? ' (heatwave)' : ''}</text>
+  </svg>`;
+}
+const W = 1000, M = { l: 44, r: 10, t: 12, b: 24 };
+function lineChart(id, rows, series, lo, hi, H2, extra) {
+  if (rows.length < 2) { $(id).innerHTML = ''; return; }
+  const t0 = rows[0].t, t1 = rows[rows.length - 1].t, iw = W - M.l - M.r, ih = H2 - M.t - M.b;
+  const x = t => M.l + iw * (t - t0) / Math.max(1e-9, t1 - t0), y = v => M.t + ih * (1 - (v - lo) / ((hi - lo) || 1));
+  let s = `<svg viewBox="0 0 ${W} ${H2}" height="${H2}">`;
+  const st = (hi - lo) / 4;
+  for (let i = 0; i <= 4; i++) { const v = lo + i * st; s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v, hi - lo < 10 ? 1 : 0)}</text>`; }
+  const span = t1 - t0, every = span > 48 ? 12 : span > 12 ? 3 : 1;
+  for (let h = Math.ceil(t0 / every) * every; h <= t1; h += every) s += `<text x="${x(h)}" y="${H2 - 6}" text-anchor="middle">${String(Math.round(h % 24)).padStart(2, '0')}:00</text>`;
+  if (extra) s += extra(x, y, ih);
+  for (const [k, col, w, dash] of series) s += `<path d="${rows.map((r, i) => (i ? 'L' : 'M') + x(r.t).toFixed(1) + ',' + y(r[k]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${w || 2}"${dash ? ' stroke-dasharray="4 4"' : ''}/>`;
+  $(id).innerHTML = s + '</svg>';
+}
+const strips = (rows, key, col, yTop, hgt) => (x) => { let s = ''; for (let i = 1; i < rows.length; i++) if (rows[i][key]) s += `<rect x="${x(rows[i - 1].t)}" width="${Math.max(0.6, x(rows[i].t) - x(rows[i - 1].t))}" y="${yTop}" height="${hgt}" fill="${col}"/>`; return s; };
+function charts() {
+  const win = Number($('win').value) / 60, rows = hist.filter(r => r.t >= S.t - win);
+  if (rows.length < 2) return;
+  const ts = rows.flatMap(r => [r.Tr, r.Tp, r.out, r.target - 2, r.target + 2]);
+  lineChart('cT', rows.map(r => Object.assign({ lo: r.target - 2, hi: r.target + 2 }, r)), [['Tp', 'var(--s1)'], ['out', 'var(--s6)', 1.5], ['lo', 'var(--ink)', 1, 1], ['hi', 'var(--ink)', 1, 1], ['Tr', 'var(--s2)', 2.5]], Math.floor(Math.min(...ts)) - 1, Math.ceil(Math.max(...ts)) + 1, 220);
+  const cmax = Math.max(1200, ...rows.map(r => r.C)) * 1.05;
+  lineChart('cC', rows, [['C', 'var(--s4)', 2.5]], 0, cmax, 180, (x, y) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(1000)}" y2="${y(1000)}" stroke="var(--crit)" stroke-dasharray="5 4"/>`);
+  const rlo = Math.max(0, Math.floor(Math.min(...rows.map(r => r.RH), 80) / 10) * 10);
+  lineChart('cRH', rows, [['RH', 'var(--s3)', 2.5]], rlo, 100, 180, (x, y, ih) => strips(rows, 'fog', 'var(--s8)', M.t + ih - 8, 8)(x) + [85, 95].map(v => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`).join(''));
+  lineChart('cF', rows, [['su', 'var(--s2)', 2], ['ex', 'var(--s1)', 2.5]], 0, 105, 180, (x, y, ih) => strips(rows, 'door', 'var(--band)', M.t, ih)(x) + strips(rows, 'alarm', 'var(--crit)', M.t + ih - 6, 6)(x));
+}
+function draw() { if (!S) return; tiles(); optaPanel(); schematic(); charts(); }
+
+// ---------------------------------------------------------------- controls
+$('play').onclick = () => { running = !running; $('play').textContent = running ? '❚❚ Pause' : '▶ Play'; };
+$('step').onclick = () => { for (let i = 0; i < 60; i++) stepOnce(); draw(); };
+$('reset').onclick = () => restart();
+$('season').onchange = () => { $('setp').value = Sim.defaultSetp($('variety').value, $('season').value); if (S) { S.season = $('season').value; S.setp = Number($('setp').value); log(`Season: ${S.season}, pre-con ${S.setp} °C`, 'u'); record({ season: S.season, setp: S.setp }); } };
+$('variety').onchange = () => { $('setp').value = Sim.defaultSetp($('variety').value, $('season').value); if (S) { S.variety = $('variety').value; S.setp = Number($('setp').value); log(`Variety: ${S.variety}, pre-con ${S.setp} °C`, 'u'); record({ variety: S.variety, setp: S.setp }); } };
+$('bags').onchange = () => { if (S) { S.bags = Number($('bags').value); log(`Bags: ${S.bags}`, 'u'); record({ bags: S.bags }); } };
+$('setp').onchange = () => { if (S) { S.setp = Number($('setp').value); log(`Pre-con setpoint ${S.setp} °C (on the CoolBot and the program)`, 'u'); record({ setp: S.setp }); } };
+$('hot').onchange = () => { log(`Heatwave +${$('hot').value} °C`, 'u'); };
+$('win').onchange = () => charts();
+if (location.hostname.endsWith('github.io')) $('doclink').href = '../../#live-simulator';
+
+buildSwitches(); fillScen();
+window.FarmProgram.create().then(p => { $('who').textContent = `Program loaded: ${p.names.length} alarms, build ${window.FarmProgram.SOURCE_HASH}.`; });
+restart().then(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>
