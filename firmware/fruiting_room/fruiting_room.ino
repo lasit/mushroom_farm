@@ -191,7 +191,7 @@ static void setup_network() {
 static void serve_modbus() {
   if (!net_up) return;
   if (!mb_client || !mb_client.connected()) {
-    EthernetClient c = eth_server.available();
+    EthernetClient c = eth_server.accept();             // a new Home Assistant connection
     if (c) { mb_client = c; modbus.accept(mb_client); }
   }
   if (mb_client && mb_client.connected()) {

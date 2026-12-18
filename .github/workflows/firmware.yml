@@ -45,8 +45,9 @@ jobs:
       - name: Install the Opta board package and libraries
         run: |
           arduino-cli core update-index
-          arduino-cli core install arduino:mbed_opta
-          arduino-cli lib install "Arduino_Opta_Blueprint@0.2.9" ArduinoModbus ArduinoRS485
+          # pinned: the versions this program was built and tested with (update deliberately)
+          arduino-cli core install arduino:mbed_opta@4.6.0
+          arduino-cli lib install "Arduino_Opta_Blueprint@0.2.9" "ArduinoModbus@1.0.9" "ArduinoRS485@1.1.1"
           echo "### Versions used" >> "$GITHUB_STEP_SUMMARY"
           arduino-cli core list | tee -a "$GITHUB_STEP_SUMMARY"
           arduino-cli lib list | tee -a "$GITHUB_STEP_SUMMARY"

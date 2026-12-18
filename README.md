@@ -45,6 +45,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | Document | Description |
 |----------|-------------|
 | [Opta Control System](./docs/opta_system.md) | Both Opta controllers (fruiting room now, pasteurisation later): every expansion module, screens, more I/O, extras, simulation and testing |
+| [Opta Program](./docs/opta_program.md) | The fruiting-room program: where the code is, how it is tested (rule tests, 88-run closed-loop simulation, Opta build), uploading, and the Home Assistant register map |
 | [Control Sequences](./docs/control_sequences.md) | What every fan, the fog and the lights do, and when: setpoints, priorities, scenarios, alarms, commissioning tests |
 | [LOGO! 9 Program Guide](./docs/logo9_program_guide.md) | Reference only: the rules as built and tested stage by stage in the LOGO! simulator (stages 1-6), before the move to the Opta |
 

@@ -169,6 +169,7 @@ The program is **C++ written and maintained by an AI agent** in this repo, not d
 - Every rule and scenario in [control_sequences.md](./control_sequences.md) (§6 and §10) is an automatic test, and the whole program runs against the room model for whole days. GitHub Actions does all of this on every change, then builds the program for the Opta.
 - No hardware is needed for any of that: the program is written and proven first, then the parts are ordered.
 - The finished program is uploaded from a laptop over USB-C (`arduino-cli upload`). Each upload is a tagged version in git.
+- **The program, its tests and the Home Assistant register map: [Opta program](./opta_program.md).**
 - Details, including why there is no Opta emulator and why that doesn't matter: [Opta system §8](./opta_system.md#8-simulation-and-testing-what-is-and-isnt-possible). The rules as first built in the LOGO! simulator are kept as a reference: [LOGO! 9 program guide](./logo9_program_guide.md).
 
 ---
