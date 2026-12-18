@@ -352,6 +352,8 @@ Door open: E = 50 gives SUP = 48 (4.8 %), close enough to the 5 % in the spec.
 - [ ] E 120 → SUP ≈ 100. E 472 → ≈ 360. E 750 → ≈ 515. E 1000 → 650.
 - [ ] AQ3 always 500 (5 V).
 
+Raw values: E 120 = AI1 400, E 472 = AI1 520, E ≈ 748 = AI1 583, E 1000 = AI1 840, E 50 = AI1 520 with I2 off. All passed in the V9 simulator (Dec 2026). The simulator bar shows AQ1-AQ3 side by side.
+
 ---
 
 ## Stage 6: Fog (about 15 blocks)
@@ -359,7 +361,7 @@ Door open: E = 50 gives SUP = 48 (4.8 %), close enough to the 5 % in the spec.
 | Name | Block | Settings | Meaning |
 |---|---|---|---|
 | `RHHI` | Threshold on RH | On **930**, Off **870** | 1 above 93 % until RH falls to 87 % |
-| `FOGAUTO` | AND | NOT RHHI, NOT RHFAULT | Normal fog demand |
+| `FOGAUTO` | AND | NOT RHHI, **RHOK** (RHOK is already NOT RHFAULT, so no extra NOT block) | Normal fog demand |
 | `PW` | Async pulse generator | En = RHFAULT, TH 1:00 min, TL 9:00 min | Wet-season fault timer |
 | `PD` | Async pulse generator | En = RHFAULT, TH 2:00 min, TL 8:00 min | Dry-season fault timer |
 | `PWS` | AND | PW, NOT I9 | |
@@ -375,7 +377,7 @@ The floats and the hard-wired 30-min timer also sit in the fog relay's 24 V coil
 
 ### 6.1 Tests
 
-- [ ] RH 860 → Q1 on. Raise to 920 → stays on. 935 → off. Lower to 880 → stays off. 865 → on.
+- [ ] RH 860 (AI3 888) → Q1 on. Raise to 920 (936) → stays on. 935 (948) → off. Lower to 880 (904) → stays off. 865 (892) → on.
 - [ ] RH 860 and I2 off → Q1 off. I2 back on → Q1 stays off 2 more minutes.
 - [ ] Start every fog test with **I4 and I8 on** (water OK, dry). RH 860 and I4 off (tank low) → off. Same with I8 off (leak).
 - [ ] RH 100 (fault), I9 off → Q1 on 1 min in every 10. I9 on → 2 min in every 10.
