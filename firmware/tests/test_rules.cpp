@@ -1,0 +1,374 @@
+// Rule tests for the fruiting-room program: every controller decision in docs/control_sequences.md,
+// with the commissioning test number (§10) where there is one. Run: make -C firmware test
+#include <cmath>
+#include <cstdio>
+#include <functional>
+#include <string>
+#include <vector>
+#include "../lib/FarmLogic/src/FarmLogic.h"
+
+using namespace farm;
+
+// ---- a very small test harness ----
+static int g_fail = 0, g_checks = 0;
+static std::string g_test;
+#define CHECK(cond) do { g_checks++; if (!(cond)) { g_fail++; std::printf("  FAIL %s: %s (line %d)\n", g_test.c_str(), #cond, __LINE__); } } while (0)
+#define NEAR(a, b, tol) do { g_checks++; double _a = (a), _b = (b); if (std::fabs(_a - _b) > (tol)) { g_fail++; std::printf("  FAIL %s: %s = %.3f, expected %.3f (line %d)\n", g_test.c_str(), #a, _a, _b, __LINE__); } } while (0)
+struct Test { const char* name; std::function<void()> fn; };
+static std::vector<Test>& tests() { static std::vector<Test> t; return t; }
+struct Reg { Reg(const char* n, std::function<void()> f) { tests().push_back({n, f}); } };
+#define TEST(name) static void name(); static Reg reg_##name(#name, name); static void name()
+
+// ---- helpers ----
+static Inputs normal() {          // a healthy room at target: CO2 700, 20 °C, 90 %, pre-con 14 °C, midday
+  Inputs in;
+  in.co2_ppm = 700; in.room_c = 20; in.rh_pct = 90; in.precon_c = 14; in.hour_of_day = 12;
+  return in;
+}
+// A controller that has been running for an hour (past the power-up limit)
+static Controller running(const Settings& s = Settings::defaults(OYSTER, WET)) {
+  Controller c; c.set_settings(s);
+  Inputs in = normal();
+  for (int i = 0; i < 3600; i++) c.tick(in, 1);
+  return c;
+}
+// Run for a number of seconds with the same inputs; return the last outputs
+static Outputs run(Controller& c, const Inputs& in, double seconds, double dt = 1) {
+  Outputs o;
+  for (double t = 0; t < seconds - 1e-9; t += dt) o = c.tick(in, dt);
+  return o;
+}
+static bool has(const Outputs& o, Alarm a) { return (o.alarms >> a) & 1; }
+// Seconds until an alarm first appears (or -1)
+static double time_to_alarm(Controller& c, const Inputs& in, Alarm a, double max_s) {
+  for (double t = 1; t <= max_s; t += 1) if (has(c.tick(in, 1), a)) return t;
+  return -1;
+}
+static double supply_for(double ex) { return ex * (0.83 - std::fmin(1, std::fmax(0, (ex - 12) / 88)) * 0.18); }
+
+// ===== §2 settings =====
+TEST(settings_defaults) {
+  Settings s = Settings::defaults(OYSTER, WET);  NEAR(s.target_c, 20, 0); NEAR(s.precon_setpoint_c, 14, 0);
+  s = Settings::defaults(LIONS_MANE, WET);       NEAR(s.target_c, 18, 0); NEAR(s.precon_setpoint_c, 12, 0);
+  s = Settings::defaults(OYSTER, DRY);           NEAR(s.precon_setpoint_c, 18, 0);
+  s = Settings::defaults(LIONS_MANE, DRY);       NEAR(s.precon_setpoint_c, 14, 0);
+}
+TEST(settings_written_from_outside_are_clamped) {
+  Settings s; s.target_c = 40; s.precon_setpoint_c = -5;
+  Controller c; c.set_settings(s);
+  NEAR(c.settings().target_c, Limits::TARGET_MAX, 0);
+  NEAR(c.settings().precon_setpoint_c, Limits::PRECON_MIN, 0);
+  s.target_c = NAN; c.set_settings(s); NEAR(c.settings().target_c, 20, 0);
+}
+
+// ===== §1 sensor scaling =====
+TEST(scaling_4_20ma) {
+  NEAR(scale_4_20ma(4, 0, 2000), 0, 1e-9);
+  NEAR(scale_4_20ma(12, 0, 2000), 1000, 1e-9);
+  NEAR(scale_4_20ma(20, 0, 50), 50, 1e-9);
+  NEAR(scale_4_20ma(0, 0, 2000), -500, 1e-9);   // broken loop reads below every fault limit
+  CHECK(scale_4_20ma(0, 0, 50) < 2);
+  CHECK(scale_4_20ma(0, 0, 100) < 20);
+}
+
+// ===== §3.1 fans =====
+TEST(t01_co2_ramp) {
+  Controller c = running(); Inputs in = normal();
+  in.co2_ppm = 500;  NEAR(run(c, in, 15).exhaust_pct, 12, 0.01);
+  in.co2_ppm = 600;  NEAR(run(c, in, 15).exhaust_pct, 12, 0.01);
+  in.co2_ppm = 850;  NEAR(run(c, in, 15).exhaust_pct, 56, 0.01);
+  in.co2_ppm = 1100; NEAR(run(c, in, 15).exhaust_pct, 100, 0.01);
+}
+TEST(t02_supply_ratio) {
+  NEAR(supply_for(12), 9.96, 0.01);
+  Controller c = running(); Inputs in = normal();
+  in.co2_ppm = 600;  Outputs o = run(c, in, 15); NEAR(o.supply_pct, 10, 0.1);
+  in.co2_ppm = 818;  o = run(c, in, 15); NEAR(o.exhaust_pct, 50.4, 0.2); NEAR(o.supply_pct, 38, 0.5);
+  in.co2_ppm = 1100; o = run(c, in, 15); NEAR(o.supply_pct, 65, 0.1);
+  CHECK(o.supply_pct < o.exhaust_pct);       // the room stays slightly negative
+}
+TEST(t03_co2_over_range_and_high) {
+  Controller c = running(); Inputs in = normal();
+  in.co2_ppm = 2000; Outputs o = run(c, in, 1);
+  NEAR(o.exhaust_pct, 100, 0); CHECK(has(o, A_CO2_OVER_RANGE));
+  Controller c2 = running(); in.co2_ppm = 1600;
+  NEAR(run(c2, in, 1).exhaust_pct, 100, 0);
+  double t = time_to_alarm(c2, in, A_CO2_HIGH, 1200);
+  NEAR(t, 600, 2);                          // "CO2 high" after 10 min
+}
+TEST(t04_temperature_loop_adds_air) {
+  Controller c = running(); Inputs in = normal();
+  in.room_c = 22;                            // 2 °C over target
+  Outputs o = run(c, in, 60);
+  CHECK(o.exhaust_pct > 12 + 88 * 2 / 1.5 - 1 || o.exhaust_pct >= 99.9);
+  CHECK(o.temp_demand > o.co2_demand);
+}
+TEST(temperature_loop_never_takes_air_away) {
+  Controller c = running(); Inputs in = normal();
+  in.room_c = 15; in.co2_ppm = 850;          // cold room
+  Outputs o = run(c, in, 600);
+  NEAR(o.temp_demand, 12, 0.01); NEAR(o.exhaust_pct, 56, 0.01);
+}
+TEST(temperature_integral_rate) {           // about 2.2 % per minute per °C
+  Controller c = running(); Inputs in = normal();
+  in.room_c = 20.5;                          // 0.5 °C over: P = 29.3 %
+  Outputs o1 = run(c, in, 1);
+  Outputs o2 = run(c, in, 600);              // 10 minutes later
+  NEAR(o2.temp_demand - o1.temp_demand, 2.2 * 0.5 * 10, 0.3);
+}
+TEST(t05_emergency) {
+  Controller c = running(); Inputs in = normal();
+  in.room_c = 27; in.precon_c = 14;          // target + 7, pre-con much cooler
+  Outputs o = run(c, in, 1);
+  CHECK(o.emergency); NEAR(o.exhaust_pct, 100, 0);
+  // not with a fan failed
+  Controller c2 = running(); in.supply_ok = false;
+  o = run(c2, in, 120);
+  CHECK(!o.emergency); CHECK(o.temp_guard);
+  // not when the pre-con air is not cooler
+  Controller c3 = running(); in = normal(); in.room_c = 27; in.precon_c = 26;
+  CHECK(!run(c3, in, 1).emergency);
+  // not with a probe fault
+  Controller c4 = running(); in.precon_c = 0;
+  CHECK(!run(c4, in, 1).emergency);
+}
+TEST(power_up_limit) {
+  Controller c; c.set_settings(Settings::defaults(OYSTER, WET));
+  Inputs in = normal(); in.co2_ppm = 1100;   // would be 100 %
+  Outputs o = c.tick(in, 1);
+  NEAR(o.exhaust_pct, 40, 0); CHECK(o.power_up_limit);
+  o = run(c, in, 298); NEAR(o.exhaust_pct, 40, 0);
+  o = run(c, in, 2);   NEAR(o.exhaust_pct, 100, 0); CHECK(!o.power_up_limit);   // after 5 min
+  // unless CO2 is high: 100 % at once
+  Controller c2; in.co2_ppm = 1500;
+  NEAR(c2.tick(in, 1).exhaust_pct, 100, 0);
+}
+TEST(fans_never_zero_while_powered) {
+  Controller c = running(); Inputs in = normal(); in.co2_ppm = 400; in.room_c = 10; in.rh_pct = 50;
+  Outputs o = run(c, in, 60);
+  CHECK(o.exhaust_pct >= 5); CHECK(o.supply_pct >= 5);
+}
+TEST(t08_rh_demand) {
+  Controller c = running(); Inputs in = normal(); in.rh_pct = 97.5;
+  Outputs o = run(c, in, 15);
+  NEAR(o.rh_demand, 26, 0.01); CHECK(o.exhaust_pct >= 26 - 1e-9);
+  in.rh_pct = 99.5; NEAR(run(c, in, 15).rh_demand, 40, 0.01);   // capped at 40 %
+}
+TEST(humidity_never_slows_the_fans) {
+  Controller c = running(); Inputs in = normal(); in.co2_ppm = 1000; in.rh_pct = 80;
+  NEAR(run(c, in, 15).exhaust_pct, 12 + 88 * 0.8, 0.01);
+}
+
+// ===== §3.2 fog =====
+TEST(t07_fog_hysteresis) {
+  Controller c = running(); Inputs in = normal();
+  in.rh_pct = 88; CHECK(!run(c, in, 15).fog);   // starts off at 90 % in normal(), stays off
+  in.rh_pct = 86.9; CHECK(run(c, in, 1).fog);
+  in.rh_pct = 92;   CHECK(run(c, in, 1).fog);   // stays on inside the band
+  in.rh_pct = 93.1; CHECK(!run(c, in, 1).fog);
+  in.rh_pct = 88;   CHECK(!run(c, in, 1).fog);  // stays off inside the band
+}
+TEST(t18_t19_tank_and_leak_stop_the_fog) {
+  Controller c = running(); Inputs in = normal(); in.rh_pct = 80;
+  CHECK(run(c, in, 1).fog);
+  in.tank_ok = false; in.leak_input = false;  // tank float open: no 24 V reaches the leak input either
+  Outputs o = run(c, in, 1);
+  CHECK(!o.fog); CHECK(has(o, A_TANK_LOW)); CHECK(!has(o, A_LEAK));
+  in.tank_ok = true; in.leak_input = false;   // leak only
+  o = run(c, in, 1);
+  CHECK(!o.fog); CHECK(has(o, A_LEAK)); CHECK(!has(o, A_TANK_LOW));
+  in.leak_input = true; CHECK(run(c, in, 1).fog);
+}
+TEST(t20_fog_run_timer) {
+  Controller c = running(); Inputs in = normal(); in.rh_pct = 50;   // stuck reading: fog never satisfied
+  Outputs o = run(c, in, 1800);
+  CHECK(o.fog); CHECK(!has(o, A_FOG_RUN_TIMER));
+  o = run(c, in, 2);
+  CHECK(has(o, A_FOG_RUN_TIMER));
+  o = run(c, in, 3500); CHECK(has(o, A_FOG_RUN_TIMER));          // shown for an hour
+}
+TEST(t22_rh_sensor_fault_fog_timer) {
+  for (int season = 0; season < 2; season++) {
+    Controller c = running(Settings::defaults(OYSTER, season ? DRY : WET));
+    Inputs in = normal(); in.rh_pct = 0;
+    double on_s = 0;
+    Outputs o;
+    for (int i = 0; i < 3600; i++) { o = c.tick(in, 1); on_s += o.fog; }
+    NEAR(on_s / 3600, season ? 0.2 : 0.1, 0.01);                 // 1 of 10 min wet, 2 of 10 dry
+    CHECK(has(o, A_RH_SENSOR)); NEAR(o.rh_demand, 0, 0);
+  }
+}
+
+// ===== §3.3, §3.4 lights and recirculation =====
+TEST(t30_lights) {
+  Controller c = running(); Inputs in = normal();
+  in.hour_of_day = 5.99; CHECK(!c.tick(in, 1).lights);
+  in.hour_of_day = 6;    CHECK(c.tick(in, 1).lights);
+  in.hour_of_day = 17.99; CHECK(c.tick(in, 1).lights);
+  in.hour_of_day = 18;   CHECK(!c.tick(in, 1).lights);
+  in.door_open = true; in.hour_of_day = 12; CHECK(c.tick(in, 1).lights);   // the door doesn't change them
+}
+TEST(recirculation_fixed_50) {
+  Controller c = running(); Inputs in = normal();
+  NEAR(c.tick(in, 1).recirc_pct, 50, 0);
+  in.door_open = true; in.co2_ppm = 0;
+  NEAR(c.tick(in, 1).recirc_pct, 50, 0);
+}
+
+// ===== §4 door =====
+TEST(t10_door) {
+  Controller c = running(); Inputs in = normal(); in.rh_pct = 80;
+  CHECK(run(c, in, 1).fog);
+  in.door_open = true;
+  Outputs o = run(c, in, 1);
+  NEAR(o.exhaust_pct, 5, 0); NEAR(o.supply_pct, 5, 0); CHECK(!o.fog);
+  in.door_open = false;
+  o = run(c, in, 1);
+  NEAR(o.exhaust_pct, 29.6, 0.01);                 // fans back at once
+  o = run(c, in, 110); CHECK(!o.fog);            // fog waits 2 minutes
+  o = run(c, in, 15);  CHECK(o.fog);
+}
+TEST(t11_t13_door_limit_20_min) {
+  Controller c = running(); Inputs in = normal(); in.rh_pct = 80; in.door_open = true;
+  Outputs o = run(c, in, 1200);
+  NEAR(o.exhaust_pct, 5, 0); CHECK(!has(o, A_DOOR_OPEN_LONG));
+  o = run(c, in, 2);
+  CHECK(has(o, A_DOOR_OPEN_LONG)); NEAR(o.exhaust_pct, 29.6, 0.01); CHECK(!o.door_rule);
+  o = run(c, in, 120); CHECK(o.fog);             // fog back on normal control too
+}
+TEST(t12_door_with_high_co2) {
+  Controller c = running(); Inputs in = normal(); in.co2_ppm = 1600; in.door_open = true;
+  Outputs o = run(c, in, 60);
+  NEAR(o.exhaust_pct, 100, 0); CHECK(!o.door_rule);
+}
+TEST(t14_precon_door) {
+  Controller c = running(); Inputs in = normal(); in.precon_door_open = true;
+  Outputs o = run(c, in, 1200); CHECK(!has(o, A_PRECON_DOOR_LONG)); NEAR(o.exhaust_pct, 29.6, 0.01);
+  CHECK(has(run(c, in, 2), A_PRECON_DOOR_LONG));
+}
+
+// ===== §4 guards and §7 fan alarms =====
+TEST(t15_fan_failure_names_the_fan) {
+  struct { bool Inputs::*sw; Alarm a; bool guards; } cases[] = {
+      {&Inputs::supply_ok, A_SUPPLY_FAN, true}, {&Inputs::exhaust_ok, A_EXHAUST_FAN, true},
+      {&Inputs::recirc_ok, A_RECIRC_FAN, false}};
+  for (auto& k : cases) {
+    Controller c = running(); Inputs in = normal(); in.room_c = 21.5; in.*(k.sw) = false;
+    double t = time_to_alarm(c, in, k.a, 300);
+    CHECK(t > 60 && t <= 62);                     // after 1 minute
+    Outputs o = run(c, in, 1);
+    CHECK(o.temp_guard == k.guards);              // supply/exhaust stop the temperature loop; recirc doesn't
+  }
+}
+TEST(t16_no_fan_alarm_during_door_rule) {
+  Controller c = running(); Inputs in = normal(); in.door_open = true; in.supply_ok = false;
+  Outputs o = run(c, in, 600);
+  CHECK(!has(o, A_SUPPLY_FAN));
+}
+TEST(t24_split_short_guard) {
+  Controller c = running(); Inputs in = normal(); in.room_c = 22;
+  Outputs o = run(c, in, 600); double pushed = o.temp_demand;
+  CHECK(pushed > 50);
+  in.precon_c = 15.5;                            // setpoint 14 + 1.5: split short
+  o = run(c, in, 1);
+  CHECK(o.temp_guard); CHECK(o.temp_demand < pushed);
+  o = run(c, in, 3600);
+  NEAR(o.temp_demand, 12, 0.01);                 // wound down; CO2 sets the fans
+}
+TEST(t23_room_probe_fault) {
+  Controller c = running(); Inputs in = normal(); in.room_c = 0;
+  Outputs o = run(c, in, 1);
+  CHECK(o.room_fault); CHECK(o.temp_guard); CHECK(!o.emergency); CHECK(has(o, A_ROOM_SENSOR));
+  NEAR(o.exhaust_pct, 29.6, 0.01);
+  in = normal(); in.precon_c = 0;
+  o = run(c, in, 1);
+  CHECK(has(o, A_PRECON_SENSOR)); CHECK(!o.temp_guard);   // probe fault disables the split-short guard
+}
+
+// ===== §4 sensor faults =====
+TEST(t21_co2_sensor_fault) {
+  Controller c = running(); Inputs in = normal(); in.co2_ppm = scale_4_20ma(0, 0, 2000);
+  Outputs o = run(c, in, 1);
+  NEAR(o.exhaust_pct, 40, 0); CHECK(has(o, A_CO2_SENSOR));
+  in.room_c = 22; o = run(c, in, 120);
+  CHECK(o.exhaust_pct > 40);                     // temperature may add more
+}
+
+// ===== §7 alarms with delays =====
+TEST(t06_temperature_alarms) {
+  { Controller c = running(); Inputs in = normal(); in.room_c = 24.5; in.precon_c = 23;
+    NEAR(time_to_alarm(c, in, A_ROOM_HOT, 4000), 1801, 2); }
+  { Controller c = running(); Inputs in = normal(); in.room_c = 22.5; in.precon_c = 21.5;
+    NEAR(time_to_alarm(c, in, A_ROOM_WARM, 8000), 7201, 2); }
+  { Controller c = running(); Inputs in = normal(); in.room_c = 13.5;
+    NEAR(time_to_alarm(c, in, A_ROOM_COLD, 4000), 3601, 2); }
+  { Controller c = running(Settings::defaults(LIONS_MANE, WET)); Inputs in = normal(); in.precon_c = 12;
+    in.room_c = 22.5; NEAR(time_to_alarm(c, in, A_ROOM_HOT, 4000), 1801, 2); }   // lion's mane: hot > 22 °C
+}
+TEST(hot_replaces_warm) {
+  Controller c = running(); Inputs in = normal(); in.room_c = 24.5; in.precon_c = 23;
+  Outputs o = run(c, in, 8000);
+  CHECK(has(o, A_ROOM_HOT)); CHECK(!has(o, A_ROOM_WARM));
+}
+TEST(t09_rh_alarms) {
+  { Controller c = running(); Inputs in = normal(); in.rh_pct = 74;
+    NEAR(time_to_alarm(c, in, A_RH_LOW, 2000), 901, 2); }
+  { Controller c = running(); Inputs in = normal(); in.rh_pct = 99;
+    NEAR(time_to_alarm(c, in, A_RH_HIGH, 2000), 1801, 2); }
+}
+TEST(precon_alarms) {
+  { Controller c = running(); Inputs in = normal(); in.precon_c = 18.5;
+    NEAR(time_to_alarm(c, in, A_PRECON_WARM, 4000), 1801, 2); }
+  { Controller c = running(); Inputs in = normal(); in.precon_c = 10.5;
+    NEAR(time_to_alarm(c, in, A_PRECON_COLD, 2000), 601, 2); }
+}
+TEST(t25_setpoint_mismatch) {
+  Controller c = running(); Inputs in = normal(); in.precon_c = 16;   // 2 °C off the 14 °C setpoint
+  NEAR(time_to_alarm(c, in, A_PRECON_OFF_SETPOINT, 8000), 7201, 2);
+}
+TEST(t17_filter_dirty) {
+  Controller c = running(); Inputs in = normal(); in.filter_dirty = true;
+  Outputs o = run(c, in, 1);
+  CHECK(has(o, A_FILTER_DIRTY)); NEAR(o.exhaust_pct, 29.6, 0.01);   // alarm only
+}
+
+// ===== §1, §7 alarm relay =====
+TEST(t27_alarm_relay_closed_when_healthy) {
+  Controller c = running(); Inputs in = normal();
+  int closed = 0;
+  for (int i = 0; i < 600; i++) closed += c.tick(in, 1).alarm_relay;
+  NEAR(closed, 590, 0);                          // open 1 s each minute: the heartbeat
+  in.tank_ok = false;
+  closed = 0;
+  for (int i = 0; i < 120; i++) closed += c.tick(in, 1).alarm_relay;
+  NEAR(closed, 0, 0);                            // any alarm holds it open
+}
+
+// ===== §7 startup =====
+TEST(t26_boot_restarts_timers) {
+  Controller c = running(); Inputs in = normal(); in.room_c = 24.5; in.precon_c = 23;
+  run(c, in, 1700);                              // 28 min hot
+  c.boot();                                      // power cut and back
+  Outputs o = run(c, in, 1700);
+  CHECK(!has(o, A_ROOM_HOT));                    // the 30-min delay starts again
+  CHECK(has(run(c, in, 200), A_ROOM_HOT));
+  // instant alarms fire at once after boot
+  c.boot(); in = normal(); in.co2_ppm = 2000;
+  CHECK(has(c.tick(in, 1), A_CO2_OVER_RANGE));
+}
+
+// ===== §8 purge =====
+TEST(purge_runs_fans_full_for_the_time_asked) {
+  Controller c = running(); Inputs in = normal();
+  c.request_purge(10);
+  Outputs o = run(c, in, 1); NEAR(o.exhaust_pct, 100, 0); CHECK(o.purge);
+  in.door_open = true; o = run(c, in, 60); NEAR(o.exhaust_pct, 100, 0);   // also with the door open
+  in.door_open = false; o = run(c, in, 600 - 61); NEAR(o.exhaust_pct, 100, 0);
+  o = run(c, in, 2); NEAR(o.exhaust_pct, 29.6, 0.01); CHECK(!o.purge);
+}
+
+int main() {
+  for (auto& t : tests()) { g_test = t.name; t.fn(); }
+  std::printf("%zu tests, %d checks, %d failed\n", tests().size(), g_checks, g_fail);
+  return g_fail ? 1 : 0;
+}

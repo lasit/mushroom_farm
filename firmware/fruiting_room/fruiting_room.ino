@@ -1,0 +1,278 @@
+// Fruiting-room controller: Arduino Opta RS485 + 2 × A0602 (+ D1608E, spare).
+//
+// This file is only the hardware layer: it reads the terminals, runs the tested rules once a second
+// (FarmLogic, firmware/lib/FarmLogic) and writes the outputs. Every control decision is in FarmLogic,
+// which the PC tests and the closed-loop simulation check on every change. Docs: docs/opta_program.md
+//
+// Safety does not depend on this program: the fog floats and 30-min timer, the fail-safe alarm relay
+// and the hand/off/auto switches are hard-wired (docs/control_sequences.md §1).
+#include <Arduino.h>
+#include <Ethernet.h>
+#include <EthernetUdp.h>
+#include <ArduinoRS485.h>     // required by ArduinoModbus
+#include <ArduinoModbus.h>
+#include <OptaBlue.h>
+#include <mbed.h>
+#include <kvstore_global_api.h>
+#include <FarmLogic.h>
+#include "config.h"
+
+using namespace Opta;
+
+static farm::Controller ctrl;
+static farm::Outputs last_out;
+static farm::Inputs last_in;
+static bool a1_ok = false, a2_ok = false, clock_set = false;
+static uint32_t last_control_ms = 0, last_ntp_ms = 0, heartbeat = 0;
+static bool net_up = false;
+
+static EthernetServer eth_server(502);
+static EthernetClient mb_client;
+static ModbusTCPServer modbus;
+static EthernetUDP ntp_udp;
+
+// ---------------------------------------------------------------- settings kept through power cuts
+struct Stored { uint32_t magic; uint8_t variety, season; float target_c, precon_c; };
+static const char* KV_KEY = "/kv/farm_settings";
+static const uint32_t MAGIC = 0xFA4D0001;
+
+static void save_settings(const farm::Settings& s) {
+  Stored st{MAGIC, (uint8_t)s.variety, (uint8_t)s.season, (float)s.target_c, (float)s.precon_setpoint_c};
+  kv_set(KV_KEY, &st, sizeof st, 0);
+}
+
+static farm::Settings load_settings() {
+  Stored st;
+  size_t got = 0;
+  if (kv_get(KV_KEY, &st, sizeof st, &got) == MBED_SUCCESS && got == sizeof st && st.magic == MAGIC) {
+    farm::Settings s;
+    s.variety = st.variety ? farm::LIONS_MANE : farm::OYSTER;
+    s.season = st.season ? farm::DRY : farm::WET;
+    s.target_c = st.target_c;
+    s.precon_setpoint_c = st.precon_c;
+    return farm::clamp_settings(s);
+  }
+  return farm::Settings::defaults(farm::OYSTER, farm::WET);
+}
+
+// ---------------------------------------------------------------- expansions
+static bool is_analog(uint8_t i) { return OptaController.getExpansionType(i) == EXPANSION_OPTA_ANALOG; }
+
+static void setup_analog(uint8_t dev, const uint8_t* inputs, uint8_t n_in, const uint8_t* outputs, uint8_t n_out) {
+  for (uint8_t k = 0; k < n_in; k++)    // 4-20 mA from loops powered by the fused 24 V terminals
+    AnalogExpansion::beginChannelAsCurrentAdc(OptaController, dev, inputs[k]);
+  for (uint8_t k = 0; k < n_out; k++) {
+    AnalogExpansion::beginChannelAsVoltageDac(OptaController, dev, outputs[k]);
+    // fallback if the Opta stops talking to the module: fans at 40 %
+    AnalogExpansion::setDefaultDac(OptaController, dev, outputs[k], (uint16_t)(8191 * FAN_FALLBACK_PCT / 100));
+  }
+  AnalogExpansion::setTimeoutForDefaultValues(OptaController, dev, A0602_FALLBACK_MS);
+}
+
+static void setup_expansions() {
+  OptaController.begin();
+  a1_ok = is_analog(EXP_A0602_1);
+  a2_ok = is_analog(EXP_A0602_2);
+  const uint8_t in1[] = {CH_UI01_CO2, CH_UI02_ROOM, CH_UI03_RH, CH_UI04_PRECON};
+  const uint8_t out1[] = {CH_UO01_EXHAUST, CH_UO02_SUPPLY};
+  const uint8_t out2[] = {CH_UO09_RECIRC};
+  if (a1_ok) setup_analog(EXP_A0602_1, in1, 4, out1, 2);
+  if (a2_ok) setup_analog(EXP_A0602_2, nullptr, 0, out2, 1);
+}
+
+// A missing module or a broken loop reads 0 mA, which the rules treat as a sensor fault.
+static float read_ma(uint8_t dev, uint8_t ch, bool ok) {
+  if (!ok) return 0;
+  AnalogExpansion a = OptaController.getExpansion(dev);
+  return a ? a.pinCurrent(ch) : 0;
+}
+
+static void write_pct(uint8_t dev, uint8_t ch, bool ok, double pct) {
+  if (!ok) return;
+  AnalogExpansion a = OptaController.getExpansion(dev);
+  if (a) a.pinVoltage(ch, (float)(constrain(pct, 0.0, 100.0) / 10.0));   // 0-100 % = 0-10 V
+}
+
+// ---------------------------------------------------------------- clock
+static double hour_of_day() {
+  if (!clock_set) return -1;                         // lights stay on until the clock is set
+  time_t now = time(nullptr) + TZ_OFFSET_S;
+  return (double)(now % 86400) / 3600.0;
+}
+
+// Minimal SNTP: ask once every 6 h, set the Opta's battery-free RTC (it keeps time ~10 days)
+static void sync_clock() {
+  if (!net_up) return;
+  uint8_t pkt[48] = {0};
+  pkt[0] = 0x1B;                                     // client, version 3
+  ntp_udp.begin(2390);
+  if (!ntp_udp.beginPacket(NTP_SERVER, 123)) return;
+  ntp_udp.write(pkt, sizeof pkt);
+  ntp_udp.endPacket();
+  uint32_t t0 = millis();
+  while (millis() - t0 < 1500) {
+    if (ntp_udp.parsePacket() >= 48) {
+      ntp_udp.read(pkt, sizeof pkt);
+      uint32_t secs1900 = ((uint32_t)pkt[40] << 24) | ((uint32_t)pkt[41] << 16) | ((uint32_t)pkt[42] << 8) | pkt[43];
+      set_time(secs1900 - 2208988800UL);
+      clock_set = true;
+      break;
+    }
+    delay(10);
+  }
+  ntp_udp.stop();
+}
+
+// ---------------------------------------------------------------- Modbus (Home Assistant)
+static int16_t x10(double v) { return (int16_t)constrain(lround(v * 10), -32768L, 32767L); }
+
+static void publish(const farm::Inputs& in, const farm::Outputs& o) {
+  uint16_t ob = (o.fog << 0) | (o.lights << 1) | (o.alarm_relay << 2) | (o.door_rule << 3) | (o.emergency << 4)
+              | (o.power_up_limit << 5) | (o.temp_guard << 6) | (o.purge << 7) | (clock_set << 8) | (a1_ok << 9) | (a2_ok << 10);
+  uint16_t ib = (in.filter_dirty << 0) | (!in.door_open << 1) | (!in.precon_door_open << 2) | (in.tank_ok << 3)
+              | (in.supply_ok << 4) | (in.recirc_ok << 5) | (in.exhaust_ok << 6) | (in.leak_input << 7);
+  modbus.inputRegisterWrite(IR_CO2, (uint16_t)(int16_t)constrain(lround(in.co2_ppm), -32768L, 32767L));
+  modbus.inputRegisterWrite(IR_ROOM, (uint16_t)x10(in.room_c));
+  modbus.inputRegisterWrite(IR_RH, (uint16_t)x10(in.rh_pct));
+  modbus.inputRegisterWrite(IR_PRECON, (uint16_t)x10(in.precon_c));
+  modbus.inputRegisterWrite(IR_EXHAUST, (uint16_t)x10(o.exhaust_pct));
+  modbus.inputRegisterWrite(IR_SUPPLY, (uint16_t)x10(o.supply_pct));
+  modbus.inputRegisterWrite(IR_RECIRC, (uint16_t)x10(o.recirc_pct));
+  modbus.inputRegisterWrite(IR_OUTPUT_BITS, ob);
+  modbus.inputRegisterWrite(IR_ALARMS_LO, (uint16_t)(o.alarms & 0xFFFF));
+  modbus.inputRegisterWrite(IR_ALARMS_HI, (uint16_t)(o.alarms >> 16));
+  modbus.inputRegisterWrite(IR_INPUT_BITS, ib);
+  modbus.inputRegisterWrite(IR_CO2_DEMAND, (uint16_t)x10(o.co2_demand));
+  modbus.inputRegisterWrite(IR_TEMP_DEMAND, (uint16_t)x10(o.temp_demand));
+  modbus.inputRegisterWrite(IR_RH_DEMAND, (uint16_t)x10(o.rh_demand));
+  modbus.inputRegisterWrite(IR_UPTIME_MIN, (uint16_t)min(65535.0, ctrl.uptime_s() / 60));
+  modbus.inputRegisterWrite(IR_VERSION, PROGRAM_VERSION);
+  modbus.inputRegisterWrite(IR_HEARTBEAT, (uint16_t)heartbeat);
+}
+
+static void write_settings_registers() {
+  const farm::Settings& s = ctrl.settings();
+  modbus.holdingRegisterWrite(HR_VARIETY, s.variety);
+  modbus.holdingRegisterWrite(HR_SEASON, s.season);
+  modbus.holdingRegisterWrite(HR_TARGET, (uint16_t)x10(s.target_c));
+  modbus.holdingRegisterWrite(HR_PRECON_SETP, (uint16_t)x10(s.precon_setpoint_c));
+  modbus.holdingRegisterWrite(HR_PURGE_MIN, (uint16_t)ceil(ctrl.purge_minutes_left()));
+}
+
+// Settings written by Home Assistant: checked, clamped, saved, then written back as applied
+static void apply_written_settings() {
+  const farm::Settings& cur = ctrl.settings();
+  farm::Settings s = cur;
+  s.variety = modbus.holdingRegisterRead(HR_VARIETY) ? farm::LIONS_MANE : farm::OYSTER;
+  s.season = modbus.holdingRegisterRead(HR_SEASON) ? farm::DRY : farm::WET;
+  s.target_c = (int16_t)modbus.holdingRegisterRead(HR_TARGET) / 10.0;
+  s.precon_setpoint_c = (int16_t)modbus.holdingRegisterRead(HR_PRECON_SETP) / 10.0;
+  s = farm::clamp_settings(s);
+  if (s.variety != cur.variety || s.season != cur.season || s.target_c != cur.target_c ||
+      s.precon_setpoint_c != cur.precon_setpoint_c) {
+    ctrl.set_settings(s);
+    save_settings(ctrl.settings());
+  }
+  long purge = modbus.holdingRegisterRead(HR_PURGE_MIN);
+  if (purge != (long)ceil(ctrl.purge_minutes_left())) ctrl.request_purge(purge);
+  write_settings_registers();
+}
+
+static void setup_network() {
+  Ethernet.begin(IPAddress(NET_IP), IPAddress(NET_DNS), IPAddress(NET_GATEWAY), IPAddress(NET_SUBNET));
+  eth_server.begin();
+  modbus.begin(1);
+  modbus.configureInputRegisters(0, IR_COUNT);
+  modbus.configureHoldingRegisters(0, HR_COUNT);
+  write_settings_registers();
+  net_up = true;
+}
+
+static void serve_modbus() {
+  if (!net_up) return;
+  if (!mb_client || !mb_client.connected()) {
+    EthernetClient c = eth_server.available();
+    if (c) { mb_client = c; modbus.accept(mb_client); }
+  }
+  if (mb_client && mb_client.connected()) {
+    modbus.poll();
+    apply_written_settings();
+  }
+}
+
+// ---------------------------------------------------------------- inputs and outputs
+static bool closed(uint8_t pin) { return digitalRead(pin) == HIGH; }   // 24 V on the input = contact closed
+
+static farm::Inputs read_inputs() {
+  farm::Inputs in;
+  in.co2_ppm = farm::scale_4_20ma(read_ma(EXP_A0602_1, CH_UI01_CO2, a1_ok), CO2_LO, CO2_HI);
+  in.room_c = farm::scale_4_20ma(read_ma(EXP_A0602_1, CH_UI02_ROOM, a1_ok), TEMP_LO, TEMP_HI);
+  in.rh_pct = farm::scale_4_20ma(read_ma(EXP_A0602_1, CH_UI03_RH, a1_ok), RH_LO, RH_HI);
+  in.precon_c = farm::scale_4_20ma(read_ma(EXP_A0602_1, CH_UI04_PRECON, a1_ok), TEMP_LO, TEMP_HI);
+  in.filter_dirty = closed(PIN_UI05_FILTER);
+  in.door_open = !closed(PIN_UI06_DOOR);
+  in.precon_door_open = !closed(PIN_UI07_PREDOOR);
+  in.tank_ok = closed(PIN_UI08_TANK);
+  in.supply_ok = closed(PIN_UI09_SUPPLY);
+  in.recirc_ok = closed(PIN_UI10_RECIRC);
+  in.exhaust_ok = closed(PIN_UI11_EXHAUST);
+  in.leak_input = closed(PIN_UI12_LEAK);
+  in.hour_of_day = hour_of_day();
+  return in;
+}
+
+static void relay(uint8_t pin, uint8_t idx, bool on) {
+  digitalWrite(pin, on ? HIGH : LOW);
+  digitalWrite(LED_RELAY[idx], on ? HIGH : LOW);
+}
+
+static void write_outputs(const farm::Outputs& o) {
+  write_pct(EXP_A0602_1, CH_UO01_EXHAUST, a1_ok, o.exhaust_pct);
+  write_pct(EXP_A0602_1, CH_UO02_SUPPLY, a1_ok, o.supply_pct);
+  write_pct(EXP_A0602_2, CH_UO09_RECIRC, a2_ok, o.recirc_pct);
+  relay(PIN_UO05_FOG, 0, o.fog);
+  relay(PIN_UO07_LIGHTS, 1, o.lights);
+  relay(PIN_UO08_ALARM, 2, o.alarm_relay);
+  relay(PIN_RELAY4_SPARE, 3, false);
+}
+
+// ---------------------------------------------------------------- setup and loop
+void setup() {
+  const uint8_t ins[] = {PIN_UI05_FILTER, PIN_UI06_DOOR, PIN_UI07_PREDOOR, PIN_UI08_TANK,
+                         PIN_UI09_SUPPLY, PIN_UI10_RECIRC, PIN_UI11_EXHAUST, PIN_UI12_LEAK};
+  for (uint8_t p : ins) pinMode(p, INPUT);
+  const uint8_t outs[] = {PIN_UO05_FOG, PIN_UO07_LIGHTS, PIN_UO08_ALARM, PIN_RELAY4_SPARE,
+                          LED_D0, LED_D1, LED_D2, LED_D3};
+  for (uint8_t p : outs) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }
+  Serial.begin(115200);
+
+  ctrl.set_settings(load_settings());
+  ctrl.boot();
+  setup_expansions();
+  setup_network();
+  sync_clock();
+  last_ntp_ms = millis();
+  last_control_ms = millis() - CONTROL_PERIOD_MS;     // first control step straight away
+  mbed::Watchdog::get_instance().start(WATCHDOG_MS);  // after start-up, which can take a few seconds
+}
+
+void loop() {
+  OptaController.update();
+  serve_modbus();
+
+  uint32_t now = millis();
+  if (now - last_control_ms >= CONTROL_PERIOD_MS) {
+    double dt = (now - last_control_ms) / 1000.0;
+    if (dt > 5) dt = CONTROL_PERIOD_MS / 1000.0;      // first step, or after a long stall
+    last_control_ms = now;
+    last_in = read_inputs();
+    last_out = ctrl.tick(last_in, dt);
+    write_outputs(last_out);
+    heartbeat++;
+    if (net_up) publish(last_in, last_out);
+    if (net_up) write_settings_registers();
+  }
+  if (now - last_ntp_ms >= NTP_PERIOD_MS) { last_ntp_ms = now; sync_clock(); }
+
+  mbed::Watchdog::get_instance().kick();
+}

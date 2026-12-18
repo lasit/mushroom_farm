@@ -68,6 +68,21 @@
     S.rhFault = RHm < 20;
     const err = Trm - target;
     const on = S.power;
+    // ---- external controller (optional): the real Opta program, run by firmware/sim/closed_loop.js.
+    // Without S.ctrl (the website pages), the reference controller below runs as before.
+    if (S.ctrl) {
+      if (!on) S.ctrl.off();
+      else {
+        const o = S.ctrl.tick({
+          co2: Cm, room: Trm, rh: RHm, precon: Tpm, filterDirty: S.filterClog >= 0.3, door: S.door, pdoor: S.pdoor,
+          tankOk: !S.tankEmpty, leakIn: !S.tankEmpty && !S.leak,               // the leak float is fed through the tank float
+          supplyOk: !S.supplyFail, recircOk: !S.recircFail, exhaustOk: !S.exhaustFail,
+          hour: S.tod == null ? -1 : S.tod % 24
+        }, h);
+        Object.assign(S, { ex: o.ex, su: o.su, doorHold: o.doorRule, co2d: o.co2d, tmpd: o.tmpd, rhd: o.rhd, fogCmd: o.fog, lightsCmd: o.lights, ctrlAlarms: o.alarms });
+        S.tcs = S.setp; S.unitShort = !S.pFault && Tpm > S.tcs + 1;
+      }
+    } else {
     // ---- controller (Arduino Opta) ----
     // CO2 demand: 600 -> 1100 ppm = 12 -> 100%. Sensor fault: fixed 40% so the room still breathes.
     S.co2d = S.co2Fault ? 40 : S.co2Over ? 100 : clamp(12 + 88 * (Cm - 600) / 500, 12, 100);
@@ -97,6 +112,7 @@
     S.doorHold = S.door && S.doorMin <= 20 && Cm < 1500 && !S.co2Over;
     if (S.doorHold) S.ex = 5;
     S.su = S.doorHold ? 5 : S.ex * (0.83 - clamp((S.ex - 12) / 88, 0, 1) * 0.18);
+    }
     // ---- what the fans actually do ----
     const exOn = on && !S.exhaustFail, suOn = on && !S.supplyFail;
     if (!on) { S.ex = 0; S.su = 0; }
@@ -114,7 +130,7 @@
     const Qd = S.door && !S.doorFake ? 250 : 0, Qpd = S.pdoor ? 120 : 0;
     S.Qf = Qf;
     // ---- lights (schedule 06:00-18:00) ----
-    S.lights = S.tod == null ? true : (S.tod % 24) >= 6 && (S.tod % 24) < 18;
+    S.lights = S.ctrl ? on && !!S.lightsCmd : S.tod == null ? true : (S.tod % 24) >= 6 && (S.tod % 24) < 18;
     const elec = S.tod == null ? ELEC : (on ? 25 + (S.lights ? 40 : 0) : 0);
     // ---- pre-con room: the unit cools the incoming shed air ----
     const mc = Qc * RHO / 3600, mpd = Qpd * RHO / 3600;
@@ -153,7 +169,8 @@
     S.fogRun = S.fog ? S.fogRun + h * 60 : 0;
     if (S.fogRun > 30) S.fogTrip = 60;                              // hard-wired 30-min run timer trips (alarm shown for an hour)
     S.fogTrip = Math.max(0, (S.fogTrip || 0) - h * 60);
-    if (!fogOK || S.fogRun > 30) S.fog = false;
+    if (S.ctrl) S.fog = on && !!S.fogCmd && !S.tankEmpty && !S.leak && S.fogRun <= 30;   // hard-wired floats and 30-min timer after the relay
+    else if (!fogOK || S.fogRun > 30) S.fog = false;
     else if (S.rhFault) S.fog = S.fogT < (S.season === 'dry' ? 2 : 1);
     else if (RHm < 87) S.fog = true; else if (RHm > 93) S.fog = false;
     S.fogAvg += ((S.fog ? fogCool : 0) - S.fogAvg) * Math.min(1, dt / 1800);
