@@ -14,6 +14,7 @@
 | ☐ | Decision | Depends on | What it changes |
 |---|---|---|---|
 | ☐ | **Fog system: high-pressure pump or AKIMist** | Section 1 | Fog relay load, compressor and its outside outlet, holes B4 and P10, when to place the RS order |
+| ☐ | **Controller: LOGO! 9 or Arduino Opta** (AI-written code) | [Controller options](./controller_ai_options.md) | The whole program and how it's tested, the RS order, the I/O wiring. **LOGO! build paused at Stage 6 (Stages 1-5 tested) until this is decided** |
 | ☐ | Enclosure: from the electrician or a Darwin wholesaler | Electrician quote | IP66, about 500 × 400 × 200 with mounting plate ([shopping list](./shopping_list.md)) |
 
 ## 3. Ask before buying
