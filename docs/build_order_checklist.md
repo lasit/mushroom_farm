@@ -30,7 +30,7 @@ Why this order:
 - [ ] **O** Check the split model the installer offers is on **CoolBot's compatible list**.
 - [ ] **O** Order the long-lead items first (allow several weeks for imports and special orders):
   - [ ] CoolBot Pro (Australian version: ActiveVista or CoolBot Australia)
-  - [ ] High-pressure fog kit (quotes: Tecpro, Coolmist, Mistafog)
+  - [ ] Fog unit: AKIMist dry fog (Tecpro) with compressor and water feed pump, or high-pressure fog (quotes: Tecpro, Coolmist, Mistafog)
   - [ ] 2 × Fantech Jetline EcoWatt 150, 1 × Blauberg Centro EC 200
   - [ ] Dwyer pressure switches from Dwyer Omega Australia: 3 × ADPS-04-2-N (fans) + 1 × ADPS-03-2-N (intake filter); 6 mm tube and barbed taps locally
   - [ ] CO₂ sensor (ABC can be turned off), Vaisala HMT120 temp/RH + spare probe, pre-con temperature transmitter
