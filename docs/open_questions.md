@@ -6,7 +6,7 @@
 
 | ☐ | Who | What | Unblocks | Detail |
 |---|---|---|---|---|
-| ☐ | **Tecpro** | Answers to the AKIMist follow-up: which compressor they pair with it, its noise, nozzle position, water feed | Fog decision | [Fog options](./fog_and_filter_options.md) |
+| ☐ | **Tecpro** | Formal quote, brochure and manual received 21 Dec 2026 (water feed answered). Second round asked: one nozzle or two; the **4 m spray clearance in a 3 m room**; the **water purity spec (0.07-10 µS/cm)**; the water kit quote; solenoid valve distance; which compressor and its noise; stock | Fog decision | [Fog options: formal quote](./fog_and_filter_options.md#tecpros-formal-quote-and-the-akimist-manual-21-dec-2026) |
 | ☐ | **Coolmist, Mistafog** | High-pressure fog quotes | Fog decision | [Fog options](./fog_and_filter_options.md) |
 
 ## 2. Decisions
@@ -42,7 +42,7 @@
 | ☐ | Question | Detail |
 |---|---|---|
 | ☐ | Where can the tray drain and tank overflow discharge outside? | [Plumber brief](./plumber_brief.md) |
-| ☐ | Test the mains water with the TDS meter: RO needed for the fog or not? | [Plumber brief](./plumber_brief.md) |
+| ☐ | Test the mains water with the TDS meter: RO needed for the fog or not? (Now also decides the AKIMist: its spec asks for about 5-7 on a TDS meter, near deionised; send the reading to Tecpro) | [Plumber brief](./plumber_brief.md), [Fog options](./fog_and_filter_options.md#tecpros-formal-quote-and-the-akimist-manual-21-dec-2026) |
 
 ## 6. On site
 

@@ -1,6 +1,6 @@
 # Fog and Intake Filter: Options and Choice
 
-*Dec 2026. The fog options and the G4 + F7 intake filter: what was considered, quotes so far, and how to upgrade the filter later. **The fog choice is still open** (high-pressure pump or AKIMist, waiting on quotes: [open questions §2](./open_questions.md#2-decisions)); the filter is chosen. Related: [automation and parts](./automation_system.md), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md).*
+*Dec 2026. The fog options and the G4 + F7 intake filter: what was considered, quotes so far, and how to upgrade the filter later. **The fog choice is still open** (high-pressure pump or AKIMist, waiting on quotes and on Tecpro's answers about the AKIMist in a small room: [open questions §2](./open_questions.md#2-decisions)); the filter is chosen. Related: [automation and parts](./automation_system.md), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md).*
 
 ## Part 1: Humidifier
 
@@ -71,7 +71,7 @@
 | What | 1 nozzle unit (2.4 L/h), or 2 nozzles (4.8 L/h). Nozzle, solenoid valve kit and air-filtration kit, switched by our controller | Pump, nozzles, tubing, filter and humidity probe. The pump has its own panel with a humidistat, an Aux input for remote start, Modbus, and a UV lamp and water inlet kit included |
 | Budget price | **~$3,400 ex GST (~$3,740 inc)**, compressor not included | **~$6,800 ex GST (~$7,480 inc)** |
 | Power | A compressor giving **58 L/min at 0.3 MPa (3 bar)**: roughly 0.6-1 kW while fogging (estimate) | Smallest pump (Fog Extra 2.0-05): 125 W, 60 bar, 0.5 L/min, up to 10 nozzles |
-| How water gets to the nozzle | The air jet draws water from a small reservoir in the nozzle body (venturi). No high-pressure water line | 60-70 bar line from the pump to the nozzles |
+| How water gets to the nozzle | A small float-valve reservoir in the nozzle body, fed with water at **0.05-0.2 MPa (0.5-2 bar)**, from which the air jet draws. No high-pressure water line, but not gravity-fed either (see the formal quote below) | 60-70 bar line from the pump to the nozzles |
 
 **What this means**
 - **Both are well above the old $1,875 budget**, which came from a supplier that couldn't be confirmed. Real quotes for a commercial-grade unit are $3,700-7,500.
@@ -127,8 +127,29 @@ Plus, either way:
 **Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the controller only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
 - **Running cost:** the compressor uses more power than the high-pressure pump. At 2-6 h of fog a day that's about 1.5-6 kWh a day (~$0.50-2/day), much of it in daylight on solar.
 - **Fits our controls:** one controller relay switches the AKIMist solenoid valve. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
-- **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. The 100 L tank, filter and UV may simplify; confirm how the nozzle reservoir is fed.
-- **Still waiting for:** quotes from Coolmist and Mistafog (high-pressure), and Tecpro's answers to the follow-up questions.
+- **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. But the feed must be pressurised (0.5-2 bar), so the 100 L tank can't feed it by gravity: see below.
+- **Still waiting for:** quotes from Coolmist and Mistafog (high-pressure), and Tecpro's answers to the second round of questions (below).
+
+### Tecpro's formal quote and the AKIMist manual (21 Dec 2026)
+
+Tecpro sent a formal quote, the AKIMist "E" brochure and its instruction manual (kept out of the repo: the quote is confidential). Prices stay out of this public page.
+
+**What they quoted:** the **AE-2** (two 03C nozzles, 4.8 L/h), a wall mounting kit, a 3-way solenoid valve unit (220 V AC coil) and an air kit (air filter and oil filter). The total is close to the budget figure above. **Not included:** the compressor, and the water kit (5 µm filter, strainer, pressure regulator), which the manual lists as required. Lead time **10-11 weeks**, paid up front.
+
+**What the brochure and manual settle:**
+
+| Topic | What they say | What it means for us |
+|---|---|---|
+| Water feed | 0.05-0.2 MPa, 0.1 MPa recommended. Above 0.2 MPa it leaks (mains pressure rises at night). Needs a 150-mesh strainer, a 5 µm filter and a regulator | Mains water through a regulator (with backflow protection), or the tank plus a small pump and pressure tank. Gravity from the 100 L tank won't do |
+| Water purity | Operating conditions: **0.07-10 µS/cm** (about 5-7 on a TDS meter), for low upkeep and long life | Close to deionised water. Ordinary tap water is far above it. May mean RO plus a deioniser. **Asked Tecpro** whether mushroom farms really run at that spec |
+| Air | Free of moisture, oil and dust; dew point 10 °C; 0.2-0.5 MPa at the unit (0.3 rated). Filters 0.3 µm | Fits the plan: compressor outside, separator, Tecpro's air kit, regulator at 3 bar |
+| Air use and compressor | 29 NL/min per nozzle at 0.3 MPa. Compressor motor: **0.4 kW for one nozzle, 0.75 kW for two** | Matches our estimate. A 40 L "silent" unit is ample for one or two nozzles. Their pick and its noise: **asked** |
+| Spray output per 03C nozzle | 1.3 L/h at 0.2 MPa, 2.4 at 0.3, 3.1 at 0.4, 3.6 at 0.5 | Air pressure sets the output. One nozzle at 0.3 MPa covers the ~2 L/h peak; the brochure says one nozzle serves ~100 m³ (our room is ~22 m³). **Asked** why they quoted two |
+| Placement | Mount upright. **No wall or pillar within 4 m in front of the nozzles**, nothing underneath. Not in sun or rain, under 60 °C | **A problem in a 3 × 3 m room full of racks**: the fog would reach the far wall and the bags. Options to discuss: one nozzle at low pressure, aim along the diagonal or upward, or fog into the pre-con room's supply air. **Asked** |
+| Solenoid valve | Install it immediately before the unit; otherwise the spray turns coarse or drips when it stops (or add an air-relief valve) | Our plan put the valve in the pre-con room. **Asked** if 1-2 m of hose with their 3-way valve is OK; otherwise a 230 V valve sits in the wet room (IP-rated, through the fog interlock) |
+| Upkeep | Clean the nozzles and the air and water strainers monthly; check the air pressure and that the solenoid switches. Nozzle parts and the filter, regulator and valve wear parts last about 2-5 years | A monthly job, like the high-pressure nozzle check |
+
+**Effect on the comparison:** the AKIMist is still the cheaper system up front, but it gains a water kit, possibly RO plus a deioniser, and a placement question that could rule it out in a room this small. The decision waits for Tecpro's answers on placement and water purity.
 
 ## Part 2: Intake filter
 

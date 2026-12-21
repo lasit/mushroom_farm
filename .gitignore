@@ -21,3 +21,6 @@ __pycache__/
 # Generated hub site and its dependencies
 build/
 tools/site/node_modules/
+
+# Supplier quotes (confidential, contain personal details): never commit
+Quotes/
