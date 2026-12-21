@@ -8,6 +8,9 @@
 |---|---|---|---|---|
 | ☐ | **Tecpro** | Quote, first answers, brochure and manual received Dec 2026 (two nozzles in the room's centre; 220 V valve; ~10 weeks; 12-month warranty). Second round sent 21 Dec 2026: the **4 m spray clearance in a 3 m room**; **water feed pressure** (gravity can't lift water from the floor tank to the unit); the **water purity spec (0.07-10 µS/cm)**; **air dryness** (condensation through the cold pre-con room); solenoid valve distance; their compressor recommendation | Fog decision | [Fog options: formal quote](./fog_and_filter_options.md#tecpros-formal-quote-and-the-akimist-manual-21-dec-2026) |
 | ☐ | **Coolmist, Mistafog** | High-pressure fog quotes | Fog decision | [Fog options](./fog_and_filter_options.md) |
+| ☐ | **SCHNAP, iSupply Electrical** | Fan quotes sent 22 Dec 2026: 2 × Jetline EcoWatt 150, 1 × Centro EC 200 (or a 200 mm Jetline), 3 × SJK150 flaps, freight to Darwin. SCHNAP's web price that day: $865.70 each | Fan order | [Ordering plan](./ordering_plan.md) |
+| ☐ | **Blauberg Australasia** | Centro EC 200 price, nearest stockist, lead time, 0-10 V control, all-day running at ~90 % RH (drafted 22 Dec 2026) | Recirculation fan | [Ordering plan](./ordering_plan.md) |
+| ☐ | **ESIS** (Vaisala) | Quote for the HMT120 + HMP110, a spare HMP110, a GMW90 CO₂ transmitter (0-2000 ppm, 4-20 mA) and a spare, freight, and the probe calibration price (drafted 22 Dec 2026). Decides Vaisala or Dwyer for CO₂ | Sensor order | [Sensors](./automation_system.md#co2-sensor) |
 
 ## 2. Decisions
 
