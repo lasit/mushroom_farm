@@ -122,6 +122,18 @@ Plus, either way:
 - [Vyking Force VFAC240LU 40 L 2 HP quiet oil-free, upright](https://autopro.com.au/ab/Autopro-Category/Brands/Vyking-Force/Vyking-Force-1500W-Oil-Free-Quiet-Upright-Air-Compressor-2HP-40L---VFAC240LU/p/141820), Autopro, about $349. 130 L/min, ~64 dB(A). The upright version takes less floor space in the box.
 - Not suitable: the Ozito 40 L at Bunnings (oil-free but not silenced, loud) and the AEG 30 L "silenced" (still up to 85 dB).
 
+**Other Darwin options (checked online 21 Dec 2026; phone before going).** Need: oil-free, ~40-50 L, at least 80-100 L/min real air delivery, ideally ~65 dB or less. None of the cheaper units publish a dB figure: listen to one run, or read the box, before buying.
+
+| Store | Model | Air delivery | Noise | Approx. price | Note |
+|---|---|---|---|---|---|
+| Supercheap Auto (Belle Place, Darwin; Holtze) | ToolPRO Air 40 L 2.5 HP silenced, oil-free | 150 L/min | "Silenced", no dB | $339-429 | **First choice** (above) |
+| Total Tools (Darwin) | AeroPro 50 L 2 HP oil-free, TTD1050OF | 120 L/min | "Silent pump", no dB | $399 | Fits on air; noise unknown |
+| Total Tools (Darwin) | COLT 2 HP 50 L Low Noise, COLT282LN | 145 L/min | "Low noise", no dB | $883-1,019 | Likely the quietest; over the $700 budget |
+| Sydney Tools (Stuart Hwy, Winnellie) | Lincoln LCS50, 50 L 2 HP oil-free "silent" | not published | not published | $399 | Ask for the spec sheet |
+| Sydney Tools (Stuart Hwy, Winnellie) | Chicago Air HUSH50, 50 L aluminium, twin motor | 241 L/min (NZ reseller) | 69 dB (NZ reseller) | no AU price found | A true twin-motor silenced unit; ask the price |
+
+**How it runs:** the compressor keeps its own tank charged on its built-in pressure switch: it starts when the tank pressure falls to its cut-in point and stops at its cut-out (about 8 bar on these units). Our controller never switches the compressor. It only opens the AKIMist's solenoid valve, through the fog relay and the hard-wired interlocks. The regulator brings the tank's 6-8 bar down to the ~2-3 bar the nozzle needs. So the compressor's outlet stays on all the time, and the air-line pressure switch to the controller raises a "no air" alarm if the compressor stops delivering. Fit an **auto-drain** on the tank: in Darwin's humid air it fills with water quickly.
+
 **Totals:** budget unit about **$900-1,600**; industrial unit about **$3,500-5,400**.
 
 **Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the controller only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
