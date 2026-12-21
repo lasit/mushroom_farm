@@ -1405,13 +1405,19 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 
 | Item | Qty | Unit Price (AUD) | Total (AUD) |
 |------|-----|------------------|-------------|
-| High-pressure fog kit (70 bar, 4-6 nozzles) | 1 | $1,875 | $1,875 |
+| AKIMist E dry fog, 2 nozzles, solenoid + air-filtration kits (Tecpro budget price; fog choice still open) | 1 | $3,740 | $3,740 |
+| Air compressor, oil-free, silent, 40-50 L | 1 | $430 | $430 |
+| Air treatment (FRL, auto-drain), air hose and fittings, air-line pressure switch | 1 lot | $405 | $405 |
+| Compressor box and weatherproof outlet | 1 | $300 | $300 |
+| Water feed pump, pressure tank and regulator (0.5-2 bar) | 1 | $350 | $350 |
 | 5μm Sediment Filter | 1 | $50 | $50 |
 | UV Sterilizer (12LPM, 240V) | 1 | $250 | $250 |
 | Float valve + tank fittings | 1 | $50 | $50 |
 | Mains feed: isolation, pressure-limiting and dual check (backflow) valves | 1 lot | $120 | $120 |
 | TDS meter (test the mains water before choosing RO or not) | 1 | $25 | $25 |
-| **Subtotal** | | | **$2,370** |
+| **Subtotal** | | | **$5,720** |
+
+*Not included: water purification (RO, maybe a deioniser, ~$300-600), if the TDS reading and Tecpro say the AKIMist needs it.*
 
 ### Wiring & Accessories
 
@@ -1468,12 +1474,11 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 |------|-----|------------------|-------------|
 | Vibration isolation pads | 1 | $20 | $20 |
 | Wall mounting bracket | 1 | $30 | $30 |
-| HP line extension (pump to fruiting room nozzles) | 1 lot | $80 | $80 |
 | 240V power run + IP65 outlet (pre-con room) | 1 | $50 | $50 |
 | Tank stand (200 mm) + drip tray (~850 × 600, with drain spigot) | 1 | $100 | $100 |
 | Tray drain to P9: 25 mm PVC ~3.5 m + fittings | 1 lot | $40 | $40 |
 | Small catch tray for the leak float (under the split) | 1 | $10 | $10 |
-| **Subtotal** | | | **$330** |
+| **Subtotal** | | | **$250** |
 
 *Note: Fog pump, tank, filter and UV sterilizer are inside the 4.8 m³ pre-con room. The tank stands in a drip tray; overflow and tray drain share one low line out (P9, with a trap). The sealed, coved floor is part of the builder's room price.*
 
@@ -1505,17 +1510,17 @@ Fan models and sources: see [EC Inline Fans](#ec-inline-fans). Each fan has an a
 | Controller & Infrastructure | $1,734 |
 | Sensors | $1,885 |
 | Actuators (fans, pressure switches, backdraft flaps, lights, sock) | $3,330 |
-| Humidification System | $2,370 |
+| Humidification System | $5,720 |
 | Wiring & Accessories | $493 |
 | Ducting | $267 |
 | Infrastructure & Safety | $1,340 |
 | Cooling: split + CoolBot | $3,642 |
-| Fog Pump Installation | $330 |
+| Fog Pump Installation | $250 |
 | Backup Sensors & Spares | $1,100 |
 | Alerts (Home Assistant) | $60 |
-| **TOTAL** | **$16,551** |
-| Contingency (15%) | $2,483 |
-| **GRAND TOTAL** | **$19,034** |
+| **TOTAL** | **$19,821** |
+| Contingency (15%) | $2,973 |
+| **GRAND TOTAL** | **$22,794** |
 
 *Shopping list with where to buy each item: [shopping_list.md](./shopping_list.md).*
 

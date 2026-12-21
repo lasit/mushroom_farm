@@ -2,7 +2,7 @@
 
 *Dec 2026. Every item in the [parts list](./automation_system.md#bill-of-materials), with where to buy it. Prices are estimates in AUD; check before buying. Tick the box when ordered.*
 
-**Total: $16,551** before contingency. With 15% contingency: **$19,034**. The future pasteurisation controller (section 10, ~$1,494) is not in this total.
+**Total: $19,821** before contingency. With 15% contingency: **$22,794**. The fog is budgeted on the **AKIMist dry fog** (Tecpro's budget price, compressor and water feed pump added, Dec 2026). The fog choice is still open; the old high-pressure kit was $1,875 but real quotes came in well above that ([fog options](./fog_and_filter_options.md#quotes-received-dec-2026)). The future pasteurisation controller (section 10, ~$1,494) is not in this total.
 
 What to order from interstate, in what order, and what you can buy in Darwin: see the [ordering plan](./ordering_plan.md).
 
@@ -87,19 +87,25 @@ Each switch has two barbed ports, **+** (high pressure) and **−** (low pressur
    - **Filter:** set about 150 Pa, or twice the reading across a clean filter at 100 % fan.
    - Commissioning tests 15-17 then prove all four ([control sequences §10](./control_sequences.md#10-commissioning-tests)).
 
-## 4. Fog and water ($2,780)
+## 4. Fog and water ($6,050)
 
 | ☐ | Item | Qty | Notes | Where to buy | Est. (AUD) |
 |---|---|---|---|---|---|
-| ☐ | High-pressure (70 bar) fog kit: pump with bypass, 4-6 fine nozzles, line, relay input | 1 | Small kit for a 9 m² room, about 2-4 L/h at the nozzles. Get 2-3 quotes; the Mistify M-100 price is the budget, but its supplier could not be confirmed online (Dec 2026) | [Tecpro Australia](https://www.tecpro.com.au/) (Fog 70 range), [Coolmist](https://products.coolmist.com.au/ranges/mist-pumps), [Mistafog](https://mistafog.com.au/) | $1,875 |
-| ☐ | High-pressure line extension (pump to nozzles) | 1 lot |  | Fog kit supplier, ordered with the kit | $80 |
-| ☐ | TDS meter | 1 | Test the mains water first: under ~100 ppm needs nothing; above ~200 ppm add a small RO unit before the tank (no fogger removes dissolved minerals) | Bunnings, hydroponics shop or Amazon AU | $25 |
+| ☐ | AKIMist E dry fog unit (Ikeuchi), 2 nozzles, with solenoid valve kit and air-filtration kit | 1 | Hangs high in the fruiting room; our fog relay opens its solenoid valve. Run at about 0.2 MPa, one nozzle plugged if it wets. **Not decided yet:** Coolmist and Mistafog quotes still due. See [fog options](./fog_and_filter_options.md#tecpros-formal-quote-and-the-akimist-manual-21-dec-2026) | [Tecpro Australia](https://www.tecpro.com.au/) (budget price, inc GST, compressor not included) | $3,740 |
+| ☐ | Air compressor, oil-free, "silent", 40-50 L tank, at least 80-100 L/min real air delivery | 1 | Outside, under cover. Starts and stops on its own pressure switch; the controller never switches it. See [Darwin options](./fog_and_filter_options.md#part-1-humidifier) | Supercheap Auto Darwin (ToolPRO Air 40 L 2.5 HP, first choice), Total Tools or Sydney Tools Winnellie | $430 |
+| ☐ | Air treatment: water separator, coalescing filter, regulator (FRL), auto-drain on the tank | 1 lot | Regulator set to 2-3 bar for the nozzle | Compressor or pneumatics shop | $275 |
+| ☐ | 10 mm nylon/PU air hose, push-fit fittings, ball valve | 1 lot | Compressor to the pre-con room, then through P2 to the unit | Pneumatics shop or Supercheap Auto | $80 |
+| ☐ | Pressure switch on the air line | 1 | "No air" fog alarm, to a spare D1608E input | Pneumatics shop or RS | $50 |
+| ☐ | Vented, roofed compressor box on a paver base, and a weatherproof 10 A outlet | 1 | Louvres top and bottom, out of the sun, 150 mm clear all round. Outlet by the electrician, always on | DIY (Bunnings); electrician | $300 |
+| ☐ | Water feed pump with small pressure tank and regulator (0.5-2 bar) | 1 | The unit hangs high and needs 0.05-0.2 MPa at its water inlet; the floor tank can't feed it by gravity. **Being confirmed with Tecpro** | Pump or irrigation shop, Bunnings, or the plumber | $350 |
+| ☐ | Water purification (RO, maybe with a deioniser) | 1 | **Not in the total.** The AKIMist wants 0.07-10 µS/cm water, much purer than most tap water. Size it once the TDS reading and Tecpro's answer are in | Water filter supplier | ~$300-600 |
+| ☐ | TDS meter | 1 | Test the mains water first, and send the reading to Tecpro: it decides the water purification line above (no fogger removes dissolved minerals) | Bunnings, hydroponics shop or Amazon AU | $25 |
 | ☐ | 5 µm sediment filter | 1 | Before the UV | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or Bunnings | $50 |
 | ☐ | UV sterilizer, 12 L/min, 240 V | 1 |  | [Clarence Water Filters](https://www.clarencewaterfilters.com.au/) or [Shield Water Filter](https://shieldwaterfilter.com.au/) | $250 |
 | ☐ | Water tank 100 L + float valve | 1 | In the pre-con room. Auto-refills from mains (P7) | Bunnings or [Irrigation Warehouse](https://www.irrigationwarehouse.com.au/) | $100 |
 | ☐ | Mains feed: isolation valve, pressure-limiting valve (~350 kPa), dual check valve (backflow) | 1 lot | The plumber connects mains to the tank; the float-valve outlet also sits above the overflow (air gap) | Reece or a Darwin plumbing supplier | $120 |
 | ☐ | Tank fittings, float valve parts, overflow fitting and drain line | 1 lot |  | Bunnings or Reece | $80 |
-| ☐ | Pump mounting bracket + vibration pads | 1 |  | Bunnings | $50 |
+| ☐ | Water feed pump mounting bracket + vibration pads | 1 |  | Bunnings | $50 |
 | ☐ | Tank stand, 200 mm high, + drip tray about 850 × 600 with a drain spigot | 1 | Tank overflow empties into the tray; filter changes and drips land in it | Bunnings, or a plumbing supplier ("safe tray") | $100 |
 | ☐ | 25 mm PVC pipe (~3.5 m) + fittings | 1 lot | Tray drain, low along the back and far end walls to P9 | Bunnings or Reece | $40 |
 | ☐ | Small shallow tray for the leak float | 1 | Under the split: trips on a blocked drain, not on a few drops | Bunnings or a kitchen shop | $10 |
@@ -125,7 +131,7 @@ Most of this the electrician supplies; listed so you can check the quote.
 | ☐ | IP66 polycarbonate enclosure, about 500 H × 400 W × 200 D, **with mounting plate** | 1 | Holds the Opta and modules, power supply, relays, switch; room for a 7" panel in the door later | The electrician, or a Darwin wholesaler (NHP, Rexel, L&H): ~$150-250. Not RS (RS PRO 277-3602 has no plate; the Fibox with plate is $688) | $180 |
 | ☐ | IP65 power outlets (Clipsal or similar) | 4 |  | Electrical wholesaler or Bunnings | $160 |
 | ☐ | Manual override panel | 1 | Two OFF/AUTO/ON switches: fans and fog. The all-off is the sub-board's main switch "FARM: ALL OFF" (see the [electrician brief](./electrician_brief.md)) | Electrical wholesaler | $150 |
-| ☐ | 240 V run + IP65 outlet in the pre-con room | 1 | Fog pump | Electrician | $50 |
+| ☐ | 240 V run + IP65 outlet in the pre-con room | 1 | Water feed pump | Electrician | $50 |
 
 ## 7. Lights and alerts ($180)
 
@@ -156,7 +162,7 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | ☐ | Spare CO₂ sensor | 1 | Same model as the main one | As above | $550 |
 | ☐ | Spare door switches | 2 |  | [Wiltronics](https://www.wiltronics.com.au/) | $40 |
 | ☐ | Spare UV lamp | 1 |  | UV sterilizer supplier | $80 |
-| ☐ | Spare fog nozzles | 1 pack |  | Fog kit supplier | $50 |
+| ☐ | Spare fog nozzle parts | 1 pack | Ask Tecpro what wears on the AKIMist nozzle | Fog supplier | $50 |
 | ☐ | Sediment filter cartridges | 3-pack |  | Bunnings or filter supplier | $30 |
 
 ## By shop: one trip each
@@ -171,7 +177,8 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | **SCHNAP / iSupply** (online) | 2 × Fantech Jetline EcoWatt 150 |
 | **Blauberg stockist** | Centro EC 200 |
 | **element14 / Control Store / ESIS** (online) | CO₂ sensor, HMT120 + spare probe, pre-con temperature transmitter |
-| **Fog kit supplier** (Tecpro, Coolmist or Mistafog, by quote) | Fog kit, line, spare nozzles |
+| **Fog supplier** (Tecpro for the AKIMist; Coolmist or Mistafog still quoting) | Fog unit, solenoid and air-filtration kits, spare nozzle parts |
+| **Supercheap Auto Darwin** (or Total Tools, Sydney Tools) | Air compressor, air hose and fittings |
 | **Water filter supplier** | Sediment filter, UV sterilizer, spare lamp |
 | **Bunnings** | Tank, fittings, semi-rigid duct, clamps, tape, flanges, sealant, gap foam, grommets, traps, cowl, elbows |
 | **Ventilation shop** (Pure Ventilation, Universal Fans) | Insulated flex duct, Y-junction, grille, collars |
