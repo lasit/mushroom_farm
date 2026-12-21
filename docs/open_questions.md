@@ -6,7 +6,7 @@
 
 | ☐ | Who | What | Unblocks | Detail |
 |---|---|---|---|---|
-| ☐ | **Tecpro** | Formal quote, brochure and manual received 21 Dec 2026 (water feed answered). Second round asked: one nozzle or two; the **4 m spray clearance in a 3 m room**; the **water purity spec (0.07-10 µS/cm)**; the water kit quote; solenoid valve distance; which compressor and its noise; stock | Fog decision | [Fog options: formal quote](./fog_and_filter_options.md#tecpros-formal-quote-and-the-akimist-manual-21-dec-2026) |
+| ☐ | **Tecpro** | Quote, first answers, brochure and manual received Dec 2026 (two nozzles in the room's centre; 220 V valve; ~10 weeks; 12-month warranty). Second round asked: the **4 m spray clearance in a 3 m room**; **water feed pressure** (gravity can't lift water from the floor tank to the unit); the **water purity spec (0.07-10 µS/cm)**; **air dryness** (condensation through the cold pre-con room); solenoid valve distance; their compressor recommendation | Fog decision | [Fog options: formal quote](./fog_and_filter_options.md#tecpros-formal-quote-and-the-akimist-manual-21-dec-2026) |
 | ☐ | **Coolmist, Mistafog** | High-pressure fog quotes | Fog decision | [Fog options](./fog_and_filter_options.md) |
 
 ## 2. Decisions

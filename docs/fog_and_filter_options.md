@@ -127,29 +127,29 @@ Plus, either way:
 **Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the controller only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
 - **Running cost:** the compressor uses more power than the high-pressure pump. At 2-6 h of fog a day that's about 1.5-6 kWh a day (~$0.50-2/day), much of it in daylight on solar.
 - **Fits our controls:** one controller relay switches the AKIMist solenoid valve. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
-- **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. But the feed must be pressurised (0.5-2 bar), so the 100 L tank can't feed it by gravity: see below.
+- **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. But the feed must be at 0.5-2 bar, so the 100 L tank on the pre-con floor can't feed the unit by gravity: see below.
 - **Still waiting for:** quotes from Coolmist and Mistafog (high-pressure), and Tecpro's answers to the second round of questions (below).
 
 ### Tecpro's formal quote and the AKIMist manual (21 Dec 2026)
 
-Tecpro sent a formal quote, the AKIMist "E" brochure and its instruction manual (kept out of the repo: the quote is confidential). Prices stay out of this public page.
+Tecpro sent a formal quote, answers to our first questions (from Patrick), the AKIMist "E" brochure and its instruction manual. These stay out of the repo, because the quote is confidential. Prices stay out of this public page.
 
-**What they quoted:** the **AE-2** (two 03C nozzles, 4.8 L/h), a wall mounting kit, a 3-way solenoid valve unit (220 V AC coil) and an air kit (air filter and oil filter). The total is close to the budget figure above. **Not included:** the compressor, and the water kit (5 µm filter, strainer, pressure regulator), which the manual lists as required. Lead time **10-11 weeks**, paid up front.
+**What they quoted:** the **AE-2** (two 03C nozzles, 4.8 L/h), a wall mounting kit, a 3-way solenoid valve unit (220 V AC) and an air kit (water separator, coalescing filter, oil filter, regulator). The total is close to the budget figure above. **Not included:** the compressor (Tecpro doesn't usually supply one; Patrick is asking a partner manufacturer for a recommendation and price). Lead time **about 10 weeks** (the valve kit is made in Japan), paid up front, **12-month warranty**.
 
-**What the brochure and manual settle:**
+**Tecpro's answers, checked against the manual:**
 
-| Topic | What they say | What it means for us |
-|---|---|---|
-| Water feed | 0.05-0.2 MPa, 0.1 MPa recommended. Above 0.2 MPa it leaks (mains pressure rises at night). Needs a 150-mesh strainer, a 5 µm filter and a regulator | Mains water through a regulator (with backflow protection), or the tank plus a small pump and pressure tank. Gravity from the 100 L tank won't do |
-| Water purity | Operating conditions: **0.07-10 µS/cm** (about 5-7 on a TDS meter), for low upkeep and long life | Close to deionised water. Ordinary tap water is far above it. May mean RO plus a deioniser. **Asked Tecpro** whether mushroom farms really run at that spec |
-| Air | Free of moisture, oil and dust; dew point 10 °C; 0.2-0.5 MPa at the unit (0.3 rated). Filters 0.3 µm | Fits the plan: compressor outside, separator, Tecpro's air kit, regulator at 3 bar |
-| Air use and compressor | 29 NL/min per nozzle at 0.3 MPa. Compressor motor: **0.4 kW for one nozzle, 0.75 kW for two** | Matches our estimate. A 40 L "silent" unit is ample for one or two nozzles. Their pick and its noise: **asked** |
-| Spray output per 03C nozzle | 1.3 L/h at 0.2 MPa, 2.4 at 0.3, 3.1 at 0.4, 3.6 at 0.5 | Air pressure sets the output. One nozzle at 0.3 MPa covers the ~2 L/h peak; the brochure says one nozzle serves ~100 m³ (our room is ~22 m³). **Asked** why they quoted two |
-| Placement | Mount upright. **No wall or pillar within 4 m in front of the nozzles**, nothing underneath. Not in sun or rain, under 60 °C | **A problem in a 3 × 3 m room full of racks**: the fog would reach the far wall and the bags. Options to discuss: one nozzle at low pressure, aim along the diagonal or upward, or fog into the pre-con room's supply air. **Asked** |
-| Solenoid valve | Install it immediately before the unit; otherwise the spray turns coarse or drips when it stops (or add an air-relief valve) | Our plan put the valve in the pre-con room. **Asked** if 1-2 m of hose with their 3-way valve is OK; otherwise a 230 V valve sits in the wet room (IP-rated, through the fog interlock) |
-| Upkeep | Clean the nozzles and the air and water strainers monthly; check the air pressure and that the solenoid switches. Nozzle parts and the filter, regulator and valve wear parts last about 2-5 years | A monthly job, like the high-pressure nozzle check |
+| Topic | Tecpro (Patrick) | Manual and brochure | What it means for us |
+|---|---|---|---|
+| Nozzles | Two nozzles, with the unit **in the centre of the room**, give the best spread; the price difference is small | One 03C nozzle serves ~100 m³ (our room is ~22 m³). Output per nozzle: 1.3 L/h at 0.2 MPa, 2.4 at 0.3, 3.1 at 0.4, 3.6 at 0.5 | AE-2 in the centre, pointing two ways. Air pressure sets the output |
+| Placement | Centre of the room | Mount upright. **No wall or pillar within 4 m in front of the nozzles**, nothing underneath | **Conflict:** from the centre, each nozzle is ~1.5 m from the wall and the bags. **Asked** whether that works in practice (lower pressure, aim up or along the diagonals) |
+| Water feed | **Gravity from the 100 L tank is fine**, through the filter and UV. A float valve refills the nozzle's reservoir; with clean water and frequent use it needs no flushing | **0.05-0.2 MPa** at the unit (0.1 recommended); above 0.2 it leaks | **Conflict:** 0.05 MPa is ~5 m of water. Our tank sits on the pre-con floor and the unit hangs high in the fruiting room, so gravity can't lift the water. Likely a small pump, pressure tank and regulator, or the tank mounted above the unit. **Asked** |
+| Water purity | Tap water through the 5 µm filter and UV is fine | Operating conditions: **0.07-10 µS/cm** (about 5-7 on a TDS meter, near deionised) | **Asked** Patrick to confirm in writing that filtered tap water is OK for the nozzles and the warranty. TDS reading to send |
+| Air dryness | Air kit covers it; a dryer is probably not needed | Dew point 10 °C; free of oil and dust; 0.2-0.5 MPa (0.3 rated) | Air compressed in a 30-38 °C shed, then piped through the 12-14 °C pre-con room, will condense in the line. Proposed: put the air kit in the pre-con room, after the cold section, and drain it into the drip tray. **Asked** |
+| Air use and compressor | 58 L/min at 0.3 MPa for the two-nozzle unit. Compressor recommendation to follow | 29 NL/min per nozzle; compressor motor **0.75 kW for two nozzles** | Matches our estimate. A 40 L "silent" unit (130-150 L/min) is ample |
+| Solenoid valve | 220 V, 10 A; **no drips** when it shuts off | Fit it immediately before the unit; otherwise the spray turns coarse or drips when it stops (or add an air-relief valve) | **Asked** if 1-2 m of hose with the 3-way valve in the pre-con room is OK; otherwise a 230 V valve sits in the wet room (IP-rated, through the fog interlock) |
+| Upkeep | | Clean the nozzles and the air and water strainers monthly; check the air pressure and that the solenoid switches. Nozzle parts and the filter, regulator and valve wear parts last about 2-5 years | A monthly job, like the high-pressure nozzle check |
 
-**Effect on the comparison:** the AKIMist is still the cheaper system up front, but it gains a water kit, possibly RO plus a deioniser, and a placement question that could rule it out in a room this small. The decision waits for Tecpro's answers on placement and water purity.
+**Effect on the comparison:** the AKIMist is still the cheaper system up front. Three points are still open: the spray distance in a 3 m room, how the water reaches the unit (likely a small pump), and keeping the air line dry. The decision waits for Tecpro's second round of answers.
 
 ## Part 2: Intake filter
 
