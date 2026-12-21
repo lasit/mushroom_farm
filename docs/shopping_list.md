@@ -62,7 +62,7 @@ No software to buy: the program is built with free tools (arduino-cli), and uplo
 | ☐ | 150 mm elbows (2) and 1.5 m semi-rigid duct | 1 lot | Intake run on the shed side: filter box → fan → flap → P4 | Bunnings or Mitre 10 | $40 |
 | ☐ | 150 mm elbow, 0.6 m insulated flex, small grille | 1 lot | Pre-con side of P4: turns the fresh air up a short insulated riser so it is released high, under the split (condensation fix) | Pure Ventilation, Universal Fans or Bunnings | $45 |
 | ☐ | Duct clamps 150 mm, aluminium tape, wall flanges/grilles | 1 lot |  | Bunnings | $75 |
-| ☐ | Intake filter box, **HEPA-ready**: one 592 × 287 frame (stood upright), deep slot (~300 mm) for an F7 bag now (F9 or H13 later), separate G4 slot, gasketed seal, pressure taps, 150 mm round outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. See [fog and filter options](./fog_and_filter_options.md#part-2-intake-filter) | [Camfil](https://www.camfil.com/en-au/) (ducted housings), [AES Environmental](https://www.aesenvironmental.com.au/product-showcase/air-filtration/) or [Filter Makers](https://filtermakers.com.au/), by quote | $400 |
+| ☐ | Intake filter box, **HEPA-ready**: one 592 × 287 frame (stood upright), deep slot (~550 mm, for a 520 mm F9 bag later) for an F7 bag now (F9 or H13 later), separate G4 slot, gasketed seal, pressure taps, 150 mm round outlet | 1 | Shed side of the pre-con far end wall, before the supply fan. See [fog and filter options](./fog_and_filter_options.md#part-2-intake-filter) | Filters and two stainless holding frames: [Camfil](https://www.camfil.com/en-au/) (quoted Dec 2026, [offer](./fog_and_filter_options.md#camfils-offer-dec-2026)). Box: Air Diffusion Agencies, [AES Environmental](https://www.aesenvironmental.com.au/product-showcase/air-filtration/) or [Filter Makers](https://filtermakers.com.au/) by quote, or a sealed DIY plenum | $400 |
 
 ### Pressure-switch tubes: how to make them
 
@@ -176,7 +176,7 @@ See [the hole method](./sop_wall_holes_method.md). The builder may supply some o
 | **Bunnings** | Tank, fittings, semi-rigid duct, clamps, tape, flanges, sealant, gap foam, grommets, traps, cowl, elbows |
 | **Ventilation shop** (Pure Ventilation, Universal Fans) | Insulated flex duct, Y-junction, grille, collars |
 | **Refrigeration wholesaler** (e.g. Actrol) | Armaflex insulation and tape, duct-seal putty |
-| **Filter supplier** (Camfil, AES Environmental, Filter Makers) | Intake filter housing, G4 + F7 filters |
+| **Filter supplier** (Camfil, quoted) and **box maker** (Air Diffusion Agencies, AES Environmental, Filter Makers) | G4 + F7 filters and holding frames (Camfil); intake filter housing (box maker) |
 | **JB Hi-Fi / Amazon AU, Shelly store** | Home Assistant sensors, Shelly input |
 | **ActiveVista or CoolBot Australia** (online) | CoolBot Pro |
 | **Local AC installer** | 3.5 kW split, supplied and installed |
