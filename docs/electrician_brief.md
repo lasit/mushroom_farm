@@ -64,7 +64,7 @@ Everything starts at the controller box. Holes and conduits are already in the w
 | CO₂ + temperature/RH sensors | **Inside the fruiting room**, hung in the aisle | — | 24 V + 4-20 mA, shielded (via P3a) |
 | Pre-con temperature transmitter, tank-low float, leak float | Inside the pre-con room | — | Via P8a |
 | UV sterilizer | Inside the pre-con room, back wall | IP65 outlet, high | — |
-| Fog pump (high-pressure option) **or** AKIMist solenoid valve (dry-fog option) | Inside the pre-con room, above the tank | Pump: IP65 outlet at least 300 mm off the floor, through the fog interlock. Valve: voltage to be confirmed | — |
+| Fog pump (high-pressure option) **or** AKIMist solenoid valve (dry-fog option) | Inside the pre-con room, above the tank | Pump: IP65 outlet at least 300 mm off the floor, through the fog interlock. Valve: 230 V AC coil (Tecpro's 3-way valve unit), through the fog interlock. The maker wants it right at the nozzle, which may put it inside the fruiting room: position to be confirmed | — |
 | Door switches, both rooms | Outside the door frames | — | Switch pairs |
 | Network | Cat6 from the house router to the switch in the box | — | — |
 

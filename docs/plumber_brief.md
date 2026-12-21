@@ -14,7 +14,7 @@ A 2.0 × 1.2 m insulated pre-con room (cold, 12-14 °C) holds a **100 L lidded t
 | **Valves on the feed** | Isolation valve (outside the room, easy to reach), **pressure-limiting valve (~350 kPa)** to protect the float valve, and a **dual check valve** (backflow: the tank must never flow back into the drinking supply). Keep an air gap: float-valve outlet above the overflow. |
 | **Drip-tray drain + tank overflow** | One 25 mm line from the tray (it takes the overflow too), falling all the way along the back and far walls to hole **P9** (far end wall, 150 mm from the front, 100 mm high), **with a trap**, then to a suitable drain point outside the room*. Please advise where it should discharge. |
 | **Split condensate** | Done by the split installer (own brick hole B3, with a trap). No work for you. |
-| **AKIMist fog (if chosen)** | Its nozzle may need a low-pressure water feed from the tank or the mains; details to follow from the fog supplier (Tecpro). |
+| **AKIMist fog (if chosen)** | Its nozzle needs a **regulated low-pressure feed, 0.5-2 bar (set about 1 bar)**, through a strainer and a 5 µm filter: from the mains through a regulator (with backflow protection), or from the tank with a small pump and pressure tank. It may also need RO-treated water. Which one is still being settled with the fog supplier (Tecpro). |
 
 The fruiting room already has a floor drain.
 
