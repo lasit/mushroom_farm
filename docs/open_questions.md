@@ -9,8 +9,8 @@
 | ☐ | **Tecpro** | Quote, first answers, brochure and manual received Dec 2026 (two nozzles in the room's centre; 220 V valve; ~10 weeks; 12-month warranty). Second round sent 21 Dec 2026: the **4 m spray clearance in a 3 m room**; **water feed pressure** (gravity can't lift water from the floor tank to the unit); the **water purity spec (0.07-10 µS/cm)**; **air dryness** (condensation through the cold pre-con room); solenoid valve distance; their compressor recommendation | Fog decision | [Fog options: formal quote](./fog_and_filter_options.md#tecpros-formal-quote-and-the-akimist-manual-21-dec-2026) |
 | ☐ | **Coolmist, Mistafog** | High-pressure fog quotes | Fog decision | [Fog options](./fog_and_filter_options.md) |
 | ☐ | **SCHNAP, iSupply Electrical** | Fan quotes sent 22 Dec 2026: 2 × Jetline EcoWatt 150, 1 × Centro EC 200 (or a 200 mm Jetline), 3 × SJK150 flaps, freight to Darwin. SCHNAP's web price that day: $865.70 each | Fan order | [Ordering plan](./ordering_plan.md) |
-| ☐ | **Blauberg Australasia** | Centro EC 200 price, nearest stockist, lead time, 0-10 V control, all-day running at ~90 % RH (drafted 22 Dec 2026) | Recirculation fan | [Ordering plan](./ordering_plan.md) |
-| ☐ | **ESIS** (Vaisala) | Quote for the HMT120 + HMP110, a spare HMP110, a GMW90 CO₂ transmitter (0-2000 ppm, 4-20 mA) and a spare, freight, and the probe calibration price (drafted 22 Dec 2026). Decides Vaisala or Dwyer for CO₂ | Sensor order | [Sensors](./automation_system.md#co2-sensor) |
+| ☐ | **Blauberg Australasia** | Centro EC 200 price, nearest stockist, lead time, 0-10 V control, all-day running at ~90 % RH (sent 22 Dec 2026) | Recirculation fan | [Ordering plan](./ordering_plan.md) |
+| ☐ | **ESIS** (Vaisala) | Quote for the HMT120 + HMP110, a spare HMP110, a GMW90 CO₂ transmitter (0-2000 ppm, 4-20 mA) and a spare, freight, and the probe calibration price (sent 22 Dec 2026). Decides Vaisala or Dwyer for CO₂ | Sensor order | [Sensors](./automation_system.md#co2-sensor) |
 
 ## 2. Decisions
 
@@ -25,8 +25,8 @@
 
 | ☐ | Supplier | Question | Why | Detail |
 |---|---|---|---|---|
-| ☐ | **Fantech** (Jetline EcoWatt 150 ×2) | How do I set it to the external 0-10 V signal instead of its internal speed pot? Is the control 0 V (GND) isolated from mains, so it can be joined to the controller's 0 V? | The Opta (A0602) drives it with 0-10 V | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
-| ☐ | **Blauberg** (Centro EC 200) | The same two questions, and what speed it runs at with 0 V | Same | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
+| ☐ | **Fantech** (Jetline EcoWatt 150 ×2) | How do I set it to the external 0-10 V signal instead of its internal speed pot? Is the control 0 V (GND) isolated from mains, so it can be joined to the controller's 0 V? **Not asked in the 22 Dec 2026 quote emails to SCHNAP and iSupply:** ask when they reply (they can pass it to Fantech), or email Fantech directly, before ordering | The Opta (A0602) drives it with 0-10 V | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
+| ☐ | **Blauberg** (Centro EC 200) | The same two questions, and what speed it runs at with 0 V. The 22 Dec 2026 email asked only whether 0-10 V control works: ask the isolated 0 V and the speed at 0 V when Blauberg replies | Same | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
 | ☐ | **CO₂ sensor** (element14 / Dwyer CDT) | Order the 4-20 mA output, 24 V DC powered version; self-calibration (ABC) can be turned off | A0602 channel set to 4-20 mA input | [Sensors](./automation_system.md#co2-sensor) |
 | ☐ | **ESIS** (Vaisala HMT120) | 2-wire 4-20 mA version for temperature and RH, plus a spare HMP110 probe | Fruiting room sensor | [Sensors](./automation_system.md#temperature--humidity-sensor) |
 | ☐ | **Pre-con temperature** | Pt100 **with** a 4-20 mA head or DIN transmitter (the A0602 could read a bare 3-wire Pt100, but the transmitter is more robust over the cable run) | UI04 | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
