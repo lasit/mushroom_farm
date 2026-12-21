@@ -173,7 +173,7 @@ Industry guidance for growing rooms is a pre-filter plus a MERV 13 final filter,
 The filter is cheap to change. The **box** decides what you can fit later. Ask for:
 
 1. **A large face: one standard 592 × 287 mm frame** (a "half-size" frame, stood upright so it fits beside the wall). At our 28-250 m³/h, air moves through it at only 0.05-0.4 m/s. Even an F9 or an H13 then adds little resistance, and the supply fan copes. A full 592 × 592 frame is lower again, but it sticks out about 0.6 m from the wall.
-2. **A deep slot**, about 300 mm or more, that takes an F7 bag today and an F9 bag or a compact H13 box filter later. Same slot, no rebuild.
+2. **A deep slot** that takes an F7 bag today and an F9 bag or a compact H13 box filter later. Same slot, no rebuild. Camfil's F9 bag is 520 mm deep, so allow **about 550 mm** ([Camfil's offer](#camfils-offer-dec-2026)).
 3. **A separate front slot for the G4 panel.**
 4. **A gasketed, clamped filter seal.** A HEPA filter only works if no air sneaks round its edges.
 5. **Round 150 mm outlet, and pressure taps** before and after the filters, for the dirty-filter switch (UI05).
@@ -191,3 +191,24 @@ The filter is cheap to change. The **box** decides what you can fit later. Ask f
 ### Cost
 
 A HEPA-ready 592 × 287 housing costs more than a small 300 × 300 box: budget **~$400 instead of $200**, by quote from Camfil, AES Environmental or Filter Makers. Later, an F9 bag is ~$80-150 and an H13 compact ~$300-500. These are estimates: get quotes.
+
+### Camfil's offer (Dec 2026)
+
+Camfil Australia replied with the filters and a holding frame, but **not a housing**. For the ductwork and the outside louvre they point to **Air Diffusion Agencies**. Prices stay off this public page; the filters and frames came in **well under the estimates above**, and freight to Darwin is extra.
+
+| Part | Camfil part | Size (W × H × D, mm) | Fits our plan? |
+|---|---|---|---|
+| Holding frame, with P-clips and gasket, one per filter | Universal Holding Frame, galvanised (HFGI12242) or 304 stainless (HFSS12242) | 610 × 305 × 50 | Yes: a flat frame that takes a half-size (592 × 287) filter. **Choose stainless**: shed air in Darwin is humid |
+| G4 pre-filter | 30/30 2", 049880006 | 289 × 594 × 44 | Yes |
+| F7 bag | "S-Flo" bag, 36x7005CN01 | 380 deep | Yes, but the datasheet sent is for the **Hi-Flo II** range, whose half-size F7 at 380 mm is 3152063. **Ask** which bag it is and for its datasheet |
+| F9 bag (upgrade 1) | Hi-Flo II, 3155018 | 287 × 592 × **520** | Yes, if the box allows **~550 mm** behind the frame (not ~300 mm as first planned) |
+| H13 HEPA (upgrade 2) | Absolute VEXL V-bank, ABV3321131000 | **610 × 305** × 292 | Yes, but it has a different face from the bags and needs its own mounting frame (AC-1) and clamps |
+
+**What the datasheets say at our airflow (28-250 m³/h):**
+- **The filters are big for the job.** Their rated flows are 1,700 m³/h for the half-size bags and 1,800 m³/h for the H13, so we run at 15 % of that or less. Their resistance is small at our flow: roughly 15 Pa for the F7 and 35 Pa for the H13 at full fan, scaled from the datasheet figures (95 and 240 Pa at rated flow). The supply fan copes even with HEPA.
+- **The dirty-filter switch (UI05):** set it from the clean reading as planned (clean + ~100 Pa), not from the datasheets' "final pressure drop" figures, which assume full rated flow.
+
+**What changes in the plan:**
+- **The box is still to source.** Camfil's frames are flat 50 mm frames, not the sealed, deep-slot box we specified. Options: Air Diffusion Agencies (Camfil's suggestion), AES Environmental or Filter Makers, or a simple sealed plenum (sheet metal or sealed ply) with Camfil's frame across it, an access door and the two pressure taps.
+- **The box must be deep enough for the F9 bag** (520 mm, plus ~30 mm clearance), and take the HEPA's 610 × 305 frame later in the same section.
+- **Two frames, one behind the other:** G4 panel in the first, bag in the second, so the G4 can be changed without touching the bag.

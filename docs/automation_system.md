@@ -1108,7 +1108,7 @@ Prevents contamination from the shed air entering the pre-conditioning room. **L
 | Insect mesh | Stainless steel, removable |
 | Pre-filter | G4 pleated panel (>10um) |
 | Fine filter | F7 pocket/bag (>1um, 80-90% mold spores) |
-| Housing | **HEPA-ready**: one 592 × 287 frame (stood upright; about 350 × 650 × 450 overall), a deep slot (~300 mm) that takes an F7 bag now and an F9 bag or compact H13 later, a separate G4 slot, gasketed clamped seal, pressure taps, 150 mm round outlet to the supply fan; changed from the shed side. See [fog and filter options](./fog_and_filter_options.md#part-2-intake-filter) |
+| Housing | **HEPA-ready**: one 592 × 287 frame (stood upright; about 350 × 650 × 700 overall, estimate), a deep slot (~550 mm, for a 520 mm F9 bag; [Camfil's offer](./fog_and_filter_options.md#camfils-offer-dec-2026)) that takes an F7 bag now and an F9 bag or compact H13 later, a separate G4 slot, gasketed clamped seal, pressure taps, 150 mm round outlet to the supply fan; changed from the shed side. See [fog and filter options](./fog_and_filter_options.md#part-2-intake-filter) |
 
 **Filter Path:**
 ```
