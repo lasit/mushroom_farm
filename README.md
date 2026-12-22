@@ -36,6 +36,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Automation System](./docs/automation_system.md) | Arduino Opta RS485 controller (I/O map), sensors, wiring, power distribution, humidity/climate control, and BOM |
 | [Services Layout](./docs/services_layout.md) | All trades: where every cable, pipe and duct runs, room by room |
 | [Farm Drawings (PDF)](./docs/drawings/farm_drawings.pdf) | All trades: site plan, pre-con room, fruiting room, services (A3). [How to regenerate](./tools/freecad/README.md) |
+| [Filter Box and Exhaust Drawings (PDF)](./docs/drawings/filter_box_and_exhaust.pdf) | Sheet-metal supplier: 2D and 3D of the intake filter box and the exhaust louvre (A3, draft for pricing). Made by `tools/filter_box_drawings.py` |
 | [3D Climate System Model](./tools/model/index.html) | Interactive 3D model of both rooms in the garage, with live simulation |
 | [Climate System Animation](./tools/climate_system_animation.html) | Interactive 2D animation of the pre-con and fruiting room airflow, cooling, fog and CO2 control (open in a browser) |
 | [3D Layout Data](./tools/model/layout.json) | Room and component positions in metres, air paths and I/O mapping for the 3D model |

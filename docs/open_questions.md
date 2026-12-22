@@ -18,7 +18,7 @@
 |---|---|---|---|
 | ☐ | **Fog system: high-pressure pump or AKIMist** | Section 1 | Fog relay load, compressor and its outside outlet, holes B4 and P10, when to place the RS order |
 | ☑ | **Controller: Arduino Opta RS485** (decided Dec 2026; AI-written code) | [Controller options](./controller_ai_options.md) | Done: every doc, the shopping list and the wiring now use the Opta ([Opta system](./opta_system.md)). The LOGO! build stopped at Stage 6 (Stages 1-5 tested) and is archived |
-| ☐ | **Intake filter box**: a quote from Air Diffusion Agencies (Camfil's suggestion), AES Environmental or Filter Makers, or a sealed DIY plenum around Camfil's holding frames. Deep enough for a 520 mm F9 bag | Box quotes | Camfil supplies the filters and flat frames only ([Camfil's offer](./fog_and_filter_options.md#camfils-offer-dec-2026)) |
+| ☐ | **Intake filter box**: a quote from Air Diffusion Agencies (Camfil's suggestion), AES Environmental or Filter Makers, or a sealed DIY plenum around Camfil's holding frames. Deep enough for a 520 mm F9 bag. Draft drawings: [filter box and exhaust](./drawings/filter_box_and_exhaust.pdf) (box 850 long × 615 high × 310 wide inside). **Before it is made:** get the outside size of Camfil's AC-1 HEPA frame, choose the access side, and find a place for it: the box, fan, flap and elbow need about 1.6 m of wall, more than the 1000 × 350 mm in the [builder notes](./wall_holes_for_builder.md) | Box quotes | Camfil supplies the filters and flat frames only ([Camfil's offer](./fog_and_filter_options.md#camfils-offer-dec-2026)) |
 | ☐ | Enclosure: from the electrician or a Darwin wholesaler | Electrician quote | IP66, about 500 × 400 × 200 with mounting plate ([shopping list](./shopping_list.md)) |
 
 ## 3. Ask before buying
