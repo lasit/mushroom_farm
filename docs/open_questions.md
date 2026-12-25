@@ -32,7 +32,7 @@
 | ☐ | **ESIS** (Vaisala HMT120) | 2-wire 4-20 mA version for temperature and RH, plus a spare HMP110 probe | Fruiting room sensor | [Sensors](./automation_system.md#temperature--humidity-sensor) |
 | ☐ | **Pre-con temperature** | Pt100 **with** a 4-20 mA head or DIN transmitter (the A0602 could read a bare 3-wire Pt100, but the transmitter is more robust over the cable run) | UI04 | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
 | ☐ | **Floats** (tank low, leak) | Single contact, closed when OK, rated for 24 V DC at low current (reed type is fine) | 24 V fog interlock | [Compatibility check](./automation_system.md#opta-compatibility-check-dec-2026) |
-| ☐ | **Camfil** (filters) | **Outside size of the AC-1 HEPA frame** (not asked yet). Answered 22 Dec 2026: the S-Flo F7 bag is confirmed by its datasheet; the AC-1 price is the frame only, clamps are separate. Coming in the new year: the stainless frame price and the official quote | Finish the box, then order the filters and frames | [Camfil's offer](./fog_and_filter_options.md#camfils-offer-dec-2026) |
+| ☐ | **Camfil** (filters) | **Outside size of the AC-1 HEPA frame, with its clamps on** (asked 26 Dec 2026; Camfil is closed until January). Answered 22 Dec 2026: the S-Flo F7 bag is confirmed by its datasheet; the AC-1 price is the frame only, clamps are separate. Coming in the new year: the stainless frame price and the official quote | Finish the box, then order the filters and frames | [Camfil's offer](./fog_and_filter_options.md#camfils-offer-dec-2026) |
 | ☐ | **CoolBot** | Is the chosen split model on CoolBot's current compatible list? | Cooling | [Cooling unit brief](./cooling_unit_contractor_brief.md) |
 
 ## 4. For the electrician and solar installer

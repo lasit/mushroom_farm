@@ -213,7 +213,7 @@ Camfil Australia replied with the filters and a holding frame, but **not a housi
 | G4 pre-filter | 30/30 2", 049880006 | 289 × 594 × 44 | Yes |
 | F7 bag | "S-Flo" bag, 36x7005CN01 | 287 × 592 × 380, 3 pockets | Yes: confirmed by the S-Flo datasheet Camfil sent on 22 Dec 2026 |
 | F9 bag (upgrade 1) | Hi-Flo II, 3155018 | 287 × 592 × **520** | Yes, if the box allows **~550 mm** behind the frame (not ~300 mm as first planned) |
-| H13 HEPA (upgrade 2) | Absolute VEXL V-bank, ABV3321131000 | **610 × 305** × 292 | Yes, but it has a different face from the bags and needs its own mounting frame (AC-1). The clamps are sold separately. **Still to ask:** the frame's outside size, to check it fits the box |
+| H13 HEPA (upgrade 2) | Absolute VEXL V-bank, ABV3321131000 | **610 × 305** × 292 | Yes, but it has a different face from the bags and needs its own mounting frame (AC-1). The clamps are sold separately. **Asked 26 Dec 2026, waiting for the answer:** the frame's outside size, to check it fits the box |
 
 **What the datasheets say at our airflow (28-250 m³/h):**
 - **The filters are big for the job.** Their rated flows are 1,700 m³/h for the half-size bags and 1,800 m³/h for the H13, so we run at 15 % of that or less. Their resistance is small at our flow: roughly 15 Pa for the F7 and 35 Pa for the H13 at full fan, scaled from the datasheet figures (95 and 240 Pa at rated flow). The supply fan copes even with HEPA.
