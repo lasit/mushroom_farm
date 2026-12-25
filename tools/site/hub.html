@@ -98,9 +98,10 @@ const D=/*DATA*/null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const main=$('main'),nav=$('nav');
-const TRADES=[['Builder','wall-holes-for-builder'],['Core driller','sop-wall-holes-method'],['Split installer','cooling-unit-contractor-brief'],['Electrician','electrician-brief'],['Plumber','plumber-brief'],['Fog supplier','fog-and-filter-options']];
+const ext=h=>h.startsWith('http')||h.endsWith('.pdf');   // leaves the hub: open in a new tab
+const TRADES=[['Builder','wall-holes-for-builder'],['Core driller','wall-holes-for-builder'],['Split installer','cooling-unit-contractor-brief'],['Electrician','electrician-brief'],['Plumber','plumber-brief'],['Fog supplier','fog-and-filter-options'],['Filter box maker','contractor-packs']];
 
-nav.innerHTML='<a class="home" href="#home">Home</a>'+D.groups.map(g=>`<h3>${esc(g.name)}</h3>`+g.items.map(i=>`<a href="${esc(i.href)}"${i.href.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(i.label)}${i.href.startsWith('http')?' ↗':''}</a>`).join('')).join('');
+nav.innerHTML='<a class="home" href="#home">Home</a>'+D.groups.map(g=>`<h3>${esc(g.name)}</h3>`+g.items.map(i=>`<a href="${esc(i.href)}"${ext(i.href)?' target="_blank" rel="noopener"':''}>${esc(i.label)}${ext(i.href)?' ↗':''}</a>`).join('')).join('');
 
 function home(){
   main.className='';
@@ -108,7 +109,7 @@ function home(){
   <p>Briefs for each contractor, the drawings, the shopping list and the live 3D model. Ready to call someone? Start with what to send them.</p>
   <div class="trades"><a class="main" href="#contractor-packs">Who gets what</a>${TRADES.map(([t,r])=>`<a href="#${r}">${esc(t)}</a>`).join('')}</div></div>
   <a href="#model-3d" aria-label="Open the 3D model"><img src="hero.jpg" alt="3D model of the pre-con room and fruiting room in the garage"></a></section>`+
-  D.groups.map(g=>`<section class="grp"><h2>${esc(g.name)}</h2><div class="cards">${g.items.map(i=>`<a href="${esc(i.href)}"${i.href.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${esc(i.label)}${i.href.startsWith('http')?' ↗':''}</b><span>${esc(i.desc)}</span></a>`).join('')}</div></section>`).join('')+
+  D.groups.map(g=>`<section class="grp"><h2>${esc(g.name)}</h2><div class="cards">${g.items.map(i=>`<a href="${esc(i.href)}"${ext(i.href)?' target="_blank" rel="noopener"':''}><b>${esc(i.label)}${ext(i.href)?' ↗':''}</b><span>${esc(i.desc)}</span></a>`).join('')}</div></section>`).join('')+
   `<p class="foot">Built from the project files on ${esc(D.built)}. The pages update together when the project changes.</p>`;
 }
 function app(r){
@@ -119,9 +120,9 @@ function app(r){
 function drawings(){
   main.className='doc';
   const names=['Sheet 1: site plan','Sheet 2: pre-con room and wall holes','Sheet 3: fruiting room','Sheet 4: services'];
-  main.innerHTML=`<h1>Drawings</h1><p>The A3 set for the contractors. Pinch or open a sheet on its own to zoom. To send them, attach the <a href="${esc(D.pdf)}" target="_blank" rel="noopener">PDF of all sheets</a> (A3, about 9 MB).</p>`+
+  main.innerHTML=`<h1>Drawings</h1><p>The A3 set for the contractors. Pinch or open a sheet on its own to zoom. To send them, attach the <a href="${esc(D.pdf)}" target="_blank" rel="noopener">PDF of all sheets</a> (A3, about 9 MB).</p><p>For the holes and the filter box, see also the <a href="drawings/wall_holes.svg" target="_blank" rel="noopener">wall holes diagram</a> and the <a href="drawings/filter_box_and_exhaust.pdf" target="_blank" rel="noopener">filter box drawings</a>.</p>`+
   D.sheets.map((s,i)=>`<div class="sheet"><h2>${esc(names[i]||s)}</h2><a href="drawings/${esc(s)}" target="_blank" rel="noopener"><img src="drawings/${esc(s)}" alt="${esc(names[i]||s)}" loading="lazy"></a></div>`).join('')+
-  `<div class="sheet"><h2>Wall holes (pre-con room)</h2><img src="drawings/wall_holes.svg" alt="Wall holes drawing" loading="lazy"></div>`;
+  `<div class="sheet"><h2>Wall holes (pre-con room)</h2><a href="drawings/wall_holes.svg" target="_blank" rel="noopener"><img src="drawings/wall_holes.svg" alt="Wall holes drawing" loading="lazy"></a></div>`;
 }
 function emailList(){
   main.className='doc';
@@ -147,14 +148,15 @@ async function doc(r,anchor){
   el?el.scrollIntoView():scrollTo(0,0);
 }
 function checklist(r){
-  const bs=[...main.querySelectorAll('input[type=checkbox]')];
+  const bs=[...main.querySelectorAll('input[type=checkbox]:not([disabled])')];
   if(!bs.length)return;
-  const k='chk:'+r;let st={};
+  const k='chk2:'+r;let st={};   // ticks are kept by the step's own words, so a new step doesn't move them
+  const seen={};const keys=bs.map(b=>{const li=b.closest('li,tr')?.cloneNode(true);li?.querySelectorAll('ul,ol').forEach(u=>u.remove());const t=(li?.textContent||'').trim().replace(/\s+/g,' ').slice(0,90);seen[t]=(seen[t]||0)+1;return t+'#'+seen[t]});
   try{st=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
   const p=document.createElement('p');p.id='prog';main.prepend(p);
   const upd=()=>p.textContent=bs.filter(b=>b.checked).length+' of '+bs.length+' done';
-  bs.forEach((b,i)=>{b.id='c'+i;b.checked=!!st[i];b.setAttribute('aria-label','done');
-    b.addEventListener('change',()=>{st[i]=b.checked;try{localStorage.setItem(k,JSON.stringify(st))}catch(e){}upd()})});
+  bs.forEach((b,i)=>{b.id='c'+i;if(keys[i] in st)b.checked=!!st[keys[i]];b.setAttribute('aria-label','done');
+    b.addEventListener('change',()=>{st[keys[i]]=b.checked;try{localStorage.setItem(k,JSON.stringify(st))}catch(e){}upd()})});
   upd();
 }
 let cur='';

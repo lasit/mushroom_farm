@@ -33,6 +33,7 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 |----------|-------------|
 | [Contingency Plan](./docs/contingency_plan.md) | **If this happens, do this:** cooling, fans, fog, power, water, sensors or controller failed; how long you have, and what to do first |
 | [Spare Parts](./docs/spare_parts.md) | What to keep on the shelf, how many, what each part covers, and what it costs |
+| [Fan and Flap Bench Test](./docs/sop_fan_flap_bench_test.md) | Before ordering the rest or cutting a hole: test one real fan and one real flap |
 | [Routine Checks and Maintenance](./docs/sop_routine_checks.md) | Daily, weekly, monthly and yearly jobs, with how to do them, and the growing procedures still to write |
 
 ### The rooms

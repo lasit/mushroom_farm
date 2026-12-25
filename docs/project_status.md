@@ -14,7 +14,9 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 | Fans: Fantech Jetline EcoWatt 150 (exhaust, supply) and Blauberg Centro EC 200 (recirculation), 0-10 V | [Automation system](./automation_system.md) |
 | Controller: **Arduino Opta RS485**, AI-written C++ in the repo | [Why the Opta](./controller_ai_options.md), [Opta system](./opta_system.md) |
 | Fog interlocks hard-wired at 24 V (tank float, leak float, 30-min timer), independent of the program | [Electrician brief](./electrician_brief.md) |
-| Fan-failure switches: Dwyer ADPS. Fan proving: trust the switches above 30 %, plus an hourly bump | [Control sequences](./control_sequences.md) |
+| Fan-failure switches: one per fan. Fan proving: trust them above 30 %, plus an hourly bump. **Reopened 25 Dec 2026:** the Dwyer ADPS models and the check speed may not suit these fans, so both wait for the [bench test](./sop_fan_flap_bench_test.md) | [Control sequences](./control_sequences.md) |
+| The two right-hand racks stand 500 mm from the back wall, clear of the cold-air gap (owner, 26 Dec 2026) | [Automation system](./automation_system.md#layout-fabric-sock-along-the-ceiling) |
+| Fog: plan on one AKIMist unit with 1 or 2 nozzles, not 4 (owner, 26 Dec 2026). Order it only after Tecpro's answers | [Fog options](./fog_and_filter_options.md) |
 | Bag tracking by position (rack/shelf), no per-bag labels in year one | [Farm management plan](./farm_management_plan.md) |
 | First year up to ~30 kg/week; 50 kg later | [Production model](./production_model.md) |
 | Fans to full at 1000 ppm CO₂? **Waits for the bag heat test**, not needed below ~30 kg/week | [Open questions §7](./open_questions.md#7-production) |
@@ -29,14 +31,15 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 - The production flow model and simulator, joined to the room climate model.
 - The bag heat test procedure. The farm management plan (records, software, sales, NT Health).
 - An independent review of the controller work by six reviewers; all fixes are merged.
+- An independent check of the airflow (25 Dec 2026): the design works, with an open gap at hole P1 instead of a sealed Y-junction. The real fan speeds and pressure switches wait for the [fan and flap bench test](./sop_fan_flap_bench_test.md). Farm drawing sheets 1 to 4 were redrawn the same day, with the building sizes from the owner's 2022 plan. The exhaust hole B1 waits for a pillar to be measured.
 - The website: https://lasit.github.io/mushroom_farm/, rebuilt automatically from `main`.
 
 ## 4. What's next, in order
 
-1. **Fog decision.** Chase **Tecpro** (AKIMist answers) and **Coolmist / Mistafog** (quotes), then choose ([open questions §1-2](./open_questions.md#1-waiting-for-replies)).
+1. **Fog.** The plan is the AKIMist. Chase **Tecpro** for the answers, then order it. High-pressure fog (Coolmist / Mistafog) is only the fallback ([open questions §1-2](./open_questions.md#1-waiting-for-replies)).
 2. **Supplier questions before buying:** Fantech and Blauberg (0-10 V mode, isolated 0 V), CO₂ sensor version, HMT120, pre-con Pt100 transmitter, floats, the CoolBot compatible list ([§3](./open_questions.md#3-ask-before-buying)).
 3. **Quotes:** builder, 2-3 split installers, electrician (and the solar installer's inverter questions), plumber ([build order, phase 0](./build_order_checklist.md)).
-4. **Orders:** the Opta set (Core Electronics), the RS cart, the interstate items first ([ordering plan](./ordering_plan.md)).
+4. **Orders:** nothing yet for the flap: the supplier must first confirm that it opens at low airflow. Then one fan and one flap for the [bench test](./sop_fan_flap_bench_test.md); the other fans, flaps and the pressure switches wait for it. Then the Opta set (Core Electronics), the RS cart, the interstate items first ([ordering plan](./ordering_plan.md)).
 5. **When the Opta arrives:** the one-afternoon bench test ([ordering plan §4](./ordering_plan.md#4-bench-test-on-arrival-one-afternoon), [Opta program §8](./opta_program.md#8-still-to-do)).
 6. **Build**, following the [build order checklist](./build_order_checklist.md).
 7. **Before the first rack goes in:** Home Assistant reads the Opta (the register map is in [Opta program §6](./opta_program.md#6-home-assistant-the-modbus-register-map)), with phone alarms and backups.

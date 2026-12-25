@@ -2,6 +2,8 @@
 
 *Dec 2026. How to cut, fix, seal and insulate every hole in the pre-con room, the fruiting room and the brick walls. Where each hole goes: [wall_holes_for_builder.md](./wall_holes_for_builder.md). Materials: [shopping list](./shopping_list.md) section 8.*
 
+> **Don't cut any hole yet.** Every hole waits until our [fan and flap bench test](./sop_fan_flap_bench_test.md) has passed, because the result could still change the duct holes. We will tell you when to start. A price now is welcome.
+
 ## Why it matters
 
 The pre-con room is a small coolroom (12-14 °C) standing in a Darwin shed (31 °C, dew point 25 °C). Its supply fan pushes filtered air into it, so it runs slightly above shed pressure, and the fruiting room runs slightly below. A badly made hole does two kinds of damage:
@@ -34,7 +36,7 @@ So every hole gets the same treatment, in the same order.
 
 **Never use an angle grinder** on the panels. The hot sparks burn the paint and leave rust spots on the steel skins, and they can melt or scorch a polystyrene (EPS) foam core.
 
-**Safety:** safety glasses (metal swarf), gloves (cut skin edges are razor sharp), dust mask when cutting foam or coring brick. Isolate the power before cutting near any existing cable. Check the existing fruiting room wall for cables before cutting P1, P2, P3a, P3b and F1.
+**Safety:** safety glasses (metal swarf), gloves (cut skin edges are razor sharp), dust mask when cutting foam or coring brick. Before cutting near any cable, switch its circuit off at the board and have the electrician prove it dead with a tester. Near the split, switch the split off too, at its isolator. Check the existing fruiting room wall for cables before cutting P1, P2, P3a, P3b and F1.
 
 ## Materials
 
@@ -42,7 +44,7 @@ So every hole gets the same treatment, in the same order.
 - **Low-expansion polyurethane gap foam** (the "window and door" type). Ordinary high-expansion foam can bulge the thin steel skins.
 - **Air-conditioning duct-seal putty**: the grey mouldable kind AC installers use around pipes.
 - **Closed-cell insulation (Armaflex) sheet and its tape** for cold ducts and pipes.
-- **150 mm galvanised flanged collars** for the duct holes.
+- **Two fixed 150 mm smooth tubes** (P1 and P4), **each as long as its wall is thick, plus 100 mm**, with loose flange rings. **Measure each wall first:** 200 mm for a 100 mm panel, 250 mm for a 150 mm one. P1 goes through the existing fruiting room wall, P4 through the new pre-con wall, so the two may differ. Also **150 mm flanged collars** (F1).
 - **Rubber grommets**, **25 mm conduit adaptors and locknuts**, **traps** for the drains, **an exterior cowl** for the exhaust.
 
 ## The method, step by step
@@ -86,30 +88,31 @@ Run a bead of sealant, or a thin layer of low-expansion foam, round the exposed 
 #### Duct holes: P1 (supply), P4 (fresh air in) and F1 (exhaust)
 
 ```
- pre-con side          panel (100 mm)          fruiting side
+ pre-con side       panel (100 or 150 mm)      fruiting side
                  ┌──────────────────────┐
-  duct ══════════╡ flanged collar  ░░░░░╞══════════ duct / Y-junction
-  (insulated)    │ sealant under flange │  foam fill between collar and panel core
+   50 mm ════════╡ fixed tube      ░░░░░╞════════ 50 mm
+   proud         │ sealant under flange │  foam fill between tube and panel core
                  └──────────────────────┘
 ```
 
 1. Cut the 160 mm hole (see [Cutting](#3-cut), above).
 2. Run a bead of sealant on the cut foam edge.
-3. Push a **150 mm galvanised flanged collar** into the hole from one side. Bed the flange on a bead of sealant and fix it with 4 short stainless self-drilling screws or pop rivets into the panel skin.
-4. Fill the ring gap between the collar and the foam core with low-expansion foam, from the other side. Trim it flush once it's cured.
-5. P1 and P4: fit a second collar from the other side (or use one long collar), so the duct and flap can be fixed on both sides.
-6. Slide the duct over the collar, clamp it, and tape the joint with aluminium tape.
-7. **Insulate (P1, the cold supply).** Wrap the duct and the collar in closed-cell insulation right up to the panel face, on both sides, and tape the insulation edges to the panel. No bare cold metal anywhere.
-8. Support the fans and ducts with their own brackets or hanging straps, not from the collar.
+3. **P1 and P4:** push the **fixed 150 mm tube** (wall thickness + 100 mm long) through until it stands **50 mm proud on both sides**, and slide **one** flange ring over one end. **F1:** push a 150 mm flanged collar in from one side. Bed the flange on a bead of sealant and fix it with 4 short stainless self-drilling screws or pop rivets into the panel skin.
+4. Fill the ring gap between the tube or collar and the foam core with low-expansion foam, from the side that is still open. Trim it flush once it's cured. Then close that side too: the second flange ring (or, for F1, the second collar) on its own bead of sealant.
+5. The tubes in P1 and P4 are now sealed in for good. Everything else clamps onto their ends and comes off again.
+6. Butt the next part against the tube end and join them with a rubber-sleeve clamp, no tape. (F1: slide the duct over the collar, clamp and tape it.) **The fruiting end of P1 stays open:** nothing is ever fixed to it, and the recirculation intake sits 100-150 mm away.
+7. **Insulate (P1, the cold supply).** Wrap the tube in closed-cell insulation from the panel face to its end, on both sides, and tape the insulation edges to the panel. No bare cold metal anywhere. On the pre-con side, fit the piece round the flap's clamp as a separate wrap held by tape, so it comes off and the clamp can be undone.
+   The open fruiting end may leave a few drops, so nothing stands under it: the right-hand racks start 500 mm from the back wall.
+8. Support the fans and ducts with their own brackets or hanging straps, not from the tube.
 
 F1 (exhaust) is not cold inside the room. Outside the room the exhaust duct carries cool, wet air through the warm shed, so insulate that run too, or it drips.
 
 #### Intake: P4 (fresh air in)
 
-1. Fit and seal the collars as above.
-2. Shed side: the filter box, supply fan and light backdraft flap connect to the collar with a short 150 mm duct and an elbow. Seal every joint with aluminium tape: any leak after the filter lets unfiltered air in.
-3. Inside: a 150 mm elbow on the collar, turning **up**, then a 0.6 m riser up the far end wall to a small grille at about 1.1 m, just below the split. **Insulate the riser** with closed-cell foam: the warm, humid shed air inside it would otherwise condense on its cold inner wall. Seal the collar to the panel all round. Why: released low, the shed air dripped on the cold walls and floor; released high, the split draws it straight into its coil.
-4. Support the fan and filter box on their own brackets, not on the collar.
+1. **Stand the parts first, then mark.** On the shed side: the filter box, an elbow turning up at the back corner, a riser, an elbow, then a short straight piece, the supply fan and the light backdraft flap (hinge at the top), all **level** above the box, then the last elbow. The riser is a straight piece about 400 mm long: measure it with the parts in place. Mark P4 where the last elbow meets the wall: about 1200 mm high and 980 mm from the **inside** face of the back wall (940 to 1020 works). From the shed side that is **1080 mm from the room's outside back corner**, with 100 mm panels (1040 to 1120 works).
+2. **Two circuits off:** "Farm controls" at the sub-board, and the split at its own isolator. Have the electrician prove both dead with a tester. Then look on both sides of the wall: the supply fan's 240 V cable runs just above P4, and the split hangs just inside. Then cut the hole, and fit and seal the tube as above. Join every part with a clamp and rubber sleeve, not tape: any leak after the filter lets unfiltered air in, and the fan and flap must come out easily. **The tube in the wall is sealed in for good.**
+3. Inside: a 150 mm elbow clamped on the tube, turning **up**, with a small grille on top at about 1.37 m, just below the split. **Insulate the elbow** with closed-cell foam: the warm, humid shed air inside it would otherwise condense on its cold inner wall. Seal the tube to the panel all round. Why: released low, the shed air dripped on the cold walls and floor; released high, the split draws it straight into its coil.
+4. Support the fan, flap and filter box on their own stand, not on the tube.
 
 #### Split holes: P5 (and B2, B3 through the brick)
 
@@ -137,6 +140,8 @@ The fog water and mains water aren't cold, so they need no insulation.
 
 #### Brick: B1 (exhaust)
 
+**Not before the pillar beside the front roller door is measured and the place of B1 and B4 is set** ([why](./wall_holes_for_builder.md)).
+
 1. Core a ~130-135 mm hole with a slight fall to the outside, so rain runs out.
 2. Set a 125 mm sleeve (PVC or steel) in the hole with exterior sealant or mortar.
 3. Inside: 150 mm duct → backdraft flap → 150 → 125 mm reducer → sleeve. The flap stays on the 150 mm duct, indoors.
@@ -144,6 +149,8 @@ The fog water and mains water aren't cold, so they need no insulation.
 5. Seal the outside joint against rain.
 
 #### Brick: B4 and pre-con: P10 (compressed air, AKIMist only)
+
+B4: **not before the pillar beside the front roller door is measured and the place of B1 and B4 is set** ([why](./wall_holes_for_builder.md)).
 
 1. B4: 25 mm core, slight fall to the outside. P10: 20 mm hole in the pre-con front wall.
 2. Pass the 10 mm air tube through a rubber grommet; seal both faces with neutral-cure sealant.
@@ -164,7 +171,7 @@ Tick each step as it's done. Keep this sheet with the farm records.
 | P2 fog line | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P3a control conduit | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P3b 240 V conduit | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
-| P4 fresh air in (fan + filter outside) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
+| P4 fresh air in (fan + filter outside) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ (elbow inside) | ☐ |
 | P5 split (installer) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | P7 mains water | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |
 | P8a control conduit | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | n/a | ☐ |

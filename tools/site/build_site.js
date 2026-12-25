@@ -18,9 +18,9 @@ const copy = (from, to) => fs.copyFileSync(path.join(ROOT, from), path.join(OUT,
 
 // ---- routes for repo paths ----------------------------------------------------------
 const slugOf = file => path.basename(file, '.md').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const FILTER_PDF = 'docs/drawings/filter_box_and_exhaust.pdf';
 const SPECIAL = {
   'docs/drawings/farm_drawings.pdf': 'drawings',
-  'docs/drawings/filter_box_and_exhaust.pdf': 'drawings',
   'docs/drawings/wall_holes.svg': 'drawings',
   'docs/drawings/drawings.html': 'drawings',
   'tools/model/index.html': 'model-3d',
@@ -36,6 +36,7 @@ emails.forEach(f => { SPECIAL['docs/emails/' + f] = 'email-' + slugOf(f.replace(
 // repo path (no ./, no trailing slash) -> '#route' or a GitHub URL
 function target(repoPath, anchor) {
   const p = repoPath.replace(/\/$/, '');
+  if (p === FILTER_PDF) return p.replace('docs/', '');   // not on the Drawings page: open the PDF itself
   let r = SPECIAL[p];
   if (!r && p.startsWith('docs/') && p.endsWith('.md') && fs.existsSync(path.join(ROOT, p))) r = slugOf(p);
   if (r) return '#' + r + (anchor ? '--' + anchor : '');
@@ -60,7 +61,7 @@ function render(md, fromDir, selfSlug) {
         const [p, a] = h.split('#');
         h = target(path.posix.normalize(path.posix.join(fromDir, p)), a);
       }
-      const ext = h.startsWith('http');
+      const ext = h.startsWith('http') || h.endsWith('.pdf');
       return `<a href="${esc(h)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
     },
   };
@@ -96,7 +97,7 @@ for (const f of allDocs) {
   const s = slugOf(f);
   const md = read('docs/' + f);
   let html = render(md, 'docs', s);
-  if (INTERACTIVE.has(s)) html = html.replace(/<input disabled="" type="checkbox">/g, '<input type="checkbox">').replace(/☐/g, '<input type="checkbox">');
+  if (INTERACTIVE.has(s)) html = html.replace(/<input disabled="" type="checkbox">/g, '<input type="checkbox">').replace(/<input checked="" disabled="" type="checkbox">/g, '<input type="checkbox" checked>').replace(/☐/g, '<input type="checkbox">');
   const title = md.match(/^# (.+)$/m)?.[1]?.replace(/[*`]/g, '') || f;
   titles[s] = title;
   const src = GH + 'docs/' + f;

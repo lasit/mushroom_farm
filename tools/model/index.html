@@ -152,7 +152,7 @@ a{color:var(--cold)}
 <div>Room air changes<b id="fACH">–</b></div>
 <div>Cooling unit output<b id="fLoad">–</b></div>
 <div>Condensate<b id="fCond">–</b></div>
-<div>Fog pump<b id="fFog">–</b></div>
+<div>Fog<b id="fFog">–</b></div>
 <div>Simulated time<b id="fTime">–</b></div>
 </div>
 <span class="lab" style="font-size:14px;color:var(--soft)">Fruiting room heat balance</span>
@@ -169,14 +169,15 @@ a{color:var(--cold)}
 <section class="band"><div class="wrap">
 <h2>About this model</h2>
 <ul class="notes">
-<li><b>Layout:</b> positions come from <code>tools/model/layout.json</code>, built from the owner's sketch, photos and measurements (Dec 2026). Items still to confirm on site are flagged there; tap <b>Show assumed positions</b> to see them outlined in orange.</li>
+<li><b>Layout:</b> positions come from <code>tools/model/layout.json</code>, built from the owner's sketch, photos, measurements (Dec 2026) and 2022 plan of the building. Items still to confirm on site are flagged there; tap <b>Show assumed positions</b> to see them outlined in orange.</li>
 <li><b>Site:</b> the rooms are freestanding panel rooms in a garage under a steel mezzanine, with about 20 cm between the room tops and the beams, and a 30 cm gap to the neighbour behind. The pre-con room is not built yet.</li>
 <li><b>Pre-con room:</b> 2.0 m long × 1.2 m deep × 2.0 m high (4.8 m³), so any brand's 3.5 kW indoor unit fits the 1.2 m end wall.</li>
 <li><b>Pressures:</b> the supply fan sits on the shed side of the intake and pushes filtered air into the pre-con room, so it is slightly above shed pressure; the exhaust runs faster than the supply, so the fruiting room is slightly below. Leaks always go from clean to dirty.</li>
-<li><b>Fresh air</b> is drawn from inside the shed through a grille, filter box and the supply fan on the shed side of the pre-con room's far end, cooled in the pre-con room, then mixed with room air and blown gently over the racks through the ceiling sock. The exhaust pulls from near the floor inside the fruiting room, rises inside the room, and runs high (about 2.2 m) to the front brick wall. The cooling outdoor unit sits 2 m off the ground on the wall with the right-hand roller door.</li>
+<li><b>Fresh air</b> is drawn from inside the shed through a grille, filter box and the supply fan on the shed side of the pre-con room's far end, cooled in the pre-con room, then mixed with room air and blown gently over the racks through the ceiling sock. The exhaust pulls from near the floor inside the fruiting room, rises inside the room, and runs high (about 2.1 m) to the front brick wall. The cooling outdoor unit sits 2 m off the ground on the wall with the right-hand roller door.</li>
 <li><b>One mode, no return air:</b> the pre-con room only ever sees fresh shed air, so it stays clean and spore-free. The cooling unit holds it at about 14 °C for oyster, 12 °C for lion's mane in the wet season (18 °C and 14 °C in the dry season). CO₂ sets the fresh-air fans, which run all the time at a gentle, varying rate; that same cold air carries the bag heat away, because heat and CO₂ both come from respiration. A temperature loop adds extra air only if the room still runs warm. See <code>docs/cooling_ventilation_design.md</code>.</li>
+<li><b>Not confirmed yet:</b> the three light flaps are drawn as planned, but the supplier has still to confirm that they open at low airflow. Don't order them from this model.</li>
 <li><b>Simulation:</b> the same physics as the 2D animation (<code>tools/model/climate_sim.js</code>): full heat and moisture balance including the cooling from fog evaporating, shed air 2 °C below outside, bag heat at a typical 1 W per kg of substrate, walls 9 W/K. Figures are estimates for comparing options, not a design calculation. Air particles move at a viewable speed, not real speed.</li>
-<li><b>Not drawn:</b> lights (UO07) and mains power.</li>
+<li><b>Not drawn:</b> the lights (UO07) and the 240 V cables to each device.</li>
 </ul>
 </div></section>
 

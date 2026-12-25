@@ -22,5 +22,8 @@ __pycache__/
 build/
 tools/site/node_modules/
 
+# Claude Code session notes and settings: private
+.claude/
+
 # Supplier quotes (confidential, contain personal details): never commit
 Quotes/

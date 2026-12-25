@@ -25,21 +25,21 @@ Only **three things inside have cables**, and they all come in high through the 
 | Inside the fruiting room | Cable | Comes in through |
 |---|---|---|
 | Room sensor (CO₂, temperature, RH), in the aisle at bag height | Low voltage (24 V + 4-20 mA) | P3a, 1.9 m |
-| Recirculation fan on the Y-junction, with its air-pressure switch | 240 V + 0-10 V + switch pair | P3b (240 V) and P3a (signals) |
+| Recirculation fan (its intake faces the P1 tube across an open gap), with its air-pressure switch | 240 V + 0-10 V + switch pair | P3b (240 V) and P3a (signals) |
 | 2 × IP65 LED battens on the ceiling | 240 V | P3b |
 
 | Not electrical | Goes through |
 |---|---|
-| Cold supply air from the pre-con room (insulated sleeve + flap) | P1, 150 mm, 1.75 m |
+| Cold supply air from the pre-con room (fixed insulated tube + flap) | P1, 150 mm, 1.75 m |
 | Exhaust air out (grille near the floor, riser in the front-right corner) | F1, 150 mm, then the fan outside |
-| Fog: the high-pressure line (HP option) or the AKIMist air and water tubes | P2, 25 mm, 0.95 m, then up behind the right-hand rack |
+| Fog: the high-pressure line (HP option) or the AKIMist air and water tubes | P2, 25 mm, 0.95 m, then up behind the right-hand rack, **clear of the P1 tube and its gap**: the high-pressure line would go up in the back corner. The AKIMist tubes then follow the ceiling to the fog unit |
 | Floor drain | Existing, in the middle of the floor |
 
 How to run it inside:
 - **Surface conduit along the ceiling**, from P3a/P3b to each device. Nothing runs at floor level or across the floor.
 - **IP65 or better everything**: cable glands on every entry, drip loops below glands, no open junction boxes. The battens are sealed units wired end to end.
 - **Seal the inside end of each conduit** with duct-seal putty, so humid room air can't travel along it.
-- The fog nozzle has no wiring: the valve or pump that switches it is in the pre-con room.
+- The fog unit has no wiring: the valve or pump that switches it is planned in the pre-con room. That makes about 4 m of air hose from the valve to the unit: Tecpro must confirm it.
 
 That's the minimum: the sensor and the recirculation fan must be in the room's air, and the room needs light.
 
@@ -50,7 +50,8 @@ That's the minimum: the sensor and the recirculation fan must be in the room's a
 | Split indoor unit + CoolBot | Split's own cable and copper pipes from the outdoor unit | P5 (installer) |
 | Temperature probe + CoolBot sensor | Low voltage | P8a |
 | Tank low float, leak float | Low voltage | P8a |
-| Fog pump (HP option) or AKIMist air kit + solenoid valve (AKIMist option), above the tank | 240 V pump, or 24 V solenoid | P8b or P8a |
+| Fog pump (HP option) or AKIMist air kit + solenoid valve (AKIMist option), above the tank | 240 V pump, or 230 V AC solenoid valve, through the fog interlock | P8b |
+| Water feed pump (AKIMist), above the tank | 240 V outlet, switched by the same fog relay as the valve | P8b |
 | UV sterilizer | 240 V | P8b |
 | Mains water to the tank float valve | 15-20 mm pipe | P7, low on the back wall |
 | Drip-tray drain + tank overflow | 25 mm pipe with trap | P9, low on the far wall |
@@ -64,23 +65,24 @@ Water stays low (tank, filter, UV, drains), electrics stay high or on the front 
 
 ```
 Compressor (40 L silent, oil-free) in a vented box in the yard, own outlet
-  → water separator + coalescing filter + regulator (3 bar) + ball valve, on the wall above
+  → water separator + coalescing filter + regulator (about 3 bar; the air kit's own regulator then sets 2 bar for the nozzles) + ball valve, on the wall above
   → B4 through the front brick wall (25 mm, ~2.25 m, beside the exhaust outlet)
   → along the exhaust duct and the fruiting room's outside wall at ~2.25 m
   → P10 into the pre-con room (20 mm, 1.9 m), along its ceiling
-  → AKIMist air kit + solenoid valve above the tank (+ optional pressure switch to I10)
+  → AKIMist air kit + solenoid valve above the tank (+ vent valve with gauge **on the compressor side of the valve**, + optional pressure switch to a spare input)
   → with the water tube, through P2 into the fruiting room
-  → up behind the right-hand rack to the nozzle, high on the shared wall
+  → up behind the right-hand rack, then along the ceiling to the fog unit
+    (one unit, 2 nozzles, beside the air sock near the middle of the room)
 ```
 
-About 10 m of 10 mm nylon or PU tube. The compressor keeps its tank charged on its own pressure switch; the controller only opens the solenoid. Nozzle position and the water feed are to confirm with Tecpro. Compressor choice: [fog options](./fog_and_filter_options.md).
+About 11 m of 10 mm nylon or PU tube for the air, and about 4 m of water tube from the feed pump. The compressor keeps its tank charged on its own pressure switch; the controller opens the solenoid and starts the feed pump, through one fog relay. Nozzle position and the water feed are to confirm with Tecpro. Compressor choice: [fog options](./fog_and_filter_options.md).
 
 ## Exhaust
 
 ```
 Grille near the floor (front-right corner, inside)
   → 150 mm riser up the corner → F1 at 1.75 m
-  → up to ~2.2 m in the shed → exhaust EC fan → backdraft flap
+  → up to ~2.1 m in the shed → exhaust EC fan → backdraft flap
   → 150 → 125 mm reducer → 125 mm sleeve through B1 (~130-135 mm core)
   → 125 mm cowl, pointing down, bird mesh (outside)
 ```

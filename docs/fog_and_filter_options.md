@@ -1,6 +1,6 @@
 # Fog and Intake Filter: Options and Choice
 
-*Dec 2026. The fog options and the G4 + F7 intake filter: what was considered, quotes so far, and how to upgrade the filter later. **The fog choice is still open** (high-pressure pump or AKIMist, waiting on quotes and on Tecpro's answers about the AKIMist in a small room: [open questions §2](./open_questions.md#2-decisions)); the filter is chosen. Related: [automation and parts](./automation_system.md), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md).*
+*Dec 2026. The fog options and the G4 + F7 intake filter: what was considered, quotes so far, and how to upgrade the filter later. **The plan, the budget and the drawings use the AKIMist: one unit with two nozzles, one if that is enough** (owner, 26 Dec 2026: 1 or 2 nozzles at most). It is not ordered yet: high-pressure fog stays the fallback until Tecpro answers about a small room ([open questions §2](./open_questions.md#2-decisions)); the filter is chosen. Related: [automation and parts](./automation_system.md), [shopping list](./shopping_list.md), [ordering plan](./ordering_plan.md).*
 
 ## Part 1: Humidifier
 
@@ -10,7 +10,7 @@
 |---|---|
 | Humidity | 85-95 % RH. The controller (Arduino Opta) switches the fog on below 87 % and off above 93 % |
 | Water to add | About 5-15 L/day on average, and up to ~2-4 L/h at peak (after watering, or a door opening, or in the dry season) |
-| Room | 9 m² × ~2.4 m. Bags on shelves, so the mist must not settle on caps as drops |
+| Room | 9 m², 1.95 m high (17.6 m³). Bags on shelves, so the mist must not settle on caps as drops |
 | Climate | Darwin: the fog's evaporative cooling (~1.3 kW while running) helps, and any added heat hurts |
 | Control | On/off from one Opta relay (UO05 = relay 1), with the hard-wired 30-min interlock |
 
@@ -18,12 +18,12 @@
 
 | Type | How it works | Droplet | Good | Bad | Cost (est.) |
 |---|---|---|---|---|---|
-| **High-pressure fog** (chosen) | A 70 bar pump forces water through tiny nozzles | ~5-15 µm | No heat, and cools the room. Pump outside the fruiting room; nothing wet or stagnant in the room. 10+ year pump. Easy to add nozzles. On/off by relay. | Highest price. Nozzles can block (needs the 5 µm filter). Pump noise (it's in the pre-con room). Can drip on start or stop without anti-drip nozzles. | $1,900-2,300 with filter and UV |
+| **High-pressure fog** (now the fallback) | A 70 bar pump forces water through tiny nozzles | ~5-15 µm | No heat, and cools the room. Pump outside the fruiting room; nothing wet or stagnant in the room. 10+ year pump. Easy to add nozzles. On/off by relay. | Highest price. Nozzles can block (needs the 5 µm filter). Pump noise (it's in the pre-con room). Can drip on start or stop without anti-drip nozzles. | $1,900-2,300 with filter and UV |
 | **Ultrasonic** | A vibrating disc turns water into mist in a reservoir, and a fan blows it out | ~1-5 µm (finest) | Cheapest, quiet, very fine. The most common choice for small and hobby mushroom growers. | A reservoir of water at room temperature inside or near the room: it needs cleaning (biofilm). Discs wear out (1-2 years). Fine "white dust" from minerals unless the water is RO or demineralised. Small units give 0.3-0.5 L/h each. | $150-600 DIY or small units; $1,000-3,000 commercial (e.g. Humidifirst Mist-Pac), plus RO $300-600 |
 | **Centrifugal / spinning disc** | A spinning disc flings water against a grid | ~5-30 µm (coarser) | Cheap, simple, tolerant of water quality | Wetter mist, can wet bags and caps. Noisy. Motor wear. | $200-800 |
 | **Steam** | Boils water | Vapour | Cleanest (sterile) | **Adds heat**: the wrong direction in Darwin. High power (kW). | $2,000+ |
 | **Evaporative pad** | Fan through a wet pad | Vapour | Can't over-wet | Can't reliably reach 90 %+; the pad is a mould risk | $300-800 |
-| **Dry fog (two-fluid, e.g. AKIMist)** | Compressed air and mains-pressure water meet in a nozzle | ~7.5 µm mean | Non-wetting, as fine as high-pressure fog. No high-pressure pump; wider nozzle passages clog less. Modular: 2.4-9.6 L/h per kit. Recommended for mushrooms by Tecpro, the Australian distributor. | Needs an air compressor: power, noise, upkeep, and the air must be clean and dry (it goes into the room). Running cost depends on the compressor | Quote requested (Dec 2026) |
+| **Dry fog (two-fluid, e.g. AKIMist)** (current plan) | Compressed air and mains-pressure water meet in a nozzle | ~7.5 µm mean | Non-wetting, as fine as high-pressure fog. No high-pressure pump; wider nozzle passages clog less. Modular: 2.4-9.6 L/h per kit. Recommended for mushrooms by Tecpro, the Australian distributor. | Needs an air compressor: power, noise, upkeep, and the air must be clean and dry (it goes into the room). Running cost depends on the compressor | Quote requested (Dec 2026) |
 
 *Dec 2026: Tecpro replied that for mushrooms they usually offer the AKIMist dry fog system. A quote for it and for high-pressure fog was requested, to compare before deciding.*
 
@@ -56,7 +56,7 @@
 - You want silence and accept a weekly reservoir clean.
 - **Backup: the owner already has an ultrasonic humidifier.** Keep it with the spares. If the fog pump fails, plug it in on a timer (or a smart plug from Home Assistant) so the crop survives until the part arrives. Clean its reservoir before use, and keep it dry in storage.
 
-**Decision: keep high-pressure fog.** When asking for quotes, ask for:
+**Earlier decision, replaced by the AKIMist plan:** high-pressure fog. If we fall back to it, ask for:
 - anti-drip stainless nozzles, about 0.2 mm;
 - 4-6 nozzles, giving about 2-4 L/h in total;
 - a pump with a bypass, so it can run short cycles;
@@ -64,19 +64,18 @@
 
 ### Quotes received (Dec 2026)
 
-**Tecpro Australia** (Patrick Cooper):
+**Tecpro Australia** (Patrick):
 
 | | AKIMist dry fog | High-pressure fog (Idrobase Fog Extra 2.0 range) |
 |---|---|---|
 | What | 1 nozzle unit (2.4 L/h), or 2 nozzles (4.8 L/h). Nozzle, solenoid valve kit and air-filtration kit, switched by our controller | Pump, nozzles, tubing, filter and humidity probe. The pump has its own panel with a humidistat, an Aux input for remote start, Modbus, and a UV lamp and water inlet kit included |
-| Budget price | **~$3,400 ex GST (~$3,740 inc)**, compressor not included | **~$6,800 ex GST (~$7,480 inc)** |
 | Power | A compressor giving **58 L/min at 0.3 MPa (3 bar)**: roughly 0.6-1 kW while fogging (estimate) | Smallest pump (Fog Extra 2.0-05): 125 W, 60 bar, 0.5 L/min, up to 10 nozzles |
 | How water gets to the nozzle | A small float-valve reservoir in the nozzle body, fed with water at **0.05-0.2 MPa (0.5-2 bar)**, from which the air jet draws. No high-pressure water line, but not gravity-fed either (see the formal quote below) | 60-70 bar line from the pump to the nozzles |
 
 **What this means**
-- **Both are well above the old $1,875 budget**, which came from a supplier that couldn't be confirmed. Real quotes for a commercial-grade unit are $3,700-7,500.
-- **AKIMist is half the price of Tecpro's high-pressure system**, and it's the one Tecpro recommends for mushrooms. One nozzle (2.4 L/h) covers the modelled peak of about 2 L/h.
-- **AKIMist plus a compressor:** about $4,300-4,800 in total. The compressor must be:
+- **Both are well above the old $1,875 budget**, which came from a supplier that couldn't be confirmed. Real quotes for a commercial-grade unit are well above that.
+- **AKIMist is the cheaper of the two**, and it's the one Tecpro recommends for mushrooms. One nozzle (2.4 L/h) covers the modelled peak of about 2 L/h.
+- **AKIMist plus a compressor:** we allow about $4,500 in total (our own rounded figure). The compressor must be:
   - oil-free;
   - rated for long runs, giving at least 58 L/min of free air at 3 bar with margin;
   - outside under cover, where its noise and heat don't matter (see below).
@@ -86,21 +85,21 @@
 The pre-con room looks tempting (quiet, cool, filtered air), but it's the wrong place:
 - **Its heat lands on the split.** A compressor turns almost all of its 0.4-1 kW into heat. The split only delivers about 1.2 kW of cooling in normal running, so the compressor would add roughly 40-60% to its load every time it fogs. More power use, a higher chance of the "split short" alarm, and more strain on the one part with no backup.
 - **The air isn't dry.** It's cold, but close to saturated (that's the point of the pre-con coil). There's less water per kg of air than outside, which is a small plus for the compressed air, but a water separator is needed either way.
-- **No room and a wet space.** The room already holds the tank, filter, UV, pump, split head, riser and drip tray. A motor and pressure switch in a misty room is not good for the electrics.
+- **No room and a wet space.** The room already holds the tank, filter, UV, pump, split head, fresh-air elbow and drip tray. A motor and pressure switch in a misty room is not good for the electrics.
 
 Setup outside (decided Dec 2026):
 - a **quiet oil-free compressor** (about 60 dB or less, many are sold as "silent") **with a tank** of 40 L or more so it cycles instead of running flat out (sizes below);
 - in a vented, roofed box or lean-to, in shade, with airflow around it and the intake away from dust and fumes;
-- **water separator, coalescing filter and auto-drain** on the outlet (Tecpro's air-filtration kit covers some of this), then a regulator set to 3 bar;
-- an air line (8-10 mm hose) from the compressor into the pre-con room with the other services, then through P2, the 20 mm fog-line hole, to the nozzle, with a ball valve to isolate it.
+- **water separator, coalescing filter and auto-drain** on the outlet (Tecpro's air-filtration kit covers some of this), then a regulator set to 2 bar to start, 3 bar at most;
+- an air line (8-10 mm hose) from the compressor into the pre-con room with the other services, then through P2, the 25 mm fog-line hole, to the nozzle, with a ball valve to isolate it.
 
 Ask Tecpro which compressor they pair with the AKIMist and its noise rating.
 
 **What size of compressor (estimate, until Tecpro answers)**
 
-- **Air needed:** 58 L/min of free air at 3 bar while the nozzle sprays. Our program sprays in 1-2 minute pulses every 10 minutes, so the nozzle is on at most about 20% of the time.
+- **Air needed:** 58 L/min of free air at 3 bar while the nozzle sprays. Our program switches the fog on and off by the room's humidity. In the simulation, with a full room in the dry season at 2 bar, it is on about 28% of the time with two nozzles, and 56% with one.
 - **Look for at least ~80-100 L/min of real air delivery (FAD)**, not the "displacement" figure on the box: FAD is usually 60-70% of displacement. A 2 HP "silent" unit (displacement ~130-150 L/min) fits. A 24 L / 1.5 HP unit is the bare minimum.
-- **Tank 40 L or more.** It covers a 2-minute pulse with the motor running only part of the time, so the compressor runs roughly 10% of the day. That's within the 50% duty rating of ordinary oil-free "silent" units; no industrial continuous-duty machine needed.
+- **Tank 40 L or more.** The compressor then runs at most roughly 20% of the day. That's within the 50% duty rating of ordinary oil-free "silent" units; no industrial continuous-duty machine needed.
 - **Oil-free and "silent" (twin-motor, low rpm):** about 60-65 dB(A) at 1 m, like a normal conversation. A cheap single-motor oil-free unit is 85-95 dB(A); avoid those.
 
 | Option | Example | Size | Noise | Price (approx.) |
@@ -132,13 +131,13 @@ Plus, either way:
 | Sydney Tools (Stuart Hwy, Winnellie) | Lincoln LCS50, 50 L 2 HP oil-free "silent" | not published | not published | $399 | Ask for the spec sheet |
 | Sydney Tools (Stuart Hwy, Winnellie) | Chicago Air HUSH50, 50 L aluminium, twin motor | 241 L/min (NZ reseller) | 69 dB (NZ reseller) | no AU price found | A true twin-motor silenced unit; ask the price |
 
-**How it runs:** the compressor keeps its own tank charged on its built-in pressure switch: it starts when the tank pressure falls to its cut-in point and stops at its cut-out (about 8 bar on these units). Our controller never switches the compressor. It only opens the AKIMist's solenoid valve, through the fog relay and the hard-wired interlocks. The regulator brings the tank's 6-8 bar down to the ~2-3 bar the nozzle needs. So the compressor's outlet stays on all the time, and the air-line pressure switch to the controller raises a "no air" alarm if the compressor stops delivering. Fit an **auto-drain** on the tank: in Darwin's humid air it fills with water quickly.
+**How it runs:** the compressor keeps its own tank charged on its built-in pressure switch: it starts when the tank pressure falls to its cut-in point and stops at its cut-out (about 8 bar on these units). Our controller never switches the compressor. It only opens the AKIMist's solenoid valve, through the fog relay and the hard-wired interlocks. There are two regulators: ours at the compressor and the one in Tecpro's air kit. **The air kit's sets the nozzle pressure** (2 bar to start); set ours about 1 bar higher. The regulator brings the tank's 6-8 bar down to the ~2-3 bar the nozzle needs. So the compressor's outlet stays on all the time, and an air-line pressure switch can be wired to a spare controller input. The program doesn't read it yet: until that is added, a loss of air shows as low humidity or "fog ran 30 min". Fit an **auto-drain** on the tank: in Darwin's humid air it fills with water quickly.
 
 **Totals:** budget unit about **$900-1,600**; industrial unit about **$3,500-5,400**.
 
 **Recommendation:** start with a good budget-trade 40 L silent unit. The duty is light, and the ultrasonic backup covers a failure. Buy the industrial unit only if Tecpro says the AKIMist needs long continuous runs. The compressor keeps its tank charged on its own pressure switch; the controller only opens the AKIMist solenoid. The box must breathe: Darwin heat (35 °C plus the motor's own heat) is what kills cheap compressors, so give it louvres top and bottom, keep the sun off it, and keep 150 mm clear around it.
 - **Running cost:** the compressor uses more power than the high-pressure pump. At 2-6 h of fog a day that's about 1.5-6 kWh a day (~$0.50-2/day), much of it in daylight on solar.
-- **Fits our controls:** one controller relay switches the AKIMist solenoid valve. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
+- **Fits our controls:** one controller relay switches the AKIMist solenoid valve and the water feed pump. The tank-low and leak floats and the 30-minute timer stay in series with it, as designed.
 - **Fewer parts than the high-pressure design:** no 70 bar pump or line through the wall, just an air line and a low-pressure water feed. But the feed must be at 0.5-2 bar, so the 100 L tank on the pre-con floor can't feed the unit by gravity: see below.
 - **Still waiting for:** quotes from Coolmist and Mistafog (high-pressure), and Tecpro's answers to the second round of questions (below).
 
@@ -146,19 +145,19 @@ Plus, either way:
 
 Tecpro sent a formal quote, answers to our first questions (from Patrick), the AKIMist "E" brochure and its instruction manual. These stay out of the repo, because the quote is confidential. Prices stay out of this public page.
 
-**What they quoted:** the **AE-2** (two 03C nozzles, 4.8 L/h), a wall mounting kit, a 3-way solenoid valve unit (220 V AC) and an air kit (water separator, coalescing filter, oil filter, regulator). The total is close to the budget figure above. **Not included:** the compressor (Tecpro doesn't usually supply one; Patrick is asking a partner manufacturer for a recommendation and price). Lead time **about 10 weeks** (the valve kit is made in Japan), paid up front, **12-month warranty**.
+**What they quoted:** the **AE-2** (two 03C nozzles, 4.8 L/h), a wall mounting kit, a 3-way solenoid valve unit (220 V AC) and an air kit (water separator, coalescing filter, oil filter, regulator). **Not included:** the compressor (Tecpro doesn't usually supply one; Patrick is asking a partner manufacturer for a recommendation and price). Lead time **about 10 weeks** (the valve kit is made in Japan), paid up front, **12-month warranty**.
 
 **Tecpro's answers, checked against the manual:**
 
 | Topic | Tecpro (Patrick) | Manual and brochure | What it means for us |
 |---|---|---|---|
-| Nozzles | Two nozzles, with the unit **in the centre of the room**, give the best spread; the price difference is small | One 03C nozzle serves ~100 m³ (our room is ~22 m³). Output per nozzle: 1.3 L/h at 0.2 MPa, 2.4 at 0.3, 3.1 at 0.4, 3.6 at 0.5 | AE-2 in the centre, pointing two ways. Air pressure sets the output |
+| Nozzles | Two nozzles, with the unit **in the centre of the room**, give the best spread; the price difference is small | One 03C nozzle serves ~100 m³ (our room is 17.6 m³; we first told Tecpro ~22). Output per nozzle: 1.3 L/h at 0.2 MPa, 2.4 at 0.3, 3.1 at 0.4, 3.6 at 0.5 | AE-2 in the centre, pointing two ways. Air pressure sets the output |
 | Placement | Centre of the room | Mount upright. **No wall or pillar within 4 m in front of the nozzles**, nothing underneath | **Conflict:** from the centre, each nozzle is ~1.5 m from the wall and the bags. **Asked** whether that works in practice (lower pressure, aim up or along the diagonals) |
 | Water feed | **Gravity from the 100 L tank is fine**, through the filter and UV. A float valve refills the nozzle's reservoir; with clean water and frequent use it needs no flushing | **0.05-0.2 MPa** at the unit (0.1 recommended); above 0.2 it leaks | **Conflict:** 0.05 MPa is ~5 m of water. Our tank sits on the pre-con floor and the unit hangs high in the fruiting room, so gravity can't lift the water. Likely a small pump, pressure tank and regulator, or the tank mounted above the unit. **Asked** |
 | Water purity | Tap water through the 5 µm filter and UV is fine | Operating conditions: **0.07-10 µS/cm** (about 5-7 on a TDS meter, near deionised) | **Asked** Patrick to confirm in writing that filtered tap water is OK for the nozzles and the warranty. TDS reading to send |
 | Air dryness | Air kit covers it; a dryer is probably not needed | Dew point 10 °C; free of oil and dust; 0.2-0.5 MPa (0.3 rated) | Air compressed in a 30-38 °C shed, then piped through the 12-14 °C pre-con room, will condense in the line. Proposed: put the air kit in the pre-con room, after the cold section, and drain it into the drip tray. **Asked** |
 | Air use and compressor | 58 L/min at 0.3 MPa for the two-nozzle unit. Compressor recommendation to follow | 29 NL/min per nozzle; compressor motor **0.75 kW for two nozzles** | Matches our estimate. A 40 L "silent" unit (130-150 L/min) is ample |
-| Solenoid valve | 220 V, 10 A; **no drips** when it shuts off | Fit it immediately before the unit; otherwise the spray turns coarse or drips when it stops (or add an air-relief valve) | **Asked** if 1-2 m of hose with the 3-way valve in the pre-con room is OK; otherwise a 230 V valve sits in the wet room (IP-rated, through the fog interlock) |
+| Solenoid valve | 220 V, 10 A; **no drips** when it shuts off | Fit it immediately before the unit; otherwise the spray turns coarse or drips when it stops (or add an air-relief valve) | **Asked** if 1-2 m of hose with the 3-way valve in the pre-con room is OK. The unit has moved to the middle of the room since, so it is now **about 4 m: to ask again**. If not OK, a 230 V valve sits in the wet room (IP-rated, through the fog interlock) |
 | Upkeep | | Clean the nozzles and the air and water strainers monthly; check the air pressure and that the solenoid switches. Nozzle parts and the filter, regulator and valve wear parts last about 2-5 years | A monthly job, like the high-pressure nozzle check |
 
 **Effect on the comparison:** the AKIMist is still the cheaper system up front. Three points are still open: the spray distance in a 3 m room, how the water reaches the unit (likely a small pump), and keeping the air line dry. The decision waits for Tecpro's second round of answers.
@@ -194,11 +193,11 @@ The filter is cheap to change. The **box** decides what you can fit later. Ask f
 
 | Step | Fit | Also do |
 |---|---|---|
-| Now | G4 + F7 bag | UI05 set about 100 Pa above the clean-filter reading |
-| Upgrade 1 | G4 + F9 bag | Reset UI05 (new clean reading + ~100 Pa). Check the minimum airflow at 12 % fan speed |
+| Now | G4 + F7 bag | UI05 set about 30 Pa, or 1.5 × the clean-filter reading at full fan ([why so low](./automation_system.md#ec-inline-fans)) |
+| Upgrade 1 | G4 + F9 bag | Reset UI05 (1.5 × the new clean reading). Check the minimum airflow at 12 % fan speed |
 | Upgrade 2 | G4 + H13 compact | As above. Check the Jetline 150 curve has the pressure; it should, with a 592 × 287 face. Seal-test the housing (smoke pencil) |
 
-**Seal the joints after the filter.** The duct between the filter box and the supply fan is under suction, so any leak there pulls unfiltered shed air past the filter. Tape and seal those joints as carefully as the filter itself. After the fan, leaks only blow out.
+**Seal the joints after the filter.** The duct between the filter box and the supply fan is under suction, so any leak there pulls unfiltered shed air past the filter. Join them with clamps and rubber sleeves (no tape), so they seal and still come apart. After the fan, leaks only blow out.
 
 ### Cost
 
@@ -206,19 +205,19 @@ A HEPA-ready 592 × 287 housing costs more than a small 300 × 300 box: budget *
 
 ### Camfil's offer (Dec 2026)
 
-Camfil Australia replied with the filters and a holding frame, but **not a housing**. For the ductwork and the outside louvre they point to **Air Diffusion Agencies**. Prices stay off this public page; the filters and frames came in **well under the estimates above**, and freight to Darwin is extra.
+Camfil Australia replied with the filters and a holding frame, but **not a housing**. For the ductwork and the outside louvre they point to **Air Diffusion Agencies**. Prices stay off this public page. Freight to Darwin is extra.
 
 | Part | Camfil part | Size (W × H × D, mm) | Fits our plan? |
 |---|---|---|---|
 | Holding frame, with P-clips and gasket, one per filter | Universal Holding Frame, galvanised (HFGI12242) or 304 stainless (HFSS12242) | 610 × 305 × 50 | Yes: a flat frame that takes a half-size (592 × 287) filter. **Choose stainless**: shed air in Darwin is humid |
 | G4 pre-filter | 30/30 2", 049880006 | 289 × 594 × 44 | Yes |
-| F7 bag | "S-Flo" bag, 36x7005CN01 | 380 deep | Yes, but the datasheet sent is for the **Hi-Flo II** range, whose half-size F7 at 380 mm is 3152063. **Ask** which bag it is and for its datasheet |
+| F7 bag | "S-Flo" bag, 36x7005CN01 | 287 × 592 × 380, 3 pockets | Yes: confirmed by the S-Flo datasheet Camfil sent on 22 Dec 2026 |
 | F9 bag (upgrade 1) | Hi-Flo II, 3155018 | 287 × 592 × **520** | Yes, if the box allows **~550 mm** behind the frame (not ~300 mm as first planned) |
-| H13 HEPA (upgrade 2) | Absolute VEXL V-bank, ABV3321131000 | **610 × 305** × 292 | Yes, but it has a different face from the bags and needs its own mounting frame (AC-1) and clamps |
+| H13 HEPA (upgrade 2) | Absolute VEXL V-bank, ABV3321131000 | **610 × 305** × 292 | Yes, but it has a different face from the bags and needs its own mounting frame (AC-1). The clamps are sold separately. **Still to ask:** the frame's outside size, to check it fits the box |
 
 **What the datasheets say at our airflow (28-250 m³/h):**
 - **The filters are big for the job.** Their rated flows are 1,700 m³/h for the half-size bags and 1,800 m³/h for the H13, so we run at 15 % of that or less. Their resistance is small at our flow: roughly 15 Pa for the F7 and 35 Pa for the H13 at full fan, scaled from the datasheet figures (95 and 240 Pa at rated flow). The supply fan copes even with HEPA.
-- **The dirty-filter switch (UI05):** set it from the clean reading as planned (clean + ~100 Pa), not from the datasheets' "final pressure drop" figures, which assume full rated flow.
+- **The dirty-filter switch (UI05):** set it at 1.5 × the clean reading taken at full fan, about 30 Pa, not from the datasheets' "final pressure drop" figures, which assume full rated flow.
 
 **What changes in the plan:**
 - **The box is still to source.** Camfil's frames are flat 50 mm frames, not the sealed, deep-slot box we specified. Options: Air Diffusion Agencies (Camfil's suggestion), AES Environmental or Filter Makers, or a simple sealed plenum (sheet metal or sealed ply) with Camfil's frame across it, an access door and the two pressure taps.

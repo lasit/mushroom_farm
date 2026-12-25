@@ -63,17 +63,21 @@
 <text x="1028.0" y="412.0" class="s" text-anchor="middle">1200 wide, heights from the floor</text>
 <rect x="964.0" y="79.2" width="128.0" height="51.2" class="ghost"/>
 <text x="1028.0" y="75.2" class="g" text-anchor="middle">split indoor unit (centred)</text>
-<rect x="967.2" y="284.0" width="156.8" height="48.0" class="ghost"/>
-<text x="1045.6" y="280.0" class="g" text-anchor="middle">fan + filter box (shed side)</text>
-<circle cx="980.0" cy="308.0" r="12.8" class="hole"/>
-<text x="997.8" y="307.0" class="id" text-anchor="start">P4 &#216;160</text>
-<text x="997.8" y="319.0" class="n" text-anchor="start">fresh air in (from the fan), 300 / 450</text>
+<rect x="1016.0" y="258.7" width="108.0" height="98.6" class="ghost"/>
+<text x="1070.0" y="254.7" class="g" text-anchor="middle">filter box (shed side)</text>
+<rect x="973.8" y="168.5" width="87.0" height="39.0" class="ghost"/>
+<text x="1017.3" y="218.5" class="g" text-anchor="middle">fan + flap (shed side)</text>
+<circle cx="1088.8" cy="188.0" r="12.8" class="hole" stroke-dasharray="3 2"/>
+<line x1="1088.8" y1="188.0" x2="1150.8" y2="197.0" class="lead"/>
+<text x="1150.8" y="193.0" class="id" text-anchor="start">P4 &#216;160</text>
+<text x="1150.8" y="205.0" class="n" text-anchor="start">air in (cut last), 980 / 1200</text>
 <circle cx="956.0" cy="140.0" r="5.6" class="hole" stroke-dasharray="3 2"/>
 <text x="966.6" y="139.0" class="id" text-anchor="start">P5 &#216;70</text>
 <text x="966.6" y="151.0" class="n" text-anchor="start">split (installer marks), 150 / 1500</text>
 <circle cx="1100.0" cy="364.0" r="3.5" class="hole"/>
-<text x="1091.5" y="363.0" class="id" text-anchor="end">P9 &#216;25</text>
-<text x="1091.5" y="375.0" class="n" text-anchor="end">tray drain, 1050 / 100</text>
+<line x1="1100.0" y1="364.0" x2="1142.0" y2="359.0" class="lead"/>
+<text x="1142.0" y="355.0" class="id" text-anchor="start">P9 &#216;25</text>
+<text x="1142.0" y="367.0" class="n" text-anchor="start">tray drain, 1050 / 100</text>
 <text x="40" y="474.0" class="t">D. Pre-con back wall</text>
 <text x="40" y="490.0" class="s">seen from inside the pre-con room</text>
 <rect x="40" y="500.0" width="320.0" height="320.0" class="wall"/>
@@ -86,14 +90,14 @@
 <text x="96.5" y="815.0" class="n" text-anchor="start">mains water, 300 / 100</text>
 <text x="550.0" y="474.0" class="t">E. Fruiting room right wall (front part)</text>
 <text x="550.0" y="490.0" class="s">seen from the shed</text>
-<rect x="550.0" y="500.0" width="320.0" height="320.0" class="wall"/>
-<line x1="542.0" y1="820.0" x2="878.0" y2="820.0" class="floor"/>
+<rect x="550.0" y="500.0" width="288.0" height="320.0" class="wall"/>
+<line x1="542.0" y1="820.0" x2="846.0" y2="820.0" class="floor"/>
 <text x="550.0" y="836.0" class="s">&#8592; front corner</text>
-<text x="870.0" y="836.0" class="s" text-anchor="end">pre-con room &#8594;</text>
-<text x="710.0" y="852.0" class="s" text-anchor="middle">2000 wide, heights from the floor</text>
+<text x="838.0" y="836.0" class="s" text-anchor="end">pre-con room &#8594;</text>
+<text x="694.0" y="852.0" class="s" text-anchor="middle">1800 wide, heights from the floor</text>
 <circle cx="606.0" cy="540.0" r="12.8" class="hole"/>
 <text x="623.8" y="539.0" class="id" text-anchor="start">F1 &#216;160</text>
 <text x="623.8" y="551.0" class="n" text-anchor="start">exhaust duct, 350 / 1750</text>
 <text x="40" y="874" class="s">Numbers next to each hole: distance from the left edge of the wall as drawn / height of the hole centre above the floor, in mm.</text>
-<text x="40" y="890" class="s">Measured on the inside face (outside face for A and E). Dashed: for reference only, or marked on site by the split installer.</text>
+<text x="40" y="890" class="s">Measured on the inside face (outside face for A and E). Dashed: for reference only, or marked on site (P5 by the split installer, P4 from the real fan and elbows).</text>
 </svg>

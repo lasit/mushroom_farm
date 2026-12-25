@@ -1,12 +1,13 @@
 name: Farm models (production flow + room climate)
 
-# Checks the production flow model on every change to it. Docs: docs/production_model.md
+# Checks the production flow model, and that the drawings, the wall diagram and the 3D model give the same positions.
+# Docs: docs/production_model.md, tools/freecad/README.md
 on:
   pull_request:
-    paths: ['tools/flow/**', 'tools/model/**', '.github/workflows/models.yml']
+    paths: ['tools/flow/**', 'tools/model/**', 'tools/*.py', 'docs/drawings/wall_holes.svg', '.github/workflows/models.yml']
   push:
     branches: [main]
-    paths: ['tools/flow/**', 'tools/model/**', '.github/workflows/models.yml']
+    paths: ['tools/flow/**', 'tools/model/**', 'tools/*.py', 'docs/drawings/wall_holes.svg', '.github/workflows/models.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,3 +26,16 @@ jobs:
       - run: node tools/flow/test_flow.js
       - name: Flow -> climate link (a year in the room)
         run: node tools/flow/test_link.js
+  positions:
+    name: Drawings, wall diagram and 3D model agree
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install matplotlib==3.10.0 numpy==2.2.1
+      - run: python tools/filter_box_drawings.py --check
+      - name: Wall diagram is up to date
+        run: python tools/wall_holes.py && git diff --exit-code docs/drawings/wall_holes.svg
