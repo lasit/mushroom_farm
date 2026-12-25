@@ -28,6 +28,13 @@ Small-scale gourmet mushroom operation in Darwin, Australia.
 | [Bag Heat Test](./docs/sop_bag_heat_test.md) | 15-minute sealed-box test of a grow bag's CO₂ and heat at each stage, and how the result goes into the simulator |
 | [Production Planning](./docs/production_planning.md) | Varieties, grow schedules and substrate recipes (production numbers: see the Production Model) |
 
+### Running the farm
+| Document | Description |
+|----------|-------------|
+| [Contingency Plan](./docs/contingency_plan.md) | **If this happens, do this:** cooling, fans, fog, power, water, sensors or controller failed; how long you have, and what to do first |
+| [Spare Parts](./docs/spare_parts.md) | What to keep on the shelf, how many, what each part covers, and what it costs |
+| [Routine Checks and Maintenance](./docs/sop_routine_checks.md) | Daily, weekly, monthly and yearly jobs, with how to do them, and the growing procedures still to write |
+
 ### The rooms
 | Document | Description |
 |----------|-------------|
