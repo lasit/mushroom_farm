@@ -7,8 +7,8 @@
 ## Before anything else
 
 1. **Air first, then you.** After the fans have been off, CO₂ in the room can be dangerous (up to about 20,000 ppm after a 4-hour blackout). The room sensor stops at 2,000 ppm, so it can't tell you how bad it is. **Open the door, stay out, and wait** until a portable meter held at the door reads under 5,000 ppm (the usual workplace limit for a full day). No meter: leave the door open 15 minutes with a pedestal fan blowing in. Headache, short breath or dizziness: get out.
-2. **Water near electrics: switch off first.** Use the main switch "FARM: ALL OFF" if you can reach it with dry feet.
-3. **240 V is the electrician's.** You can use switches, breakers and plugs. The one box you may open is the controller box, and only with "Farm controls" switched off at the sub-board **and** covers over its 240 V terminals.
+2. **Water near electrics: switch off first.** Use the main switch "FARM: ALL OFF" if you can reach it with dry feet. If the split was left on the house board, that switch does not stop it: also use the split's own isolator.
+3. **240 V is the electrician's.** You can use switches, breakers and plugs. The one box you may open is the controller box, and only with "Farm controls" switched off at the sub-board **and** fixed covers over its 240 V parts. Everything else is read through its clear door, with the door shut. No clear door or no covers yet: the electrician opens it.
 4. **Write down the time** and what you saw. It helps the repair, and it improves this page.
 
 ## How long do you have?
@@ -21,7 +21,7 @@
 | Supply or exhaust fan | Room at 25 °C, or CO₂ about 1,370 ppm, **within 6 hours** | [A fan has failed](#a-fan-has-failed) |
 | CO₂ sensor | CO₂ to about 1,540 ppm: **same day** | [A sensor has failed](#a-sensor-has-failed) |
 | Humidity sensor | Fog on a timer: good for **about a day** | [A sensor has failed](#a-sensor-has-failed) |
-| Recirculation fan | Uneven room: **a few days** | [A fan has failed](#a-fan-has-failed) |
+| Recirculation fan | Cold air falls in the back corner by the shared wall: **shield the nearest bags the same day**. The rest of the room: a few days | [A fan has failed](#a-fan-has-failed) |
 
 ## Which alarm sends you where
 
@@ -76,14 +76,14 @@
 
 1. Go to the fan. Is it turning? Do you feel air at the outlet?
 2. **It turns, with good air:** the pressure switch or its tube is the problem, not the fan. Check that the tube is on and has no water in it. Fit the spare switch if needed.
-3. **It turns, with little air:** something is blocked. Check the flap, the filter (supply), the outside cowl (exhaust) or the sock (recirculation).
-4. **It doesn't turn:** check its breaker or plug. Reset once.
+3. **It turns, with little air:** something is blocked. Check the flap, the filter (supply), the outside cowl (exhaust) or the sock (recirculation). Unplug the fan before you take a flap out. Put it back with the hinge at the top and the arrow with the air.
+4. **It doesn't turn:** check its plug, and the "Farm controls" breaker on the sub-board. Reset once. The fans' small breaker is inside the controller box: look through the clear door. If it has tripped, call the electrician.
 5. **Still dead:** swap it.
 
 **Swap the fan (supply or exhaust: the same spare fits both)**
 
-1. Take a photo of the fan, its wires and the airflow arrow.
-2. Switch the fan's 240 V off. **If it has a plug, unplug it. If it is wired in, the electrician does the swap.**
+1. The exhaust fan is about 2.1 m up: use a stable stepladder, with somebody nearby. Take a photo of the fan, its wires and the airflow arrow.
+2. Switch the fan's 240 V off. **Unplug it.** (All three fans are planned with plugs. If a fan is wired in, or the spare has no plug yet, the electrician does the swap.)
 3. Unplug the speed cable, and take the pressure tube off.
 4. Undo the two clamps, and lift the fan out.
 5. Fit the spare with the **arrow the same way**. Tighten the clamps, then connect the tube, the speed cable and the power.
@@ -94,7 +94,7 @@
 
 - **Supply fan dead:** the exhaust still pulls air, but it is warm shed air through the leaks. Watch the temperature.
 - **Exhaust fan dead:** CO₂ rises to about 1,370 ppm. Pick what is ready.
-- **Recirculation fan dead:** no hurry. Look for wet or cold spots near the sock.
+- **Recirculation fan dead:** nothing carries the cold air away from the open gap by the shared wall any more, so it falls in the back corner, in front of the racks' back ends. Roll the two right-hand racks further forward, or hang a sheet of plastic between them and the tube. Do that the same day. The rest can wait a few days.
 
 ---
 
@@ -119,10 +119,11 @@ The controller already runs the fans at 100 %, also with the door open.
 1. **Tank low:** is the mains water on? Is the float valve stuck? Fill the tank by hand if you must. Fog restarts by itself.
 2. **Humidity low, tank full:** is fog coming out at all?
    - Look at the door, the nozzles, the sediment filter and the UV unit.
-   - With a compressor system, check the air pressure. A loss of air shows up only as low humidity.
-3. **"Fog ran 30 min":** fog is locked off for one hour on purpose. Usually the humidity sensor is wet or stuck. Compare it with the Home Assistant sensor in the room.
+   - Is the water feed pump running? Is its plug in? Does the fog valve click? If neither works, suspect the fog relay (a spare is on the shelf; the electrician swaps it).
+   - Check the air pressure at the compressor. **Before undoing a hose or nozzle: switch the fog to OFF, shut the ball valve at the compressor, and open the vent valve beside the fog valve until the gauge there reads zero.** A loss of air has no alarm of its own: it shows as low humidity, or as "fog ran 30 min".
+3. **"Fog ran 30 min":** fog is locked off for one hour on purpose. Two usual causes. **The room really is dry** (the Home Assistant sensor in the room agrees): no fog is coming out, so check the air pressure, the water and the nozzles as above. **The room is wet:** the humidity sensor is wet or stuck.
 4. **Not fixed within the hour:** run the **ultrasonic fogger** on a timer, starting with 2 minutes on, 8 off. Fill it with clean water. Adjust until the room sits at 87-93 %.
-5. No fogger? Wet the floor and walls by hand every hour. Not the mushrooms.
+5. No fogger? Wet the floor by hand every hour. Not the mushrooms, and **not the walls near a fan, plug, outlet or light**.
 
 ---
 
@@ -167,20 +168,20 @@ The tank's drip tray has no float of its own, so the tank can overflow without a
 1. Open the fruiting room door. Stand the pedestal fan in the doorway, blowing in.
 2. Try the fans' override switch: set it to **ON**.
 
-   > **Not solved yet.** ON gives the fans power, but these fans also need a speed signal, and that comes from the controller. As drawn today, ON may do nothing. Three manual speed knobs are planned. Until they are fitted and tested, count on the open door and the pedestal fan.
+   > **Not solved yet.** ON gives the fans power, but these fans also need a speed signal, and that comes from the controller. As drawn today, ON may do nothing. Three manual speed knobs are asked for in the [electrician brief](./electrician_brief.md). Until they are fitted and tested, count on the open door and the pedestal fan.
 
 3. Is there power at the sub-board? Is the "Farm controls" breaker on? Reset it once.
 
 **Find what died**
 
 4. Switch "Farm controls" off, wait 10 seconds, and switch it on. Wait one minute.
-5. Look at the 24 V supply's light:
+5. Through the clear door, look at the 24 V supply's light:
    - **No light, breaker on:** the 24 V supply is dead. **Its input is 240 V, so the electrician swaps it.** The spare is on the shelf.
    - **Light on, controller dark or frozen:** swap the controller.
 
 **Swap the controller**
 
-1. Switch "Farm controls" off at the sub-board. Check that the 24 V light is out.
+1. Switch "Farm controls" off at the sub-board. Check that the 24 V light is out. Then open the box.
 2. **Only go on if the 240 V terminals in the box are covered.** If they aren't, call the electrician.
 3. Take a photo. Unplug the network cable, then the wires, one plug at a time.
 4. Take the dead controller off the rail, and separate it from its modules.
@@ -229,6 +230,7 @@ These are found only by looking. Each one has a line in [routine checks](./sop_r
 |---|---|
 | Flap, cowl or sock blocked | Fans run faster than usual for the same CO₂. Little air at the outlet |
 | CO₂ sensor slowly reading low | Long stems and small caps while the reading looks fine |
+| Flap stays shut at low speed | Nothing while CO₂ is low: at night, or in a nearly empty room, no fresh air comes in. Check it at the lowest speed ([how](./sop_routine_checks.md#check-the-flaps)) |
 | Flap stuck open | Nothing in normal running. Warm, humid room air reaches the pre-con room when the fans stop |
 | Pressure switch stuck closed | Nothing, until that fan stops with no alarm |
 | UV lamp dead | Nothing you can see in the room |
@@ -252,7 +254,7 @@ Keep this list on paper next to the box. **Names and numbers don't go on this we
 - [ ] Portable air conditioner tried for a day, hose route decided
 - [ ] Ultrasonic fogger tried for a day
 - [ ] Manual fan speed knobs fitted and tested
-- [ ] 240 V terminals in the controller box covered, and fans on plugs (ask the electrician; not in the brief yet)
+- [ ] **Look and confirm:** controller box has a clear door, and fixed covers over all its 240 V parts, all three fans on plugs, and the spare fan prepared the same way ([brief](./electrician_brief.md))
 - [ ] Portable CO₂ meter kept **outside** the fruiting room door
 - [ ] Pedestal fan kept in the shed
 - [ ] Settings sheet and phone list printed

@@ -12,10 +12,11 @@ A part earns a place on the shelf when all three are true:
 2. It can't be bought in Darwin the same day.
 3. You can fit it yourself, or the electrician can fit it in one short visit.
 
-Two rules follow:
+Three rules follow:
 
 - **Buy the same model as the one installed.** A different model means new settings, new wiring, or a new hole.
 - **Choose parts that serve in two places.** One spare fan covers the supply and the exhaust. One spare analogue module covers either of the two in the box.
+- **Have the electrician prepare the spare fan now, not on the day.** Same plug, same plug-in 0-10 V connector, set to the external signal ([brief](./electrician_brief.md)). Then you can swap it yourself, with plugs only.
 
 ## 2. Must have: before the first full room
 
@@ -33,9 +34,9 @@ Two rules follow:
 | **Fog timer relay, 30 min "maximum on"** | 1 | Fog safety cut-out | No fog | $60 |
 | **Sensor fuses, 5×20 mm, 500 mA slow-blow** | Rest of the pack of 10 | The four sensor feeds | One sensor dead | On the main list |
 
-**Buy three identical float switches** (two to fit, one or two spare) and the same flap in all three places, so one spare fits anywhere.
+**Buy four identical float switches** (two to fit, two spare) and the same flap in all three places, so one spare fits anywhere.
 
-**Flap type:** the light gravity flap (SJK150) is the one to plan on. The spring type (RSK150) needs more pressure than the supply fan makes at low speed. The supplier is still to confirm at what airflow the light flap opens, so **buy the spare flap together with the final ones**, not before.
+**Flap type:** the light gravity flap (SJK150) is the one to plan on, but the supplier has **not yet confirmed** that it opens at low airflow. The spring type (RSK150) needs more pressure than the supply fan makes at low speed. We test one on the bench first ([bench test](./sop_fan_flap_bench_test.md)), so **buy the spare flap together with the final ones**, not before.
 
 ## 3. Should have: wears out, or cheap to keep
 
@@ -46,12 +47,12 @@ Two rules follow:
 | 5 µm sediment cartridges | 3 | Fog water | $30 |
 | UV lamp | 1 | Changed once a year; nothing warns you when it is dead | $80 |
 | Fog nozzle parts | 1 set | Ask the fog supplier what wears | $50 |
-| Air pressure switch, Dwyer ADPS-04-2-N | 1 | Any of the three fan switches | $42 |
-| Air pressure switch, Dwyer ADPS-03-2-N | 1 | Dirty-filter switch | $36 |
+| Air pressure switch, Dwyer ADPS-04-2-N | 1 | Any of the three fan switches. **Don't order yet** ([why](./automation_system.md#ec-inline-fans)) | $42 |
+| Air pressure switch, Dwyer ADPS-03-2-N | 1 | Dirty-filter switch. **Don't order yet** ([why](./automation_system.md#ec-inline-fans)) | $36 |
 | 6 mm tube and barbed connectors | 2 m, 4 | Pressure switch lines | Left over from the build |
 | Pre-con temperature transmitter | 1 | Without it the pre-con alarms and the emergency cooling rule are off | $150 |
 | Door switch | 2 | A broken one slows the fans to 5 % for 20 minutes | $40 |
-| Duct clamps with rubber sleeve, 150 mm | 4 | For any fan or flap swap | Bunnings |
+| Duct clamps with rubber sleeve, 150 mm | 4 | For any fan or flap swap | Ventilation shop |
 | 2.2 kΩ 1 W resistors | 4 | One per pressure switch input | Jaycar |
 | Float valve for the tank | 1 | A stuck one floods the tray or empties the tank | Bunnings |
 
@@ -70,7 +71,7 @@ Add **one ordinary pedestal fan**. It airs a room out when the controller or the
 
 | Part | Why it can wait | Budget |
 |---|---|---|
-| Recirculation fan (Blauberg Centro EC 200) | Fresh air still flows without it; the room only mixes less | $600 |
+| Recirculation fan (Blauberg Centro EC 200) | Fresh air still flows without it. The room mixes less, and the cold air falls in the back corner: move or shield the nearest bags | $600 |
 | Fog water pump, compressor parts | Depends on the final fog choice, which is still open. The ultrasonic fogger covers the gap | After the choice |
 | LED batten | Two are fitted; one is enough for a few days | $60 |
 | Digital module (D1608E) | It only carries spare inputs today | $270 |

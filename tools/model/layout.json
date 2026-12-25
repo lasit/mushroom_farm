@@ -1,7 +1,7 @@
 {
   "about": "3D layout of the pre-conditioning room and fruiting room climate system. Single source of truth for the 3D model (and later the 2D animation). Units: metres. Values marked assumed:true are best guesses to confirm on site.",
-  "version": 21,
-  "updated": "2026-12-17",
+  "version": 25,
+  "updated": "2026-12-26",
   "axes": {
     "origin": "Fruiting room interior: floor, back-left corner (top-left in the sketch)",
     "x": "Left to right as in the sketch: lab/incubation → fruiting room → pre-con room → AC brick wall",
@@ -125,9 +125,9 @@
     "lab": {
       "interior": {
         "min": [
-          -4.6,
+          -5.5,
           0,
-          -0.27
+          -0.2
         ],
         "max": [
           -2.6,
@@ -143,7 +143,7 @@
         "min": [
           -2.6,
           0,
-          -0.27
+          -0.2
         ],
         "max": [
           -0.65,
@@ -175,18 +175,28 @@
     },
     "mezzanine_soffit": {
       "min": [
-        -4.6,
+        -5.5,
         2.3,
-        -0.5
+        -0.2
       ],
       "max": [
-        8.43,
+        7.45,
         2.4,
-        4.58
+        4.6
       ],
       "material": "steel joists + plywood floor above",
-      "notes": "Steel joists about 20 cm above the room tops (owner, Dec 2026). Enough for copper pipes, cables and an uninsulated 150 mm fresh-air duct; an insulated 150 mm duct (about 200 mm outside) will not fit, so insulated ducts stay inside or along walls.",
-      "assumed": false
+      "notes": "Steel joists about 20 cm above the room tops (owner, Dec 2026). Enough for copper pipes, cables and an uninsulated 150 mm fresh-air duct; an insulated 150 mm duct (about 200 mm outside) will not fit, so insulated ducts stay inside or along walls. The floor stops about 1 m short of the cooling-unit wall (2022 plan). It reaches the front wall except above the stairs.",
+      "assumed": false,
+      "stair_opening": {
+        "min": [
+          3.4,
+          3.8
+        ],
+        "max": [
+          6.2,
+          4.6
+        ]
+      }
     },
     "steel_prop": {
       "center": [
@@ -217,12 +227,12 @@
       "min": [
         3.4,
         0,
-        4.65
+        3.85
       ],
       "max": [
         6.2,
         2.3,
-        5.4
+        4.6
       ],
       "rises_towards": "+x (towards the brick wall with the cooling unit)",
       "notes": "Steep stair to the mezzanine, along the front brick wall, climbing towards the brick wall with the cooling unit. Width, length and start point assumed.",
@@ -232,14 +242,36 @@
       {
         "id": "front_wall_a",
         "min": [
-          -4.6,
+          -5.5,
           0,
           5.4
         ],
         "max": [
-          -0.3,
+          -1.5,
           2.7,
-          5.63
+          5.55
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "material": "brick",
+        "label": "Bathroom outside wall",
+        "notes": "Outside wall of the bathroom step; pasteurisation outside. Position to confirm on site.",
+        "assumed": true
+      },
+      {
+        "id": "front_wall_c",
+        "min": [
+          -1.4,
+          0,
+          4.6
+        ],
+        "max": [
+          -0.25,
+          2.7,
+          4.75
         ],
         "normal": [
           0,
@@ -248,20 +280,20 @@
         ],
         "material": "brick",
         "label": "Front brick wall",
-        "notes": "One straight brick wall from the end wall to the stairs and the cooling-unit wall. Bathroom, sink and roller door are on it; pasteurisation outside.",
+        "notes": "Between the bathroom and the front roller door",
         "assumed": true
       },
       {
         "id": "front_roller_lintel",
         "min": [
-          -0.3,
-          2.3,
-          5.4
+          -0.25,
+          2.5,
+          4.6
         ],
         "max": [
-          2.1,
+          2.25,
           2.7,
-          5.63
+          4.75
         ],
         "normal": [
           0,
@@ -270,20 +302,20 @@
         ],
         "material": "brick",
         "label": "Front roller door (open)",
-        "notes": "On your left as you walk the corridor from the stairs, opposite the fruiting room",
+        "notes": "2.5 m wide and 2.5 m high (owner's notes). On your left as you walk the corridor from the stairs, opposite the fruiting room",
         "assumed": true
       },
       {
         "id": "front_wall_b",
         "min": [
-          2.1,
+          2.25,
           0,
-          5.4
+          4.6
         ],
         "max": [
-          8.43,
+          8.65,
           2.7,
-          5.63
+          4.75
         ],
         "normal": [
           0,
@@ -298,14 +330,14 @@
       {
         "id": "cooling_wall_b",
         "min": [
-          8.2,
+          8.5,
           0,
-          4.265
+          3.7
         ],
         "max": [
-          8.43,
+          8.65,
           2.7,
-          5.63
+          4.75
         ],
         "normal": [
           1,
@@ -326,30 +358,30 @@
         ],
         "max": [
           -1.4,
-          2.25,
-          5.4
+          2.7,
+          5.55
         ],
         "normal": [
           1,
           0,
           0
         ],
-        "material": "plaster",
+        "material": "brick",
         "label": "Bathroom wall",
-        "notes": "In line with the lab door; sink on the other side of this wall",
+        "notes": "In line with the lab door; sink on the other side of this wall. Its front part is an outside wall.",
         "assumed": true
       },
       {
         "id": "cooling_wall_a",
         "min": [
-          8.2,
+          8.5,
           0,
-          -0.5
+          -0.35
         ],
         "max": [
-          8.43,
+          8.65,
           2.7,
-          0.865
+          0.7
         ],
         "normal": [
           1,
@@ -358,42 +390,20 @@
         ],
         "material": "brick",
         "label": "Brick wall with the cooling unit",
-        "notes": "The owner calls this the front. Outdoor unit outside, 2 m up.",
-        "assumed": true
-      },
-      {
-        "id": "cooling_wall_lintel",
-        "min": [
-          8.2,
-          2.3,
-          0.865
-        ],
-        "max": [
-          8.43,
-          2.7,
-          4.265
-        ],
-        "normal": [
-          1,
-          0,
-          0
-        ],
-        "material": "brick",
-        "label": "Car roller door (open)",
-        "notes": "Wide roller door where the car goes through, centred on this wall. Width assumed (3.4 m).",
+        "notes": "The owner calls this the front. Outdoor unit outside, 2 m up. Car roller door beside it: 3.0 m wide and about 5 m high (owner's notes), so there is no wall above it at this level. Its place along the wall is assumed (centred).",
         "assumed": true
       },
       {
         "id": "end_wall",
         "min": [
-          -4.83,
+          -5.65,
           0,
-          -0.5
+          -0.35
         ],
         "max": [
-          -4.6,
+          -5.5,
           2.7,
-          5.63
+          5.55
         ],
         "normal": [
           -1,
@@ -408,14 +418,14 @@
       {
         "id": "lab_back_wall",
         "min": [
-          -4.6,
+          -5.5,
           0,
-          -0.5
+          -0.35
         ],
         "max": [
           -0.55,
           2.7,
-          -0.27
+          -0.2
         ],
         "normal": [
           0,
@@ -430,7 +440,7 @@
       {
         "id": "lab_corridor_wall_a",
         "min": [
-          -4.6,
+          -5.5,
           0,
           3
         ],
@@ -498,7 +508,7 @@
         "min": [
           -0.65,
           0,
-          -0.27
+          -0.2
         ],
         "max": [
           -0.55,
@@ -562,7 +572,7 @@
       {
         "id": "bath_corridor_wall_b",
         "min": [
-          -4.6,
+          -5.5,
           0,
           4
         ],
@@ -584,16 +594,16 @@
     ],
     "corridor": {
       "min": [
-        -4.6,
+        -5.5,
         0,
         3.1
       ],
       "max": [
         3.1,
         2.3,
-        5.4
+        4.6
       ],
-      "notes": "About 0.9 m wide between the lab and the bathroom, then opens out in front of the fruiting room to the front brick wall and roller door. Widths assumed.",
+      "notes": "About 0.9 m wide between the lab and the bathroom, about 1.5 m in front of the fruiting room.",
       "assumed": true
     },
     "fixtures": [
@@ -603,12 +613,12 @@
         "min": [
           -1.2,
           0.8,
-          5.05
+          4.25
         ],
         "max": [
           -0.6,
           0.9,
-          5.4
+          4.6
         ],
         "notes": "Between the bathroom wall and the roller door, against the front brick wall",
         "assumed": true
@@ -617,12 +627,12 @@
         "id": "toilet",
         "label": "Toilet",
         "min": [
-          -4.6,
+          -5.5,
           0,
           4.5
         ],
         "max": [
-          -3.95,
+          -4.85,
           0.45,
           4.95
         ],
@@ -648,7 +658,7 @@
     ],
     "bathroom": {
       "min": [
-        -4.6,
+        -5.5,
         0,
         4.1
       ],
@@ -657,12 +667,12 @@
         2.4,
         5.4
       ],
-      "notes": "Rectangle from the end brick wall to the lab door line, about 3.1 × 1.3 m. Size assumed.",
+      "notes": "About 4.0 × 1.3 m. Drawn stepping out past the front wall: with the building 4.80 m deep it does not fit behind it, and the owner says the shed is wider at this end. To confirm on site.",
       "assumed": true
     },
     "ac_brick_wall_roller_door_z": [
-      0.865,
-      4.265
+      0.7,
+      3.7
     ],
     "fences": [
       {
@@ -672,7 +682,7 @@
           -0.45
         ],
         "to": [
-          8.43,
+          8.65,
           -0.45
         ],
         "height": 1.8,
@@ -683,27 +693,27 @@
       {
         "id": "fence_front",
         "from": [
-          -4.83,
-          9.41
+          -5.65,
+          7.95
         ],
         "to": [
-          8.43,
-          9.41
+          8.65,
+          7.95
         ],
         "height": 1.8,
         "label": "Front boundary fence",
-        "notes": "Outside yard about 3.8 m deep: about a third narrower than the building inside. Assumed.",
+        "notes": "Outside yard about 3.2 m deep: about a third narrower than the building inside. Assumed.",
         "assumed": true
       },
       {
         "id": "fence_left",
         "from": [
-          -4.83,
-          5.63
+          -5.65,
+          5.55
         ],
         "to": [
-          -4.83,
-          9.41
+          -5.65,
+          7.95
         ],
         "height": 1.8,
         "label": "Side boundary fence",
@@ -712,18 +722,46 @@
     ],
     "yard": {
       "min": [
-        -4.83,
+        -5.65,
         0,
-        5.63
+        4.75
       ],
       "max": [
-        8.43,
+        8.65,
         0,
-        9.41
+        7.95
       ],
       "notes": "Outside, between the front brick wall and the front fence; pasteurisation here"
     },
-    "notes_precon_floor": "Sealed, coved floor (epoxy or welded vinyl, about 100 mm up the walls, 15-20 mm lip at the door). No floor drain."
+    "notes_precon_floor": "Sealed, coved floor (epoxy or welded vinyl, about 100 mm up the walls, 15-20 mm lip at the door). No floor drain.",
+    "building": {
+      "inside": {
+        "min": [
+          -5.5,
+          0,
+          -0.2
+        ],
+        "max": [
+          8.5,
+          2.7,
+          4.6
+        ]
+      },
+      "outside": {
+        "min": [
+          -5.65,
+          0,
+          -0.35
+        ],
+        "max": [
+          8.65,
+          2.7,
+          4.75
+        ]
+      },
+      "notes": "Size from the owner's 2022 plan of the building (14.30 x 5.10 m outside, 14.00 x 4.80 m inside). Position along the length matched to the stairs, the front roller door and its pillars on that plan; depth checked by measuring a site photo (block courses and room height), which gives 4.8 m within about 0.15 m. The pillar beside the front roller door is not drawn. Tape measurements still win.",
+      "assumed": true
+    }
   },
   "components": [
     {
@@ -731,7 +769,7 @@
       "label": "Split outdoor unit",
       "type": "box",
       "center": [
-        8.65,
+        8.87,
         2.3,
         0.1
       ],
@@ -764,20 +802,20 @@
     },
     {
       "id": "intake_grille",
-      "label": "Intake grille (air from the shed)",
+      "label": "Insect mesh and air inlet (air from the shed)",
       "type": "grille",
       "center": [
-        5.36,
+        5.425,
         0.45,
-        1.27
+        1.385
       ],
       "size": [
-        0.3,
-        0.3,
-        0.03
+        0.29,
+        0.59,
+        0.02
       ],
       "room": "outside",
-      "notes": "On the shed side of the pre-con far end wall, facing the car bay. Draws air from inside the shed (owner, Dec 2026): no outside hood or long duct.",
+      "notes": "On the open end of the filter box, on the shed side of the pre-con far end wall, facing the car bay. Keep about 300 mm clear in front: the mesh lifts off and the G4 comes out this way. Draws air from inside the shed (owner, Dec 2026): no outside hood or long duct.",
       "assumed": true
     },
     {
@@ -785,42 +823,42 @@
       "label": "Backdraft flap 150 mm (light, after the fan)",
       "type": "damper",
       "center": [
-        5.36,
-        0.45,
-        0.5
+        5.425,
+        1.2,
+        0.7
       ],
       "diameter": 0.15,
       "room": "outside",
       "assumed": true,
       "axis": "z",
-      "notes": "Light 150 mm flap on the warm side, after the fan; the fan opens it easily even at its lowest speed."
+      "notes": "Light 150 mm gravity flap (SJK150 type) on the warm side, level, straight after the fan. Held by two clamps, so it lifts out without touching the wall. The supplier is still to confirm at what airflow it opens."
     },
     {
       "id": "intake_filter",
       "label": "Filter box, HEPA-ready: 592 x 287 face, G4 + F7 bag (F9/H13 later), 150 mm outlet (shed side)",
       "type": "box",
       "center": [
-        5.37,
+        5.425,
         0.45,
-        1.18
+        0.95
       ],
       "size": [
-        0.34,
-        0.62,
-        0.45
+        0.31,
+        0.615,
+        0.85
       ],
       "room": "outside",
       "assumed": true,
-      "notes": "Large-face filter box on the warm (shed) side, so humid air never meets a cold filter and it stays dry. Easy to change without entering the pre-con room. HEPA-ready housing (Dec 2026): one 592 x 287 frame (upright) with a deep slot, so F7 can be swapped for F9 or a compact H13 later without changing the box. Size assumed; check the supplier's drawing."
+      "notes": "Large-face filter box on the warm (shed) side, so humid air never meets a cold filter and it stays dry. Inside 850 long x 615 high x 310 wide (docs/drawings/filter_box_and_exhaust.pdf): G4 frame, bag frame and 550 mm behind it for a 520 mm F9 bag or an H13 later. Stands along the wall, 70 mm off it, about 75 mm past the front corner. Access panels on the side away from the wall: keep about 450 mm clear there."
     },
     {
       "id": "intake_outlet",
-      "label": "Fresh-air outlet grille (top of the insulated riser)",
+      "label": "Fresh-air outlet grille (on the upturned elbow)",
       "type": "grille",
       "center": [
-        4.99,
-        1.12,
-        0.3
+        4.875,
+        1.39,
+        0.98
       ],
       "size": [
         0.2,
@@ -838,21 +876,21 @@
       "center": [
         4.5,
         1.1,
-        1.15
+        0.05
       ],
       "room": "precon",
       "io": [
         "UI04"
       ],
       "assumed": true,
-      "notes": "On the front wall between the door and the far end, below and to the side of the split's jet, well away from the fog pump's heat. Hang the CoolBot room sensor beside it (free air, not touching metal, not in the cold jet)."
+      "notes": "On the back wall, about 0.6 m from the far end wall: about 1 m from the fresh-air outlet, below the split's jet, well away from the fog pump's heat. Hang the CoolBot room sensor beside it (free air, not touching metal, not in the cold jet)."
     },
     {
       "id": "supply_inlet",
-      "label": "Supply inlet grille (P1, pre-con side)",
+      "label": "Supply inlet grille (end of the P1 run, pre-con side)",
       "type": "grille",
       "center": [
-        3.12,
+        3.386,
         1.75,
         0.35
       ],
@@ -870,23 +908,23 @@
       "label": "Backdraft flap (supply, at P1)",
       "type": "damper",
       "center": [
-        3.2,
+        3.266,
         1.75,
         0.35
       ],
       "diameter": 0.15,
       "room": "precon",
       "assumed": true,
-      "notes": "Light gravity flap at the shared wall. Stops fruiting room air going back into the pre-con room."
+      "notes": "Light gravity flap, level, clamped to the pre-con end of the fixed tube in P1, so it lifts out without touching the wall. It is a flap, not a fan: the air pushes it open and it falls shut when the air stops, so fruiting room air can't go back into the pre-con room. Hinge at the top. Keep about 420 mm clear beyond its grille: room for a fan on this run later, if start-up shows the pressures right but too little air through P1. Flap type not confirmed yet by the supplier."
     },
     {
       "id": "supply_fan",
-      "label": "Supply EC fan (shed side, pushes into the pre-con)",
+      "label": "Supply EC fan (shed side, level, pushes into the pre-con)",
       "type": "fan",
       "center": [
-        5.36,
-        0.45,
-        0.78
+        5.425,
+        1.2,
+        0.422
       ],
       "diameter": 0.15,
       "axis": "z",
@@ -896,43 +934,28 @@
         "UI09"
       ],
       "assumed": true,
-      "notes": "Moved from the shared wall to the intake (Dec 2026). It pushes shed air through the filter into the pre-con room, so the pre-con room sits slightly ABOVE shed pressure and above the fruiting room: leaks go out of it, never in. In the warm shed, so no condensation on the fan."
+      "notes": "Moved from the shared wall to the intake (Dec 2026). It pushes shed air through the filter into the pre-con room, so the pre-con room sits slightly ABOVE shed pressure and above the fruiting room: leaks go out of it, never in. In the warm shed, so no condensation on the fan. Sits level above the filter box, blowing towards the front (Dec 2026), so it lifts out after undoing two clamps. A straight run from the box would stick out about 0.5 m into the car bay.",
+      "body_diameter": 0.244
     },
     {
-      "id": "mixing_box",
-      "label": "Y-junction: cold supply + room air (insulated)",
-      "type": "box",
-      "center": [
-        2.83,
+      "id": "recirc_intake",
+      "label": "Recirculation intake (open, facing the P1 tube)",
+      "type": "tube",
+      "from": [
+        2.825,
         1.75,
         0.35
       ],
-      "size": [
-        0.25,
-        0.22,
-        0.25
-      ],
-      "room": "fruiting",
-      "assumed": true,
-      "notes": "Off-the-shelf 200 mm Y-junction (or tee) with a 150 mm branch for the cold supply duct; the open branch takes room air through a grille. Wrap it and the supply duct in closed-cell insulation: the cold air would make them sweat in the 90% RH room."
-    },
-    {
-      "id": "return_grille",
-      "label": "Room-air grille on the Y-junction",
-      "type": "grille",
-      "center": [
-        2.83,
-        1.57,
+      "to": [
+        2.66,
+        1.75,
         0.35
       ],
-      "size": [
-        0.2,
-        0.03,
-        0.2
-      ],
+      "diameter": 0.2,
+      "open": true,
       "room": "fruiting",
       "assumed": true,
-      "notes": "On the open branch of the Y-junction, facing down. Replaces the low return grille and its duct."
+      "notes": "Short 200 mm duct with a flared mouth and a guard mesh, in line with P1. A 125 mm open gap (100 to 150) separates it from the end of the P1 tube: the cold air blows across and mixes with room air drawn in all round, and the fan cannot suck on the pre-con room. Never join the two. Replaces the 200 mm Y-junction (25 Dec 2026)."
     },
     {
       "id": "recirc_fan",
@@ -950,7 +973,8 @@
         "UO09",
         "UI10"
       ],
-      "assumed": true
+      "assumed": true,
+      "notes": "Pulls room air and the cold air from P1 through its open intake, and blows the mix into the sock. Its airflow must stay above the largest supply airflow, or cold air spills onto the nearest rack."
     },
     {
       "id": "sock",
@@ -1009,7 +1033,7 @@
           "center": [
             2.3,
             0.8,
-            1
+            1.4
           ],
           "size": [
             0.4,
@@ -1023,7 +1047,7 @@
           "center": [
             2.75,
             0.8,
-            1
+            1.4
           ],
           "size": [
             0.4,
@@ -1035,7 +1059,7 @@
         }
       ],
       "room": "fruiting",
-      "notes": "Start with 4 racks: 2 on the left, 2 on the right, running front to back from the back wall, with a ~1.2 m centre aisle and the door zone clear. On wheels, so the wall-side rack can be rolled out. Room for a 5th later.",
+      "notes": "Start with 4 racks: 2 on the left, 2 on the right, running front to back, with a ~1.2 m centre aisle and the door zone clear. The right pair starts 500 mm from the back wall: nothing stands under the open gap at P1, which may drip, and the intake there is level with the rack tops. On wheels, so the wall-side rack can be rolled out. A 5th rack later: check the space first, now that the right pair stands further forward.",
       "assumed": false,
       "arrangement_assumed": false
     },
@@ -1059,33 +1083,35 @@
     },
     {
       "id": "fog_nozzles",
-      "label": "Fog nozzles",
+      "label": "Fog nozzles (2, on the AKIMist unit)",
       "type": "nozzle_set",
       "points": [
         [
-          0.9,
-          1.88,
-          0.5
+          1.85,
+          1.8,
+          1.4
         ],
         [
-          0.9,
-          1.88,
-          1.5
-        ],
-        [
-          2.1,
-          1.88,
-          0.5
-        ],
-        [
-          2.1,
-          1.88,
-          1.5
+          1.85,
+          1.8,
+          1.6
         ]
       ],
       "room": "fruiting",
       "assumed": true,
-      "notes": "Above the inner edge of each rack pair"
+      "notes": "The two nozzles of the one AKIMist unit, one blowing to the back, one to the front, along the aisle. One can be plugged if it wets.",
+      "directions": [
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
     },
     {
       "id": "tank_stand",
@@ -1191,11 +1217,11 @@
     },
     {
       "id": "fog_pump",
-      "label": "Fog pump (180 W)",
+      "label": "Water feed pump + small pressure tank and regulator",
       "type": "box",
       "center": [
-        3.25,
-        1.1,
+        3.31,
+        1.12,
         0.3
       ],
       "size": [
@@ -1204,10 +1230,7 @@
         0.25
       ],
       "room": "precon",
-      "io": [
-        "UO05"
-      ],
-      "notes": "On the shared wall above the tank",
+      "notes": "On the shared wall above the tank. Lifts filtered water to the fog unit at 0.5-2 bar. Being confirmed with Tecpro. (If the high-pressure fog option were chosen, its pump would go here.) Its outlet is switched by the fog relay, together with the valve.",
       "assumed": true
     },
     {
@@ -1234,8 +1257,8 @@
       "type": "fan",
       "center": [
         3.3,
-        2.2,
-        4.7
+        2.1,
+        3.9
       ],
       "diameter": 0.15,
       "axis": "z",
@@ -1245,22 +1268,23 @@
         "UI11"
       ],
       "assumed": true,
-      "notes": "Inline in the high-level duct near the front brick wall, OUTSIDE the fruiting room (in the shed). No exhaust wiring inside the room."
+      "notes": "Inline in the high-level duct near the front brick wall, OUTSIDE the fruiting room (in the shed). No exhaust wiring inside the room.",
+      "body_diameter": 0.244
     },
     {
       "id": "exhaust_damper",
-      "label": "Backdraft damper (exhaust)",
+      "label": "Backdraft flap (exhaust)",
       "type": "damper",
       "center": [
         3.3,
-        2.2,
-        5.05
+        2.1,
+        4.25
       ],
       "diameter": 0.15,
       "room": "outside",
       "assumed": true,
       "axis": "z",
-      "notes": "On the 150 mm duct, inside the building, just before the reducer (Dec 2026: kept at 150 mm, out of the weather)."
+      "notes": "On the 150 mm duct, inside the building, just before the reducer (Dec 2026: kept at 150 mm, out of the weather). Flap type not confirmed yet by the supplier."
     },
     {
       "id": "exhaust_reducer",
@@ -1268,8 +1292,8 @@
       "type": "box",
       "center": [
         3.3,
-        2.2,
-        5.28
+        2.1,
+        4.48
       ],
       "room": "outside",
       "assumed": true,
@@ -1286,8 +1310,8 @@
       "type": "box",
       "center": [
         3.3,
-        2.2,
-        5.72
+        2.1,
+        4.84
       ],
       "size": [
         0.2,
@@ -1357,7 +1381,7 @@
       "label": "Lab split AC (indoor unit)",
       "type": "box",
       "center": [
-        -4.48,
+        -5.38,
         2,
         1.6
       ],
@@ -1386,7 +1410,7 @@
       ],
       "room": "garage",
       "color": "#8a6a4a",
-      "notes": "Between the pre-con room and the brick wall with the cooling unit, along the back. Starts 0.4 m from the pre-con room so the intake grille stays clear.",
+      "notes": "Between the pre-con room and the brick wall with the cooling unit, along the back. Starts 0.45 m from the pre-con room so the intake fan and filter box fit in between (measure on site).",
       "assumed": true
     },
     {
@@ -1396,7 +1420,7 @@
       "center": [
         -3.55,
         0,
-        0.1
+        0.16
       ],
       "size": [
         1.4,
@@ -1415,7 +1439,7 @@
       "center": [
         -3.55,
         1.17,
-        0
+        0.09
       ],
       "size": [
         1.2,
@@ -1486,9 +1510,9 @@
       "label": "Fog air compressor (40 L silent oil-free) in a vented box",
       "type": "box",
       "center": [
-        2.65,
+        2.9,
         0.45,
-        6.0
+        5.12
       ],
       "size": [
         0.9,
@@ -1501,12 +1525,12 @@
     },
     {
       "id": "air_treatment",
-      "label": "Water separator + coalescing filter + regulator (3 bar), auto-drain",
+      "label": "Water separator + coalescing filter + regulator (about 3 bar), auto-drain",
       "type": "box",
       "center": [
-        2.65,
+        2.9,
         1.05,
-        5.76
+        4.88
       ],
       "size": [
         0.3,
@@ -1533,25 +1557,28 @@
       ],
       "room": "precon",
       "assumed": true,
-      "notes": "AKIMist option only. On the shared wall above the tank, where the high-pressure pump would go (no pump with the AKIMist). Splash-rated. Solenoid switched by the controller's fog output (cable through P8a/P8b). Optional pressure switch to spare input I10 for a 'no air' alarm. Air and water tubes go on through P2."
+      "notes": "On the shared wall above the tank, beside the water feed pump. Splash-rated. Solenoid switched by the controller's fog output (240 V cable through P8b). Optional pressure switch to a spare input for a 'no air' alarm. Air and water tubes go on through P2.",
+      "io": [
+        "UO05"
+      ]
     },
     {
-      "id": "akimist_nozzle",
-      "label": "AKIMist nozzle (option, 1 unit)",
+      "id": "akimist_unit",
+      "label": "AKIMist fog unit (1 unit, 2 nozzles)",
       "type": "box",
       "center": [
-        2.8,
         1.85,
-        0.9
+        1.8,
+        1.5
       ],
       "size": [
-        0.15,
         0.12,
+        0.15,
         0.12
       ],
       "room": "fruiting",
       "assumed": true,
-      "notes": "AKIMist option only: one nozzle high on the shared wall, blowing along the room above the racks, into the sock's air. Position to confirm with Tecpro. No wiring at the nozzle (the valve is in the pre-con room)."
+      "notes": "One unit, near the middle of the room as Tecpro advises, beside the air sock over the aisle, as high as the sock. Exact place to confirm: the manual asks for 4 m clear in front of the nozzles, and this room is 3 m. Keep the room sensor out of the spray. No wiring here (the valve is in the pre-con room)."
     },
     {
       "id": "farm_subboard",
@@ -1578,7 +1605,7 @@
       "center": [
         5.6,
         1.3,
-        5.3
+        4.5
       ],
       "size": [
         0.45,
@@ -1597,27 +1624,37 @@
       "diameter": 0.15,
       "points": [
         [
-          5.36,
+          5.425,
           0.45,
-          0.95
+          0.525
         ],
         [
-          5.36,
+          5.425,
           0.45,
-          0.3
+          0.016
         ],
         [
-          4.99,
-          0.45,
-          0.3
+          5.425,
+          1.2,
+          0.016
         ],
         [
-          4.99,
-          1.08,
-          0.3
+          5.425,
+          1.2,
+          0.98
+        ],
+        [
+          4.875,
+          1.2,
+          0.98
+        ],
+        [
+          4.875,
+          1.365,
+          0.98
         ]
       ],
-      "notes": "Shed side: filter box → supply fan → flap → elbow → through P4 (160 mm). Inside: elbow up into a 0.6 m insulated riser on the far end wall, released at about 1.1 m just below the split (condensation fix, Dec 2026)."
+      "notes": "Shed side: filter box → elbow up at the back → riser → elbow → supply fan (level) → flap (level) → elbow → fixed sealed tube in the wall (P4, 160 mm, about 1.2 m high, about 980 mm from the back wall). Inside: one short insulated elbow turned up, released at about 1.37 m just below the split (condensation fix, Dec 2026)."
     },
     {
       "id": "supply_duct",
@@ -1626,17 +1663,17 @@
       "insulated": true,
       "points": [
         [
-          3.12,
+          3.15,
           1.75,
           0.35
         ],
         [
-          2.98,
+          2.95,
           1.75,
           0.35
         ]
       ],
-      "notes": "Short insulated sleeve through P1 into the Y-junction."
+      "notes": "Fixed 150 mm tube sealed into P1, 50 mm proud on each side, insulated. The flap clamps on the pre-con end; the fruiting end stays open, 125 mm from the recirculation intake."
     },
     {
       "id": "exhaust_duct",
@@ -1660,16 +1697,16 @@
         ],
         [
           3.3,
-          2.2,
+          2.1,
           2.75
         ],
         [
           3.3,
-          2.2,
-          5.2
+          2.1,
+          4.4
         ]
       ],
-      "notes": "Grille low inside the room; riser inside the room up the right-front corner; leaves the room through F1 and runs at about 2.2 m to the front brick wall, so nothing is at floor level where you walk. 150 mm up to the backdraft flap and reducer; only the wall section is 125 mm (B1). The stairs start just to the right of it."
+      "notes": "Grille low inside the room; riser inside the room up the right-front corner; leaves the room through F1 and runs at about 2.1 m to the front brick wall, so nothing is at floor level where you walk. 150 mm up to the backdraft flap and reducer; only the wall section is 125 mm (B1). The stairs start just to the right of it."
     },
     {
       "id": "exhaust_wall",
@@ -1678,13 +1715,13 @@
       "points": [
         [
           3.3,
-          2.2,
-          5.37
+          2.1,
+          4.57
         ],
         [
           3.3,
-          2.2,
-          5.66
+          2.1,
+          4.78
         ]
       ],
       "notes": "125 mm sleeve through the brick (B1, ~130-135 mm core), to the cowl."
@@ -1695,31 +1732,36 @@
       "points": [
         [
           5.08,
-          1.8,
-          0.3
+          1.6,
+          0.13
         ],
         [
-          5.2,
-          1.8,
-          0.3
+          5.08,
+          1.52,
+          0.13
         ],
         [
-          5.2,
+          5.24,
+          1.52,
+          0.13
+        ],
+        [
+          5.24,
           2.2,
-          0.3
+          0.13
         ],
         [
-          5.2,
+          5.24,
           2.2,
           -0.18
         ],
         [
-          8.55,
+          8.77,
           2.2,
           -0.18
         ],
         [
-          8.55,
+          8.77,
           2.2,
           0.1
         ]
@@ -1737,12 +1779,12 @@
         [
           5.08,
           1.52,
-          0.3
+          0.15
         ],
         [
           5.2,
           1.5,
-          0.3
+          0.15
         ],
         [
           5.2,
@@ -1750,22 +1792,22 @@
           -0.18
         ],
         [
-          8.2,
+          8.5,
           1.37,
           -0.18
         ],
         [
-          8.43,
+          8.65,
           1.36,
           -0.18
         ],
         [
-          8.55,
+          8.77,
           1.36,
           -0.18
         ],
         [
-          8.55,
+          8.77,
           0.02,
           -0.18
         ]
@@ -1821,6 +1863,11 @@
           5.1,
           0.1,
           1.05
+        ],
+        [
+          5.2,
+          0.095,
+          1.05
         ]
       ],
       "notes": "Drip-tray drain (takes the tank overflow too): 25 mm, low along the back wall and the far end wall, falling all the way, out through P9 (100 mm high) with a trap."
@@ -1857,44 +1904,51 @@
       ]
     },
     {
-      "id": "fog_hp_line",
-      "kind": "water_hp",
+      "id": "akimist_water",
+      "kind": "water",
       "points": [
         [
-          3.1,
+          3.25,
+          1.1,
+          0.3
+        ],
+        [
+          3.2,
           0.95,
           0.3
         ],
         [
-          2.9,
-          1.9,
+          2.98,
+          0.95,
           0.3
         ],
         [
-          0.9,
-          1.9,
-          0.3
+          2.98,
+          0.95,
+          0.64
         ],
         [
-          0.9,
+          2.98,
           1.9,
+          0.64
+        ],
+        [
+          1.88,
+          1.9,
+          0.64
+        ],
+        [
+          1.88,
+          1.9,
+          1.5
+        ],
+        [
+          1.88,
+          1.87,
           1.5
         ]
       ],
-      "branches": [
-        [
-          [
-            2.1,
-            1.9,
-            0.3
-          ],
-          [
-            2.1,
-            1.9,
-            1.5
-          ]
-        ]
-      ]
+      "notes": "Low-pressure water tube (0.5-2 bar) from the feed pump through P2, side by side with the air tube."
     },
     {
       "id": "cable_tray",
@@ -1945,14 +1999,19 @@
           1.375
         ],
         [
-          5.36,
+          5.25,
           1.4,
           1.375
         ],
         [
-          5.36,
-          0.55,
-          0.95
+          5.25,
+          1.4,
+          0.422
+        ],
+        [
+          5.35,
+          1.32,
+          0.422
         ]
       ],
       "notes": "240 V and 0-10 V to the supply fan, run on the outside of the pre-con walls (the fan is in the shed now)."
@@ -1962,29 +2021,29 @@
       "kind": "air_compressed",
       "points": [
         [
-          2.65,
+          2.9,
           1.05,
-          5.76
+          4.88
         ],
         [
-          2.65,
+          2.9,
           2.25,
-          5.76
-        ],
-        [
-          2.95,
-          2.25,
-          5.76
+          4.88
         ],
         [
           2.95,
           2.25,
-          5.3
+          4.88
+        ],
+        [
+          2.95,
+          2.25,
+          4.5
         ],
         [
           3.18,
           2.25,
-          5.3
+          4.5
         ],
         [
           3.18,
@@ -2031,7 +2090,12 @@
         [
           3.2,
           1.25,
-          0.45
+          0.5
+        ],
+        [
+          3.2,
+          0.95,
+          0.5
         ],
         [
           3.2,
@@ -2050,30 +2114,40 @@
         ],
         [
           2.98,
-          1.85,
+          1.9,
           0.6
         ],
         [
-          2.87,
           1.85,
-          0.85
+          1.9,
+          0.6
+        ],
+        [
+          1.85,
+          1.9,
+          1.5
+        ],
+        [
+          1.85,
+          1.87,
+          1.5
         ]
       ],
-      "notes": "AKIMist option: air tube and water tube side by side from the valve through P2 (950 high, 25 mm), up behind the right-hand rack to the nozzle."
+      "notes": "Air tube from the valve through P2 (950 high, 25 mm), up behind the right-hand rack, along the ceiling to the fog unit. Clear of the P1 tube and its gap. The water tube runs beside it."
     },
     {
       "id": "compressor_power",
       "kind": "cable",
       "points": [
         [
-          2.2,
+          2.35,
           0.4,
-          5.7
+          4.82
         ],
         [
-          2.2,
+          2.35,
           1.0,
-          5.7
+          4.82
         ]
       ],
       "notes": "Weatherproof 10 A outlet on the outside wall for the compressor (electrician). Not from the controller."
@@ -2085,15 +2159,20 @@
         [
           5.6,
           1.6,
-          5.3
+          4.5
         ],
         [
-          5.6,
+          6.3,
+          1.6,
+          4.5
+        ],
+        [
+          6.3,
           2.25,
-          5.3
+          4.5
         ],
         [
-          5.6,
+          6.3,
           2.25,
           1.5
         ],
@@ -2108,7 +2187,7 @@
           1.45
         ]
       ],
-      "notes": "Sub-main from the battery-backed side of the existing board (under the stairs) to the farm sub-board, high along the shed (about 2.25 m) under the mezzanine joists. About 7 m. Size set by the electrician (about 32 A)."
+      "notes": "Sub-main from the battery-backed side of the existing board (under the stairs) to the farm sub-board, high along the shed (about 2.25 m) under the mezzanine joists. It goes past the top of the stairs, not through them. About 8 m; the electrician chooses the route. Size set by the electrician (about 32 A)."
     },
     {
       "id": "split_power",
@@ -2130,12 +2209,12 @@
           -0.2
         ],
         [
-          8.55,
+          8.77,
           2.25,
           -0.2
         ],
         [
-          8.55,
+          8.77,
           2.0,
           -0.2
         ]
@@ -2184,12 +2263,11 @@
       "supply_inlet",
       "supply_damper",
       "supply_duct",
-      "mixing_box"
+      "recirc_intake"
     ],
     "recirculation": [
       "fruiting_room",
-      "return_grille",
-      "mixing_box",
+      "recirc_intake",
       "recirc_fan",
       "recirc_to_sock",
       "sock",
@@ -2218,7 +2296,7 @@
       "fog_filter",
       "fog_uv",
       "fog_pump",
-      "fog_hp_line",
+      "akimist_water",
       "fog_nozzles"
     ],
     "compressed_air": [
@@ -2227,7 +2305,7 @@
       "compressed_air",
       "akimist_valve",
       "akimist_feed",
-      "akimist_nozzle"
+      "akimist_unit"
     ]
   },
   "io_points": {
@@ -2249,7 +2327,7 @@
       "device": "precon_temp"
     },
     "UI05": {
-      "signal": "Intake filter dirty (pressure switch across the G4/F7 filter box, set ~150 Pa)",
+      "signal": "Intake filter dirty (pressure switch across the G4/F7 filter box, set at 1.5 x the clean reading, about 30 Pa)",
       "device": "intake_filter"
     },
     "UI06": {
@@ -2289,8 +2367,8 @@
       "device": "supply_fan"
     },
     "UO05": {
-      "signal": "Fog pump relay",
-      "device": "fog_pump"
+      "signal": "Fog valve + water feed pump relay",
+      "device": "akimist_valve"
     },
     "UO07": {
       "signal": "Lights on/off relay",
@@ -2395,7 +2473,7 @@
     "In the bathroom: toilet on the right against the brick wall, shower on the left",
     "Pasteurisation is outside, on the other side of the brick wall from the bathroom",
     "Sink is beside the bathroom, against the front brick wall",
-    "The front brick wall runs in one line from the bathroom to the stairs",
+    "The front brick wall runs in one line from the bathroom to the stairs (from the sketch; the 2022 plan leaves no room for the bathroom behind that line, so the model steps the wall out there until it is checked)",
     "Car roller door is wide and centred on the cooling-unit wall",
     "Corridor between lab and bathroom is narrow; the whole building is narrower",
     "Outside yard about a third narrower than the building inside",

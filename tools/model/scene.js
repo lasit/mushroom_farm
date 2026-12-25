@@ -86,8 +86,10 @@ function wall(min, max, n, material, data) {
 
 /* ---------- ground ---------- */
 {
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(13.03, 6.13), M.floor);
-  g.rotation.x = -Math.PI / 2; g.position.set(1.915, 0, 2.565); scene.add(g);
+  for (const B of [L.structure.building.inside, L.structure.bathroom]) {
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(B.max[0] - B.min[0], B.max[2] - B.min[2]), M.floor);
+    g.rotation.x = -Math.PI / 2; g.position.set((B.min[0] + B.max[0]) / 2, B === L.structure.bathroom ? .002 : 0, (B.min[2] + B.max[2]) / 2); scene.add(g);
+  }
   const o = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), M.outside);
   o.rotation.x = -Math.PI / 2; o.position.set(2, -0.005, 2); scene.add(o);
   // yard + boundary fences
@@ -121,12 +123,12 @@ function wall(min, max, n, material, data) {
     labels.push({ pos: m.position.clone().add(new THREE.Vector3(0, .35, 0)), text: f.label, assumed: f.assumed });
   }
   { const b = S.bathroom; labels.push({ pos: new THREE.Vector3((b.min[0] + b.max[0]) / 2, 1.3, 5.3), text: 'Bathroom' }); }
-  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.05), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' }, { pos: new THREE.Vector3(1, .1, 5.0), text: 'Roller door' }, { pos: new THREE.Vector3(8.0, .1, 2.565), text: 'Car roller door' });
+  labels.push({ pos: new THREE.Vector3(-1.1, 2.15, 3.05), text: 'Lab door' }, { pos: new THREE.Vector3(1, .1, 3.9), text: 'Corridor' }, { pos: new THREE.Vector3(1, .1, 4.4), text: 'Roller door' }, { pos: new THREE.Vector3(8.3, .1, 2.2), text: 'Car roller door' });
   // lab + incubation outline
-  const lab = boxMesh([-4.5, 0, -0.2], [-0.6, 2.25, 3.0], new THREE.MeshBasicMaterial({ visible: false }));
+  const lab = boxMesh([S.lab.interior.min[0] + .1, 0, -0.18], [-0.6, 2.25, 3.0], new THREE.MeshBasicMaterial({ visible: false }));
   const le = new THREE.LineSegments(new THREE.EdgesGeometry(lab.geometry), new THREE.LineBasicMaterial({ color: 0x8c939c, transparent: true, opacity: .5 }));
   lab.add(le); scene.add(lab);
-  const curtain = boxMesh([-2.62, 0, -0.27], [-2.58, 2.2, 3.0], mat(0xd8cdb8, { transparent: true, opacity: .35 })); scene.add(curtain);
+  const curtain = boxMesh([-2.62, 0, S.lab.interior.min[2]], [-2.58, 2.2, 3.0], mat(0xd8cdb8, { transparent: true, opacity: .35 })); scene.add(curtain);
   info(curtain, { label: 'Curtain between lab and incubation', notes: S.incubation_room.notes });
   labels.push({ pos: new THREE.Vector3(-3.5, 1.9, 2.0), text: 'Lab' }, { pos: new THREE.Vector3(-1.6, 1.9, 2.4), text: 'Incubation' });
   // stairs to the mezzanine
@@ -140,7 +142,7 @@ function wall(min, max, n, material, data) {
     s2.position.set((st.min[0] + st.max[0]) / 2, st.max[1] / 2, z); s2.rotation.z = ang; stairs.add(s2);
   }
   scene.add(stairs); info(stairs, { label: 'Stairs to the mezzanine', notes: st.notes, assumed: true });
-  labels.push({ pos: new THREE.Vector3(4.8, 1.4, 3.9), text: 'Stairs' });
+  labels.push({ pos: new THREE.Vector3(4.8, 1.4, 3.7), text: 'Stairs' });
   const pa = S.pasteurisation; const pm = boxMesh(pa.min, pa.max, mat(0x9aa3ad, { metalness: .5 })); scene.add(pm);
   info(pm, { label: 'Pasteurisation', notes: pa.notes, assumed: true });
 }
@@ -148,9 +150,9 @@ function wall(min, max, n, material, data) {
 /* ---------- mezzanine beams ---------- */
 const beams = new THREE.Group(); scene.add(beams);
 {
-  const y = L.structure.mezzanine_soffit.min[1];
-  for (let x = -4.4; x < 8.3; x += 1.2) beams.add(boxMesh([x, y, -0.5], [x + 0.08, y + 0.2, 4.58], M.steel));
-  beams.add(boxMesh([-4.6, y - 0.05, 1.55], [8.43, y + 0.2, 1.7], M.steel));
+  const { min: m0, max: m1, stair_opening: so } = L.structure.mezzanine_soffit, y = m0[1];
+  for (let x = m0[0] + .2; x < m1[0]; x += 1.2) beams.add(boxMesh([x, y, m0[2]], [x + 0.08, y + 0.2, x + .08 > so.min[0] && x < so.max[0] ? so.min[1] : m1[2]], M.steel));
+  beams.add(boxMesh([m0[0], y - 0.05, 1.55], [m1[0], y + 0.2, 1.7], M.steel));
   info(beams, { label: 'Mezzanine steel joists', notes: L.structure.mezzanine_soffit.notes });
   const sp = L.structure.steel_prop;
   const prop = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, y, 10), M.metal);
@@ -222,7 +224,7 @@ function fanObj(d, color = 0x3a424d) {
 }
 const build = {
   box(c) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(...c.size), mat(c.id === 'evaporator' ? 0xf1f3f5 : c.id === 'outdoor_unit' ? 0xd6dade : c.id === 'controller' ? 0x9aa3ad : c.id === 'intake_filter' ? 0xd9d2a6 : c.id === 'mixing_box' ? 0xd9dee5 : 0xb8bec6));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...c.size), mat(c.id === 'evaporator' ? 0xf1f3f5 : c.id === 'outdoor_unit' ? 0xd6dade : c.id === 'controller' ? 0x9aa3ad : c.id === 'intake_filter' ? 0xd9d2a6 : 0xb8bec6));
     const g = new THREE.Group(); g.add(m);
     if (c.id === 'evaporator') {
       const coil = new THREE.Mesh(new THREE.BoxGeometry(.02, c.size[1] * .7, c.size[2] * .85), mat(0x6c7a8a, { emissive: 0x1d63b8, emissiveIntensity: 0 }));
@@ -232,7 +234,7 @@ const build = {
     if (c.id === 'outdoor_unit') {
       const f = fanObj(.4); f.g.rotation.y = Math.PI / 2; f.g.position.x = c.size[0] / 2 + .01; g.add(f.g); anim.odFan = f.blades;
     }
-    if (c.id === 'fog_pump') {
+    if (c.id === 'akimist_valve') {
       const led = new THREE.Mesh(new THREE.SphereGeometry(.02, 10, 8), mat(0x7a8796, { emissive: 0x2fae4f, emissiveIntensity: 0 }));
       led.position.set(0, .06, c.size[2] / 2 + .01); g.add(led); anim.pumpLed = led;
     }
@@ -251,16 +253,19 @@ const build = {
   fan(c) {
     const f = fanObj(c.diameter);
     if (c.axis === 'x') f.g.rotation.y = Math.PI / 2;
-    const housing = new THREE.Mesh(new THREE.CylinderGeometry(c.diameter / 2 + .02, c.diameter / 2 + .02, .12, 20, 1, true), mat(0x9aa3ad, { side: THREE.DoubleSide }));
+    const housing = new THREE.Mesh(new THREE.CylinderGeometry((c.body_diameter || c.diameter + .04) / 2, (c.body_diameter || c.diameter + .04) / 2, .12, 20, 1, true), mat(0x9aa3ad, { side: THREE.DoubleSide }));
     housing.rotation.x = Math.PI / 2; f.g.add(housing);
     anim[c.id] = f.blades;
     return f.g;
   },
+  // A flap: a short clear housing and one orange plate hinged at the top, so it can't be taken for a fan.
   damper(c) {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.TorusGeometry(c.diameter / 2, .012, 8, 24), M.dark));
-    const blade = new THREE.Mesh(new THREE.CircleGeometry(c.diameter / 2 - .01, 20), mat(0x5b6270, { side: THREE.DoubleSide }));
-    g.add(blade); anim[c.id] = blade;
+    const g = new THREE.Group(), r = c.diameter / 2 + .005, len = .2;
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 24, 1, true).rotateX(Math.PI / 2), mat(0xdfe6ee, { transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false })));
+    for (const z of [-len / 2, len / 2]) { const e = new THREE.Mesh(new THREE.TorusGeometry(r, .005, 8, 28), M.metal); e.position.z = z; g.add(e); }
+    const blade = new THREE.Group(); blade.position.y = r - .01; blade.userData.swing = c.axis === 'z' ? -1 : 1;   // swings the way the air goes
+    const plate = new THREE.Mesh(new THREE.CircleGeometry(r - .012, 24), mat(0xe07a1f, { side: THREE.DoubleSide })); plate.position.y = -(r - .01);
+    blade.add(plate); g.add(blade); anim[c.id] = blade;
     if (c.axis !== 'z') g.rotation.y = Math.PI / 2;
     return g;
   },
@@ -278,12 +283,12 @@ const build = {
   },
   tube(c) {
     const a = V3(c.from), b = V3(c.to), len = a.distanceTo(b);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(c.diameter / 2, c.diameter / 2, len, 20, 1), M.sock);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(c.diameter / 2, c.diameter / 2 * (c.open ? 1.2 : 1), len, 20, 1, !!c.open), c.open ? mat(0xd9dee5, { side: THREE.DoubleSide }) : M.sock);
     m.position.copy(a.clone().add(b).multiplyScalar(.5));
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
     const end = new THREE.Mesh(new THREE.SphereGeometry(c.diameter / 2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.sock);
     end.position.copy(b); end.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-    const g = new THREE.Group(); g.add(m, end); g.userData.world = true;
+    const g = new THREE.Group(); g.add(m); if (!c.open) g.add(end); g.userData.world = true;
     return g;
   },
   rack_set(c) {
@@ -336,7 +341,8 @@ const build = {
   },
   nozzle_set(c) {
     const g = new THREE.Group(); g.userData.world = true;
-    for (const p of c.points) { const n = new THREE.Mesh(new THREE.ConeGeometry(.025, .05, 10), M.metal); n.rotation.x = Math.PI; n.position.set(...p); g.add(n); }
+    c.points.forEach((p, i) => { const n = new THREE.Mesh(new THREE.ConeGeometry(.025, .08, 10), M.metal); n.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), V3(c.directions[i])); n.position.set(...p); g.add(n); });
+    anim.nozzleDirs = c.directions.map(V3);
     anim.nozzles = c.points.map(V3);
     return g;
   }
@@ -373,7 +379,7 @@ function polyline(pts, d, material, data) {
   scene.add(g); if (data) info(g, data);
   return g;
 }
-const lineNames = { intake_duct: 'Intake duct (shed side): filter → supply fan → flap → P4', supply_fan_cable: 'Supply fan cables (outside the pre-con walls)', supply_duct: 'Supply duct (insulated, through the shared wall)', exhaust_duct: 'Exhaust duct, 150 mm (about 2 m to the front wall)', exhaust_wall: 'Exhaust through the brick: 125 mm (B1)', compressed_air: 'Compressed air line, AKIMist option (compressor outside → B4 → P10 → valve)', akimist_feed: 'AKIMist air + water tubes through P2 to the nozzle', compressor_power: 'Compressor outlet (weatherproof, outside)', submain: 'Sub-main: existing board (under the stairs) → farm sub-board', split_power: 'Split circuit → isolator at the outdoor unit', farm_controls_power: 'Farm controls circuit → controller box (over the door head)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:50, trap, own brick hole B3)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → pump', fog_hp_line: 'High-pressure fog line', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
+const lineNames = { tray_drain: 'Drip-tray drain and tank overflow to P9', intake_duct: 'Intake duct (shed side): filter → supply fan → flap → P4', supply_fan_cable: 'Supply fan cables (outside the pre-con walls)', supply_duct: 'Supply duct (insulated, through the shared wall)', exhaust_duct: 'Exhaust duct, 150 mm (about 4 m, grille to front wall)', exhaust_wall: 'Exhaust through the brick: 125 mm (B1)', compressed_air: 'Compressed air line for the fog unit (compressor outside → B4 → P10 → valve)', akimist_feed: 'AKIMist air tube, through P2 to the fog unit', akimist_water: 'AKIMist water tube, through P2 to the fog unit', compressor_power: 'Compressor outlet (weatherproof, outside)', submain: 'Sub-main: existing board (under the stairs) → farm sub-board', split_power: 'Split circuit → isolator at the outdoor unit', farm_controls_power: 'Farm controls circuit → controller box (over the door head)', copper_pipes: 'Refrigerant pipes (copper, insulated)', condensate: 'Condensate line (falls at least 1:50, trap, own brick hole B3)', mains_water: 'Mains water to the tank', fog_supply: 'Tank → filter → UV → feed pump', cable_tray: 'Cable tray', recirc_to_sock: 'Recirculation fan to sock', };
 for (const l of L.lines) {
   const pts = l.points.map(V3); linePts[l.id] = pts;
   const d = l.diameter || lineDia[l.kind] || .03;
@@ -397,7 +403,7 @@ const IO = [
   { k: 'UI08', n: 'Tank low-water switch', dev: 'fog_tank', io: 'in', v: () => 'water OK', a: () => 1 },
   { k: 'UO01', n: 'Exhaust fan speed (0-10 V)', dev: 'exhaust_fan', io: 'out', v: S => Math.round(S.ex) + '%', a: S => S.ex / 100 },
   { k: 'UO02', n: 'Supply fan speed (0-10 V)', dev: 'supply_fan', io: 'out', v: S => Math.round(S.su) + '%', a: S => S.su / 100 },
-  { k: 'UO05', n: 'Fog pump (relay)', dev: 'fog_pump', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
+  { k: 'UO05', n: 'Fog valve + water feed pump (relay)', dev: 'akimist_valve', io: 'out', v: S => S.fog ? 'on' : 'off', a: S => S.fog ? 1 : 0 },
   { k: 'UO08', n: 'Alarm → Home Assistant (Wi-Fi input)', dev: 'beacon', io: 'out', v: S => Sim.alarms(S).length ? 'ALARM' : 'off', a: S => Sim.alarms(S).length ? 2 : 0 },
   { k: 'UO09', n: 'Recirculation fan speed (0-10 V)', dev: 'recirc_fan', io: 'out', v: S => Math.round(S.rec) + '%', a: S => S.rec / 100 },
   { k: 'UI09', n: 'Supply fan pressure switch (fan failure)', dev: 'supply_fan', io: 'in', v: S => S.supplyFail ? 'FAILED' : 'running', a: S => S.supplyFail ? 2 : 1 },
@@ -438,11 +444,13 @@ function tcol(T, out) {
 // paths (from layout)
 const C = compPos;
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
-const FRESH = [C.intake_grille.clone().add(v(0, 0, .45)), C.intake_grille.clone(), C.intake_filter.clone(), C.supply_fan.clone(), C.fresh_air_damper.clone(), ...linePts.intake_duct.slice(1), C.intake_outlet.clone().add(v(0, .12, 0)), v(4.95, 1.45, .4), C.evaporator.clone().add(v(-.2, 0, 0)), v(3.7, 1.75, .4), C.supply_inlet.clone(), linePts.supply_duct[1].clone(), C.mixing_box.clone()];
-const COIL_I = 10;
+const COIL_PT = C.evaporator.clone().add(v(-.2, 0, 0));   // where the air turns cold
+const FRESH = [C.intake_grille.clone().add(v(0, 0, .45)), C.intake_grille.clone(), C.intake_filter.clone(), ...linePts.intake_duct, C.intake_outlet.clone().add(v(0, .05, 0)), COIL_PT, v(3.7, 1.75, .4), C.supply_inlet.clone(), linePts.supply_duct[1].clone(), C.recirc_intake.clone()];
+const COIL_I = FRESH.indexOf(COIL_PT);
 const FEED = [C.recirc_fan.clone(), ...linePts.recirc_to_sock];
 const SOCK = { a: V3(L.components.find(c => c.id === 'sock').from), b: V3(L.components.find(c => c.id === 'sock').to) };
-const RETURN = [C.return_grille.clone().add(v(0, -.15, 0)), C.return_grille.clone(), C.mixing_box.clone()];
+const GAP = linePts.supply_duct[1].clone().add(v(-.06, -.12, 0));   // room air enters through the open gap at P1
+const RETURN = [GAP.clone().add(v(0, -.18, 0)), GAP, C.recirc_intake.clone()];
 const EXH = [C.exhaust_grille.clone().add(v(-.08, 0, 0)), ...linePts.exhaust_duct, linePts.exhaust_duct.at(-1).clone().add(v(0, 0, .6))];
 const ROOM = { x: [.15, 2.85], y: [.2, 1.7], z: [.15, 2.85] };
 
@@ -515,7 +523,7 @@ function stepParts(dt) {
 // fog mist + water
 const mistP = Array.from({ length: 220 }, () => ({ life: 0, pos: v(0, -100, 0), vel: v(0, 0, 0) }));
 const waterP = Array.from({ length: 160 }, (_, i) => ({ line: i < 90 ? 'fog' : 'cond', u: Math.random() }));
-const FOGLINE = [C.fog_tank.clone().add(v(0, .35, 0)), ...linePts.fog_supply.slice(1), ...linePts.fog_hp_line, ...L.lines.find(l => l.id === 'fog_hp_line').branches[0].map(V3)];
+const FOGLINE = [C.fog_tank.clone().add(v(0, .35, 0)), ...linePts.fog_supply.slice(1), ...linePts.akimist_water];
 const CONDLINE = linePts.condensate;
 const lens = pts => { const a = [0]; for (let i = 1; i < pts.length; i++) a.push(a[i - 1] + pts[i].distanceTo(pts[i - 1])); return a; };
 const FOGL = lens(FOGLINE), CONDL = lens(CONDLINE);
@@ -525,7 +533,7 @@ function stepWater(dt) {
   mistP.forEach((m, i) => {
     m.life -= dt;
     if (m.life <= 0) {
-      if (S.fog && anim.nozzles) { const n = anim.nozzles[i % anim.nozzles.length]; m.pos.copy(n).add(v(0, -.04, 0)); m.vel.set(rnd(-.25, .25), rnd(-.35, -.1), rnd(-.25, .25)); m.life = rnd(1.2, 2.6); }
+      if (S.fog && anim.nozzles) { const k = i % anim.nozzles.length; m.pos.copy(anim.nozzles[k]); m.vel.copy(anim.nozzleDirs[k]).multiplyScalar(rnd(.4, 1)).add(v(rnd(-.15, .15), rnd(-.2, .05), rnd(-.1, .1))); m.life = rnd(1.2, 2.6); }
       else { m.pos.set(0, -100, 0); m.life = rnd(0, .5); }
     } else { m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(1 - dt * .9); }
     mp.setXYZ(i, m.pos.x, m.pos.y, m.pos.z);
@@ -642,7 +650,7 @@ function visuals(dt) {
   spin(anim.exhaust_fan, S.ex); spin(anim.supply_fan, S.su); spin(anim.recirc_fan, S.rec);
   spin(anim.evapFan, S.fault ? 0 : 60); spin(anim.odFan, S.comp * 100);
   for (const [id, pct] of [['fresh_air_damper', S.dmp], ['supply_damper', S.su], ['exhaust_damper', S.ex]])
-    if (anim[id]) anim[id].rotation.x = (1 - Math.min(pct, 100) / 100) * 0 + Math.min(pct, 100) / 100 * 1.4;
+    if (anim[id]) anim[id].rotation.x = anim[id].userData.swing * Math.min(pct, 100) / 100 * 1.4;
   if (anim.coil) anim.coil.material.emissiveIntensity = .15 + 1.1 * S.comp;
   if (anim.pumpLed) anim.pumpLed.material.emissiveIntensity = S.fog ? 2 : 0;
   if (anim.uv) anim.uv.material.emissiveIntensity = S.fog ? 1.4 : 0;
@@ -676,7 +684,7 @@ function hud() {
   $('heatBars').innerHTML = bars([['Heat coming in', S.heatIn / mx * 100, Math.round(S.heatIn) + ' W', 'w'], ['Removed by cool air', S.heatAir / mx * 100, Math.round(Math.max(0, S.heatAir)) + ' W', 'c'], ['Removed by fog evaporating', S.heatFog / mx * 100, Math.round(S.heatFog) + ' W', 'c']]);
   const [st, bad] = Sim.status(S); $('status').textContent = st; $('status3d').textContent = st; $('status3d').className = bad ? 'bad' : '';
   $('alarms').innerHTML = Sim.alarms(S).map(a => `<li>${esc(a)}</li>`).join('');
-  $('ioRows').innerHTML = IO.map((s, i) => { const a = s.a(S); return `<tr data-i="${i}" class="${a >= 2 ? 'bad' : (s.io === 'out' && a > .05) ? 'on' : ''}${i === hoverIO ? ' hl' : ''}"><td>${s.k}</td><td>${s.n}</td><td>${esc(s.v(S))}</td></tr>`; }).join('') + '<tr><td>UO04, UO07</td><td>Lights dimming and on/off (not drawn)</td><td>schedule</td></tr>';
+  $('ioRows').innerHTML = IO.map((s, i) => { const a = s.a(S); return `<tr data-i="${i}" class="${a >= 2 ? 'bad' : (s.io === 'out' && a > .05) ? 'on' : ''}${i === hoverIO ? ' hl' : ''}"><td>${s.k}</td><td>${s.n}</td><td>${esc(s.v(S))}</td></tr>`; }).join('') + '<tr><td>UO07</td><td>Lights on/off (not drawn)</td><td>schedule</td></tr>';
 }
 $('ioRows').addEventListener('click', e => {
   const r = e.target.closest('tr'); if (!r || r.dataset.i === undefined) return;

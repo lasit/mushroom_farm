@@ -32,9 +32,10 @@ About 5 minutes, with the harvest.
 
 - [ ] **CO₂ check.** Hold the portable meter beside the room sensor for 15 minutes, and don't breathe on it. More than 200 ppm apart: fit the spare.
 - [ ] **Clean the insect mesh** on the intake.
-- [ ] **Clean the fog nozzles** and strainers, as the fog supplier says.
+- [ ] **Clean the fog nozzles** and strainers, as the fog supplier says. First switch the fog to OFF, shut the compressor's ball valve, and open the vent valve beside the fog valve until the gauge there reads zero. Let the water pressure off too before opening a strainer.
 - [ ] **Clean the split's filters.**
-- [ ] **Wash or change the sock,** and wipe the recirculation fan and its grille.
+- [ ] **Wash or change the sock,** and wipe the recirculation fan, its open intake and the guard mesh. Unplug the fan first. **Wear a P2 mask** (spores), and wipe damp.
+- [ ] Wipe the floor under the open end of the cold-air tube, and check the two right-hand racks still stand 500 mm from the back wall.
 - [ ] **UV lamp:** look at its indicator. Never look at the lamp itself.
 - [ ] **Test the alarms** (below).
 - [ ] **Check the flaps** (below).
@@ -44,7 +45,7 @@ About 5 minutes, with the harvest.
 - [ ] Change the G4 pre-filter. Sooner if "filter dirty" shows.
 - [ ] Change the sediment cartridge.
 - [ ] Wash the water tank.
-- [ ] Take the exhaust fan out, brush off the spores, and wipe the duct.
+- [ ] **Unplug the exhaust fan** (about 2.1 m up: use a stable stepladder, with somebody nearby). **Wear a P2 mask.** Take the fan out, wipe the spores off with a damp cloth (don't brush them dry), and wipe the duct.
 
 ## Twice a year
 
@@ -58,8 +59,9 @@ About 5 minutes, with the harvest.
 ## Every year
 
 - [ ] Change the F7 filter (6-12 months).
-- [ ] Change the UV lamp.
+- [ ] Change the UV lamp. Unplug the unit first.
 - [ ] Split serviced by the technician, before the wet season.
+- [ ] Between crops: empty and sanitise the whole fruiting room.
 - [ ] Humidity probe sent for calibration (every 1-2 years).
 
 ---
@@ -70,8 +72,8 @@ About 5 minutes, with the harvest.
 
 Do one at a time, and wait for the phone message each time.
 
-1. **Leak:** lift the leak float. Fog stops, and the alarm comes at once.
-2. **Tank low:** push the tank float down to its "empty" position. Fog stops, and the alarm comes at once.
+1. **Leak:** lift the leak float. The fog valve and the feed pump both stop, and the alarm comes at once.
+2. **Tank low:** pull the tank float up out of the water and let it hang down (that means empty). The fog valve and the feed pump both stop, and the alarm comes at once.
 3. **Fan switches:** with the fans above 30 %, pull the tube off one pressure switch. The alarm comes after 1 minute. Put the tube back, and wait for it to clear (up to 10 minutes). Repeat for the other two.
 4. **The phone link:** if a test works in the room but no message arrives, fix this first. All the other alarms depend on it.
 
@@ -80,8 +82,9 @@ Do one at a time, and wait for the phone message each time.
 1. Set the purge to 5 minutes in Home Assistant, so the fans run fast. Feel strong air at each outlet.
 2. Switch the fans off. Each flap should fall shut within a few seconds. Listen for it.
 3. Hold a strip of tissue at each outlet. It should hang still.
-4. A flap that sticks: take it out, wipe the blade and the hinge, and try again. Still sticking: fit the spare.
+4. A flap that sticks: **unplug its fan first**, take the flap out, wipe the blade and the hinge, and put it back with the **hinge at the top** and the arrow with the air. Still sticking: fit the spare.
 5. **Switch the fans back to AUTO**, and check they are running before you leave.
+6. **At the lowest speed** (a quiet night, or an empty room): check that air comes through all three flaps. You can see only one of them, the flap at the shared wall, through its grille: it should hang open and still. The other two are inside the duct, so feel for their air with a strip of tissue. **Intake flap:** hold it just above the fresh-air outlet, under the split: it should lift. **Exhaust flap:** hold it at the outlet on the brick wall (use a stable stepladder, with somebody nearby): it should blow outwards. No movement means a shut flap or a stopped fan. Nothing warns you about a shut flap at low speed, so this is the only check.
 
 ### Change the intake filters
 

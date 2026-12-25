@@ -29,15 +29,16 @@ WALLS = [
     ]),
     ('C. Pre-con far end wall', 'seen from inside the pre-con room', 1200, 2000, 'back', 'front', [
         ('ghost', 'split indoor unit (centred)', 200, 1560, (800, 320), ''),
-        ('ghost', 'fan + filter box (shed side)', 220, 300, (980, 300), ''),
-        ('hole', 'P4', 300, 450, 160, 'fresh air in (from the fan)'),
+        ('ghost', 'filter box (shed side)', 525, 142, (675, 616), ''),
+        ('ghost', 'fan + flap (shed side)', 261, 1078, (544, 244), '', 'below'),
+        ('hole', 'P4', 980, 1200, 160, 'air in (cut last)', (62, 6, 'start')),
         ('hole', 'P5', 150, 1500, 70, 'split (installer marks)'),
-        ('hole', 'P9', 1050, 100, 25, 'tray drain'),
+        ('hole', 'P9', 1050, 100, 25, 'tray drain', (42, -8, 'start')),
     ]),
     ('D. Pre-con back wall', 'seen from inside the pre-con room', 2000, 2000, 'shared wall', 'far end', [
         ('hole', 'P7', 300, 100, 25, 'mains water'),
     ]),
-    ('E. Fruiting room right wall (front part)', 'seen from the shed', 2000, 2000, 'front corner', 'pre-con room', [
+    ('E. Fruiting room right wall (front part)', 'seen from the shed', 1800, 2000, 'front corner', 'pre-con room', [
         ('hole', 'F1', 350, 1750, 160, 'exhaust duct'),
     ]),
 ]
@@ -55,11 +56,12 @@ def wall_svg(x0, y0, w):
          f'<text x="{x0 + pw / 2:.1f}" y="{y0 + ph + 32:.1f}" class="s" text-anchor="middle">{W} wide, heights from the floor</text>']
     for it in items:
         kind, name, u, h, size, note = it[:6]
-        off = it[6] if len(it) > 6 else None
+        off = it[6] if len(it) > 6 else None      # hole: (dx, dy, anchor) of its label; ghost: 'below' puts the label under it
         if kind == 'ghost':
             ww, hh = size
             o.append(f'<rect x="{x0 + u * S:.1f}" y="{y0 + (H - h - hh) * S:.1f}" width="{ww * S:.1f}" height="{hh * S:.1f}" class="ghost"/>')
-            o.append(f'<text x="{x0 + (u + ww / 2) * S:.1f}" y="{y0 + (H - h - hh) * S - 4:.1f}" class="g" text-anchor="middle">{name}</text>')
+            ty = y0 + (H - h) * S + 11 if off == 'below' else y0 + (H - h - hh) * S - 4
+            o.append(f'<text x="{x0 + (u + ww / 2) * S:.1f}" y="{ty:.1f}" class="g" text-anchor="middle">{name}</text>')
             continue
         cx, cy = x0 + u * S, y0 + (H - h) * S
         if kind == 'rect':
@@ -68,7 +70,7 @@ def wall_svg(x0, y0, w):
             rr = ww * S / 2
         else:
             rr = max(size * S / 2, 3.5)
-            dash = ' stroke-dasharray="3 2"' if name == 'P5' else ''
+            dash = ' stroke-dasharray="3 2"' if name in ('P4', 'P5') else ''
             o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rr:.1f}" class="hole"{dash}/>')
         if off:
             tx, ty0, anc = cx + off[0], cy + off[1], off[2]
@@ -93,7 +95,7 @@ def main():
     Hh = int(60 + 2 * 2000 * S + 120 + 90)
     parts = [wall_svg(x, y, w) for (x, y), w in zip(pos, WALLS)]
     note = ['Numbers next to each hole: distance from the left edge of the wall as drawn / height of the hole centre above the floor, in mm.',
-            'Measured on the inside face (outside face for A and E). Dashed: for reference only, or marked on site by the split installer.']
+            'Measured on the inside face (outside face for A and E). Dashed: for reference only, or marked on site (P5 by the split installer, P4 from the real fan and elbows).']
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {Hh}" width="{W}" height="{Hh}" font-family="system-ui,Segoe UI,sans-serif">
 <style>
 .wall{{fill:#f4f1ea;stroke:#333;stroke-width:1.4}} .floor{{stroke:#333;stroke-width:3}}

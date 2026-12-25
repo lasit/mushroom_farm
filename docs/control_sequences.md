@@ -40,7 +40,7 @@ The short version:
 |---|---|---|---|
 | UO01 | Exhaust fan | 0-10 V | 5-100% (never 0 while powered) |
 | UO02 | Supply fan | 0-10 V | 5-65% (never 0 while powered) |
-| UO05 | Fog pump | Relay | on/off |
+| UO05 | Fog: the AKIMist valve and its water feed pump, together (or the high-pressure pump) | Relay | on/off |
 | UO07 | Lights (2 LED battens) | Relay | on/off |
 | UO08 | Alarm relay → Shelly → Home Assistant → phone | Relay | **held closed when healthy; open = alarm**. 1-s open pulse every minute as a heartbeat |
 | UO09 | Recirculation fan | 0-10 V | 50% fixed |
@@ -49,7 +49,7 @@ The short version:
 
 ### Hard-wired protection (works even if the controller fails)
 
-- **Fog pump:** the fog relay's 24 V coil is fed through the tank-low float, the leak float and a DIN timer relay ("maximum on", 30 min). The same float contacts feed I4 and I8, so the controller still sees them. No float carries 240 V. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the controller hangs with the relay closed. (This kind of timer resets as soon as its supply drops, so it only stops one long run. Stopping repeated runs is the controller's job: after a 30-minute run it keeps the fog off for an hour, see §3.2.) About $60 of parts.
+- **Fog (valve and pump):** the fog relay switches the 240 V to the fog valve **and** to the water feed pump's outlet, so both stop together. The relay's 24 V coil is fed through the tank-low float, the leak float and a DIN timer relay ("maximum on", 30 min). The same float contacts feed I4 and I8, so the controller still sees them. No float carries 240 V. So the pump can't run dry, can't run on a leak, and can't run more than 30 minutes at a time, even if the controller hangs with the relay closed. (This kind of timer resets as soon as its supply drops, so it only stops one long run. Stopping repeated runs is the controller's job: after a 30-minute run it keeps the fog off for an hour, see §3.2.) About $60 of parts.
 - **Alarm relay fails safe:** a dead or unpowered controller lets UO08 open, which Home Assistant reads as an alarm. The heartbeat pulse catches a controller that is powered but hung (Home Assistant alerts if no pulse for 5 min).
 - **EC fans:** if a fan has a minimum-speed setting (many EC fans have a trim pot), set it to about 10%. A dead 0-10 V output then leaves the fan turning slowly instead of stopped. Check this when buying.
 
@@ -114,6 +114,14 @@ Fan proving  = if the supply or exhaust fan hasn't been proven for 1 hour: exhau
 
 The supply always runs slower than the exhaust, so the fruiting room stays slightly negative.
 
+> **To set from measurements, not from this table (independent airflow check, 25 Dec 2026).** From the maker's curves the real fans move more air: about 25-65 m³/h at the baseline, about 165 m³/h at 40% and 250 m³/h at about 65% exhaust speed. So:
+> - **Top speed:** scale the fan outputs so a demand of 100% gives 250 m³/h, not 10 V. The split is sized for that.
+> - **Ratio:** 0.65 at full speed is probably too low (it would pull the fruiting room to -12 to -44 Pa). About 0.85-0.95 looks right. Set it for -2 to -8 Pa in the fruiting room at 40% and above. At the baseline the fans are too weak for that: there only the order matters (shed above fruiting room, pre-con room highest).
+> - **Door rule:** 5% is below the fan's stated 10% minimum, so the fans may stop. While the door is open that does no harm, but it means "fresh air off", not "low".
+> - **Fan proving:** at 45% the supply fan makes only about 31-34 Pa. The check speed must match the switch chosen.
+>
+> The program keeps the numbers above until the [fan and flap bench test](./sop_fan_flap_bench_test.md) gives the real ones. Then this page, the program and its tests change together.
+
 ### 3.2 Fog (UO05)
 
 ```
@@ -170,7 +178,7 @@ Guards on the temperature demand (it winds down and CO₂ sets the fans):
 
 Humidity never slows the fans. CO₂ and temperature always come first: a wet room is less harmful than a high-CO₂ or hot room.
 
-**Why CO₂ beats the door rule:** after a long outage CO₂ can reach ~10,000 ppm. Whoever opens the door should get full airflow, not 5%. See also the purge in §8.
+**Why CO₂ beats the door rule:** after a long outage CO₂ can reach ~20,000 ppm. Whoever opens the door should get full airflow, not 5%. See also the purge in §8.
 
 **Why the door rule ends after 20 minutes:** a broken switch wire reads as "door open". Without the limit, one broken wire would leave the fans at 5% and the fog off for good.
 
@@ -238,7 +246,7 @@ The figures come from the simulation: wet season, oyster, a full room (128 bags 
 | **Supply fan fails** (6 h) | UI09 opens | Temperature loop and emergency rule off; CO₂ alone sets the exhaust | The exhaust pulls warm shed air in through the leaks: room to **25.2 °C** (wet) / 22.3 °C (dry). CO₂ to ~1,210 | 1-4 h | **"supply fan" at 1 min** (fans above 30%; at the baseline, at the next hourly bump); room warm at ~2.5 h, hot at ~4.5 h (wet) |
 | **Exhaust fan fails** (6 h) | UI11 opens | As above | The supply pushes air out through the leaks: room +1.5 °C, CO₂ to ~1,370 | ~1 h | **"exhaust fan" at 1 min** |
 | **Supply fan fails at the baseline** (6 h, 20 bags, night) | UI09 opens while the fans sit near 12% | Nothing at first: the switch can't see a fan at 12%. The next hourly proving bump finds it | Room up to 23.5 °C (wet oyster); CO₂ stays under 750 | 1-1.5 h | **"supply fan" within the hour** (16-61 min in the runs) |
-| **Recirculation fan fails** (6 h) | UI10 opens | Alarm only | Fresh air still flows. The room mixes less, with cold spots near the sock and drier corners (not modelled) | - | **"recirculation fan" at 1 min** |
+| **Recirculation fan fails** (6 h) | UI10 opens | Alarm only | Fresh air still flows. Nothing carries the cold air away from the open gap at P1, so it falls in the back corner, beside the right-hand racks. The rest of the room mixes less (not modelled) | - | **"recirculation fan" at 1 min** |
 | **Intake filter half blocked** | UI05 closes | No control change | Less cold air: room **22.3-24.0 °C** (wet oyster), 21.4-23.1 °C (wet lion's mane), CO₂ ~1,050. Without the filter switch this went unnoticed in the first run | after the filter change | **filter dirty, at once**; room warm after 2 h (wet season) |
 | **Fog tank empty** (6 h) | UI08 opens | Fog off | RH falls to 72% (wet) / 55% (dry) within an hour | 5-50 min after refill | **tank low at once**; RH low after ~1 h |
 | **Water leak** (3 h) | UI12 opens | Fog off | As above | 10-25 min | **leak at once** |
@@ -280,7 +288,7 @@ Every alarm opens UO08 → Shelly → Home Assistant → phone. The controller's
 | RH low | < 75% for 15 min | MEDIUM | Tank, pump, nozzles, door |
 | RH high | > 98% for 30 min | MEDIUM | Fog stuck on, the split has stopped, or a wet sensor |
 | RH sensor fault | < 20% or > 103% | HIGH | Replace the sensor; fog is on the timer |
-| Fog ran 30 min | fog on 30 min non-stop; the fog then stays off for 1 hour (alarm shown for that hour) | HIGH | RH sensor reading wrong (wet or stuck), or the pump relay stuck |
+| Fog ran 30 min | fog on 30 min non-stop; the fog then stays off for 1 hour (alarm shown for that hour) | HIGH | No fog coming out (air, water, nozzles), RH sensor reading wrong (wet or stuck), or the fog relay stuck |
 | Pre-con warm | > setpoint + 4 °C for 30 min | HIGH | Split failed or short. Check the CoolBot app |
 | Pre-con cold | < setpoint − 3 °C for 10 min | MEDIUM | CoolBot setpoint wrong, or icing |
 | Pre-con off setpoint | more than 1.5 °C from the controller setpoint for 2 h | LOW | The CoolBot and controller setpoints differ, or the split is short |
@@ -314,8 +322,8 @@ From the scenario runs and the independent review:
 1. **Seasonal pre-con setpoint** (applied above): wet 14/12 °C, dry 18/14 °C.
 2. **Filter pressure switch on UI05**, and **one fan-failure input per fan** (applied: 18/20 points, about $55 for the extra switch). A half-blocked filter warmed the room by 1-3 °C for hours with no other alarm.
 3. **Hard-wired fog interlock and fail-safe alarm relay** (applied, §1: about $60).
-4. **Air the room out before entering after an outage.** After 4 h with no fans, CO₂ reached about 10,000 ppm.
-   - Add a **"purge" button in Home Assistant**. Wire a spare Shelly output to a spare input (on the D1608E), or let Home Assistant write a purge flag over Modbus, or use the manual override panel's "fans 100%" switch, to run the fans at 100% for 10 minutes before you go in.
+4. **Air the room out before entering after an outage.** After 4 h with no fans, CO₂ reached about 20,000 ppm.
+   - Add a **"purge" button in Home Assistant**. Wire a spare Shelly output to a spare input (on the D1608E), or let Home Assistant write a purge flag over Modbus, or use the manual override panel (fans ON, speed knobs at full), to run the fans at 100% for 10 minutes before you go in.
    - Check Home Assistant's CO₂ reading before you open the door.
    - If the CO₂ sensor can be set to 0-5000 ppm, do it: the controller can then tell 2,500 ppm from 10,000. Move the over-range rule to the new top of range.
 5. **CO₂ cross-check.** A drifting CO₂ sensor is the one fault the controller cannot see.
@@ -326,7 +334,7 @@ From the scenario runs and the independent review:
 7. **Spare CO₂ and RH sensors on the shelf** (already in the BOM). Both fallbacks hold for about a day, not a week.
 8. **Stuck sensors.** In Home Assistant, alert if the RH reading moves less than 1% in 2 hours while the fog is cycling. That catches a wet or frozen sensor.
 9. **Condensation.** Supply air at ~14.5 °C meets a room whose dew point is ~18 °C.
-   - Insulate the cold supply duct and the Y-junction (already specified) and check them at commissioning.
+   - Insulate the cold tube in P1 right to its open end (already specified) and check them at commissioning.
    - Keep the lights, outlets and fittings IP65 on RCD protection.
    - Optional: have the leak float also close a solenoid valve on the mains water inlet.
 10. **Measure the real fan airflows** at 12%, 50% and 100% at commissioning (§10). The table in §3.1 assumes 250 m³/h at full speed through the real ducts and filter.
@@ -497,7 +505,7 @@ Run these with the rooms empty first, then again with the first small batch. Che
 | 15 | Fan failure | Unplug each fan in turn: first with CO₂ forced to 1000 ppm (fans > 30%), then at the 12% baseline | Above 30%: alarm within 1-2 min, naming the right fan; for supply and exhaust the temperature loop stops adding air. At the baseline: alarm at the next proving bump (within the hour) |
 | 16 | Fan switches at low speed | Run the fans at 12% for 2 hours, and open the door (5%) | No false fan alarm. The fans bump to 45% for 90 s about once an hour (not while the door rule is on) |
 | 17 | Filter switch | Cover half the filter face, or blow into the high-pressure tube | Alarm |
-| 18 | Tank low | Lift the float, also while the fog is running and during the RH-fault timer | Fog off at once (hard-wired), alarm |
+| 18 | Tank low | Pull the float up out of the water and let it hang down (that means empty), also while the fog is running and during the RH-fault timer | Fog off at once (hard-wired), alarm |
 | 19 | Leak | Lift the leak float | Fog off at once (hard-wired), alarm |
 | 20 | Fog run limit | Override UI03 to 50% and hold for 95 min | The controller stops the fog at 30 min (alarm) and keeps it off for 1 hour, then it may run again. Then, with the controller's fog relay forced on, the timer relay stops the pump at 30 min |
 | 21 | CO₂ sensor fault | Unplug the CO₂ sensor | Fans to 40%, alarm |
@@ -511,7 +519,10 @@ Run these with the rooms empty first, then again with the first small batch. Che
 | 29 | Home Assistant offline | Unplug the router | "Offline" notification reaches the phone |
 | 30 | Lights and clock | Check after the power-cut test | On 06:00, off 18:00, clock still right |
 | 31 | Pressures | Tissue at each door gap | Drawn into the fruiting room; pushed out of the pre-con room |
-| 32 | Condensation | After a week, check the supply duct, Y-junction and sock | Dry outside surfaces |
+| 32 | Condensation | After a week, check the P1 tube, the recirculation intake and the sock | Dry outside surfaces; no drips onto bags |
+| 33 | Flaps at the lowest speed | Fans at the 12% baseline, then with the door open (5%). Watch the P1 flap through its grille for 5 minutes. For the two flaps inside the duct, hold a strip of tissue at the fresh-air outlet under the split and at the exhaust outlet outside, and listen at the duct | At 12%: P1 flap open and still, tissue lifted at both outlets, no tapping. At 5%: open, or shut with the fans stopped; note which |
+| 34 | Room pressures | Gauge reading 0.1 Pa across each door and across the shared wall, at 12%, 40% and full speed | **At 12%:** the right order, by any amount the gauge can show: pre-con room above the shed, shed above the fruiting room. **At 40% and full speed:** fruiting room -2 to -8 Pa, pre-con room at least 1 Pa above the shed. If not: seal leaks first. Then the ratio: raise it if the pre-con room is too low or the fruiting room below -8, lower it if the fruiting room is above -2. If only the 12% test fails, raise the lowest speed. A fan at P1 (space is kept) is only for one result: both rooms right, but too little air coming through P1 |
+| 35 | Recirculation against supply | Vane meter at the recirculation intake and at P1, fans at full speed | Recirculation flow above the supply flow; no cold air falling out of the gap |
 
 ---
 

@@ -5,6 +5,7 @@
 
 All dimensions are in mm. Change the constants below, then run:
     python tools/filter_box_drawings.py [--png FOLDER]
+    python tools/filter_box_drawings.py --check     (only compare positions with the 3D model and wall diagram)
 Fan size: Fantech JETLINE-150ECO catalogue. Filters: Camfil datasheets.
 """
 import sys
@@ -18,7 +19,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Circle, Polygon, Rectangle
 
 OUT = Path(__file__).resolve().parent.parent / 'docs' / 'drawings' / 'filter_box_and_exhaust.pdf'
-REV = 'Draft A, 22 Dec 2026'
+REV = 'Draft C, 25 Dec 2026'
 
 # ---- filter box, inside sizes ----
 W, H = 310, 615                      # inside width and height
@@ -37,10 +38,28 @@ SPIGOT, SPIGOT_LEN = 150, 75
 TAP_1, TAP_2 = 25, L - 25
 # ---- duct parts ----
 FAN_L, FAN_D = 323, 244              # Jetline 150 EcoWatt
-FLAP_L = 100                         # indicative
+FLAP_L = 211                         # Fantech SJK150: 161 body + 50 collar (catalogue), the longest it can be
+ELBOW_R = 150                        # centreline radius, smooth elbow
+ELBOW_LEG = 165                      # centreline to the end of the elbow, retail 150 mm elbow, to be measured
+JOINT = 10                           # gap left at each clamped joint, indicative
+FAN_LEAD = 60                        # straight piece between the upper elbow and the fan: evens out the air
+BOX_Z = 450                          # height of the box centre above the floor
+WALL_GAP = 70                        # between the box and the cold room wall: leaves the wall tube long enough to clamp
+STICK_OUT = 50                       # the fixed tube in P4 stands this proud of the wall on both sides, for its clamp
+WALL_CLEAR = 400                     # depth off the wall we ask the trades to keep free
+HOLE_Z, HOLE_D = 1200, 160           # wall hole P4: centre above the floor, diameter
+HOLE_BACK = 980                      # wall hole P4: centre from the inside face of the back wall
+SPLIT_Z = 1560                       # underside of the split's indoor unit
+OUTLET_GRILLE = 25                   # grille on top of the inside elbow
+SPLIT_CLEAR = 150                    # least free height between that grille and the split
+OVER_BOX = 200                       # least free height between the box and the fan body, for hands
+PAST_CORNER = 75                     # box past the front corner of the cold room
+ROOM_DEEP, PANEL = 1400, 100         # cold room, outside, front to back; its wall thickness
 DUCT, SLEEVE = 150, 125
 REDUCER_L = 100                      # indicative
-BRICK = 230                          # drawn only: to be measured on site
+BRICK = 150                          # from the owner's 2022 plan, as in the 3D model: to be measured on site
+KEEP_OFF = 100                       # least distance from a hole's edge to a wall corner or panel joint
+GAP_P1 = (100, 150)                  # open gap between the P1 tube and the recirculation intake: least, most
 LOUVRE = 200                         # face size, to be confirmed by the supplier
 
 BLUE, GREEN, GREY, RED, INK = '#1f6fb2', '#3a9a4b', '#8a8f96', '#c0392b', '#1b1f24'
@@ -141,14 +160,22 @@ class View:
 
     def tube(self, path, radii, fc, ec=INK, n=48, cap=None):
         """Shaded tube along a list of points, nearest facets last, with outline rings at the ends."""
-        path = np.array(path, float)
+        path, radii = np.array(path, float), np.array(radii, float)
+        keep = np.r_[True, np.linalg.norm(np.diff(path, axis=0), axis=1) > 1e-6]     # drop repeated points
+        path, radii = path[keep], radii[keep]
+        if len(path) < 2: return
         tan = np.gradient(path, axis=0) if len(path) > 2 else np.array([path[1] - path[0]] * 2)
         tan /= np.linalg.norm(tan, axis=1)[:, None]
         a = np.linspace(0, 2 * np.pi, n + 1)
         rings, norms = [], []
+        rises = np.abs(tan[:, 2]).max() > 1e-6      # path leaves the horizontal: use its own plane's normal
+        side = np.cross(tan[0], tan[-1]); side = side / np.linalg.norm(side) if np.linalg.norm(side) > 1e-6 else np.array([0, 1., 0])
         for q, t, r in zip(path, tan, radii):
-            u = np.array([0, 0, 1.])
-            v = np.cross(t, u); v /= np.linalg.norm(v)
+            if rises:
+                v = side - (side @ t) * t; v /= np.linalg.norm(v); u = np.cross(v, t)
+            else:
+                u = np.array([0, 0, 1.])
+                v = np.cross(t, u); v /= np.linalg.norm(v)
             d = np.outer(np.cos(a), v) + np.outer(np.sin(a), u)
             rings.append(q + r * d); norms.append(d)
         c = np.array(matplotlib.colors.to_rgb(fc)); todo = []
@@ -194,7 +221,7 @@ def closed_box(v, x=0, y=0, z=0, labels=False):
                 v.ax.add_patch(Circle(v.p(x + xx, y, z + H * zz), .7, fc=BLUE, ec='none'))
     mesh3d(v, x, y, z)
     for t in (TAP_1, TAP_2):
-        v.tube([(x + t, y + 45, z + H), (x + t + .01, y + 45, z + H + 1)], [9, 9], RED, RED)
+        v.tube([(x + t, y + 45, z + H), (x + t, y + 45, z + H + 1)], [9, 9], RED, RED)
         v.line((x + t, y + 45, z + H), (x + t, y + 45, z + H + 32), color=RED, lw=2.4)
 
 
@@ -302,10 +329,10 @@ def sheet1(pdf):
         'One G4 panel and one half-size F7 bag (592 x 287).',
         'Frames: 2 x Camfil holding frame, 610 x 305 x 50\noutside. Sealed to the box all round.',
         'All seams sealed: the outlet side is under suction.',
-        'Both access panels on the same side, full height,\nwith gasket and clamps. Left or right to be confirmed.',
+        'Both access panels on the same side, full height,\nwith gasket and clamps. On the RIGHT when facing the mesh.',
         f'Panel 2 opening: 320 minimum ({P2_LEN} drawn), for a rigid\nHEPA later, 610 x 305 x 292. HEPA mounting frame\nsize still to be confirmed.',
         'Test points: barbs for 6 mm inside diameter tube.\nPosition on the top is a suggestion.',
-        'Airflow 28 to 250 m³/h.',
+        'Airflow: about 25 to 250 m³/h.',
     ]
     y = ny - 8
     for i, s in enumerate(notes, 1):
@@ -393,86 +420,187 @@ def sheet2(pdf):
 
 # ---------------------------------------------------------------- sheet 3
 def run_positions():
-    x = L + SPIGOT_LEN
-    fan0 = L + 150; fan1 = fan0 + FAN_L
-    fl0 = fan1 + 50; fl1 = fl0 + FLAP_L
-    return x, fan0, fan1, fl0, fl1, fl1 + 150      # last: centre of the wall hole
+    """Where each part of the level run starts and ends: x from the inlet end of the box, towards the back."""
+    back_in = PAST_CORNER + ROOM_DEEP - PANEL            # inside face of the back wall
+    hole = back_in - HOLE_BACK
+    fl0 = hole + ELBOW_LEG + JOINT; fl1 = fl0 + FLAP_L    # the air comes from the right: fl1, then fl0
+    fan0 = fl1 + JOINT; fan1 = fan0 + FAN_L
+    lead1 = fan1 + JOINT + FAN_LEAD
+    riser = lead1 + JOINT + ELBOW_LEG
+    assert riser + DUCT / 2 <= PAST_CORNER + ROOM_DEEP, 'the riser sticks out past the back of the cold room'
+    assert riser - ELBOW_LEG >= L + SPIGOT_LEN, 'no room for the elbow between the box and the riser'
+    assert HOLE_Z - BOX_Z >= 2 * ELBOW_LEG, 'the riser is too short for its two elbows'
+    assert HOLE_Z - FAN_D / 2 - (BOX_Z + H / 2) >= OVER_BOX, 'no room for hands between the box and the fan'
+    assert HOLE_Z + ELBOW_LEG + OUTLET_GRILLE + SPLIT_CLEAR <= SPLIT_Z, 'the inside outlet is too close to the split'
+    assert WALL_GAP + W / 2 >= STICK_OUT + JOINT + ELBOW_LEG, 'no straight end of the wall tube left for its clamp'
+    assert WALL_GAP + W <= WALL_CLEAR, 'the box stands further off the wall than the trades were told'
+    assert HOLE_BACK + HOLE_D / 2 <= back_in - (PAST_CORNER + PANEL) - KEEP_OFF, 'P4 is too close to the front wall'
+    return dict(back_in=back_in, hole=hole, fl0=fl0, fl1=fl1, fan0=fan0, fan1=fan1, lead1=lead1, riser=riser)
 
 
-def elbow(x0, yc, z, r=150, n=14):
-    a = np.linspace(0, np.pi / 2, n)
-    return [(x0 + r * np.sin(q), yc + r * (1 - np.cos(q)), z) for q in a]
+FAN_PROFILE = ((0, DUCT / 2), (55, DUCT / 2), (85, FAN_D / 2), (238, FAN_D / 2), (268, DUCT / 2), (FAN_L, DUCT / 2))
 
 
-def fan3d(v, x0, y, z, r_d=DUCT / 2):
-    R = FAN_D / 2
-    xs = [0, 55, 85, 238, 268, FAN_L]
-    v.tube([(x0 + q, y, z) for q in xs[::1]], [r_d, r_d, R, R, r_d, r_d], '#b9bec5', '#4a4f56')
-    v.box(x0 + 110, y - 55, z + R - 12, 105, 110, 55, '#9da3ab', '#4a4f56')
+def check_positions():
+    """The 3D model and the wall diagram hold their own copy of these positions: stop if they drift apart."""
+    import json
+    import wall_holes
+    layout = json.loads((OUT.parents[2] / 'tools' / 'model' / 'layout.json').read_text(encoding='utf8'))
+    c = {i['id']: i for i in layout['components']}
+    lines = {i['id']: i for i in layout['lines']}
+    duct = lines['intake_duct']['points']
+    q = run_positions()
+    room = layout['structure']['precon_room']['interior']
+    wall = {i[1]: i for w in wall_holes.WALLS if w[0].startswith('C.') for i in w[6]}
+    mm = lambda v: round(v * 1000)
+    at = lambda i: [mm(v) for v in c[i]['center']]
+    end = mm(room['max'][0]); rel = end - STICK_OUT - JOINT - ELBOW_LEG      # end wall, inside; centre of the inside elbow
+    off = end + PANEL + WALL_GAP + W / 2   # centre line of the box, fan and flap, off the end wall
+    z = lambda x: round(q['back_in'] - x)                 # the model measures from the inside of the back wall
+    inside = duct[-1]
+    shared = {i[1]: i for w in wall_holes.WALLS if w[0].startswith('B.') for i in w[6]}
+    wide = {w[0][0]: w[2] for w in wall_holes.WALLS}
+    front, split = mm(room['max'][2]), c['evaporator']
+    def at_wall(name):                                    # where a pipe crosses the middle of the end wall
+        x = (end + PANEL / 2) / 1000
+        for a, b in zip(lines[name]['points'], lines[name]['points'][1:]):
+            if min(a[0], b[0]) <= x <= max(a[0], b[0]) and a[0] != b[0]:
+                f = (x - a[0]) / (b[0] - a[0])
+                return [mm(a[i] + f * (b[i] - a[i])) for i in (2, 1)]
+        return 'does not cross the end wall'
+    near = lambda a, b, tol=30: a if isinstance(a, str) else all(abs(p - q) <= tol for p, q in zip(a, b))   # pipes fall a little
+    bi, bo = (layout['structure']['building'][k] for k in ('inside', 'outside')); bw = {w['id']: w for w in layout['structure']['walls']}
+    pairs = {'building size against its walls': (
+                 [bw['end_wall']['max'][0], bw['cooling_wall_a']['min'][0], bw['lab_back_wall']['max'][2], bw['front_wall_b']['min'][2],
+                  bw['end_wall']['min'][0], bw['cooling_wall_a']['max'][0], bw['lab_back_wall']['min'][2], bw['front_wall_b']['max'][2]],
+                 [bi['min'][0], bi['max'][0], bi['min'][2], bi['max'][2], bo['min'][0], bo['max'][0], bo['min'][2], bo['max'][2]]),
+             'depth of the cold room': (front, ROOM_DEEP - 2 * PANEL),
+             'width of the end and shared walls on the diagram': ([wide['C'], wide['B']], [front, front]),
+             'insect mesh': (at('intake_grille'), [off, BOX_Z, z(0) + 10]),
+             'duct diameter': ([mm(lines[i]['diameter']) for i in ('intake_duct', 'supply_duct')], [DUCT, DUCT]),
+             'supply fan cable, at the fan': (mm(lines['supply_fan_cable']['points'][-1][2]), at('supply_fan')[2]),
+             'inside elbow is under the split': (abs(rel - at('evaporator')[0]) <= mm(split['size'][0] / 2)
+                                                 and abs(HOLE_BACK - at('evaporator')[2]) <= mm(split['size'][2] / 2), True),
+             'P5 on the wall diagram': (near(at_wall('condensate'), wall['P5'][2:4]), True),
+             'copper pipes through P5': (near(at_wall('copper_pipes'), wall['P5'][2:4]), True),
+             'P9 on the wall diagram': (near(at_wall('tray_drain'), wall['P9'][2:4]), True),
+             'P1 on the wall diagram': ([front - shared['P1'][2], shared['P1'][3]], [mm(lines['supply_duct']['points'][0][2]), mm(lines['supply_duct']['points'][0][1])]),
+             'box size': ([mm(v) for v in c['intake_filter']['size']], [W, H, L]),
+             'box': (at('intake_filter'), [off, BOX_Z, z(L / 2)]),
+             'fan': (at('supply_fan'), [off, HOLE_Z, z((q['fan0'] + q['fan1']) / 2)]),
+             'flap': (at('fresh_air_damper'), [off, HOLE_Z, z((q['fl0'] + q['fl1']) / 2)]),
+             'fan and flap axis': ([c[i].get('axis') for i in ('supply_fan', 'fresh_air_damper')], ['z', 'z']),
+             'duct on the shed side': ([[mm(v) for v in p] for p in duct[:5]],
+                                       [[off, BOX_Z, z(L)], [off, BOX_Z, z(q['riser'])], [off, HOLE_Z, z(q['riser'])],
+                                        [off, HOLE_Z, HOLE_BACK], [rel, HOLE_Z, HOLE_BACK]]),
+             'inside elbow': ([mm(v) for v in inside], [rel, HOLE_Z + ELBOW_LEG, HOLE_BACK]),
+             'inside grille': (at('intake_outlet'), [rel, HOLE_Z + ELBOW_LEG + OUTLET_GRILLE, HOLE_BACK]),
+             'underside of the split': (mm(c['evaporator']['center'][1] - c['evaporator']['size'][1] / 2), SPLIT_Z),
+             'split on the wall diagram': (wall['split indoor unit (centred)'][3], SPLIT_Z),
+             'P4 on the wall diagram': (list(wall['P4'][2:5]), [HOLE_BACK, HOLE_Z, HOLE_D]),
+             'box on the wall diagram': (wall['filter box (shed side)'][2:5], (z(L), int(BOX_Z - H / 2), (z(PAST_CORNER + PANEL) - z(L), H + 1))),
+             'fan and flap on the wall diagram': (wall['fan + flap (shed side)'][2:5],
+                                                  (z(q['fan1']), int(HOLE_Z - FAN_D / 2), (round(q['fan1'] - q['fl0']), FAN_D)))}
+    # P1, seen from above: flap and grille on the pre-con side, fixed tube, open gap, intake, fan, all on one line
+    p1, hole_p1 = lines['supply_duct']['points'], [mm(v) for v in lines['supply_duct']['points'][0][1:]]
+    shared_in, shared_out = mm(room['min'][0]), mm(layout['structure']['fruiting_room']['interior']['max'][0])
+    mouth = c['recirc_intake']['from']
+    pairs.update({
+        'P1 tube, proud on both sides': ([mm(p1[0][0]) - shared_in, shared_out - mm(p1[-1][0])], [STICK_OUT, STICK_OUT]),
+        'open gap at P1': (GAP_P1[0] <= mm(p1[-1][0]) - mm(mouth[0]) <= GAP_P1[1], True),
+        'everything on the P1 line': ([[mm(v) for v in p1[-1][1:]], [mm(v) for v in mouth[1:]], [mm(v) for v in c['recirc_intake']['to'][1:]],
+                                       at('recirc_fan')[1:], at('supply_damper')[1:], at('supply_inlet')[1:]], [hole_p1] * 6),
+        'nothing stands under the P1 line': ([r['center'][:1] for r in c['racks']['racks'] if r['center'][0] + r['size'][0] / 2 > 1.5
+                                              and r['center'][2] - r['size'][2] / 2 < mouth[2] + c['recirc_intake']['diameter'] / 2], []),
+        'P1 hole size on the wall diagram': (shared['P1'][4], HOLE_D),
+        'front brick wall thickness': (mm(bw['front_wall_b']['max'][2]) - mm(bw['front_wall_b']['min'][2]), BRICK)})
+    bad = [f'{n}: {a} there, {b} here' for n, (a, b) in pairs.items() if a != b]
+    if bad: raise SystemExit('Positions disagree with this drawing (there = 3D model or wall diagram, here = this script):\n  ' + '\n  '.join(bad))
 
 
 def sheet3(pdf):
-    fig, ax = sheet(3, 'Fresh-air intake: the whole run', 'Where the box fits in the system. Only the box is for you to price. The position on the wall is still to be confirmed.')
-    s0, fan0, fan1, fl0, fl1, hole = run_positions()
-    yc, wall = W / 2, W + 20
+    fig, ax = sheet(3, 'Fresh-air intake: the whole run', 'Where the box fits in the system. Only the box is for you to price. The position is still to be checked on site.')
+    p = run_positions(); xh, xr = p['hole'], p['riser']
+    yc, wall, zc, z0, r = W / 2, W + WALL_GAP, BOX_Z, BOX_Z - H / 2, DUCT / 2
+    back, top = PAST_CORNER + ROOM_DEEP, SPLIT_Z + 90    # the wall is drawn cut off above the split's underside
+    grey, dark = '#d5d8dc', '#4a4f56'
+    q = np.linspace(0, np.pi / 2, 14); g = ELBOW_R
     heading(ax, 14, 283, 'A. 3D view, seen from the shed')
-    v = View(ax, 70, 137, .13, theta=24, phi=20)
-    zf, zc, z0 = 0, 450, 450 - H / 2
-    v.face([(-150, wall, 0), (1800, wall, 0), (1800, wall, 850), (-150, wall, 850)], '#f1efe9', '#aaa')
-    v.face([(-150, wall, 0), (1800, wall, 0), (1800, -220, 0), (-150, -220, 0)], '#e3e1da', '#aaa')
-    path = elbow(fl1, yc, zc) + [(hole, wall, zc)]
+    v = View(ax, 40, 112, .083, theta=24, phi=20)
+    v.face([(PAST_CORNER, wall, 0), (back, wall, 0), (back, wall, top), (PAST_CORNER, wall, top)], '#f1efe9', '#aaa')
+    v.face([(-250, wall, 0), (back, wall, 0), (back, -250, 0), (-250, -250, 0)], '#e3e1da', '#aaa')
     a = np.linspace(0, 2 * np.pi, 50)
-    v.face([(hole + 95 * np.cos(q), wall, zc + 95 * np.sin(q)) for q in a], '#cfd3d8', '#4a4f56')
-    v.tube(path, [DUCT / 2] * len(path), '#d5d8dc', '#4a4f56')
-    v.tube([(fl0, yc, zc), (fl1, yc, zc)], [DUCT / 2 + 5] * 2, '#c2c7cd', '#4a4f56')
-    v.tube([(fan1, yc, zc), (fl0, yc, zc)], [DUCT / 2] * 2, '#d5d8dc', '#4a4f56')
-    fan3d(v, fan0, yc, zc)
-    v.tube([(s0, yc, zc), (fan0, yc, zc)], [DUCT / 2] * 2, '#d5d8dc', '#4a4f56')
+    v.face([(xh + 95 * np.cos(t), wall, HOLE_Z + 95 * np.sin(t)) for t in a], '#cfd3d8', dark)
+    tube = lambda pts, c=grey, w=r: v.tube(pts, [w] * len(pts), c, dark)
+    tube([(L + SPIGOT_LEN, yc, zc)] + [(xr - g + g * np.sin(t), yc, zc + g * (1 - np.cos(t))) for t in q] + [(xr, yc, HOLE_Z - g)])
+    tube([(xr - g + g * np.cos(t), yc, HOLE_Z - g + g * np.sin(t)) for t in q] + [(p['fan1'], yc, HOLE_Z)])
     for xx in (120, 640):                       # simple stand, by others
         v.box(xx, 20, 0, 40, W - 40, z0, '#b9bec5', '#777')
     closed_box(v, 0, 0, z0)
-    v.label((400, 60, z0 + H), (78, 266), 'Filter box (please price)', BLUE, size=9)
-    v.label((fan0 + 160, yc, zc + 170), (142, 266), 'Our fan: Jetline 150 EcoWatt', INK, size=9)
-    v.label((fl0 + 50, yc, zc + 80), (208, 268), 'Backdraft flap', INK, size=9)
-    v.label((hole, wall - 40, zc + 85), (278, 250), 'Through the cold room wall\n(160 hole, centre 450 above floor)', INK, size=9)
-    v.label((140, 20, 60), (26, 124), 'Stand or brackets (ours)', INK, size=8)
-    a0, b0 = v.p(-330, yc, zc), v.p(-60, yc, zc)
+    v.tube([(p['fan1'] - h, yc, HOLE_Z) for h, _ in FAN_PROFILE], [w for _, w in FAN_PROFILE], '#b9bec5', dark)
+    tube([(p['fan0'], yc, HOLE_Z), (p['fl1'], yc, HOLE_Z)])
+    tube([(p['fl1'], yc, HOLE_Z), (p['fl0'], yc, HOLE_Z)], '#c2c7cd', r + 5)
+    e = min(g, wall - yc)
+    tube([(p['fl0'], yc, HOLE_Z)] + [(xh + e * (1 - np.sin(t)), yc + e * (1 - np.cos(t)), HOLE_Z) for t in q] + [(xh, wall, HOLE_Z)])
+    v.label((300, 60, z0 + H), (14, 200), 'Filter box\n(please\nprice)', BLUE, size=9)
+    v.label(((p['fan0'] + p['fan1']) / 2, yc, HOLE_Z + FAN_D / 2), (144, 262), 'Our fan, level: Jetline\n150 EcoWatt', INK, size=9)
+    v.label((p['fl0'] + 100, yc, HOLE_Z + r + 5), (62, 262), 'Backdraft flap, level', INK, size=9)
+    v.label((140, 20, 60), (62, 98), 'Stand or brackets (ours)', INK, size=8)
+    v.label((0, W / 2, z0 + 60), (18, 98), 'Insect mesh', INK, size=8)
+    a0, b0 = v.p(-300, yc, zc), v.p(-60, yc, zc)
     ax.annotate('', b0, a0, arrowprops=dict(arrowstyle='-|>', lw=3, color='#2a9d8f', mutation_scale=16))
     text(ax, a0[0] - 1, a0[1] + 10, 'Warm\nshed air', 8.5, color='#2a9d8f', weight='bold', ha='left')
 
-    heading(ax, 14, 113, 'B. Plan view, seen from above', 'Scale 1:8 when printed on A3')
-    k = 1 / 8; ox, oy = 62, 50
-    X = lambda q: ox + q * k
-    Y = lambda q: oy + q * k
-    rect(ax, X(-60), Y(wall), 2000 * k, 100 * k, '#efece4', '#999', .8, hatch='///')
-    text(ax, X(620), Y(wall + 50), 'Cold room wall, 100 thick', 8, ha='center', bbox=dict(fc='white', ec='none', pad=1.5))
-    rect(ax, X(hole - 80), Y(wall), 160 * k, 100 * k, 'white', '#777', .8)
-    rect(ax, X(0), Y(0), L * k, W * k, LBLUE, BLUE, 1.8)
-    text(ax, X(L / 2), Y(yc), 'FILTER BOX', 10, ha='center', weight='bold', color=BLUE)
-    r = DUCT / 2
-    rect(ax, X(L), Y(yc - r), (fan0 - L) * k, DUCT * k, LGREY, GREY, 1)
-    rect(ax, X(L), Y(yc - r), SPIGOT_LEN * k, DUCT * k, LBLUE, BLUE, 1.4)
-    R = FAN_D / 2
-    ax.add_patch(Polygon([(X(fan0 + a), Y(yc + b)) for a, b in ((0, -r), (55, -r), (85, -R), (238, -R), (268, -r), (FAN_L, -r), (FAN_L, r), (268, r), (238, R), (85, R), (55, r), (0, r))], closed=True, fc='#cfd3d8', ec='#4a4f56', lw=1))
-    text(ax, X(fan0 + FAN_L / 2), Y(yc), 'FAN', 8.5, ha='center', weight='bold')
-    rect(ax, X(fan1), Y(yc - r), 50 * k, DUCT * k, LGREY, GREY, 1)
-    rect(ax, X(fl0), Y(yc - r - 5), FLAP_L * k, (DUCT + 10) * k, '#c2c7cd', '#4a4f56', 1)
-    ax.plot([X(fl0 + 20), X(fl0 + 80)], [Y(yc - r + 10), Y(yc + r - 10)], color=INK, lw=1)
-    a = np.linspace(0, np.pi / 2, 20); c = (fl1, yc + 150)
-    outer = [(X(c[0] + (150 + r) * np.sin(q)), Y(c[1] - (150 + r) * np.cos(q))) for q in a]
-    inner = [(X(c[0] + (150 - r) * np.sin(q)), Y(c[1] - (150 - r) * np.cos(q))) for q in a[::-1]]
-    ax.add_patch(Polygon(outer + [(X(hole + r), Y(wall + 100)), (X(hole - r), Y(wall + 100))] + inner, closed=True, fc=LGREY, ec=GREY, lw=1))
-    ax.annotate('', (X(hole), Y(wall + 190)), (X(hole), Y(wall + 60)), arrowprops=dict(arrowstyle='-|>', lw=2.4, color='#2a9d8f', mutation_scale=14))
-    text(ax, X(hole) + 4, Y(wall + 160), 'to the cold room', 8, color='#2a9d8f', weight='bold')
-    ax.annotate('', (X(-20), Y(yc)), (X(-230), Y(yc)), arrowprops=dict(arrowstyle='-|>', lw=2.4, color='#2a9d8f', mutation_scale=14))
-    yy = oy - 6
-    for p, q, s in ((0, L, f'{L}'), (L, fan0, f'{fan0 - L}'), (fan0, fan1, f'{FAN_L}'), (fan1, fl0, '50'), (fl0, fl1, f'{FLAP_L}'), (fl1, hole, '150')):
-        dim(ax, X(p), X(q), yy, s, ext=oy - .8)
-    dim(ax, X(0), X(hole), yy - 7.5, f'about {hole} from the inlet to the centre of the wall hole', ext=yy, size=9)
-    rect(ax, 312, 34, 95, 72, '#fbfbfc', '#99a', .8)
-    text(ax, 316, 100, 'Notes', 10, weight='bold')
-    text(ax, 316, 95, 'Air is pulled through the box by our fan, so the\nbox is under suction after the filters.\n\nDuct, flap and elbow lengths are indicative.\nThe fan is 323 long, 244 across the body.\n\nThe straight run may change to suit the wall.\nThe box itself stays the same.\n\nThe access panels are drawn on the shed side,\naway from the wall. To be confirmed on site.', 7.6, va='top', linespacing=1.35)
-    key(ax, 220, 118, 62)
+    heading(ax, 216, 283, 'B. Side view, seen from the shed', 'Scale 1:10 when printed on A3')
+    k = 1 / 10; X = lambda n: 250 + n * k; Y = lambda n: 92 + n * k
+    rect(ax, X(PAST_CORNER), Y(0), (back - PAST_CORNER) * k, top * k, '#f3f1eb', '#999', .8)
+    text(ax, X(PAST_CORNER), Y(top) + 4, 'Cold room wall (behind). It goes on up: cut off here', 8, color='#666')
+    ax.plot([X(PAST_CORNER + PANEL + 200), X(p['back_in'] - 200)], [Y(SPLIT_Z)] * 2, color='#666', lw=.9, ls=(0, (5, 3)))
+    text(ax, X(p['back_in'] - 200), Y(SPLIT_Z) + 3.4, f'underside of the split, inside ({SPLIT_Z})', 7.2, ha='right', color='#666')
+    ax.plot([X(-160), X(back)], [Y(0)] * 2, color=INK, lw=2)
+    for xx in (120, 640): rect(ax, X(xx), Y(0), 40 * k, z0 * k, '#dcdfe3', '#777', .8)
+    o, i = g + r, g - r
+    bend = lambda cx, cz, sz: ax.add_patch(Polygon([(X(cx + o * np.sin(t)), Y(cz - sz * o * np.cos(t))) for t in q] + [(X(cx + i * np.sin(t)), Y(cz - sz * i * np.cos(t))) for t in q[::-1]], closed=True, fc=LGREY, ec=GREY, lw=1))
+    rect(ax, X(L + SPIGOT_LEN), Y(zc - r), (xr - g - L - SPIGOT_LEN) * k, DUCT * k, LGREY, GREY, 1)
+    bend(xr - g, zc + g, 1); bend(xr - g, HOLE_Z - g, -1)
+    rect(ax, X(xr - r), Y(zc + g), DUCT * k, (HOLE_Z - zc - 2 * g) * k, LGREY, GREY, 1)
+    rect(ax, X(p['fan1']), Y(HOLE_Z - r), (xr - g - p['fan1']) * k, DUCT * k, LGREY, GREY, 1)
+    ax.add_patch(Polygon([(X(p['fan1'] - h), Y(HOLE_Z - w)) for h, w in FAN_PROFILE] + [(X(p['fan1'] - h), Y(HOLE_Z + w)) for h, w in FAN_PROFILE[::-1]], closed=True, fc='#cfd3d8', ec=dark, lw=1))
+    text(ax, X((p['fan0'] + p['fan1']) / 2), Y(HOLE_Z), 'FAN', 8.5, ha='center', weight='bold')
+    rect(ax, X(p['fl0']), Y(HOLE_Z - r - 5), FLAP_L * k, (DUCT + 10) * k, '#c2c7cd', dark, 1)
+    text(ax, X((p['fl0'] + p['fl1']) / 2), Y(HOLE_Z), 'flap', 7.5, ha='center')
+    rect(ax, X(xh), Y(HOLE_Z - r), (p['fl0'] - xh) * k, DUCT * k, LGREY, GREY, 1)
+    ax.add_patch(Circle((X(xh), Y(HOLE_Z)), r * k, fc=LGREY, ec=GREY, lw=1))
+    ax.add_patch(Circle((X(xh), Y(HOLE_Z)), HOLE_D / 2 * k, fc='none', ec=INK, lw=1.2, ls='--'))
+    leader(ax, (X(xh) - 6, Y(HOLE_Z) - 6), (X(110), Y(960)), 'Through the cold\nroom wall (160 hole)', INK, size=8)
+    rect(ax, X(L), Y(zc - r), SPIGOT_LEN * k, DUCT * k, LBLUE, BLUE, 1.4)
+    rect(ax, X(0), Y(z0), L * k, H * k, LBLUE, BLUE, 1.8)
+    for n, w, t in ((G4_X + FRAME, GAP, 'panel 1'), (P2_X, P2_LEN, 'panel 2')):
+        rect(ax, X(n), Y(z0 + 12), w * k, (H - 24) * k, '#eef6fd', BLUE, 1.2)
+        text(ax, X(n + w / 2), Y(zc), t, 8.5, ha='center', color=BLUE, weight='bold', rotation=90 if w < 200 else 0)
+    ax.annotate('', (X(-15), Y(zc)), (X(-150), Y(zc)), arrowprops=dict(arrowstyle='-|>', lw=2.4, color='#2a9d8f', mutation_scale=14))
+    text(ax, X(-150), Y(zc) + 6, 'air in', 8, color='#2a9d8f', weight='bold')
+    yy = Y(0) - 7
+    for m, n, t in ((0, L, f'{L}'), (L, L + SPIGOT_LEN, f'{SPIGOT_LEN}'), (L + SPIGOT_LEN, xr, f'about {round((xr - L - SPIGOT_LEN) / 10) * 10}')):
+        dim(ax, X(m), X(n), yy, t, ext=Y(0) - 1)
+    dim(ax, X(xh), X(p['back_in']), Y(HOLE_Z) + 20, f'about {HOLE_BACK} to the inside of the back wall', ext=Y(HOLE_Z) + 10)
+    dx = X(back) + 11                           # heights above the floor, to the right of the wall
+    for n, t, x0, x1 in ((HOLE_Z, f'about {HOLE_Z}', dx, xr), (BOX_Z, f'{BOX_Z}', dx - 6, xr + r)):
+        ax.plot([X(x1), x0 + 1.5], [Y(n)] * 2, color=INK, lw=.4)
+        ax.annotate('', (x0, Y(n)), (x0, Y(0)), arrowprops=dict(arrowstyle='<|-|>', lw=.7, color=INK, shrinkA=0, shrinkB=0))
+        text(ax, x0 - 2, Y(n / 2 if n == BOX_Z else 800), t, 7.5, ha='center', rotation=90)
+    dim(ax, X(0), X(PAST_CORNER), Y(z0 + H) + 8, '', ext=Y(z0 + H) + 1)
+    text(ax, X(0) - 2, Y(z0 + H) + 8, f'{PAST_CORNER} past\nthe corner', 7.5, ha='right')
+    text(ax, X(-160), Y(0) - 15, 'FRONT (car bay side)', 7.5, weight='bold')
+    text(ax, X(back), Y(0) - 15, 'BACK', 7.5, ha='right', weight='bold')
+
+    rect(ax, 14, 34, 190, 58, '#fbfbfc', '#99a', .8)
+    text(ax, 18, 87, 'Notes', 10, weight='bold')
+    text(ax, 18, 81, 'Changes since Draft A: the fan and flap now sit level above the box, so each comes out by its two clamps.\nThe access side is chosen. The box stands ' f'{WALL_GAP} off the wall. The box sizes have not changed.\n\n'
+         'Access panels go on the RIGHT when you face the mesh, away from the wall, as drawn on sheet 1.\n\n'
+         'Air is pulled through the box by our fan, so the box is under suction.\n\n'
+         'Duct and elbow lengths are indicative. The fan is ' f'{FAN_L} long, {FAN_D} across the body.', 7.6, va='top', linespacing=1.3)
+    key(ax, 220, 40, 62)
     pdf.savefig(fig); return fig
 
 
@@ -480,18 +608,18 @@ def sheet3(pdf):
 def sheet4(pdf):
     fig, ax = sheet(4, 'Exhaust: through the front brick wall', 'A separate duct, not connected to the filter box. Only the wall louvre is for you to price.')
     # section, 1:5. x = 0 is the outside face of the brick; inside is negative
-    heading(ax, 14, 283, 'A. Section through the wall', 'Scale 1:5 when printed on A3. Brick thickness is drawn as 230, to be measured on site.')
+    heading(ax, 14, 283, 'A. Section through the wall', 'Scale 1:5 when printed on A3. Brick thickness is drawn as ' f'{BRICK}, to be measured on site.')
     k = 1 / 5; ox, cy = 236, 226
     X = lambda q: ox + q * k
     Y = lambda q: cy + q * k
     red1 = -BRICK - 30; red0 = red1 - REDUCER_L
-    fl1 = red0; fl0 = fl1 - FLAP_L; fan1 = fl0 - 50; fan0 = fan1 - FAN_L; st = fan0 - 180
+    fl1 = red0; fl0 = fl1 - FLAP_L; fan1 = fl0 - 50; fan0 = fan1 - FAN_L; st = fan0 - 100
     r, rs, R = DUCT / 2, SLEEVE / 2, FAN_D / 2
     for a, b in ((-215, -rs - 4), (rs + 4, 215)):
         rect(ax, X(-BRICK), Y(a), BRICK * k, (b - a) * k, '#e9c9b8', '#8d4b32', .9, hatch='//')
     rect(ax, X(st), Y(-r - 25), (fan0 - st) * k, (DUCT + 50) * k, '#fff4d6', '#b7a566', .6)
     rect(ax, X(st), Y(-r), (fan0 - st) * k, DUCT * k, LGREY, GREY, 1)
-    ax.add_patch(Polygon([(X(fan0 + a), Y(b)) for a, b in ((0, -r), (55, -r), (85, -R), (238, -R), (268, -r), (FAN_L, -r), (FAN_L, r), (268, r), (238, R), (85, R), (55, r), (0, r))], closed=True, fc='#cfd3d8', ec='#4a4f56', lw=1))
+    ax.add_patch(Polygon([(X(fan0 + a), Y(b)) for a, b in [(q, -w) for q, w in FAN_PROFILE] + [(q, w) for q, w in FAN_PROFILE[::-1]]], closed=True, fc='#cfd3d8', ec='#4a4f56', lw=1))
     text(ax, X(fan0 + FAN_L / 2), Y(0), 'EXHAUST FAN\nJetline 150', 8, ha='center', weight='bold')
     rect(ax, X(fan1), Y(-r), 50 * k, DUCT * k, LGREY, GREY, 1)
     rect(ax, X(fl0), Y(-r - 5), FLAP_L * k, (DUCT + 10) * k, '#c2c7cd', '#4a4f56', 1)
@@ -535,38 +663,39 @@ def sheet4(pdf):
     A = lambda q: gx + q * k2
     B = lambda q: gy + q * k2
     ax.plot([A(-200), A(3500)], [gy, gy], color=INK, lw=1.4)
-    rect(ax, A(0), B(0), 1000 * k2, 2300 * k2, '#f3f8f4', '#999', .8)
-    rect(ax, A(1000), B(0), 100 * k2, 2300 * k2, '#efece4', '#999', .8, hatch='///')
-    text(ax, A(330), B(2440), 'FRUITING ROOM', 7.5, ha='center', weight='bold', color='#555')
+    rect(ax, A(0), B(0), 1000 * k2, 2050 * k2, '#f3f8f4', '#999', .8)
+    rect(ax, A(1000), B(0), 100 * k2, 2050 * k2, '#efece4', '#999', .8, hatch='///')
+    text(ax, A(330), B(1900), 'FRUITING ROOM', 7.5, ha='center', weight='bold', color='#555')
     text(ax, A(1950), B(900), 'SHED', 9, ha='center', weight='bold', color='#555')
+    ax.plot([A(-200), A(2700)], [B(2300)] * 2, color='#555', lw=.8, ls=(0, (6, 3)))
+    text(ax, A(-180), B(2350), 'underside of joists, about 2300 (to measure)', 6.5, color='#555')
     d = DUCT * k2
     def duct(p, w=DUCT, c=GREY, fc=LGREY):
         p = np.array([(A(a), B(b)) for a, b in p])
         ax.plot(p[:, 0], p[:, 1], color=c, lw=w * k2 * 72 / 25.4 + 1.6, solid_capstyle='butt', solid_joinstyle='round')
         ax.plot(p[:, 0], p[:, 1], color=fc, lw=w * k2 * 72 / 25.4, solid_capstyle='butt', solid_joinstyle='round')
-    duct([(800, 200), (800, 1750), (1300, 1750), (1300, 2200), (2560, 2200)])
+    duct([(800, 200), (800, 1750), (1300, 1750), (1300, 2100), (2560, 2100)])
     rect(ax, A(700), B(130), 200 * k2, 150 * k2, 'white', INK, .8, hatch='|||', zorder=3)
-    rect(ax, A(1750), B(2200 - R), FAN_L * k2, FAN_D * k2, '#cfd3d8', '#4a4f56', 1, zorder=3)
+    rect(ax, A(1750), B(2100 - R), FAN_L * k2, FAN_D * k2, '#cfd3d8', '#4a4f56', 1, zorder=3)
     text(ax, A(1910), B(2440), 'fan', 8, ha='center')
-    rect(ax, A(2250), B(2200 - r - 10), 100 * k2, (DUCT + 20) * k2, '#c2c7cd', '#4a4f56', 1, zorder=3)
+    rect(ax, A(2250), B(2100 - r - 10), 100 * k2, (DUCT + 20) * k2, '#c2c7cd', '#4a4f56', 1, zorder=3)
     text(ax, A(2300), B(2440), 'flap', 8, ha='center')
     rect(ax, A(2700), B(0), BRICK * k2, 2700 * k2, '#e9c9b8', '#8d4b32', .9, hatch='//')
-    rect(ax, A(2550), B(2200 - rs), 380 * k2, SLEEVE * k2, 'white', '#4a4f56', 1, zorder=3)
-    rect(ax, A(2930), B(2200 - f), 45 * k2, LOUVRE * k2, BLUE, BLUE, 1)
-    leader(ax, (A(2990), B(2200)), (A(3220), B(2480)), 'louvre', BLUE, size=8.5)
+    rect(ax, A(2550), B(2100 - rs), 380 * k2, SLEEVE * k2, 'white', '#4a4f56', 1, zorder=3)
+    rect(ax, A(2930), B(2100 - f), 45 * k2, LOUVRE * k2, BLUE, BLUE, 1)
+    leader(ax, (A(2990), B(2100)), (A(3220), B(2480)), 'louvre', BLUE, size=8.5)
     leader(ax, (A(900), B(200)), (A(1200), B(320)), 'grille near the floor', size=7.5)
-    dim(ax, B(0), B(2200), A(3260), '2200 to centre', True, ext=A(2990))
+    dim(ax, B(0), B(2100), A(3260), '2100 to centre', True, ext=A(2990))
     dim(ax, B(0), B(1750), A(1480), '1750', True, ext=A(1340))
 
     # 3D, seen from outside: x runs INTO the building
     heading(ax, 190, 167, 'D. 3D view from outside', 'Near half of the brick cut away to show the sleeve.')
-    v = View(ax, 238, 90, .19, theta=40, phi=18)
+    v = View(ax, 238, 90, .178, theta=40, phi=18)
     x_r0, x_r1 = -red1, -red0
     x_fl1 = -fl0; x_f0 = -fan1; x_f1 = -fan0
     g = '#4a4f56'
     v.tube([(x_f1, 0, 0), (x_f1 + 150, 0, 0)], [r + 25] * 2, '#fff0c9', '#b7a566')
-    R3 = [r, r, R, R, r, r]; xs = [0, 55, 85, 238, 268, FAN_L]
-    v.tube([(x_f0 + q, 0, 0) for q in xs], R3, '#b9bec5', g)
+    v.tube([(x_f0 + q, 0, 0) for q, _ in FAN_PROFILE], [w for _, w in FAN_PROFILE], '#b9bec5', g)
     v.box(x_f0 + 110, -55, R - 12, 105, 110, 55, '#9da3ab', g)
     v.tube([(x_fl1, 0, 0), (x_f0, 0, 0)], [r] * 2, '#d5d8dc', g)
     v.tube([(x_r1, 0, 0), (x_fl1, 0, 0)], [r + 5] * 2, '#c2c7cd', g)
@@ -583,7 +712,7 @@ def sheet4(pdf):
     v.label((BRICK / 2, 200, 200), (200, 150), 'Brick wall', '#8d4b32', size=8.5)
     v.label(((x_r0 + x_r1) / 2, 0, 70), (262, 150), 'Reducer', size=8.5)
     v.label((x_fl1 - 40, 0, r + 5), (284, 157), 'Backdraft flap', size=8.5)
-    v.label((x_f0 + 160, 0, R + 43), (330, 154), 'Our exhaust fan', size=8.5)
+    v.label((x_f0 + 160, 0, R + 43), (322, 160), 'Our exhaust fan', size=8.5)
     v.label((x_f1 + 100, -60, -60), (352, 86), '150 duct, insulated,\nfrom the growing room', size=8.5)
     key(ax, 226, 34, 60)
     pdf.savefig(fig); return fig
@@ -592,8 +721,12 @@ def sheet4(pdf):
 if __name__ == '__main__':
     assert L == 850, L
     assert BAG_X + SEAT + F9_DEEP < L - SEAT, 'F9 bag too close to the outlet wall'
+    args = sys.argv[1:]
+    if args not in ([], ['--check']) and not (len(args) == 2 and args[0] == '--png'): raise SystemExit(__doc__)
     png = Path(sys.argv[sys.argv.index('--png') + 1]) if '--png' in sys.argv else None
-    with PdfPages(OUT, metadata={'Title': 'Filter box and exhaust', 'Author': '', 'Creator': ''}) as pdf:
+    check_positions()
+    if '--check' in sys.argv: raise SystemExit(print('Positions agree with the 3D model and the wall diagram'))
+    with PdfPages(OUT, metadata={'Title': 'Filter box and exhaust', 'Author': '', 'Creator': '', 'CreationDate': None}) as pdf:
         for i, fn in enumerate((sheet1, sheet2, sheet3, sheet4), 1):
             fig = fn(pdf)
             plt.close(fig)

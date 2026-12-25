@@ -1,6 +1,8 @@
 # Holes to Cut: Pre-Con Room and Fruiting Room
 
-*Dec 2026 (updated 16 Dec: room 1.2 m deep, supply fan moved to the intake, condensate hole B3 added; 17 Dec: exhaust brick hole cut down to ~130 mm, and two small holes added for the fog compressor's air line if the AKIMist is chosen). For the builder of the pre-con room. Hand this over with drawing sheet 2 ([farm_drawings.pdf](./drawings/farm_drawings.pdf)). Wall-by-wall diagram: [wall_holes.svg](./drawings/wall_holes.svg). Positions marked * are assumed: mark them on site with the owner before cutting.*
+*Dec 2026 (updated 16 Dec: room 1.2 m deep, supply fan moved to the intake, condensate hole B3 added; 17 Dec: exhaust brick hole cut down to ~130 mm, and two small holes added for the fog compressor's air line if the AKIMist is chosen; 25 Dec: hole P4 moved from 450 to about 1200 mm high, and from 300 to 980 mm from the back wall). For the builder of the pre-con room. Hand this over with drawing sheet 2 ([farm_drawings.pdf](./drawings/farm_drawings.pdf)). Wall-by-wall diagram: [wall_holes.svg](./drawings/wall_holes.svg). Positions marked * are assumed: mark them on site with the owner before cutting.*
+
+> **Don't cut any hole yet.** Every hole waits until our [fan and flap bench test](./sop_fan_flap_bench_test.md) has passed, because the result could still change the duct holes. We will tell you when to start. A price now is welcome.
 
 ## In short
 
@@ -29,7 +31,7 @@ The pre-con room has no wall of its own against the fruiting room. It uses the f
 | No. | For | Size | Horizontal | Height |
 |---|---|---|---|---|
 | P8a | Low-voltage control cables from the controller box (sensors, fans 0-10 V, door and leak switches) | 25 mm conduit | 1550 mm from the fruiting room wall | 1400* |
-| P8b | 240 V power from the controller box to the pre-con room's outlets (UV sterilizer; fog pump on the high-pressure option. The AKIMist's valve is 24 V and goes through P8a) | 25 mm conduit | 1700 mm from the fruiting room wall | 1400* |
+| P8b | 240 V power from the controller box to the pre-con room's outlets (UV sterilizer; and the fog pump, or the AKIMist's 230 V AC valve and water feed pump) | 25 mm conduit | 1700 mm from the fruiting room wall | 1400* |
 | P10 | **AKIMist only:** compressed-air line in from the compressor outside (10 mm tube) | 20 mm | 200 mm from the fruiting room wall | 1900* |
 
 P8a and P8b sit behind the controller enclosure (outside, right of the pre-con door), so the cables come straight out of the back of the box. The door is 600 × 1700, 600 mm from the fruiting room wall.
@@ -38,22 +40,28 @@ P8a and P8b sit behind the controller enclosure (outside, right of the pre-con d
 
 | No. | For | Size | Horizontal | Height |
 |---|---|---|---|---|
-| P1 | Cold air out of the pre-con room into the fruiting room (insulated sleeve + light backdraft flap) | 160 mm hole for a 150 mm sleeve/spigot | **350 mm from the back wall** (off centre, so the split doesn't blow straight into it) | 1750 |
+| P1 | Cold air out of the pre-con room into the fruiting room (light backdraft flap on the pre-con side) | 160 mm hole for a 150 mm tube, **sealed in for good**, 50 mm proud on both sides: tube length = this wall's thickness + 100 mm (**measure it**, the existing panel may be 150 mm) | **350 mm from the back wall** (off centre, so the split doesn't blow straight into it) | 1750 |
 | P2 | Fog line: the high-pressure line, or the AKIMist's air tube and water tube side by side | 25 mm | 300 mm from the back wall | 950* |
 | P3a | Low-voltage control cables into the fruiting room (room sensor, recirculation fan 0-10 V) | 25 mm conduit | 700 mm from the back wall | 1900* |
 | P3b | 240 V into the fruiting room (recirculation fan, lights) | 25 mm conduit | 850 mm from the back wall | 1900* |
 
-Seen from inside the fruiting room, the same holes are mirrored: the back wall is on the left. P1 lines up with the Y-junction and air sock inside the fruiting room (also 350 mm from the back wall).
+Seen from inside the fruiting room, the same holes are mirrored: the back wall is on the left. P1 lines up with the recirculation fan's intake inside the fruiting room (also 350 mm from the back wall). An open gap of 100-150 mm stays between them: nothing is fixed to that end of the tube.
 
 ### Pre-con room: far end wall (bench side)
 
 | No. | For | Size | Horizontal | Height |
 |---|---|---|---|---|
-| P4 | Fresh air in. The grille, G4/F7 filter box, supply fan and flap all sit on the **shed side** of this wall; only a duct goes through. | 160 mm hole for a 150 mm sleeve/spigot | 300 mm from the back wall | 450* |
+| P4 | Fresh air in. The grille, G4/F7 filter box, supply fan and flap all sit on the **shed side** of this wall; only a duct goes through. **Cut this one last** (see below). | 160 mm hole for a 150 mm tube, **sealed in for good**, 50 mm proud on both sides: tube length = wall thickness + 100 mm | **980 mm from the inside face of the back wall*** (from the shed side: 1080 mm from the outside back corner, with 100 mm panels) | About 1200* |
 | P5 | Split: copper pipes, interconnect cable and condensate drain, all in one hole | 70 mm | About 150 mm from the back wall, below the indoor unit; **the split installer marks it** once the model is chosen | About 1500* |
-| P9 | Drip-tray drain, which also takes the tank overflow (one 25 mm line, with a trap) | 25 mm | 150 mm from the front wall | 100* |
+| P9 | Drip-tray drain, which also takes the tank overflow (one 25 mm line, with a trap). It comes out just **under the filter box**: the outside pipe and trap must go in before the box | 25 mm | 150 mm from the front wall | 100* |
 
-The split's indoor unit goes high on this wall (about 1560-1880 mm, centred on the 1200 mm width, so about 200 mm clear each side for an 800 mm unit). Leave the area clear for its mounting plate. On the **shed side**, leave about 1000 × 350 mm clear along the bottom of the wall (front to back, 250-600 mm high) for the filter box, supply fan and flap. The pipes leave towards the back gap and run at about 2.2 m to the outdoor unit. The condensate drain leaves through P5 too, then falls at least 1:50 to its own brick hole (B3).
+The split's indoor unit goes high on this wall (about 1560-1880 mm, centred on the 1200 mm width, so about 200 mm clear each side for an 800 mm unit). Leave the area clear for its mounting plate.
+
+**Shed side of this wall.** Here our intake runs along this wall: the filter box (850 long × 615 high × 310 deep, its underside about 140 mm off the floor) stands 70 mm off the front part of the wall and sticks out about 75 mm past the front corner; a 150 mm pipe rises at the back corner, and the supply fan and flap sit level above the box, in line with P4. Keep the whole wall clear from the floor to about 1350 mm high and 400 mm out, except for the P9 drain pipe: it runs low along the wall, under the box, to a trap that can still be reached once the box is in. See sheet 3 of the [filter box drawings](./drawings/filter_box_and_exhaust.pdf).
+
+**Cut P4 last**, once the filter box, its stand, the fan, flap and elbows are on hand: they set its exact place (940 to 1020 mm from the inside face of the back wall, 1040 to 1120 mm from the outside back corner, about 1200 mm high). If they are not there when the other holes are cut, leave P4 until the ventilation goes in. By then a live cable runs just above it and the split hangs inside: switch off both "Farm controls" at the sub-board and the split at its isolator, have the electrician prove both dead with a tester, and look on both sides first.
+
+**Split.** Its copper pipes leave towards the back gap and run at about 2.2 m to the outdoor unit. The condensate drain leaves through P5 too, then falls at least 1:50 to its own brick hole (B3).
 
 ### Pre-con room: back wall (neighbour side)
 
@@ -69,16 +77,16 @@ Nothing drains or vents out the back: this is water in only.
 |---|---|---|---|---|
 | F1 | Exhaust duct out of the fruiting room | 160 mm hole for a 150 mm sleeve/spigot | 250 mm from the front wall on the inside (about 350 mm from the front corner outside) | 1750* |
 
-Inside the room the exhaust grille sits near the floor in this corner and the duct rises to F1. Outside, the duct goes up to about 2.2 m and runs to the front brick wall. The stairs to the mezzanine start beside this wall: check the duct clears them before cutting.
+Inside the room the exhaust grille sits near the floor in this corner and the duct rises to F1. Outside, the duct goes up to about 2.1 m and runs to the front brick wall. The stairs to the mezzanine start beside this wall: check the duct clears them before cutting.
 
 ### Brick walls
 
 | No. | For | Size | Where | Height |
 |---|---|---|---|---|
-| B1 | Exhaust outlet: a 125 mm sleeve through the brick, with a 125 mm cowl or louvre outside | **~130-135 mm core** (for a 125 mm sleeve) | Front brick wall, in line with the exhaust run (about 300 mm past the fruiting room's right wall line) | About 2200* |
+| B1 | Exhaust outlet: a 125 mm sleeve through the brick, with a 125 mm cowl or louvre outside | **~130-135 mm core** (for a 125 mm sleeve) | Front brick wall, in line with the exhaust run (about 200 mm past the fruiting room's right-hand outside wall). **Don't core yet:** a site photo suggests the concrete pillar beside the front roller door, or the door opening itself, is at this spot. Position to be set after measuring the pillar, and the height after measuring the joists (the fan needs 125 mm above its centre) | About 2100* |
 | B2 | Split pipes and cable to the outdoor unit | 70 mm core | Brick wall at the outdoor unit, near the back corner | About 2200* |
 | B3 | Split condensate drain, with a trap | 32 mm core | Beside B2, lower down | About 1350* (set by the installer: 1:50 fall from the split) |
-| B4 | **AKIMist only:** compressed-air line from the compressor outside | 25 mm core | Front brick wall, about 350 mm to the left of B1 (towards the roller door) | About 2250* |
+| B4 | **AKIMist only:** compressed-air line from the compressor outside | 25 mm core | Front brick wall, about 350 mm to the left of B1 (towards the roller door). **Don't core yet:** its place is set with B1 | About 2250* |
 
 **Why B1 is smaller than the duct.** The exhaust duct is 150 mm all the way from the fruiting room, through the fan and the backdraft flap. Just inside the brick wall a 150 → 125 mm reducer steps it down, so only the short piece through the bricks is 125 mm. That adds about 20 Pa at full fan speed and almost nothing at normal flows. The flap stays on the 150 mm duct, indoors, out of the weather.
 
@@ -88,7 +96,7 @@ Inside the room the exhaust grille sits near the floor in this corner and the du
 
 1. **Mark every hole on site with the owner before cutting.** Heights marked * are assumptions.
 2. **Keep holes at least 100 mm from panel joints, corners and cam-locks.** Move a hole slightly rather than cut a joint.
-3. **Check the existing fruiting room wall for cables** before cutting P1, P2, P3a, P3b and F1.
+3. **Check the existing fruiting room wall for cables** before cutting P1, P2, P3a, P3b and F1. **Cut P4 last**, from the real parts, with the power off if cables are already in.
 4. **Seal every hole airtight**, both faces, and keep insulation unbroken through the wall on anything cold. Step by step: [Wall holes: method](./sop_wall_holes_method.md).
 5. **Keep 240 V and low-voltage cables in separate conduits** (the "a" and "b" holes).
 6. **No hole for return air.** The design has none: only these 16 (14 without the AKIMist).
