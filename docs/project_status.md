@@ -1,10 +1,10 @@
-# Project Status: Waypoint (18 Dec 2026)
+# Project Status: Waypoint (27 Dec 2026)
 
 *Where the project stands, and how to carry on from here in **one** Claude session (on any Claude account). Up to this point the work ran in two parallel Claude sessions: a main one and a side one for the controller. From now on, use one. Read this page first, then [open questions](./open_questions.md), which is the live to-do list.*
 
 ## 1. Where we are, in one paragraph
 
-The design is finished and documented. The fruiting room (3 × 3 m) is cooled by a **pre-con room** (2.0 × 1.2 × 2.0 m, built by a contractor) holding a **split system + CoolBot**. Three EC fans (exhaust, supply, recirculation) move the air, a fog system humidifies, and one controller runs it all. **The controller is an Arduino Opta RS485** with 2 × A0602 analogue modules and a D1608E digital module. Its program is **C++ in this repo** (`firmware/`), written by Claude from [control_sequences.md](./control_sequences.md). It is tested automatically on every change: 54 rule tests and 92 room simulations, plus a build for the real Opta. The LOGO! 9 was dropped in Dec 2026; its guide is archived. **Nothing has been ordered or built yet.** The next real-world steps are: the fog decision, quotes from the trades, then the orders.
+The design is finished and documented. The fruiting room (3 × 3 m) is cooled by a **pre-con room** (2.0 × 1.2 × 2.0 m, built by a contractor) holding a **split system + CoolBot**. Three EC fans (exhaust, supply, recirculation) move the air, a fog system humidifies, and one controller runs it all. **The controller is an Arduino Opta RS485** with 2 × A0602 analogue modules and a D1608E digital module. Its program is **C++ in this repo** (`firmware/`), written by Claude from [control_sequences.md](./control_sequences.md). It is tested automatically on every change: 54 rule tests and 92 room simulations, plus a build for the real Opta. The LOGO! 9 was dropped in Dec 2026; its guide is archived. **Nothing has been ordered or built yet.** The next real-world steps are: the suppliers' answers (flap, fog unit, filters), quotes from the trades, then the orders.
 
 ## 2. Decisions already made (don't reopen without a reason)
 
@@ -32,11 +32,22 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 - The bag heat test procedure. The farm management plan (records, software, sales, NT Health).
 - An independent review of the controller work by six reviewers; all fixes are merged.
 - An independent check of the airflow (25 Dec 2026): the design works, with an open gap at hole P1 instead of a sealed Y-junction. The real fan speeds and pressure switches wait for the [fan and flap bench test](./sop_fan_flap_bench_test.md). Farm drawing sheets 1 to 4 were redrawn the same day, with the building sizes from the owner's 2022 plan. The exhaust hole B1 waits for a pillar to be measured.
+- The fresh-air intake redesign (published 26 Dec 2026): filter box low along the wall, fan and flap level above it, a fixed sealed tube through the wall at P4. Every part comes out by its clamps. With it came the [contingency plan](./contingency_plan.md), the [spare parts list](./spare_parts.md) and the [routine checks](./sop_routine_checks.md).
 - The website: https://lasit.github.io/mushroom_farm/, rebuilt automatically from `main`.
 
 ## 4. What's next, in order
 
-1. **Fog.** The plan is the AKIMist. Chase **Tecpro** for the answers, then order it. High-pressure fog (Coolmist / Mistafog) is only the fallback ([open questions §1-2](./open_questions.md#1-waiting-for-replies)).
+**Waiting for replies (27 Dec 2026).** The questions below have been sent: don't send them again. Other quotes on the way are in [open questions §1](./open_questions.md#1-waiting-for-replies).
+
+| Who | What they were asked | What their answer decides |
+|---|---|---|
+| Fan and flap supplier | Does the flap open at low airflow? How do the fans behave at very low speed? Is their 0-10 V input isolated from the mains (in writing)? | Buying one fan and one flap for the [bench test](./sop_fan_flap_bench_test.md) |
+| Tecpro (closed until January) | Does one two-nozzle AKIMist unit suit a room 1.95 m high? Is 4 m of hose from the valve to the unit OK? | The fog unit order |
+| Camfil (closed until January) | Outside size of the AC-1 HEPA frame, clamps on. Also coming: the stainless frame price and the formal quote | The filter box, then the filters |
+| Air Diffusion | Price for the filter box and the wall louvre. They were told **not to make anything yet** | After Camfil's answer, send them **one** email: the HEPA frame size, access panels on the right, and the latest [drawing](./drawings/filter_box_and_exhaust.pdf) |
+
+
+1. **Fog.** The plan is the AKIMist. Wait for **Tecpro**'s answers, then order it. High-pressure fog (Coolmist / Mistafog) is only the fallback ([open questions §1-2](./open_questions.md#1-waiting-for-replies)).
 2. **Supplier questions before buying:** Fantech and Blauberg (0-10 V mode, isolated 0 V), CO₂ sensor version, HMT120, pre-con Pt100 transmitter, floats, the CoolBot compatible list ([§3](./open_questions.md#3-ask-before-buying)).
 3. **Quotes:** builder, 2-3 split installers, electrician (and the solar installer's inverter questions), plumber ([build order, phase 0](./build_order_checklist.md)).
 4. **Orders:** nothing yet for the flap: the supplier must first confirm that it opens at low airflow. Then one fan and one flap for the [bench test](./sop_fan_flap_bench_test.md); the other fans, flaps and the pressure switches wait for it. Then the Opta set (Core Electronics), the RS cart, the interstate items first ([ordering plan](./ordering_plan.md)).
@@ -48,9 +59,10 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 
 ## 5. Carrying on from a new Claude account
 
-**Nothing in this repo or on the website depends on a Claude account.** What does **not** move to a new account: the chat history of both sessions, and any Claude artifacts (none are in use: the website replaced them). This page and the repo are the memory.
+**Nothing in this repo or on the website depends on a Claude account.** What does **not** move to a new account: the chat history of both sessions, and any Claude artifacts (none are in use: the website replaced them). This page and the repo are the memory. On the owner's own computer, newer private hand-off notes are in `.claude/sessions/` (never published): if that folder exists, read the newest one too.
 
 **Set-up once on the new account:**
+0. Connect Gmail, with the address the supplier emails were sent from. Check it is the right account before drafting or sending anything.
 1. Connect GitHub to Claude, with the GitHub account that owns `lasit/mushroom_farm`.
 2. Make sure the **Claude GitHub App** is installed on `lasit/mushroom_farm`, so Claude can push and merge.
 3. Start **one** Claude Code session on the repo `lasit/mushroom_farm` (on claude.ai/code or in the Claude app).
