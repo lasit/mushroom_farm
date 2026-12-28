@@ -15,7 +15,7 @@
 | **Split installer** | Phase 4 | [Cooling unit brief](./cooling_unit_contractor_brief.md) | Sheets 2 and 4, and sheet 3 of the [filter box drawings](./drawings/filter_box_and_exhaust.pdf) (our gear on the wall under the split) |
 | **Electrician** | Phase 0 (one small job: prepare the bench-test fan), Phase 3 (first fix) and Phase 7 (final fix) | [Electrician brief](./electrician_brief.md) and [services layout](./services_layout.md) | Sheets 1 and 2, and sheet 3 of the [filter box drawings](./drawings/filter_box_and_exhaust.pdf) (where the supply fan sits) |
 | **Plumber** (or owner) | Phase 5 (first job: the tray drain outside, before the filter box) and Phase 6 | [Plumber brief](./plumber_brief.md) | Sheet 2 |
-| **Filter box maker** | Phase 0 (quote) | [Fog and filter options, part 2](./fog_and_filter_options.md#part-2-intake-filter) | All sheets of the [filter box drawings](./drawings/filter_box_and_exhaust.pdf) |
+| **Filter box maker** | Phase 0 (quote) | [Fog and filter options, part 2](./fog_and_filter_options.md#part-2-intake-filter) | All sheets of the [filter box drawings](./drawings/filter_box_and_exhaust.pdf). For loose sizes and the exhaust filter: the [filter boxes overview](./drawings/filter_boxes_overview.pdf) |
 | **Fog supplier** (Tecpro, Coolmist, Mistafog) | Phase 0 (quotes, now) | [Fog and filter options](./fog_and_filter_options.md); emails already sent are in [docs/emails](./emails/) | Sheet 3 (fruiting room) |
 | **Core Electronics** (Opta set) | Phase 0, once the program passes its tests | [Ordering plan](./ordering_plan.md#arduino-opta-where-to-buy) and the shopping list section 1 | — |
 

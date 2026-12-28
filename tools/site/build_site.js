@@ -18,7 +18,7 @@ const copy = (from, to) => fs.copyFileSync(path.join(ROOT, from), path.join(OUT,
 
 // ---- routes for repo paths ----------------------------------------------------------
 const slugOf = file => path.basename(file, '.md').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const FILTER_PDF = 'docs/drawings/filter_box_and_exhaust.pdf';
+const PLAIN_PDFS = ['docs/drawings/filter_box_and_exhaust.pdf', 'docs/drawings/filter_boxes_overview.pdf'];
 const SPECIAL = {
   'docs/drawings/farm_drawings.pdf': 'drawings',
   'docs/drawings/wall_holes.svg': 'drawings',
@@ -36,7 +36,7 @@ emails.forEach(f => { SPECIAL['docs/emails/' + f] = 'email-' + slugOf(f.replace(
 // repo path (no ./, no trailing slash) -> '#route' or a GitHub URL
 function target(repoPath, anchor) {
   const p = repoPath.replace(/\/$/, '');
-  if (p === FILTER_PDF) return p.replace('docs/', '');   // not on the Drawings page: open the PDF itself
+  if (PLAIN_PDFS.includes(p)) return p.replace('docs/', '');   // not on the Drawings page: open the PDF itself
   let r = SPECIAL[p];
   if (!r && p.startsWith('docs/') && p.endsWith('.md') && fs.existsSync(path.join(ROOT, p))) r = slugOf(p);
   if (r) return '#' + r + (anchor ? '--' + anchor : '');
@@ -114,7 +114,7 @@ for (const f of ['index.html', 'farm_program.js', 'logic_view.js']) copy('tools/
 copy('tools/climate_system_animation.html', 'apps/climate_system_animation.html');
 emails.forEach(f => copy('docs/emails/' + f, 'apps/emails/' + f));
 const sheets = fs.readdirSync(path.join(ROOT, 'docs/drawings')).filter(f => /^sheet_\d+\.svg$/.test(f)).sort();
-[...sheets, 'wall_holes.svg', 'farm_drawings.pdf', 'filter_box_and_exhaust.pdf'].forEach(f => copy('docs/drawings/' + f, 'drawings/' + f));
+[...sheets, 'wall_holes.svg', 'farm_drawings.pdf', 'filter_box_and_exhaust.pdf', 'filter_boxes_overview.pdf'].forEach(f => copy('docs/drawings/' + f, 'drawings/' + f));
 if (fs.existsSync(path.join(__dirname, 'hero.jpg'))) fs.copyFileSync(path.join(__dirname, 'hero.jpg'), path.join(OUT, 'hero.jpg'));
 const emailList = emails.map(f => ({ r: 'email-' + slugOf(f.replace('.html', '.md')), f, t: read('docs/emails/' + f).match(/<title>([^<]*)<\/title>/)?.[1] || f }));
 

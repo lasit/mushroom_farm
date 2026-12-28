@@ -1,10 +1,10 @@
-# Project Status: Waypoint (28 Dec 2026)
+# Project Status: Waypoint (29 Dec 2026)
 
 *Where the project stands, and how to carry on from here in **one** Claude session (on any Claude account). Up to this point the work ran in two parallel Claude sessions: a main one and a side one for the controller. From now on, use one. Read this page first, then [open questions](./open_questions.md), which is the live to-do list.*
 
 ## 1. Where we are, in one paragraph
 
-The design is finished and documented. The fruiting room (3 × 3 m) is cooled by a **pre-con room** (2.0 × 1.2 × 2.0 m, built by a contractor) holding a **split system + CoolBot**. Three EC fans (exhaust, supply, recirculation) move the air, a fog system humidifies, and one controller runs it all. **The controller is an Arduino Opta RS485** with 2 × A0602 analogue modules and a D1608E digital module. Its program is **C++ in this repo** (`firmware/`), written by Claude from [control_sequences.md](./control_sequences.md). It is tested automatically on every change: 54 rule tests and 92 room simulations, plus a build for the real Opta. The LOGO! 9 was dropped in Dec 2026; its guide is archived. **Nothing has been ordered or built yet.** The next real-world steps are: the suppliers' answers (flap, fog unit, filters), quotes from the trades, then the orders.
+The design is finished and documented, except the new [exhaust filter](./exhaust_filter.md). The fruiting room (3 × 3 m) is cooled by a **pre-con room** (2.0 × 1.2 × 2.0 m, built by a contractor) holding a **split system + CoolBot**. Three EC fans (exhaust, supply, recirculation) move the air, a fog system humidifies, and one controller runs it all. **The controller is an Arduino Opta RS485** with 2 × A0602 analogue modules and a D1608E digital module. Its program is **C++ in this repo** (`firmware/`), written by Claude from [control_sequences.md](./control_sequences.md). It is tested automatically on every change: 54 rule tests and 92 room simulations, plus a build for the real Opta. The LOGO! 9 was dropped in Dec 2026; its guide is archived. **The fruiting room is built. Nothing else is built or installed, and no equipment has been ordered.** The next real-world steps are: the suppliers' answers (flap, fog unit, filters), quotes from the trades, then the orders.
 
 ## 2. Decisions already made (don't reopen without a reason)
 
@@ -17,6 +17,7 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 | Fan-failure switches: one per fan. Fan proving: trust them above 30 %, plus an hourly bump. **Reopened 25 Dec 2026:** the Dwyer ADPS models and the check speed may not suit these fans, so both wait for the [bench test](./sop_fan_flap_bench_test.md) | [Control sequences](./control_sequences.md) |
 | The two right-hand racks stand 500 mm from the back wall, clear of the cold-air gap (owner, 26 Dec 2026) | [Automation system](./automation_system.md#layout-fabric-sock-along-the-ceiling) |
 | Fog: plan on one AKIMist unit with 1 or 2 nozzles, not 4 (owner, 26 Dec 2026). Order it only after Tecpro's answers | [Fog options](./fog_and_filter_options.md) |
+| **Exhaust air gets a filter** (owner, 29 Dec 2026), in the shed, before the exhaust fan. The exact design is still open: **don't cut hole F1 yet** | [Exhaust filter](./exhaust_filter.md) |
 | Bag tracking by position (rack/shelf), no per-bag labels in year one | [Farm management plan](./farm_management_plan.md) |
 | First year up to ~30 kg/week; 50 kg later | [Production model](./production_model.md) |
 | Fans to full at 1000 ppm CO₂? **Waits for the bag heat test**, not needed below ~30 kg/week | [Open questions §7](./open_questions.md#7-production) |
@@ -37,7 +38,7 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 
 ## 4. What's next, in order
 
-**Waiting for replies (checked 28 Dec 2026: none yet).** The questions below have been sent: don't send them again. Other quotes on the way are in [open questions §1](./open_questions.md#1-waiting-for-replies).
+**Waiting for replies (checked 29 Dec 2026: only AES Environmental has answered, and we have replied).** The questions below have been sent: don't send them again. Other quotes on the way are in [open questions §1](./open_questions.md#1-waiting-for-replies).
 
 | Who | What they were asked | What their answer decides |
 |---|---|---|
@@ -45,6 +46,7 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 | Tecpro (closed until January) | Does one two-nozzle AKIMist unit suit a room 1.95 m high? Is 4 m of hose from the valve to the unit OK? | The fog unit order |
 | Camfil (closed until January) | Outside size of the AC-1 HEPA frame, clamps on. Also coming: the stainless frame price and the formal quote | The filter box, then the filters |
 | Arctic Insulated Panels | Quote for the pre-con room, with the door sizes they can supply | The pre-con room order, and the door size on every plan |
+| AES Environmental | Prices for an intake filter box and a rough price for an exhaust one, and whether they would do either differently (sent 29 Dec 2026, with [drawings](./drawings/filter_boxes_overview.pdf)) | The [exhaust filter](./exhaust_filter.md) design. For the intake box, compare them with Air Diffusion + Camfil |
 | Air Diffusion | Price for the filter box and the wall louvre. They were told **not to make anything yet** | After Camfil's answer, send them **one** email: the HEPA frame size, access panels on the right, and the latest [drawing](./drawings/filter_box_and_exhaust.pdf) |
 
 

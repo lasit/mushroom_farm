@@ -1242,6 +1242,7 @@ Oyster mushroom spores are respiratory irritants and colonize damp surfaces aggr
 | Area | Management Strategy |
 |------|---------------------|
 | Exhaust duct | Smooth inside: aluminium or PVC, not galvanised (it corrodes) |
+| Exhaust filter | Planned, design open: [exhaust filter](./exhaust_filter.md) |
 | Exhaust termination | Point downward, away from intake (min 3m separation) |
 | Wall/ceiling surfaces | Wipe monthly with diluted bleach or H2O2 |
 | Between batches | Full sanitization (fog with H2O2 or Virkon) |

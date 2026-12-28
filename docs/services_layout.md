@@ -87,6 +87,8 @@ Grille near the floor (front-right corner, inside)
   → 125 mm cowl, pointing down, bird mesh (outside)
 ```
 
+**To change:** an [exhaust filter](./exhaust_filter.md) is planned between the fruiting room and the fan. It could move F1 near the floor and put the riser outside the room.
+
 The narrow piece is only as long as the brick is thick. It adds about 20 Pa with the fan flat out and almost nothing at normal flows.
 
 ## Holes, at a glance

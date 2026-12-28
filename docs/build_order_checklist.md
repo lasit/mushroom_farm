@@ -101,6 +101,7 @@ Fruiting room:
 - [ ] Blauberg Centro EC 200 on that intake, held by two clamps so it lifts out, then the fabric sock along the ceiling above the aisle. Hang them from the ceiling.
 - [ ] **Insulate** the P1 tube with closed-cell foam, on both sides and right to its open end, taped to the panel. On the pre-con side, make the piece round the flap's clamp a separate wrap, so the clamp can still be undone.
 - [ ] Mark a line on the floor **500 mm from the back wall**, on the right side: the two right-hand racks never stand behind it. The tube and gap may drip a little, and the intake is too low for bags to stand under it.
+- [ ] **First settle the [exhaust filter](./exhaust_filter.md):** it can change this run and hole F1.
 - [ ] Exhaust: grille low in the front-right corner, duct rising inside the room to F1.
 
 Shed:

@@ -77,6 +77,8 @@ Nothing drains or vents out the back: this is water in only.
 |---|---|---|---|---|
 | F1 | Exhaust duct out of the fruiting room | 160 mm hole for a 150 mm sleeve/spigot | 250 mm from the front wall on the inside (about 350 mm from the front corner outside) | 1750* |
 
+**Don't cut F1 yet:** an [exhaust filter](./exhaust_filter.md) is being added, and it could move this hole down near the floor.
+
 Inside the room the exhaust grille sits near the floor in this corner and the duct rises to F1. Outside, the duct goes up to about 2.1 m and runs to the front brick wall. The stairs to the mezzanine start beside this wall: check the duct clears them before cutting.
 
 ### Brick walls
