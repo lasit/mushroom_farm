@@ -1,4 +1,4 @@
-# Project Status: Waypoint (27 Dec 2026)
+# Project Status: Waypoint (28 Dec 2026)
 
 *Where the project stands, and how to carry on from here in **one** Claude session (on any Claude account). Up to this point the work ran in two parallel Claude sessions: a main one and a side one for the controller. From now on, use one. Read this page first, then [open questions](./open_questions.md), which is the live to-do list.*
 
@@ -37,13 +37,14 @@ The design is finished and documented. The fruiting room (3 × 3 m) is cooled by
 
 ## 4. What's next, in order
 
-**Waiting for replies (27 Dec 2026).** The questions below have been sent: don't send them again. Other quotes on the way are in [open questions §1](./open_questions.md#1-waiting-for-replies).
+**Waiting for replies (checked 28 Dec 2026: none yet).** The questions below have been sent: don't send them again. Other quotes on the way are in [open questions §1](./open_questions.md#1-waiting-for-replies).
 
 | Who | What they were asked | What their answer decides |
 |---|---|---|
 | Fan and flap supplier | Does the flap open at low airflow? How do the fans behave at very low speed? Is their 0-10 V input isolated from the mains (in writing)? | Buying one fan and one flap for the [bench test](./sop_fan_flap_bench_test.md) |
 | Tecpro (closed until January) | Does one two-nozzle AKIMist unit suit a room 1.95 m high? Is 4 m of hose from the valve to the unit OK? | The fog unit order |
 | Camfil (closed until January) | Outside size of the AC-1 HEPA frame, clamps on. Also coming: the stainless frame price and the formal quote | The filter box, then the filters |
+| Arctic Insulated Panels | Quote for the pre-con room, with the door sizes they can supply | The pre-con room order, and the door size on every plan |
 | Air Diffusion | Price for the filter box and the wall louvre. They were told **not to make anything yet** | After Camfil's answer, send them **one** email: the HEPA frame size, access panels on the right, and the latest [drawing](./drawings/filter_box_and_exhaust.pdf) |
 
 
