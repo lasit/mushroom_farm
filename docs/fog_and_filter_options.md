@@ -164,6 +164,8 @@ Tecpro sent a formal quote, answers to our first questions (from Patrick), the A
 
 ## Part 2: Intake filter
 
+*A filter on the air going out is a separate page: [exhaust filter](./exhaust_filter.md).*
+
 ### What it does
 
 Shed air → insect mesh → **G4 pre-filter** → **F7 fine filter** → supply fan → backdraft flap → pre-con room → fruiting room. Everything that enters the fruiting room as fresh air passes through it. The recirculated room air is the room's own air.
